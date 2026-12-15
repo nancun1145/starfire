@@ -1,0 +1,38 @@
+{
+  "schema": "starfire.m3c.clean_open_check.v1",
+  "checked_at_utc": "2026-12-15T13:39:21.388287+00:00",
+  "freeze_files_verified": 17,
+  "freeze_self_excluded": true,
+  "pack_playback_and_switch_check": {
+    "initMode": "E",
+    "f136Count": 1,
+    "simDispatch": 0,
+    "packFetchCount": 5,
+    "packFallbackCount": 0,
+    "canvasNonzeroPx": 1016064,
+    "modeAfterSwitchD": "D",
+    "modeAfterSwitchC": "C",
+    "console_errors": [],
+    "pass": true
+  },
+  "c01_blocked_gate_check": {
+    "buildState": "C01_river_locked_s0",
+    "canvasNonzeroPx": 0,
+    "netReq": 0,
+    "netPrefetch": 0,
+    "simDispatch": 0,
+    "console_errors": [],
+    "pass": true
+  },
+  "missing_packs_404_fallback_check": {
+    "packFetchCount": 0,
+    "packFallbackCount": 3,
+    "canvasNonzeroPx": 1016064,
+    "simDispatch": 0,
+    "page_errors": [],
+    "pass": true
+  },
+  "all_pass": true,
+  "freeze_json_sha256": "9ab9f02d04fe09adf348da0966316dbdf797da825e50efe370890e3d584142cf",
+  "elapsed_s": 5.04
+}

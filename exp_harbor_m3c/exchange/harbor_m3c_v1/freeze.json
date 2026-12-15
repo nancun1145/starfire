@@ -1,0 +1,214 @@
+{
+  "schema": "starfire.m3c.handoff_freeze.v1",
+  "package_name": "harbor_m3c_v1",
+  "branch": "exp/harbor-m3c",
+  "parent_commit": "ab4ad8cb577a515cbabdf0e9cc99353669fc0161",
+  "generated_at_utc": "2026-12-15T13:39:16.403194+00:00",
+  "manifest_self_excluded": true,
+  "fixed_inputs": {
+    "m3_dual_camera": {
+      "commit": "55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "freeze_path": "exp_harbor_m3/exchange/harbor_m3_v1/freeze.json",
+      "freeze_sha256": "b6b29c9f622ed6720f84eed3e5d9fff945c9e6caeff7c1177c21ed0c6cfd1516",
+      "used_paths": [
+        "exp_harbor_m3/layers/runtime/",
+        "exp_harbor_m3/movies/m3_harbor_dual_roundtrip_720p_unmarked.mp4",
+        "exp_harbor_m3/exchange/harbor_m3_v1/meta/m3_frame_index.json"
+      ]
+    },
+    "m3b_pack_c_and_window": {
+      "commit": "ab4ad8cb577a515cbabdf0e9cc99353669fc0161",
+      "freeze_path": "exp_harbor_m3b/exchange/harbor_m3b_v1/freeze.json",
+      "freeze_sha256": "30b768ab570a2721cd75f90d7d58d5f1207a065155afe7d7bc552dfb6b0bd9a5",
+      "used_paths": [
+        "exp_harbor_m3b/packs_c/",
+        "exp_harbor_m3b/data/m3b_pack_c_index.json",
+        "exp_harbor_m3b/replay/state_gate_e2.js",
+        "exp_harbor_m3b/replay/m3b_asset_index.js",
+        "exp_harbor_m3b/replay/m3b_pack_c_index.js"
+      ]
+    }
+  },
+  "upstream_dependency_recovery": {
+    "standalone_offline_review": [
+      "docs/REPORT.md",
+      "docs/HANDOFF.md",
+      "qa_boards/m3c_board_cd_timeline_and_comparison.png",
+      "qa_boards/m3c_board_c_baseline_timeline.png",
+      "qa_screenshots/m3c_modeE_work_f111.png",
+      "qa_screenshots/m3c_modeE_lookback_f136.png",
+      "qa_screenshots/m3c_modeC_work_f111.png",
+      "qa_screenshots/m3c_c01_blocked.png",
+      "meta/m3c_step1_c_baseline_timeline.json",
+      "meta/m3c_benchmark_and_qa.json"
+    ],
+    "runtime_replay_requires_upstream": true,
+    "runtime_entrypoint": "exp_harbor_m3c/replay/index.html",
+    "git_recovery_command": "git checkout ab4ad8cb577a515cbabdf0e9cc99353669fc0161 -- exp_harbor_m3/layers/runtime exp_harbor_m3/movies/m3_harbor_dual_roundtrip_720p_unmarked.mp4 exp_harbor_m3b/packs_c exp_harbor_m3b/replay/state_gate_e2.js exp_harbor_m3b/replay/m3b_asset_index.js exp_harbor_m3b/replay/m3b_pack_c_index.js",
+    "upstream_bytes_summary": {
+      "m3b_packs_c_bytes": 43266728,
+      "m3b_replay_js_deps_bytes": 583748,
+      "m3_runtime_loose_png_fallback_bytes": 44634839,
+      "m3_reference_movie_720p_bytes": 1324440
+    }
+  },
+  "frame_coordinate_color_conventions": {
+    "resolution": [
+      1344,
+      756
+    ],
+    "fps": 24,
+    "slot_budget_ms": 41.67,
+    "world_frame_segment": [
+      60,
+      164
+    ],
+    "off_segment_stills": [
+      0,
+      30,
+      204,
+      239
+    ],
+    "camera_cuts": {
+      "f116": "Cam_M1_Lookback",
+      "f138": "Cam_E0_Work"
+    },
+    "shipment_event_frame": 136,
+    "coordinate_system": "Right-handed Z-up, meters (m)",
+    "rg16_depth_encoding": "code = (R << 8) | G; depth_m = code > 0 ? code * 0.003 : Infinity; B = object_id",
+    "z_tolerance_m": 0.008,
+    "aa_fringe_depth_fill": "2-pass neighbor depth fill (Cam_E0_Work: 4-neighbor, Cam_M1_Lookback: 8-neighbor)",
+    "color_pipeline": "Straight-alpha PNG via WebGL2 UNPACK_PREMULTIPLY_ALPHA_WEBGL=false -> IEC 61966-2-1 linear composite -> 4096-entry LUT (i/4095) sRGB -> Canvas2D putImageData (0 LSB exact parity with M3b Mode C)",
+    "runtime_decoupling": "simDispatch always 0; C01_river_locked_s0 zero-flash & zero-prefetch"
+  },
+  "file_count": 17,
+  "total_bytes": 3672232,
+  "files": [
+    {
+      "relative_path": "docs/REPORT.md",
+      "purpose": "M3c Chinese experiment report: normal-frame verdict, C/D/D+ cold & warm 3x tables, parity & risks",
+      "bytes": 35377,
+      "sha256": "5bc358a14e22aa58a761c5ff3eca21dd1e467ddd98dd2f735d96eac72dcde99f"
+    },
+    {
+      "relative_path": "docs/HANDOFF.md",
+      "purpose": "M3c handoff instructions, upstream dependency recovery commands, and technical conventions",
+      "bytes": 7631,
+      "sha256": "a6788f80fb11b2b88411b41d753cd6dcff64c7de2285cf49d5bf2d2a4a95636e"
+    },
+    {
+      "relative_path": "docs/README.md",
+      "purpose": "Quick index and summary for exp_harbor_m3c",
+      "bytes": 2597,
+      "sha256": "18f43bbff7761405d62c8f5542f75f64609bcb80e655f956037079bb6f030bdf"
+    },
+    {
+      "relative_path": "meta/m3c_step1_c_baseline_timeline.json",
+      "purpose": "Step 1 unmodified M3b Mode C short timeline, duplicate pack audit, and strict RT drop audit",
+      "bytes": 62015,
+      "sha256": "b8fc6c4e62d7e8371caef733b6f06797ee22c4004e12512bbf0972be1aaa85b8"
+    },
+    {
+      "relative_path": "meta/m3c_benchmark_and_qa.json",
+      "purpose": "Step 2 & 3 complete 3x Cold/Warm Suite A & B individual runs, Worker ablation, and all parity/fault gates",
+      "bytes": 77903,
+      "sha256": "4c8cf12f6ad294a73eb2a605f504766beea78cae5dfbbfd3cd23e20070a43e93"
+    },
+    {
+      "relative_path": "qa_boards/m3c_board_c_baseline_timeline.png",
+      "purpose": "Offline visual board: Step 1 unmodified M3b Mode C short timeline f111..f122",
+      "bytes": 133116,
+      "sha256": "2a89725c72b581c98ab0d2b1dfb74924f9da4406553b9fb833a600d8c8c309a6",
+      "dimensions": [
+        1760,
+        1020
+      ]
+    },
+    {
+      "relative_path": "qa_boards/m3c_board_cd_timeline_and_comparison.png",
+      "purpose": "Offline visual board: side-by-side C vs D+ timeline (same scale) and C/D/D+/Worker cost matrix",
+      "bytes": 226285,
+      "sha256": "e78af4f4ca5bf7d687fb59d332bc5639796bce7def970f1aafbcba2a6cb1a038",
+      "dimensions": [
+        1780,
+        1140
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m3c_modeE_work_f111.png",
+      "purpose": "Offline browser screenshot: default Mode D+ Work camera f111 (1280x720)",
+      "bytes": 919249,
+      "sha256": "b0c931d77411ed4eae9a5a683ca7a6a74d4cfaf11dfd7f667c2046fd29a14a3a",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m3c_modeE_lookback_f136.png",
+      "purpose": "Offline browser screenshot: default Mode D+ Lookback camera f136 crate landing (1280x720)",
+      "bytes": 915341,
+      "sha256": "350efb25e36cfa9dde9a6ac271354d18f34a8db874c769142f57e28d9272025f",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m3c_modeC_work_f111.png",
+      "purpose": "Offline browser screenshot: Mode C baseline Work camera f111 (1280x720)",
+      "bytes": 918124,
+      "sha256": "b95ff0fa817099783b315c6b00a170dc9107bcf459eca463f7bc531d674fe079",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m3c_c01_blocked.png",
+      "purpose": "Offline browser screenshot: C01_river_locked_s0 zero-flash zero-prefetch gate (1280x720)",
+      "bytes": 158623,
+      "sha256": "c755a643c3d38fae40743436b8b2bc11b371d31e3f3b98f4dbd1f04b05144c55",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "replay/index.html",
+      "purpose": "Interactive dual-camera review page with live C/D/D+ switcher, HUD telemetry, and fixed route runner",
+      "bytes": 17856,
+      "sha256": "c96e40d985bb3926acf90d1bd6904aee0a699f95a04117eb38186ee90c388c5b"
+    },
+    {
+      "relative_path": "replay/m3c_engine.js",
+      "purpose": "M3c dual-camera overlap engine (C baseline, D async bitmap lookahead, D+ dirty-rect Canvas2D, DW/EW worker modes)",
+      "bytes": 78625,
+      "sha256": "09e6f8c1a3e3405aa5824b720dca0013a4700e9a5ac301b34e9c3d2aa618db12"
+    },
+    {
+      "relative_path": "replay/m3c_decode_worker.js",
+      "purpose": "Off-main-thread decode worker retained for reproducible DW/EW ablation comparison",
+      "bytes": 18282,
+      "sha256": "f638eb306b9ac5c6d157260c527db10b108435734ece9b53c5a14661d431e709"
+    },
+    {
+      "relative_path": "scripts/step1_profile_c_baseline.py",
+      "purpose": "Reproducible Step 1 non-invasive M3b Mode C timeline & metric audit script",
+      "bytes": 28445,
+      "sha256": "11086bdd9971c497f9af76eb5e50b69a040433c95ecf6f80c8f7eb644326ed5c"
+    },
+    {
+      "relative_path": "scripts/step2_benchmark_m3c_full.py",
+      "purpose": "Reproducible Step 2 & 3 3x Cold/Warm dual-suite benchmark, parity & gate runner",
+      "bytes": 49936,
+      "sha256": "942b3cc732fb0e2505126f5e6777c2c711221f28108d71e7ddca03f802bd93aa"
+    },
+    {
+      "relative_path": "scripts/step3_freeze_m3c_handoff.py",
+      "purpose": "Reproducible handoff freeze manifest generator and isolated clean-directory open verifier",
+      "bytes": 22827,
+      "sha256": "b57066468777dfaee3d7ac3e9d4aba513df5f6d16c6ee3e695ccb838abdfb0da"
+    }
+  ]
+}
