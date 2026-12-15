@@ -1,0 +1,84 @@
+{
+  "schema": "starfire.harbor.m5.browser_qa.v1",
+  "generatedAtUtc": "2026-12-15T13:08:57Z",
+  "serveRootLabel": "starfire_harbor_m5",
+  "viewports": {
+    "720p": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "httpErrors": 0,
+      "c01BlockedZeroAlpha": true,
+      "missingIdRejectedZeroAlpha": true,
+      "simDispatch": 0,
+      "outOfRangeShelterFallbackZeroStale": true,
+      "singleFireShipmentVerified": true,
+      "ablationToggleVerified": true,
+      "faultTrapsVerified": true,
+      "pureModeVerified": true,
+      "moviesDecoded": {
+        "cutA": {
+          "width": 1280,
+          "height": 720,
+          "durationSec": 4.25,
+          "readyState": 4
+        },
+        "cutB2": {
+          "width": 1280,
+          "height": 720,
+          "durationSec": 4.25,
+          "readyState": 4
+        },
+        "cutB_tail": {
+          "width": 1280,
+          "height": 720,
+          "durationSec": 4.25,
+          "readyState": 4
+        }
+      }
+    },
+    "1080p": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "httpErrors": 0,
+      "c01BlockedZeroAlpha": true,
+      "missingIdRejectedZeroAlpha": true,
+      "simDispatch": 0,
+      "outOfRangeShelterFallbackZeroStale": true,
+      "singleFireShipmentVerified": true,
+      "ablationToggleVerified": true,
+      "faultTrapsVerified": true,
+      "pureModeVerified": true,
+      "moviesDecoded": {
+        "cutA": {
+          "width": 1280,
+          "height": 720,
+          "durationSec": 4.25,
+          "readyState": 4
+        },
+        "cutB2": {
+          "width": 1280,
+          "height": 720,
+          "durationSec": 4.25,
+          "readyState": 4
+        },
+        "cutB_tail": {
+          "width": 1280,
+          "height": 720,
+          "durationSec": 4.25,
+          "readyState": 4
+        }
+      }
+    }
+  },
+  "checks": {},
+  "verdict": "PASS",
+  "browserVersion": "159.0.8154.6"
+}

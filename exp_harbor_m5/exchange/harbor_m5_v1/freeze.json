@@ -1,0 +1,286 @@
+{
+  "schema": "starfire.harbor.m5.freeze.v1",
+  "bundleId": "harbor_m5_v1",
+  "generatedAtUtc": "2026-12-15T13:11:21Z",
+  "branch": "exp/harbor-m5",
+  "baseCommit": "3ccf586e3d92759fc71463ee90e9e9c3a2a5ed58",
+  "experimentDir": "exp_harbor_m5",
+  "handoffDir": "exp_harbor_m5/exchange/harbor_m5_v1",
+  "editorialVerdict": {
+    "recommendedDefaultMainFlow": "cutB_tail_work_ablation",
+    "shelterPlacement": "PLAYER_FREE_VIEW_AND_MANUAL_SELECT_ONLY",
+    "futureUpgradeCondition": "若后续版本扩拍工人走回木棚下方的完整返程（使棚下段至少 >= 48 帧 / 2.0 s，如延伸至 f192+），则可启用 cutB2_3cam_revised 风格的三镜自动收尾。",
+    "summaryZh": "通过同开头一键消融对照（cutB_tail_work_ablation vs cutB1/cutB2），确认三镜 B 相对旧两镜 A 的主要清晰度提升来自前两镜分工改序（f060-095 回望交代桥港停泊 + f096 起切作业镜连续看清抛箱落舱），而非尾段切进棚下。在不硬伸 f161 的约束下，B1（f138 切棚下）仅留 2 帧落箱停顿且工人背身切入再原地转身，造成折返错觉；修订版 B2（延后 6 帧至 f144 动作切入）虽修正了落箱停顿（8 帧 = 0.33 s）与转身衔接，但棚下段仅余 18 帧（0.75 s），不足以消化 ~120° 反打机位跳变与水面亮色切换。因此推荐两镜 B_tail_work（f060-095 回望 -> f096-161 作业）为当前主流程默认，棚下机位留作玩家自由观景与 f111-161 手切。"
+  },
+  "lockedUpstreamInputs": {
+    "M4b": {
+      "repo": "https://github.com/nancun1145/starfire",
+      "commit": "3ccf586e3d92759fc71463ee90e9e9c3a2a5ed58",
+      "relPath": "exp_harbor_m4b/exchange/shelter_m4b_v1/",
+      "freezeJsonSha256": "6a9fe0580436f32956cf121d9f951ae55d66ca0660f6ba0b4e5cd35a5ab921ad",
+      "presentOnBranchAncestry": true,
+      "usage": "Cam_M4_Shelter Tier C dynamic layers (f111-161), cached F1 ship, m4b_eval_and_world_table.json, and 3 Tier C parity refs."
+    },
+    "M4": {
+      "repo": "https://github.com/nancun1145/starfire",
+      "commit": "63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "relPath": "exp_harbor_m4/exchange/shelter_m4_v1/static/",
+      "freezeJsonSha256": "862e9a67fdacaf535ee9def206b35da44b308ca2c53c43f270184d3b55d628c1",
+      "presentOnBranchAncestry": true,
+      "usage": "m4_plate.png, static_rg16_id.png, and static occlusion geometry for Cam_M4_Shelter."
+    },
+    "M3": {
+      "repo": "https://github.com/nancun1145/starfire",
+      "commit": "55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "relPath": "exp_harbor_m3/",
+      "freezeJsonSha256": "b6b29c9f622ed6720f84eed3e5d9fff945c9e6caeff7c1177c21ed0c6cfd1516",
+      "presentOnBranchAncestry": false,
+      "usage": "layers/runtime/{work,lookback}_{static,dynamic}, replay/m3_replay_bundle.js, replay/e2_samples.json (ef34ea87...), meta/m3_frame_index.json, and 10 parity refs."
+    },
+    "M3b": {
+      "repo": "https://github.com/nancun1145/starfire",
+      "commit": "ab4ad8cb577a515cbabdf0e9cc99353669fc0161",
+      "relPath": "exp_harbor_m3b/replay/state_gate_e2.js",
+      "freezeJsonSha256": "30b768ab570a2721cd75f90d7d58d5f1207a065155afe7d7bc552dfb6b0bd9a5",
+      "stateGateJsSha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de",
+      "presentOnBranchAncestry": false,
+      "usage": "Read-only hardened state_gate_e2.js and blocking/scrub/single-fire counting conventions."
+    },
+    "E6": {
+      "repo": "https://github.com/nancun1145/starfire",
+      "commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "relPath": "exp_harbor_e6/exchange/motion_e6_v1/motion_e6_rig_tracks.json",
+      "freezeJsonSha256": "266ab0b94a84548fec6c921b5f603fab3a5614e1a17e8d3bc66b64a57545d85d",
+      "presentOnBranchAncestry": false,
+      "usage": "Camera-agnostic worker bodyYawRad, rootWorld, crateWorldPos, and CRATE_RELEASE / SHIPMENT_LANDED_SINGLE_FIRE events."
+    }
+  },
+  "dependencyRecovery": {
+    "note": "Read-only detached worktrees for lossless upstream reproduction (NEVER merge branches). M4 and M4b already exist on exp/harbor-m5 ancestry.",
+    "commands": [
+      "git worktree add --detach ../starfire_ref_m3 55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "git worktree add --detach ../starfire_ref_m3b ab4ad8cb577a515cbabdf0e9cc99353669fc0161",
+      "git worktree add --detach ../starfire_ref_e6 221eaa2eb2c922604f6b8ea26715df07c496b0e1"
+    ]
+  },
+  "conventions": {
+    "timelineClosedInterval": "worldFrame f060..f161 (102 frames, 24 fps, 4.2500 s); clipIndex = worldFrame - 60 (0..101).",
+    "cameraRanges": {
+      "Cam_E0_Work": "f060..f161 (102f)",
+      "Cam_M1_Lookback": "f060..f161 (102f)",
+      "Cam_M4_Shelter": "f111..f161 (51f, Tier C dynamic only; Tier B idle only when no work; NEVER stretched to f164 or padded)."
+    },
+    "coordinateSystem": "Blender right-handed Z-up meters (1 unit = 1 m); image coordinates origin top-left (0,0).",
+    "resolutionAndColor": {
+      "losslessReconstruction": "1344x756 sRGB 8-bit RGB, 0 LSB exact parity vs all 13 upstream M3/M4b reference PNGs.",
+      "reviewFrames": "1280x720 sRGB 8-bit JPEG Q86 (in exp_harbor_m5/layers/review_frames_720p/) for standalone offline review.",
+      "movies": "1280x720 H.264 yuv420p CRF 17, 24 fps, 102f (4.25s), unmarked, +faststart."
+    },
+    "honestyRule": "Pre-composited 720p review frames & MP4 clips are for editorial review only and MUST NOT be misrepresented as real-time 3-camera GPU/runtime performance."
+  },
+  "entryPoints": {
+    "standaloneReviewEntry": {
+      "requiresUpstreamRecovery": false,
+      "worksInCleanDirectoryOfExpHarborM5": true,
+      "launchCommand": "python3 exp_harbor_m5/scripts/serve_replay.py --port 8799",
+      "browserUrl": "http://127.0.0.1:8799/exp_harbor_m5/replay/",
+      "directMp4Paths": [
+        "exp_harbor_m5/movies/m5_cutA_2cam_f060_161_720p_unmarked.mp4",
+        "exp_harbor_m5/movies/m5_cutB2_3cam_f060_161_720p_unmarked.mp4",
+        "exp_harbor_m5/movies/m5_cutB_tail_work_ablation_f060_161_720p_unmarked.mp4"
+      ],
+      "note": "exp_harbor_m5/replay/index.html reads ../layers/review_frames_720p/, ../movies/, ../data/, and ../qa/boards/. Exchange bundle alone (without exp_harbor_m5/layers/review_frames_720p/) plays all 3 MP4s & QA boards directly; full interactive frame-by-frame review requires the complete exp_harbor_m5/ directory."
+    },
+    "upstreamRestoredReproductionEntry": {
+      "requiresUpstreamRecovery": true,
+      "commands": [
+        "/usr/bin/python3 exp_harbor_m5/scripts/step1_reconstruct_3cam_frames.py --m3-dir ../starfire_ref_m3/exp_harbor_m3 --m4-dir ./exp_harbor_m4 --m4b-dir ./exp_harbor_m4b --out-dir ./exp_harbor_m5 --lossless-cache /tmp/m5_lossless_cache",
+        "/usr/bin/python3 exp_harbor_m5/scripts/step2_build_schedules_and_boards.py --lossless-dir /tmp/m5_lossless_cache --m3-dir ../starfire_ref_m3/exp_harbor_m3 --e6-dir ../starfire_ref_e6/exp_harbor_e6",
+        "/opt/pyenv/shims/python3 exp_harbor_m5/scripts/step3_encode_m5_720p_clips.py --lossless-dir /tmp/m5_lossless_cache",
+        "/opt/pyenv/shims/python3 exp_harbor_m5/scripts/verify_m5_replay_browser.py",
+        "/usr/bin/python3 exp_harbor_m5/scripts/step4_freeze_m5_handoff.py"
+      ]
+    }
+  },
+  "manifestExcludesSelf": true,
+  "fileCount": 25,
+  "totalBytes": 13089305,
+  "totalMib": 12.48,
+  "files": [
+    {
+      "relPath": "docs/HANDOFF.md",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/docs/HANDOFF.md",
+      "purpose": "Handoff & reproduction guide separating standalone clean-directory review from upstream-restored full lossless reproduction.",
+      "bytes": 6975,
+      "sha256": "fb51dd42c0de5eca13093d6e5e7ee70727ac7afcf696fa89e78254f9e134f164"
+    },
+    {
+      "relPath": "docs/README.md",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/docs/README.md",
+      "purpose": "Quick-start entry points and directory map for exp_harbor_m5/.",
+      "bytes": 2247,
+      "sha256": "b2a52df24852ff735e3bb33506a81bf3fcac721a6a2ff914f9e0cfd4c2052160"
+    },
+    {
+      "relPath": "docs/REPORT.md",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/docs/REPORT.md",
+      "purpose": "Full Chinese experiment report with normal-frame conclusion, retained/rejected cuts, B_tail_work ablation verdict, spatial audit, and 4-way evidence split.",
+      "bytes": 15212,
+      "sha256": "62b6a6844a4735e71eecff46dbf318e5ccdcdaed36a84273a04fed689fc5b751"
+    },
+    {
+      "relPath": "meta/m5_browser_qa_report.json",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_browser_qa_report.json",
+      "purpose": "Headless Chromium 720p & 1080p automated browser QA report (0 errors, C01/missing-id 0-alpha clear, single-fire f136, ablation toggle, out-of-range fallback, MP4 decode).",
+      "bytes": 2019,
+      "sha256": "17b2d8e2c64085092b5956761d50d38e1c0e4736242cc835af353e999cdbf4c7"
+    },
+    {
+      "relPath": "meta/m5_cost_and_env.json",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_cost_and_env.json",
+      "purpose": "Structured runtime byte sizes, wall-clock generation/debug timings, manual tweaks, rework count, and software environment record.",
+      "bytes": 1962,
+      "sha256": "8ddccabb071a56dc32c72899506ce325e072b5435dc02e704b9aab075e7fc501"
+    },
+    {
+      "relPath": "meta/m5_cut_schedule.json",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_cut_schedule.json",
+      "purpose": "Editable machine-readable cut schedule (Cut A, B1, B2, B_tail_work), editorial verdict, spatial audit, and catchable error trap specs.",
+      "bytes": 13624,
+      "sha256": "1f3e689bfc95124d423026986735f5ca49a2c2680efe71aa8ed6bb63bff76b55"
+    },
+    {
+      "relPath": "meta/m5_movies_manifest.json",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_movies_manifest.json",
+      "purpose": "PyAV decode verification manifest (frame counts, resolution, fps, duration, bytes, SHA-256) for all 3 unmarked 720p MP4s.",
+      "bytes": 1962,
+      "sha256": "820052f919e436d2342ab8e0e96e2d078a06612642e4c655f0458cf711e735dd"
+    },
+    {
+      "relPath": "meta/m5_reconstruction_parity.json",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_reconstruction_parity.json",
+      "purpose": "0-LSB exact pixel parity report against all 10 M3 parity refs and 3 M4b Tier C keyframes at 1344x756.",
+      "bytes": 582,
+      "sha256": "73226e9e3c766f689dbc68ad1947eafab8b680e684b02a7df7307c49a1af777c"
+    },
+    {
+      "relPath": "meta/m5_world_frame_table.json",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_world_frame_table.json",
+      "purpose": "Per-frame world source table for f060..f161 (102 rows) with camera assignments, E6 phases, crate phases, f136 event flag, yaw, occlusion stats, and upstream layer paths.",
+      "bytes": 276938,
+      "sha256": "5f83e72b181458c90e4d97274e607c7f0645c01763cdcf8e500f2aa1e155de62"
+    },
+    {
+      "relPath": "movies/m5_cutA_2cam_f060_161_720p_unmarked.mp4",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/movies/m5_cutA_2cam_f060_161_720p_unmarked.mp4",
+      "purpose": "Primary comparison clip A: fair 2-cam M3 baseline cut to f060-161 (102f, 24fps, 4.25s, 720p unmarked).",
+      "bytes": 1458861,
+      "sha256": "ac371030cff03470e14290fb07e55d014d4e25141ada580f196bc540d4ce42ab"
+    },
+    {
+      "relPath": "movies/m5_cutB2_3cam_f060_161_720p_unmarked.mp4",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/movies/m5_cutB2_3cam_f060_161_720p_unmarked.mp4",
+      "purpose": "Primary comparison clip B2: best revised 3-cam cut (f060-095 Lookback -> f096-143 Work -> f144-161 Shelter, 102f, 24fps, 4.25s, 720p unmarked).",
+      "bytes": 1378535,
+      "sha256": "cba671870cce8ce4ba71a3e9cd759ba9e4a7295faa239afa5935f23e3e2d7a86"
+    },
+    {
+      "relPath": "movies/m5_cutB_tail_work_ablation_f060_161_720p_unmarked.mp4",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/movies/m5_cutB_tail_work_ablation_f060_161_720p_unmarked.mp4",
+      "purpose": "1-click ablation companion / recommended default 2-cam main flow (f060-095 Lookback -> f096-161 Work, 102f, 24fps, 4.25s, 720p unmarked).",
+      "bytes": 970066,
+      "sha256": "800cafc63bb5a7d574b3fe0c307cec8c9a2595cc0256a32f471c06003804cff8"
+    },
+    {
+      "relPath": "qa_boards/m5_board1_key7_3cam_audit.png",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/qa_boards/m5_board1_key7_3cam_audit.png",
+      "purpose": "QA Board 1: 7 required keyframes (f111/120/130/136/138/145/161) x 3 cameras same-frame consistency and f136 normal occlusion audit.",
+      "bytes": 4799908,
+      "sha256": "6d17a2f06e34a984f2a35c50da2848c88385f514ecf69434f7834466388d9913"
+    },
+    {
+      "relPath": "qa_boards/m5_board2_cutpoints_pm2_unlabeled_and_localized.png",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/qa_boards/m5_board2_cutpoints_pm2_unlabeled_and_localized.png",
+      "purpose": "QA Board 2: +/-2 frames around every cut point (unlabeled strips + localized anchors) and B1 vs B2 vs B_tail_work ablation comparison.",
+      "bytes": 1743737,
+      "sha256": "1d3214fe5154dc9441b68399eb6b54fbbf189e611a60980f2e66ee72ed593acb"
+    },
+    {
+      "relPath": "qa_boards/m5_board3_contradiction_vs_occlusion_and_faults.png",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/qa_boards/m5_board3_contradiction_vs_occlusion_and_faults.png",
+      "purpose": "QA Board 3: Far-bank shed spatial contradiction (not redrawn) vs normal occlusion, plus Frozen Worker f111 & Off-by-1 catchable error traps.",
+      "bytes": 1084114,
+      "sha256": "74bb02cc82d3f91d29028ab3facef65eed0043fab024716a6af7588eb66e05c6"
+    },
+    {
+      "relPath": "qa_boards/m5_board4_browser_qa_proof.png",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/qa_boards/m5_board4_browser_qa_proof.png",
+      "purpose": "QA Board 4: Live Headless Chromium 1080p capture proof of single-fire f136, 1-click B2 ablation, frozen worker fault trap, and C01 zero-alpha block.",
+      "bytes": 1072479,
+      "sha256": "38a9be2a9bb34844d1a7f594bfdd3b767c458f80483f4fa8c9b4a6c9854f3e92"
+    },
+    {
+      "relPath": "replay/e2_samples.json",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/replay/e2_samples.json",
+      "purpose": "Locked M3/E2 sample snapshot registry including C13, C01_river_locked_s0, F06 (byte-identical SHA-256 ef34ea87...).",
+      "bytes": 55610,
+      "sha256": "ef34ea87e967ad1272aa1e216d394353daf080d97884d50a00aebfab6f6d64ad"
+    },
+    {
+      "relPath": "replay/index.html",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/replay/index.html",
+      "purpose": "Standalone offline interactive 3-cam cut & frame-by-frame review bench (copy of exp_harbor_m5/replay/index.html; run via exp_harbor_m5/replay/index.html with ../layers/review_frames_720p/).",
+      "bytes": 38872,
+      "sha256": "3b0b2af6edad824ced1c1d47a5c57fa17ae98d18d889322e75eda16ba19ef1d2"
+    },
+    {
+      "relPath": "replay/state_gate_e2.js",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/replay/state_gate_e2.js",
+      "purpose": "Locked M3b read-only E2 visual-state gate & sample resolver (byte-identical SHA-256 38031399...).",
+      "bytes": 47798,
+      "sha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de"
+    },
+    {
+      "relPath": "scripts/serve_replay.py",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/scripts/serve_replay.py",
+      "purpose": "Zero-dependency local HTTP 206 Range server for offline review bench and MP4 streaming.",
+      "bytes": 3501,
+      "sha256": "7b675d4fdaafd94e6c7f6b1d5be32413ab899f768e1ffac6ccd7ccea9386dcdb"
+    },
+    {
+      "relPath": "scripts/step1_reconstruct_3cam_frames.py",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/scripts/step1_reconstruct_3cam_frames.py",
+      "purpose": "Upstream-restored Step 1 script reconstructing 0-LSB lossless 3-cam 1344x756 frames + 720p review JPGs + frozen-worker fault trap.",
+      "bytes": 19153,
+      "sha256": "0f7ef74674d6619b55129865d1d3cf22dd59acda34f5bb1669e0445d66006865"
+    },
+    {
+      "relPath": "scripts/step2_build_schedules_and_boards.py",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/scripts/step2_build_schedules_and_boards.py",
+      "purpose": "Step 2 script generating m5_cut_schedule.json, m5_world_frame_table.json, and QA Boards 1-3.",
+      "bytes": 50071,
+      "sha256": "13ebf64d6892522104046c96b82896f5e6bafab4e7fbd469c95d63d5dd35dee4"
+    },
+    {
+      "relPath": "scripts/step3_encode_m5_720p_clips.py",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/scripts/step3_encode_m5_720p_clips.py",
+      "purpose": "Step 3 PyAV script encoding and decode-verifying the 3 unmarked 720p 24fps H.264 MP4 clips.",
+      "bytes": 5084,
+      "sha256": "f5ab7d3049447185209fd3e683a0b583fe8c2385a8ab30f152f986e2cc294783"
+    },
+    {
+      "relPath": "scripts/step4_freeze_m5_handoff.py",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/scripts/step4_freeze_m5_handoff.py",
+      "purpose": "Handoff freezer generating exchange/harbor_m5_v1/, freeze.json (excluding itself), and SHA256SUMS.",
+      "bytes": 20523,
+      "sha256": "db67f49aa068dbf68d77ff79076a58c717af5e50f096e30f51cf30ae968b9f9f"
+    },
+    {
+      "relPath": "scripts/verify_m5_replay_browser.py",
+      "repoRelPath": "exp_harbor_m5/exchange/harbor_m5_v1/scripts/verify_m5_replay_browser.py",
+      "purpose": "Automated Headless Chromium 720p/1080p browser QA & clean-directory checkout verifier.",
+      "bytes": 19472,
+      "sha256": "310429bce9fad3848211f6e4f1eaf02cb0a92c73e15c2a7ae782fd2415310f4a"
+    }
+  ]
+}

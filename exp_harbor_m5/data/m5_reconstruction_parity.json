@@ -1,0 +1,32 @@
+{
+  "schema": "starfire_m5_reconstruction_parity_v1",
+  "elapsed_sec": 163.35,
+  "frames_reconstructed": {
+    "work": 102,
+    "lookback": 102,
+    "shelter_tierC": 51
+  },
+  "parity_max_abs_lsb": {
+    "work_vs_m3_refs": {
+      "f111": 0,
+      "f120": 0,
+      "f130": 0,
+      "f136": 0,
+      "f161": 0
+    },
+    "lookback_vs_m3_refs": {
+      "f111": 0,
+      "f120": 0,
+      "f130": 0,
+      "f136": 0,
+      "f161": 0
+    },
+    "shelter_vs_m4b_refs": {
+      "f111": 0,
+      "f136": 0,
+      "f161": 0
+    }
+  },
+  "all_zero_lsb_m3": true,
+  "all_lte1_lsb_m4b": true
+}

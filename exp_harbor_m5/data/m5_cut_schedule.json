@@ -1,0 +1,315 @@
+{
+  "schema": "starfire.harbor.m5.cut_schedule.v1",
+  "generatedAtUtc": "2026-12-15T13:06:58Z",
+  "timeline": {
+    "worldFrameStart": 60,
+    "worldFrameEnd": 161,
+    "closedIntervalFrameCount": 102,
+    "fps": 24,
+    "durationSec": 4.25,
+    "noStretchRule": "Strictly f060..f161 (102f, 4.25s). Cam_M4_Shelter is never stretched to f164 or padded with duplicates.",
+    "events": [
+      {
+        "type": "SHIP_BERTH_STOP",
+        "worldFrame": 92,
+        "clipIndex": 32,
+        "timeSecFromF060": 1.3333,
+        "description": "Merchant boat finishes harbor approach and locks at berth (shipAssetFrame=92 for M3, 111 for M4b)."
+      },
+      {
+        "type": "CRATE_RELEASE",
+        "worldFrame": 120,
+        "clipIndex": 60,
+        "timeSecFromF060": 2.5,
+        "description": "Worker releases crate over gunwale into free flight."
+      },
+      {
+        "type": "SHIPMENT_LANDED_SINGLE_FIRE",
+        "worldFrame": 136,
+        "clipIndex": 76,
+        "timeSecFromF060": 3.1667,
+        "singleFire": true,
+        "simDispatch": 0,
+        "description": "Crate settles cleanly onto hull bench T7. Triggers exactly once per forward run; camera switch and scrub never double-count."
+      }
+    ]
+  },
+  "cameras": {
+    "Cam_E0_Work": {
+      "availableWorldFrameRange": [
+        60,
+        161
+      ],
+      "tier": "M3_runtime_composited_work",
+      "uniqueInfo": "唯一能近景无遮挡看清离手(f120)、过索飞行(f130)、木箱落入船舱 T7(f136)及甲板落影的机位。",
+      "roleVerdict": "主流程核心机位（承担装卸、落舱确认与空手返程主叙事）。"
+    },
+    "Cam_M1_Lookback": {
+      "availableWorldFrameRange": [
+        60,
+        161
+      ],
+      "tier": "M3_runtime_composited_lookback",
+      "uniqueInfo": "唯一能同时交代三拱实桥、山顶奇观/卫城、左右两岸空间方位与货船完整入港靠泊(f060-092)的全景机位。",
+      "roleVerdict": "主流程开场建置机位（f060-095 交代桥港与停船，优于旧 M3 在 f116 抛箱瞬间切远的方案）。"
+    },
+    "Cam_M4_Shelter": {
+      "availableWorldFrameRange": [
+        111,
+        161
+      ],
+      "outOfRangePolicy": "worldFrame < 111 时在 UI 显式禁用棚下按钮；若拖动回退至 f060-110，立即按当前剪辑/作业镜回退并清缓存，零残帧显示。",
+      "tier": "M4b_TierC_dynamic (f111-161); M4b_TierB_idle_only when no work",
+      "uniqueInfo": "唯一提供 1.60 m 人眼高度、木棚顶檐/立柱近景纵深、工人正面走近镜头以及仰视晴空与桥孔 1 尺度的沉浸视角。",
+      "roleVerdict": "不进当前主流程默认自动剪辑；保留为玩家自由观景/手选机位（f111-161 动态 C 档可随时同帧手切，无作业时用 B 档慢波观景）。"
+    }
+  },
+  "editorialVerdict": {
+    "recommendedDefaultMainFlow": "cutB_tail_work_ablation",
+    "shelterPlacement": "PLAYER_FREE_VIEW_AND_MANUAL_SELECT_ONLY",
+    "futureUpgradeCondition": "若后续版本扩拍工人走回木棚下方的完整返程（使棚下段至少 >= 48 帧 / 2.0 s，如延伸至 f192+），则可启用 cutB2_3cam_revised 风格的三镜自动收尾。",
+    "summaryZh": "通过同开头一键消融对照（cutB_tail_work_ablation vs cutB1/cutB2），确认三镜 B 相对旧两镜 A 的主要清晰度提升来自前两镜分工改序（f060-095 回望交代桥港停泊 + f096 起切作业镜连续看清抛箱落舱），而非尾段切进棚下。在不硬伸 f161 的约束下，B1（f138 切棚下）仅留 2 帧落箱停顿且工人背身切入再原地转身，造成折返错觉；修订版 B2（延后 6 帧至 f144 动作切入）虽修正了落箱停顿（8 帧 = 0.33 s）与转身衔接，但棚下段仅余 18 帧（0.75 s），不足以消化 ~120° 反打机位跳变与水面亮色切换。因此推荐两镜 B_tail_work（f060-095 回望 -> f096-161 作业）为当前主流程默认，棚下机位留作玩家自由观景与 f111-161 手切。"
+  },
+  "cuts": {
+    "cutA_2cam": {
+      "labelZh": "两镜基线 A（旧 M3 切点截齐 f161）",
+      "status": "baseline_retired",
+      "isDefaultMainFlow": false,
+      "camerasUsed": [
+        "Cam_E0_Work",
+        "Cam_M1_Lookback"
+      ],
+      "segments": [
+        {
+          "camera": "Cam_E0_Work",
+          "startWorldFrame": 60,
+          "endWorldFrame": 115,
+          "frameCount": 56,
+          "durationSec": 2.3333,
+          "note": "进港靠泊与携箱蓄力"
+        },
+        {
+          "camera": "Cam_M1_Lookback",
+          "startWorldFrame": 116,
+          "endWorldFrame": 137,
+          "frameCount": 22,
+          "durationSec": 0.9167,
+          "note": "关键抛箱/落舱段切远景（信息损失，货箱过小）"
+        },
+        {
+          "camera": "Cam_E0_Work",
+          "startWorldFrame": 138,
+          "endWorldFrame": 161,
+          "frameCount": 24,
+          "durationSec": 1.0,
+          "note": "切回作业镜看转身空手返程"
+        }
+      ],
+      "assessmentZh": "公平基线。缺点明显：在最核心的发力抛箱与落舱段（f116-137）切远至回望镜，导致观众最难看清货箱何时离手、如何落入船舱。"
+    },
+    "cutB1_3cam_initial": {
+      "labelZh": "三镜初版 B1（候选切点 f096 / f138）",
+      "status": "rejected_after_visual_audit",
+      "isDefaultMainFlow": false,
+      "camerasUsed": [
+        "Cam_M1_Lookback",
+        "Cam_E0_Work",
+        "Cam_M4_Shelter"
+      ],
+      "segments": [
+        {
+          "camera": "Cam_M1_Lookback",
+          "startWorldFrame": 60,
+          "endWorldFrame": 95,
+          "frameCount": 36,
+          "durationSec": 1.5,
+          "note": "全景交代三拱桥港、货船入港并在 f092 停稳（含 3 帧稳船停顿）"
+        },
+        {
+          "camera": "Cam_E0_Work",
+          "startWorldFrame": 96,
+          "endWorldFrame": 137,
+          "frameCount": 42,
+          "durationSec": 1.75,
+          "note": "中近景连续看清制动、下蹲、f120 离手、f130 过索、f136 落舱 T7"
+        },
+        {
+          "camera": "Cam_M4_Shelter",
+          "startWorldFrame": 138,
+          "endWorldFrame": 161,
+          "frameCount": 24,
+          "durationSec": 1.0,
+          "note": "f138 切棚下（落舱仅停 2 帧=0.083s，且工人 yaw=2.194rad 仍背对棚下镜头）"
+        }
+      ],
+      "assessmentZh": "审原片后淘汰。f095->f096 极顺，但 f137->f138 存在两项硬伤：① f136 落箱后仅 2 帧箱子便因棚下低机位 0% 可见而瞬间消失；② f138 工人刚启动转身（完成度 0.9%），背身切入反打机位后再原地旋转 192°，引发折返错觉。"
+    },
+    "cutB2_3cam_revised": {
+      "labelZh": "三镜修订 B2（仅延后第二切点 6 帧至 f144）",
+      "status": "best_3cam_reference_not_default",
+      "isDefaultMainFlow": false,
+      "camerasUsed": [
+        "Cam_M1_Lookback",
+        "Cam_E0_Work",
+        "Cam_M4_Shelter"
+      ],
+      "segments": [
+        {
+          "camera": "Cam_M1_Lookback",
+          "startWorldFrame": 60,
+          "endWorldFrame": 95,
+          "frameCount": 36,
+          "durationSec": 1.5,
+          "note": "全景交代桥港与靠泊停稳"
+        },
+        {
+          "camera": "Cam_E0_Work",
+          "startWorldFrame": 96,
+          "endWorldFrame": 143,
+          "frameCount": 48,
+          "durationSec": 2.0,
+          "note": "落舱后保留 8 帧（0.333s）清晰停顿，并让工人转体至 33.4% 面向右岸木棚"
+        },
+        {
+          "camera": "Cam_M4_Shelter",
+          "startWorldFrame": 144,
+          "endWorldFrame": 161,
+          "frameCount": 18,
+          "durationSec": 0.75,
+          "note": "动作切入（yaw=3.658rad，完成 44.5% 转身），顺势正面走向棚下镜头"
+        }
+      ],
+      "assessmentZh": "在严格不拉伸 f161 前提下唯一有明确理由的修订三镜剪法，完整修复了 B1 的落箱停顿与背身折返错觉；但受限于 f161 硬截点，棚下段仅剩 18 帧（0.75 s），对 ~120° 反打机位与明亮晴空水面切换而言仍显仓促。作为三镜对比正片交付，供审片员与 B_tail_work 直观核验。"
+    },
+    "cutB_tail_work_ablation": {
+      "labelZh": "两镜消融对照 B_tail_work（推荐主流程默认）",
+      "status": "recommended_default_main_flow",
+      "isDefaultMainFlow": true,
+      "camerasUsed": [
+        "Cam_M1_Lookback",
+        "Cam_E0_Work"
+      ],
+      "segments": [
+        {
+          "camera": "Cam_M1_Lookback",
+          "startWorldFrame": 60,
+          "endWorldFrame": 95,
+          "frameCount": 36,
+          "durationSec": 1.5,
+          "note": "同 B1/B2 开头：全景交代桥港与靠泊停稳"
+        },
+        {
+          "camera": "Cam_E0_Work",
+          "startWorldFrame": 96,
+          "endWorldFrame": 161,
+          "frameCount": 66,
+          "durationSec": 2.75,
+          "note": "一键将尾段棚下切回作业镜：一镜连贯看清制动、离手、落舱、停顿、转身与空手返程"
+        }
+      ],
+      "assessmentZh": "经一键消融验证后的最清楚主流程方案。仅用 1 次同轴推近切镜（f095->f096），彻底零空间迷向、零货箱瞬间消失、零反打亮色跳变，不看任何标注即可一眼看懂完整一趟运输。"
+    }
+  },
+  "spatialAudit": {
+    "normalPhysicalOcclusions": [
+      {
+        "item": "棚下低机位 f136 落舱木箱 0.0% 可见",
+        "cameras": [
+          "Cam_M4_Shelter"
+        ],
+        "measured": "raw_in_frame_px=1237, occluded_by_static_px=948, remaining occluded by near hull gunwale -> final_visible_px=0 (0.0%)",
+        "editorialHandling": "属物理视角正常遮挡；严格不用棚下镜头解释落箱，落舱确认由 Cam_E0_Work 承担。"
+      },
+      {
+        "item": "棚下视角货船下半船体被木栈桥与木桩遮挡约半数",
+        "cameras": [
+          "Cam_M4_Shelter"
+        ],
+        "measured": "f111..f161 ship final_visibility_pct = 46.7%..49.4%（static_occluded=26,717 px）",
+        "editorialHandling": "真实码头近岸视距关系，增强栈桥前景纵深，非穿模或贴图错误。"
+      },
+      {
+        "item": "拱孔 2 远岸内港右侧码台被 2 号桥墩（Pier 2）遮挡",
+        "cameras": [
+          "Cam_E0_Work"
+        ],
+        "measured": "6,608 px 正常被 Pier 2 遮挡；屋脊顶部在 y<0 自然出框",
+        "editorialHandling": "正常视锥与桥墩遮挡。"
+      }
+    ],
+    "genuineSpatialContradictions": [
+      {
+        "item": "拱孔 2 后方远岸石台小棚跨镜静景差异（既知遗留，不重画）",
+        "cameras": [
+          "Cam_M1_Lookback",
+          "Cam_E0_Work"
+        ],
+        "workRoiPx": [
+          540,
+          0,
+          815,
+          52
+        ],
+        "workRoiAreaPct": 1.41,
+        "lookbackRoiPx": [
+          625,
+          290,
+          815,
+          405
+        ],
+        "impactOnM5Edit": "仅在 f095 回望 -> f096 作业切镜时发生，位于作业镜画面极顶边（y 0..52，占比 1.41%），远离中央下方货船与工人视觉焦点（y 175..525）；原速播放不阻断运输叙事理解，定格对照可见。棚下镜头（Cam_M4_Shelter）完全不拍到此区域（零影响）。严守只读纪律不重画。"
+      }
+    ],
+    "crossCameraLightingAndShaderNotes": {
+      "workWaterSampleMeanRgb": [
+        46.4,
+        90.4,
+        94.2
+      ],
+      "shelterWaterSampleMeanRgb": [
+        107.0,
+        123.7,
+        104.1
+      ],
+      "note": "Work/Lookback 沿用 E3 F1 船体法线+粗糙贴图，Shelter 沿用 M4b 程序微凹凸 F1 船体且面朝晴空亮水面（水面均值抬升），导致切入棚下存在轻度明度与水色抬升（符合暗檐下外望晴空的光学趋势，但在 0.75s 短切中会放大视觉跳变感）。"
+    }
+  },
+  "catchableErrorTraps": {
+    "trap1_frozen_stale_worker_layer": {
+      "id": "TRAP_FROZEN_WORKER_F111_ON_F145",
+      "camera": "Cam_M4_Shelter",
+      "targetWorldFrame": 145,
+      "staleWorkerWorldFrame": 111,
+      "verdict": "FAIL_REJECT_STALE_WORKER_LAYER",
+      "measuredPixelDiff": {
+        "changedPxGt2Lsb": 4983,
+        "maxAbsDiffLsb": 200,
+        "meanDiffOnChangedPxLsb": 39.22
+      },
+      "whyCatchable": "在 f145 工人已转体 56% 准备空手返程时，强行混入冻结的 f111 持箱下蹲工人层，既出现已落舱木箱凭空重现手中的逻辑错误，又产生大面积像素跳变（实测 >2 LSB 差异像素数显性超标）。"
+    },
+    "trap2_off_by_one_frame_sync": {
+      "id": "TRAP_OFF_BY_ONE_FRAME_SYNC",
+      "examples": [
+        {
+          "camera": "Cam_E0_Work",
+          "expectedWorldFrame": 136,
+          "wrongDisplayedWorldFrame": 135,
+          "verdict": "FAIL_REJECT_OFF_BY_ONE_CONTACT",
+          "changedPxGt2Lsb": 1123,
+          "maxAbsDiffLsb": 186,
+          "whyCatchable": "f136 应触发 SHIPMENT_LANDED_SINGLE_FIRE 且木箱稳落船舱 T7（z=0.65m），错用 f135 时木箱仍悬空于 z=0.878m（差 0.228m），与落货计数事件脱节。"
+        },
+        {
+          "camera": "Cam_M4_Shelter",
+          "expectedWorldFrame": 145,
+          "wrongDisplayedWorldFrame": 144,
+          "verdict": "FAIL_REJECT_OFF_BY_ONE_SYNC",
+          "changedPxGt2Lsb": 2924,
+          "maxAbsDiffLsb": 181,
+          "whyCatchable": "同帧切换或播放时棚下晚 1 帧（yaw 滞后 0.385 rad = 22.1°），人体轮廓与落影立即检出整片像素偏移。"
+        }
+      ]
+    }
+  }
+}

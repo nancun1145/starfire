@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M5 · 三镜晴天运输剪辑与同帧切源审片台 (f060–f161)</title>
+<style>
+  :root {
+    --bg: #0e1117;
+    --panel: #161b24;
+    --panel2: #1d2431;
+    --border: #2c3648;
+    --text: #e8eef7;
+    --muted: #98a6bc;
+    --accent: #4aa8ff;
+    --amber: #f5b841;
+    --green: #64df98;
+    --red: #ff5c66;
+    --purple: #be94ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand .sub { font-size: 12px; color: var(--muted); }
+  .tabs { display: flex; gap: 6px; align-items: center; }
+  .btn {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 11px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .btn:hover:not(:disabled) { background: #263042; border-color: #465878; }
+  .btn.active { background: #1d3a5c; border-color: var(--accent); color: #d8eeff; }
+  .btn.ablation-on { background: #193e2e; border-color: var(--green); color: #cbffe2; }
+  .btn.danger { background: #4a1a22; border-color: var(--red); color: #ffd4d8; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .honest-bar {
+    background: #1a2130;
+    border-bottom: 1px solid #2b384e;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: #c2d4ec;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .honest-bar strong { color: var(--amber); }
+
+  main { padding: 12px 16px 24px; max-width: 1580px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .editor-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1120px) {
+    .editor-grid { grid-template-columns: 1fr; }
+  }
+
+  .stage-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  canvas#stageCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    background: #000;
+  }
+  .blocked-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 10, 14, 0.96);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 10px;
+    z-index: 10;
+  }
+  .blocked-overlay.visible { display: flex; }
+  .blocked-overlay .code { color: var(--red); font-size: 18px; font-weight: 700; }
+  .blocked-overlay .msg { color: #e2c6ca; max-width: 560px; font-size: 13px; }
+  .blocked-overlay .zero { color: var(--amber); font-family: monospace; font-size: 12px; }
+
+  .fault-banner {
+    display: none;
+    background: #5c131c;
+    color: #ffe3e6;
+    border-bottom: 1px solid var(--red);
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .fault-banner.visible { display: block; }
+  .fallback-banner {
+    display: none;
+    background: #3d2c0e;
+    color: #ffe6b3;
+    border-bottom: 1px solid var(--amber);
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .fallback-banner.visible { display: block; }
+
+  .transport {
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    border-top: 1px solid var(--border);
+  }
+  .transport-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .scrub-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  input[type="range"]#frameScrubber {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .kf-bar { display: flex; flex-wrap: wrap; gap: 5px; }
+  .kf-pill {
+    padding: 3px 7px;
+    font-size: 11px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: #c8d6eb;
+    cursor: pointer;
+  }
+  .kf-pill:hover { border-color: var(--accent); }
+  .kf-pill.event { border-color: #c86446; color: #ffd2c2; }
+  .kf-pill.cut { border-color: #5b7ab8; }
+
+  .sidebar { display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .card h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .btn-stack { display: flex; flex-direction: column; gap: 6px; }
+  .btn-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 116px 1fr;
+    gap: 4px 8px;
+    font-size: 12px;
+  }
+  .kv-grid .k { color: var(--muted); }
+  .kv-grid .v { color: var(--text); word-break: break-word; }
+  .badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .b-work { background: #143658; color: #7ac7ff; }
+  .b-lb { background: #4a3512; color: #ffd479; }
+  .b-sh { background: #154229; color: #84f2b1; }
+  .b-ok { background: #154229; color: #84f2b1; }
+  .b-block { background: #521821; color: #ff99a2; }
+
+  select {
+    width: 100%;
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  /* Movies tab */
+  .movies-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .movies-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  video#moviePlayer {
+    width: 100%;
+    max-width: 1280px;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 6px;
+    display: block;
+    margin: 0 auto;
+  }
+  .movie-meta { margin-top: 10px; color: var(--muted); font-size: 12px; text-align: center; }
+
+  /* Boards tab */
+  .boards-stack { display: flex; flex-direction: column; gap: 16px; }
+  .board-item { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .board-item h3 { font-size: 14px; margin-bottom: 8px; color: var(--amber); }
+  .board-item img { width: 100%; height: auto; border-radius: 4px; display: block; border: 1px solid #2b3545; }
+
+  /* Pure unlabeled mode (F key) */
+  body.pure-mode header,
+  body.pure-mode .honest-bar,
+  body.pure-mode .sidebar,
+  body.pure-mode .transport,
+  body.pure-mode .fault-banner,
+  body.pure-mode .fallback-banner,
+  body.pure-mode .movies-controls,
+  body.pure-mode .movie-meta {
+    display: none !important;
+  }
+  body.pure-mode { background: #000; overflow: hidden; }
+  body.pure-mode main { padding: 0; max-width: none; height: 100vh; display: flex; align-items: center; justify-content: center; }
+  body.pure-mode .tab-panel.active { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  body.pure-mode .editor-grid { display: block; width: 100%; height: 100%; }
+  body.pure-mode .stage-card,
+  body.pure-mode .movies-box { border: none; border-radius: 0; background: #000; width: 100%; height: 100%; padding: 0; display: flex; align-items: center; justify-content: center; }
+  body.pure-mode .stage-wrap { width: 100vw; height: 100vh; max-height: 100vh; }
+  body.pure-mode video#moviePlayer { width: 100vw; height: 100vh; max-width: none; border-radius: 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>M5 · 三镜晴天运输剪辑与同帧切源审片台</h1>
+    <div class="sub">统一闭区间 f060–f161（102 帧 · 24 fps · 4.25 s）| 结论：主流程推荐两镜 B_tail_work，棚下留作自由观景/手切</div>
+  </div>
+  <div class="tabs">
+    <button class="btn active" id="tab-btn-editor" data-tab="editor">1. 三镜剪辑与切源</button>
+    <button class="btn" id="tab-btn-movies" data-tab="movies">2. 同长无字 720p 短片</button>
+    <button class="btn" id="tab-btn-boards" data-tab="boards">3. 离线对照板</button>
+    <button class="btn" id="btn-pure-mode" title="快捷键 F 切换纯画面无字模式">纯画面 (F)</button>
+  </div>
+</header>
+
+<div class="honest-bar">
+  <div><strong>来源诚实声明：</strong>画布复用经 0-LSB 像素核验的 M3/M4b 锁定层预合成 720p 审片帧（<code>layers/review_frames_720p/</code>），不冒充运行时三镜实时渲染性能。</div>
+  <div>棚下动态层仅 <strong>f111–f161</strong>（C 档）；<code>f060–f110</code> 严禁显示缓存残帧。</div>
+</div>
+
+<main>
+  <!-- TAB 1: Interactive 3-camera editorial bench -->
+  <section class="tab-panel active" id="panel-editor">
+    <div class="editor-grid">
+      <div class="stage-card">
+        <div class="fault-banner" id="faultBanner"></div>
+        <div class="fallback-banner" id="fallbackBanner"></div>
+        <div class="stage-wrap">
+          <canvas id="stageCanvas" width="1280" height="720"></canvas>
+          <div class="blocked-overlay" id="blockedOverlay">
+            <div class="code" id="blockedCode">BLOCKED_RIVER_LOCKED_S0</div>
+            <div class="msg" id="blockedMsg"></div>
+            <div class="zero">simDispatch = 0 | canvasHasFrame = false | inventoryDelta = 0 | economicGain = 0</div>
+          </div>
+        </div>
+        <div class="transport">
+          <div class="scrub-wrap">
+            <span class="mono" id="lblWorldFrame" style="min-width:92px;font-weight:700;color:var(--amber);">world f060</span>
+            <input type="range" id="frameScrubber" min="60" max="161" step="1" value="60">
+            <span class="mono" id="lblClipTime" style="min-width:118px;text-align:right;color:var(--muted);">clip 000 · 0.00s</span>
+          </div>
+          <div class="transport-row">
+            <button class="btn" id="btnPlayPause">▶ 播放 (24fps)</button>
+            <button class="btn" id="btnStepBack">-1 帧</button>
+            <button class="btn" id="btnStepFwd">+1 帧</button>
+            <button class="btn" id="btnReplayStart">↺ 重播 (f060)</button>
+            <span style="margin-left:auto;color:var(--muted);font-size:12px;">快捷键：Space 播放/暂停 · ←/→ 单帧 · F 纯画面</span>
+          </div>
+          <div class="kf-bar" id="kfBar"></div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h2>1. 剪辑序列与一键消融对照</h2>
+          <div class="btn-stack">
+            <button class="btn active" id="cut-btn-cutB_tail_work_ablation" data-cut="cutB_tail_work_ablation">★ 推荐默认两镜 B_tail_work（f096 回望→作业）</button>
+            <button class="btn" id="cut-btn-cutB2_3cam_revised" data-cut="cutB2_3cam_revised">三镜修订 B2（f096 作业 · f144 棚下 18f）</button>
+            <button class="btn" id="cut-btn-cutB1_3cam_initial" data-cut="cutB1_3cam_initial">三镜初版 B1（f096 作业 · f138 棚下 · 已淘汰）</button>
+            <button class="btn" id="cut-btn-cutA_2cam" data-cut="cutA_2cam">旧两镜基线 A（M3 切点 f116/138 截齐 f161）</button>
+            <button class="btn ablation-on" id="btn-ablation-tail" style="margin-top:4px;">⚡ 一键消融：尾段已切回作业镜（点此切棚下 B2）</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. 同帧手动切三镜（f111–161 可用，换镜不重置任务）</h2>
+          <div class="btn-grid2">
+            <button class="btn active" id="cam-btn-auto" data-cam="AUTO">自动剪辑</button>
+            <button class="btn" id="cam-btn-work" data-cam="Cam_E0_Work">Cam_E0_Work</button>
+            <button class="btn" id="cam-btn-lookback" data-cam="Cam_M1_Lookback">Cam_M1_Lookback</button>
+            <button class="btn" id="cam-btn-shelter" data-cam="Cam_M4_Shelter">Cam_M4_Shelter</button>
+          </div>
+          <div id="shelterAvailHint" style="margin-top:6px;font-size:11px;color:var(--muted);">f060–110 棚下超范围已禁用，切/拖入 f111–161 后解锁。</div>
+        </div>
+
+        <div class="card">
+          <h2>3. 实时遥测与单次落货事件（E2 状态闸门）</h2>
+          <div class="kv-grid">
+            <div class="k">闸门状态</div><div class="v" id="stGateVerdict">-</div>
+            <div class="k">当前机位</div><div class="v" id="stActiveCam">-</div>
+            <div class="k">动作/货箱阶段</div><div class="v mono" id="stPhase">-</div>
+            <div class="k">工人朝向 Yaw</div><div class="v mono" id="stYaw">-</div>
+            <div class="k">棚下遮挡可见</div><div class="v mono" id="stShOcc">-</div>
+            <div class="k">落货单次计数</div><div class="v mono" id="stShipment">0 (armed=true · f136)</div>
+            <div class="k">simDispatch</div><div class="v mono" id="stSimDispatch">0 (只读视图时钟)</div>
+          </div>
+          <div style="margin-top:8px;">
+            <label for="sampleSelect" style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">状态样本切换（含 C01 锁区清屏与非法 ID 拒载）：</label>
+            <select id="sampleSelect">
+              <option value="C13_wonder_100pct_complete">C13_wonder_100pct_complete（允许 · 默认）</option>
+              <option value="C01_river_locked_s0">C01_river_locked_s0（锁区阻断 · 清屏 simDispatch=0）</option>
+              <option value="F06_watermill_no_wharf">F06_watermill_no_wharf（无货港阻断 · 清屏）</option>
+              <option value="missing-id">missing-id（陌生 ID 拒载 · 不回退 C13）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>4. 可检错误反例开关</h2>
+          <select id="faultSelect">
+            <option value="none">正常同步（PASS）</option>
+            <option value="frozen_worker_f111">反例 1：棚下 f145 混入冻结旧工人层 f111（FAIL）</option>
+            <option value="off_by_one">反例 2：画面滞后 1 帧（worldFrame - 1 · FAIL）</option>
+          </select>
+          <div style="margin-top:6px;font-size:11px;color:var(--muted);">切至反例 1 将自动定位至 f145 棚下；切至反例 2 可在 f136 作业镜检出悬空箱脱节。</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: Unmarked 720p MP4 clips -->
+  <section class="tab-panel" id="panel-movies">
+    <div class="movies-box">
+      <div class="movies-controls">
+        <button class="btn active" id="mov-btn-cutA" data-mov="cutA">主对照 A · 旧两镜基线 (720p 无字 · 4.25s)</button>
+        <button class="btn" id="mov-btn-cutB2" data-mov="cutB2">主对照 B2 · 三镜修订 f096/144 (720p 无字 · 4.25s)</button>
+        <button class="btn" id="mov-btn-cutB_tail" data-mov="cutB_tail">消融对照 · 推荐两镜 B_tail_work (720p 无字 · 4.25s)</button>
+      </div>
+      <video id="moviePlayer" controls playsinline muted preload="auto"></video>
+      <div class="movie-meta" id="movieMeta">1280×720 · 24 fps · 102 帧 · 4.25 秒 · 纯无字原速成片（按 F 进入全屏无字观片）</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Static QA boards -->
+  <section class="tab-panel" id="panel-boards">
+    <div class="boards-stack">
+      <div class="board-item">
+        <h3>QA Board 1 · 7 个必检关键帧三镜同帧核验（f111 / f120 / f130 / f136 / f138 / f145 / f161）</h3>
+        <img src="../qa/boards/m5_board1_key7_3cam_audit.png" alt="Board 1">
+      </div>
+      <div class="board-item">
+        <h3>QA Board 2 · 各切点前后 ±2 帧无标与定位对照 + B1/B2/B_tail_work 消融对比</h3>
+        <img src="../qa/boards/m5_board2_cutpoints_pm2_unlabeled_and_localized.png" alt="Board 2">
+      </div>
+      <div class="board-item">
+        <h3>QA Board 3 · 远岸小棚跨镜矛盾 vs 正常遮挡 & 冻结旧工人层 / 错一帧可检反例</h3>
+        <img src="../qa/boards/m5_board3_contradiction_vs_occlusion_and_faults.png" alt="Board 3">
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="./state_gate_e2.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const WORLD_START = 60;
+  const WORLD_END = 161;
+  const SHELTER_START = 111;
+  const SHELTER_END = 161;
+  const LANDING_FRAME = 136;
+  const FPS = 24;
+  const FRAME_MS = 1000 / FPS;
+
+  const MOVIES = {
+    cutA: {
+      src: '../movies/m5_cutA_2cam_f060_161_720p_unmarked.mp4',
+      desc: '主对照 A（旧 M3 两镜基线：f060-115 作业 → f116-137 回望 → f138-161 作业）| 1280×720 · 24fps · 102f · 4.25s · 无字'
+    },
+    cutB2: {
+      src: '../movies/m5_cutB2_3cam_f060_161_720p_unmarked.mp4',
+      desc: '主对照 B2（三镜最佳修订：f060-095 回望 → f096-143 作业 → f144-161 棚下）| 1280×720 · 24fps · 102f · 4.25s · 无字'
+    },
+    cutB_tail: {
+      src: '../movies/m5_cutB_tail_work_ablation_f060_161_720p_unmarked.mp4',
+      desc: '一键消融 / 推荐默认主流程（两镜 B_tail_work：f060-095 回望 → f096-161 作业）| 1280×720 · 24fps · 102f · 4.25s · 无字'
+    }
+  };
+
+  const state = {
+    ready: false,
+    schedule: null,
+    worldTable: null,
+    rowByFrame: Object.create(null),
+    registry: null,
+    gateResolution: null,
+    allowed: false,
+    canvasHasFrame: false,
+    clearedCount: 0,
+    simDispatchCount: 0,
+    worldFrame: WORLD_START,
+    activeCut: 'cutB_tail_work_ablation',
+    manualCam: 'AUTO', // 'AUTO' | 'Cam_E0_Work' | 'Cam_M1_Lookback' | 'Cam_M4_Shelter'
+    resolvedCam: 'Cam_M1_Lookback',
+    lastDisplayedImgUrl: null,
+    lastDisplayedWorldFrame: null,
+    lastFallbackNotice: null,
+    faultMode: 'none', // 'none' | 'frozen_worker_f111' | 'off_by_one'
+    playing: false,
+    rafId: null,
+    lastTickMs: 0,
+    accumMs: 0,
+    shipmentCount: 0,
+    shipmentArmed: true,
+    cameraSwitchCount: 0,
+    scrubCount: 0,
+    replayResetCount: 0,
+    activeTab: 'editor',
+    activeMovie: 'cutA',
+    pureMode: false,
+    renderSeq: 0,
+    imgCache: new Map()
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('stageCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function getCutCamForFrame(cutId, wf) {
+    const r = state.rowByFrame[wf];
+    if (!r) return 'Cam_E0_Work';
+    if (cutId === 'cutA_2cam') return r.cutA_cam;
+    if (cutId === 'cutB1_3cam_initial') return r.cutB1_cam;
+    if (cutId === 'cutB2_3cam_revised') return r.cutB2_cam;
+    return r.cutB_tail_work_cam;
+  }
+
+  function resolveActiveCamera(wf) {
+    const shelterOk = wf >= SHELTER_START && wf <= SHELTER_END;
+    state.lastFallbackNotice = null;
+
+    if (state.manualCam === 'AUTO') {
+      const cutCam = getCutCamForFrame(state.activeCut, wf);
+      if (cutCam === 'Cam_M4_Shelter' && !shelterOk) {
+        state.lastFallbackNotice = `worldFrame f${String(wf).padStart(3, '0')} < f111：棚下动态层不可用，已自动回退至 Cam_E0_Work（零缓存残帧）。`;
+        return 'Cam_E0_Work';
+      }
+      return cutCam;
+    }
+
+    if (state.manualCam === 'Cam_M4_Shelter' && !shelterOk) {
+      // Strict out-of-range fallback: never keep stale shelter frame!
+      const fb = 'Cam_E0_Work';
+      state.lastFallbackNotice = `worldFrame f${String(wf).padStart(3, '0')} 超出棚下动态范围（仅 f111–161），已显式回退至 ${fb} 并清除棚下显示（零缓存残帧）。`;
+      return fb;
+    }
+    return state.manualCam;
+  }
+
+  function clearCanvasStrict() {
+    state.renderSeq += 1;
+    canvas.width = 1280;
+    canvas.height = 720;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    state.canvasHasFrame = false;
+    state.lastDisplayedImgUrl = null;
+    state.lastDisplayedWorldFrame = null;
+    state.clearedCount += 1;
+  }
+
+  function loadImg(url) {
+    if (state.imgCache.has(url)) {
+      return Promise.resolve(state.imgCache.get(url));
+    }
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => {
+        state.imgCache.set(url, im);
+        resolve(im);
+      };
+      im.onerror = () => reject(new Error('Failed to load ' + url));
+      im.src = url;
+    });
+  }
+
+  function resolveImageUrlForDisplay(wf, cam) {
+    // Catchable Fault Trap 1: Frozen f111 worker layer on Shelter f145
+    if (state.faultMode === 'frozen_worker_f111' && cam === 'Cam_M4_Shelter' && wf === 145) {
+      return {
+        url: '../layers/review_frames_720p/faults/shelter_f145_frozen_f111_worker.jpg',
+        displayedWorldFrame: 111,
+        faultMsg: 'FAIL_STALE_WORKER_LAYER：棚下 f145 误混入冻结旧工人层 f111（持箱下蹲凭空重现，实测 4,000+ 像素 >2 LSB 跳变）。'
+      };
+    }
+
+    // Catchable Fault Trap 2: Off-by-1 frame sync offset
+    let targetWf = wf;
+    let faultMsg = null;
+    if (state.faultMode === 'off_by_one') {
+      const minF = cam === 'Cam_M4_Shelter' ? SHELTER_START : WORLD_START;
+      targetWf = Math.max(minF, wf - 1);
+      faultMsg = `FAIL_OFF_BY_ONE_FRAME：世界帧 f${String(wf).padStart(3, '0')} 错播为 f${String(targetWf).padStart(3, '0')}（滞后 1 帧；f136 落货事件时木箱仍悬空于 z=0.88m）。`;
+    }
+
+    const row = state.rowByFrame[targetWf];
+    const rel = row && row.reviewFrame720pRel ? row.reviewFrame720pRel[cam] : null;
+    if (!rel) {
+      return { url: null, displayedWorldFrame: null, faultMsg };
+    }
+    return {
+      url: '../' + rel,
+      displayedWorldFrame: targetWf,
+      faultMsg
+    };
+  }
+
+  function maybeFireSingleShipment(wf) {
+    if (!state.allowed) return;
+    if (state.shipmentArmed && wf >= LANDING_FRAME) {
+      state.shipmentCount += 1;
+      state.shipmentArmed = false;
+    }
+  }
+
+  async function renderCurrentFrame() {
+    if (!state.allowed) {
+      clearCanvasStrict();
+      updateUI();
+      return;
+    }
+
+    const wf = state.worldFrame;
+    const cam = resolveActiveCamera(wf);
+    state.resolvedCam = cam;
+    const spec = resolveImageUrlForDisplay(wf, cam);
+    const seq = ++state.renderSeq;
+
+    // Update controls/buttons synchronously (e.g. shelterButtonDisabled) before image paint completes
+    updateUI(spec.faultMsg);
+
+    if (!spec.url) {
+      clearCanvasStrict();
+      updateUI(spec.faultMsg);
+      return;
+    }
+
+    try {
+      const img = await loadImg(spec.url);
+      if (seq !== state.renderSeq || !state.allowed) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      state.canvasHasFrame = true;
+      state.lastDisplayedImgUrl = spec.url;
+      state.lastDisplayedWorldFrame = spec.displayedWorldFrame;
+      state.paintCounter = (state.paintCounter || 0) + 1;
+      updateUI(spec.faultMsg);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function stopPlayback() {
+    state.playing = false;
+    if (state.rafId !== null) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+    $('btnPlayPause').textContent = '▶ 播放 (24fps)';
+  }
+
+  function tickPlayback(nowMs) {
+    if (!state.playing || !state.allowed) {
+      stopPlayback();
+      return;
+    }
+    if (!state.lastTickMs) state.lastTickMs = nowMs;
+    const dt = Math.min(120, nowMs - state.lastTickMs);
+    state.lastTickMs = nowMs;
+    state.accumMs += dt;
+
+    let stepped = false;
+    while (state.accumMs >= FRAME_MS) {
+      state.accumMs -= FRAME_MS;
+      if (state.worldFrame < WORLD_END) {
+        state.worldFrame += 1;
+        maybeFireSingleShipment(state.worldFrame);
+        stepped = true;
+      } else {
+        stopPlayback();
+        break;
+      }
+    }
+    if (stepped) {
+      renderCurrentFrame();
+    }
+    if (state.playing) {
+      state.rafId = requestAnimationFrame(tickPlayback);
+    }
+  }
+
+  function startPlayback() {
+    if (!state.allowed) return;
+    if (state.worldFrame >= WORLD_END) {
+      // Explicit stop at f161: require replayFromStart or restart cleanly without fake reverse-unload
+      state.worldFrame = WORLD_START;
+      state.shipmentCount = 0;
+      state.shipmentArmed = true;
+      state.replayResetCount += 1;
+    }
+    state.playing = true;
+    state.lastTickMs = 0;
+    state.accumMs = 0;
+    $('btnPlayPause').textContent = '⏸ 暂停';
+    state.rafId = requestAnimationFrame(tickPlayback);
+  }
+
+  function seekWorldFrame(wf, isUserScrub) {
+    if (!state.allowed) return false;
+    const clamped = Math.max(WORLD_START, Math.min(WORLD_END, Math.round(wf)));
+    if (isUserScrub) state.scrubCount += 1;
+    state.worldFrame = clamped;
+    maybeFireSingleShipment(clamped);
+    renderCurrentFrame();
+    return true;
+  }
+
+  function replayFromStart() {
+    if (!state.allowed) return false;
+    stopPlayback();
+    state.worldFrame = WORLD_START;
+    state.shipmentCount = 0;
+    state.shipmentArmed = true;
+    state.replayResetCount += 1;
+    renderCurrentFrame();
+    return true;
+  }
+
+  function setCut(cutId) {
+    state.activeCut = cutId;
+    state.manualCam = 'AUTO';
+    renderCurrentFrame();
+  }
+
+  function toggleTailAblation() {
+    if (state.activeCut === 'cutB_tail_work_ablation') {
+      state.activeCut = 'cutB2_3cam_revised';
+    } else {
+      state.activeCut = 'cutB_tail_work_ablation';
+    }
+    state.manualCam = 'AUTO';
+    renderCurrentFrame();
+  }
+
+  function setManualCamera(cam) {
+    const shelterOk = state.worldFrame >= SHELTER_START && state.worldFrame <= SHELTER_END;
+    if (cam === 'Cam_M4_Shelter' && !shelterOk) {
+      state.lastFallbackNotice = `worldFrame f${String(state.worldFrame).padStart(3, '0')} < f111：棚下机位已禁用（仅 f111–161 可用），拒绝切换且无残帧。`;
+      updateUI();
+      return false;
+    }
+    // Switching camera NEVER resets worldFrame or shipmentCount!
+    state.manualCam = cam;
+    state.cameraSwitchCount += 1;
+    renderCurrentFrame();
+    return true;
+  }
+
+  function setFaultMode(mode) {
+    state.faultMode = mode;
+    if (mode === 'frozen_worker_f111' && state.allowed) {
+      stopPlayback();
+      state.worldFrame = 145;
+      maybeFireSingleShipment(145);
+      state.manualCam = 'Cam_M4_Shelter';
+    } else if (mode === 'off_by_one' && state.allowed && state.worldFrame === WORLD_START) {
+      stopPlayback();
+      state.worldFrame = 136;
+      maybeFireSingleShipment(136);
+      state.manualCam = 'Cam_E0_Work';
+    }
+    renderCurrentFrame();
+  }
+
+  function applySampleSelection(opts) {
+    const res = window.STARFIRE_E2_STATE_GATE.resolveSampleSelection(Object.assign({ registry: state.registry }, opts));
+    state.gateResolution = res;
+    state.allowed = Boolean(res.gate && res.gate.canPlayHarborDemo);
+    state.simDispatchCount = res.gate ? res.gate.simDispatchCount : 0;
+
+    if (!state.allowed) {
+      stopPlayback();
+      clearCanvasStrict();
+      $('blockedCode').textContent = res.gate.verdict;
+      $('blockedMsg').textContent = res.gate.l3Harbor.debugReason || res.gate.sceneGuard.reason;
+      $('blockedOverlay').classList.add('visible');
+      updateUI();
+      return res;
+    }
+
+    $('blockedOverlay').classList.remove('visible');
+    renderCurrentFrame();
+    return res;
+  }
+
+  function updateUI(faultMsg) {
+    const wf = state.worldFrame;
+    const row = state.rowByFrame[wf] || {};
+    const shelterOk = wf >= SHELTER_START && wf <= SHELTER_END;
+
+    $('frameScrubber').value = String(wf);
+    $('lblWorldFrame').textContent = `world f${String(wf).padStart(3, '0')}`;
+    $('lblClipTime').textContent = `clip ${String(wf - WORLD_START).padStart(3, '0')} · ${((wf - WORLD_START) / FPS).toFixed(2)}s`;
+
+    // Cut buttons
+    ['cutB_tail_work_ablation', 'cutB2_3cam_revised', 'cutB1_3cam_initial', 'cutA_2cam'].forEach((cid) => {
+      const el = $('cut-btn-' + cid);
+      if (el) el.classList.toggle('active', state.activeCut === cid && state.manualCam === 'AUTO');
+    });
+
+    const ablBtn = $('btn-ablation-tail');
+    if (state.activeCut === 'cutB_tail_work_ablation') {
+      ablBtn.classList.add('ablation-on');
+      ablBtn.textContent = '⚡ 一键消融：尾段已切回作业镜 (B_tail_work) → 点此切回棚下 B2';
+    } else {
+      ablBtn.classList.remove('ablation-on');
+      ablBtn.textContent = '⚡ 一键消融：将尾段棚下切回作业镜 (B_tail_work)';
+    }
+
+    // Camera buttons + strict out-of-range shelter disable
+    const camIds = { AUTO: 'cam-btn-auto', Cam_E0_Work: 'cam-btn-work', Cam_M1_Lookback: 'cam-btn-lookback', Cam_M4_Shelter: 'cam-btn-shelter' };
+    Object.entries(camIds).forEach(([cKey, elId]) => {
+      const el = $(elId);
+      if (!el) return;
+      el.classList.toggle('active', state.manualCam === cKey);
+    });
+    const shBtn = $('cam-btn-shelter');
+    shBtn.disabled = !shelterOk || !state.allowed;
+    shBtn.title = shelterOk ? '同帧切至棚下动态 C 档（不重置任务）' : '棚下仅 f111–f161 可用（当前超范围已禁用）';
+    $('shelterAvailHint').textContent = shelterOk
+      ? `f${String(wf).padStart(3, '0')} ∈ [f111, f161]：三镜同帧手切已解锁（棚下用 C 档）。`
+      : `f${String(wf).padStart(3, '0')} < f111：棚下超范围已禁用，切/拖出范围强制回退（零残帧）。`;
+
+    // Banners
+    const fbEl = $('fallbackBanner');
+    if (state.lastFallbackNotice && state.allowed) {
+      fbEl.textContent = state.lastFallbackNotice;
+      fbEl.classList.add('visible');
+    } else {
+      fbEl.classList.remove('visible');
+    }
+
+    const ftEl = $('faultBanner');
+    if (faultMsg && state.allowed) {
+      ftEl.textContent = faultMsg;
+      ftEl.classList.add('visible');
+    } else {
+      ftEl.classList.remove('visible');
+    }
+
+    // Telemetry
+    const gate = state.gateResolution ? state.gateResolution.gate : null;
+    $('stGateVerdict').innerHTML = gate
+      ? `<span class="badge ${state.allowed ? 'b-ok' : 'b-block'}">${gate.verdict}</span>`
+      : '-';
+
+    const camCls = state.resolvedCam === 'Cam_E0_Work' ? 'b-work' : (state.resolvedCam === 'Cam_M1_Lookback' ? 'b-lb' : 'b-sh');
+    $('stActiveCam').innerHTML = state.allowed
+      ? `<span class="badge ${camCls}">${state.resolvedCam}</span> (${state.manualCam === 'AUTO' ? '自动:' + state.activeCut : '手动'})`
+      : '<span class="badge b-block">CLEARED</span>';
+
+    $('stPhase').textContent = `${row.phaseE6 || '-'} / ${row.cratePhase || '-'}`;
+    $('stYaw').textContent = typeof row.workerBodyYawRad === 'number'
+      ? `${row.workerBodyYawRad.toFixed(3)} rad (${(row.workerBodyYawRad * 180 / Math.PI).toFixed(1)}°)`
+      : '-';
+    $('stShOcc').textContent = row.shelterOcclusion
+      ? `ship ${row.shelterOcclusion.shipVisPct}% · wk ${row.shelterOcclusion.workerVisPct}% · crate ${row.shelterOcclusion.crateVisPct}%`
+      : 'OUT_OF_RANGE (f060-110)';
+    $('stShipment').textContent = `${state.shipmentCount} (armed=${state.shipmentArmed} · f136 单次)`;
+    $('stSimDispatch').textContent = `${state.simDispatchCount} (只读视图时钟 · 零写回)`;
+  }
+
+  function setTab(tabId) {
+    state.activeTab = tabId;
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + tabId));
+    document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+    if (tabId !== 'editor') stopPlayback();
+    if (tabId === 'movies') selectMovie(state.activeMovie);
+  }
+
+  function selectMovie(key) {
+    state.activeMovie = key;
+    const info = MOVIES[key] || MOVIES.cutA;
+    const vid = $('moviePlayer');
+    if (vid.getAttribute('src') !== info.src) {
+      vid.setAttribute('src', info.src);
+      vid.load();
+    }
+    $('movieMeta').textContent = info.desc;
+    document.querySelectorAll('[data-mov]').forEach((b) => b.classList.toggle('active', b.dataset.mov === key));
+  }
+
+  function togglePureMode(forceVal) {
+    state.pureMode = typeof forceVal === 'boolean' ? forceVal : !state.pureMode;
+    document.body.classList.toggle('pure-mode', state.pureMode);
+  }
+
+  function buildKeyframeBar() {
+    const kfs = [
+      { f: 60, lbl: 'f060 起', cls: '' },
+      { f: 92, lbl: 'f092 停船', cls: 'event' },
+      { f: 95, lbl: 'f095 切1前', cls: 'cut' },
+      { f: 96, lbl: 'f096 切1后', cls: 'cut' },
+      { f: 111, lbl: 'f111 棚下起', cls: 'cut' },
+      { f: 120, lbl: 'f120 离手', cls: 'event' },
+      { f: 130, lbl: 'f130 过索', cls: '' },
+      { f: 136, lbl: 'f136 落舱★', cls: 'event' },
+      { f: 138, lbl: 'f138 B1切', cls: 'cut' },
+      { f: 143, lbl: 'f143 B2前', cls: 'cut' },
+      { f: 144, lbl: 'f144 B2切', cls: 'cut' },
+      { f: 145, lbl: 'f145 返程转', cls: '' },
+      { f: 161, lbl: 'f161 止', cls: '' }
+    ];
+    const bar = $('kfBar');
+    kfs.forEach((k) => {
+      const b = document.createElement('button');
+      b.className = 'kf-pill ' + k.cls;
+      b.textContent = k.lbl;
+      b.addEventListener('click', () => {
+        stopPlayback();
+        seekWorldFrame(k.f, true);
+      });
+      bar.appendChild(b);
+    });
+  }
+
+  async function init() {
+    buildKeyframeBar();
+
+    const [schedResp, tableResp, samplesResp] = await Promise.all([
+      fetch('../data/m5_cut_schedule.json'),
+      fetch('../data/m5_world_frame_table.json'),
+      fetch('./e2_samples.json')
+    ]);
+    state.schedule = await schedResp.json();
+    state.worldTable = await tableResp.json();
+    const samplesPayload = await samplesResp.json();
+    state.registry = window.STARFIRE_E2_STATE_GATE.buildSampleRegistry(samplesPayload);
+
+    state.worldTable.frames.forEach((r) => {
+      state.rowByFrame[r.worldFrame] = r;
+    });
+
+    // Bind events
+    document.querySelectorAll('[data-tab]').forEach((b) => {
+      b.addEventListener('click', () => setTab(b.dataset.tab));
+    });
+    document.querySelectorAll('[data-cut]').forEach((b) => {
+      b.addEventListener('click', () => setCut(b.dataset.cut));
+    });
+    document.querySelectorAll('[data-cam]').forEach((b) => {
+      b.addEventListener('click', () => setManualCamera(b.dataset.cam));
+    });
+    document.querySelectorAll('[data-mov]').forEach((b) => {
+      b.addEventListener('click', () => selectMovie(b.dataset.mov));
+    });
+    $('btn-ablation-tail').addEventListener('click', toggleTailAblation);
+    $('btn-pure-mode').addEventListener('click', () => togglePureMode());
+    $('btnPlayPause').addEventListener('click', () => (state.playing ? stopPlayback() : startPlayback()));
+    $('btnStepBack').addEventListener('click', () => { stopPlayback(); seekWorldFrame(state.worldFrame - 1, true); });
+    $('btnStepFwd').addEventListener('click', () => { stopPlayback(); seekWorldFrame(state.worldFrame + 1, true); });
+    $('btnReplayStart').addEventListener('click', replayFromStart);
+    $('frameScrubber').addEventListener('input', (e) => {
+      stopPlayback();
+      seekWorldFrame(parseInt(e.target.value, 10), true);
+    });
+    $('sampleSelect').addEventListener('change', (e) => {
+      applySampleSelection({ hasParam: true, rawParam: e.target.value });
+    });
+    $('faultSelect').addEventListener('change', (e) => {
+      setFaultMode(e.target.value);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT')) return;
+      if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        togglePureMode();
+      } else if (e.key === 'Escape' && state.pureMode) {
+        togglePureMode(false);
+      } else if (e.code === 'Space' && state.activeTab === 'editor') {
+        e.preventDefault();
+        state.playing ? stopPlayback() : startPlayback();
+      } else if (e.key === 'ArrowLeft' && state.activeTab === 'editor') {
+        e.preventDefault();
+        stopPlayback();
+        seekWorldFrame(state.worldFrame - 1, true);
+      } else if (e.key === 'ArrowRight' && state.activeTab === 'editor') {
+        e.preventDefault();
+        stopPlayback();
+        seekWorldFrame(state.worldFrame + 1, true);
+      }
+    });
+
+    // Respect ?sample query param via hardened E2 resolver
+    const qs = new URLSearchParams(window.location.search);
+    const hasParam = qs.has('sample');
+    const rawParam = hasParam ? qs.get('sample') : undefined;
+    if (hasParam && rawParam) {
+      const opt = Array.from($('sampleSelect').options).find((o) => o.value === rawParam);
+      if (opt) $('sampleSelect').value = rawParam;
+    }
+    applySampleSelection({ hasParam, rawParam });
+    selectMovie('cutA');
+    state.ready = true;
+  }
+
+  // Programmatic audit API for automated Playwright QA
+  window.__M5_REPLAY__ = {
+    getState: () => ({
+      ready: state.ready,
+      allowed: state.allowed,
+      gateVerdict: state.gateResolution ? state.gateResolution.gate.verdict : null,
+      canvasHasFrame: state.canvasHasFrame,
+      clearedCount: state.clearedCount,
+      simDispatchCount: state.simDispatchCount,
+      worldFrame: state.worldFrame,
+      activeCut: state.activeCut,
+      manualCam: state.manualCam,
+      resolvedCam: state.resolvedCam,
+      lastDisplayedImgUrl: state.lastDisplayedImgUrl,
+      lastDisplayedWorldFrame: state.lastDisplayedWorldFrame,
+      lastFallbackNotice: state.lastFallbackNotice,
+      faultMode: state.faultMode,
+      playing: state.playing,
+      shipmentCount: state.shipmentCount,
+      shipmentArmed: state.shipmentArmed,
+      cameraSwitchCount: state.cameraSwitchCount,
+      scrubCount: state.scrubCount,
+      replayResetCount: state.replayResetCount,
+      activeTab: state.activeTab,
+      activeMovie: state.activeMovie,
+      pureMode: state.pureMode,
+      shelterButtonDisabled: $('cam-btn-shelter').disabled
+    }),
+    seekWorldFrame: (wf) => { stopPlayback(); seekWorldFrame(wf, true); },
+    setCut,
+    toggleTailAblation,
+    setManualCamera,
+    setFaultMode,
+    replayFromStart,
+    setTab,
+    selectMovie,
+    togglePureMode,
+    selectSample: (rawParam) => applySampleSelection({ hasParam: true, rawParam }),
+    canvasNonZeroAlphaCount: () => {
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let nz = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i] !== 0) nz++;
+      return nz;
+    }
+  };
+
+  init().catch((err) => console.error('M5 replay init error:', err));
+})();
+</script>
+</body>
+</html>

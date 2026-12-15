@@ -1,0 +1,61 @@
+{
+  "schema": "starfire.harbor.m5.movies_manifest.v1",
+  "generatedAtUtc": "2026-12-15T13:02:11Z",
+  "honestyNotice": "Pre-encoded 720p unmarked editorial review MP4s from 0-LSB-verified M3/M4b composited frames. Do NOT represent real-time 3-camera runtime/GPU performance.",
+  "primaryPair": [
+    "cutA_2cam",
+    "cutB2_3cam_revised"
+  ],
+  "ablationCompanion": "cutB_tail_work_ablation",
+  "elapsedSec": 39.85,
+  "clips": {
+    "cutA_2cam": {
+      "file": "m5_cutA_2cam_f060_161_720p_unmarked.mp4",
+      "relPath": "movies/m5_cutA_2cam_f060_161_720p_unmarked.mp4",
+      "decodedFrames": 102,
+      "fps": 24,
+      "durationSec": 4.25,
+      "resolution": [
+        1280,
+        720
+      ],
+      "unmarked": true,
+      "bytes": 1458861,
+      "sha256": "ac371030cff03470e14290fb07e55d014d4e25141ada580f196bc540d4ce42ab",
+      "cutId": "cutA_2cam",
+      "role": "primary_pair_A_baseline_2cam"
+    },
+    "cutB2_3cam_revised": {
+      "file": "m5_cutB2_3cam_f060_161_720p_unmarked.mp4",
+      "relPath": "movies/m5_cutB2_3cam_f060_161_720p_unmarked.mp4",
+      "decodedFrames": 102,
+      "fps": 24,
+      "durationSec": 4.25,
+      "resolution": [
+        1280,
+        720
+      ],
+      "unmarked": true,
+      "bytes": 1378535,
+      "sha256": "cba671870cce8ce4ba71a3e9cd759ba9e4a7295faa239afa5935f23e3e2d7a86",
+      "cutId": "cutB2_3cam_revised",
+      "role": "primary_pair_B2_best_3cam"
+    },
+    "cutB_tail_work_ablation": {
+      "file": "m5_cutB_tail_work_ablation_f060_161_720p_unmarked.mp4",
+      "relPath": "movies/m5_cutB_tail_work_ablation_f060_161_720p_unmarked.mp4",
+      "decodedFrames": 102,
+      "fps": 24,
+      "durationSec": 4.25,
+      "resolution": [
+        1280,
+        720
+      ],
+      "unmarked": true,
+      "bytes": 970066,
+      "sha256": "800cafc63bb5a7d574b3fe0c307cec8c9a2595cc0256a32f471c06003804cff8",
+      "cutId": "cutB_tail_work_ablation",
+      "role": "ablation_recommended_default_2cam"
+    }
+  }
+}

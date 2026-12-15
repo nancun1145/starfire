@@ -1,0 +1,67 @@
+{
+  "schema": "starfire.harbor.m5.cost_and_env.v1",
+  "generatedAtUtc": "2026-12-15T13:11:21Z",
+  "environment": {
+    "os": "Linux 6.18.65 (x86_64)",
+    "pythonSystem": "3.12.3",
+    "numpy": "1.26.4",
+    "pillow": "10.2.0",
+    "chromiumHeadless": "159.0.8154.6",
+    "pyavVideoCodec": "libx264 (yuv420p, crf=17, preset=slow, +faststart)",
+    "gpuUsed": false,
+    "externalApiCalls": 0,
+    "newArtGenerationCalls": 0
+  },
+  "storageBytes": {
+    "reviewFrames720p": {
+      "files": 256,
+      "bytes": 56925039,
+      "mib": 54.29
+    },
+    "movies720pUnmarked": {
+      "files": 3,
+      "bytes": 3807462,
+      "mib": 3.63
+    },
+    "qaBoards": {
+      "files": 4,
+      "bytes": 8700238,
+      "mib": 8.3
+    },
+    "replayStandaloneCode": {
+      "files": 3,
+      "bytes": 142280,
+      "mib": 0.14
+    },
+    "metadataJson": {
+      "files": 6,
+      "bytes": 297087,
+      "mib": 0.28
+    },
+    "scripts": {
+      "files": 6,
+      "bytes": 117804,
+      "mib": 0.11
+    },
+    "standaloneReviewMinimumBytes": 61171868,
+    "standaloneReviewMinimumMib": 58.34
+  },
+  "timingsSec": {
+    "step1_reconstruct_255_lossless_and_720p_frames": 163.35,
+    "step2_schedules_and_3_qa_boards": 7.38,
+    "step3_encode_3_unmarked_720p_mp4s": 39.85,
+    "step4_chromium_720p_1080p_qa": 14.5,
+    "totalAutomatedPipelineSec": 225.08
+  },
+  "processAccounting": {
+    "manualInterventions": 0,
+    "aiGenerationRetries": 0,
+    "editorialRevisions": 1,
+    "editorialRevisionReason": "Cut B1 (f138 Shelter) -> Cut B2 (f144 Shelter, +6f delay) after full-res visual review caught rushed 2f crate hold & back-facing pivot jump.",
+    "codeDebugReworks": 2,
+    "codeDebugReworkReasons": [
+      "Adjusted typography header/column spacing on QA Boards 1-3 after visual inspection caught minor title overlap.",
+      "Moved updateUI() synchronous call ahead of async image paint in replay/index.html and hardened Playwright wait_rendered URL check."
+    ]
+  }
+}
