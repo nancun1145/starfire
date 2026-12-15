@@ -1,0 +1,313 @@
+{
+  "schema": "starfire.m3b.handoff_freeze.v1",
+  "generated_at_utc": "2026-12-15T10:27:25.583327+00:00",
+  "experiment": "M3b — 河港分层回放减负",
+  "branch": "exp/harbor-m3b",
+  "retained_default_tier": "Mode C (M3PK v1 lossless 16-frame GOP pack + Mode B bounded sliding-window lifecycle, with automatic loose-PNG fallback on missing pack)",
+  "fixed_inputs": {
+    "upstream_m3_parent_commit": "55e01c79e48a570c1396add3c42a07bddcfd76d3",
+    "upstream_m3_branch": "exp/harbor-m3",
+    "upstream_m3_freeze_rel": "exp_harbor_m3/exchange/harbor_m3_v1/freeze.json",
+    "upstream_m3_freeze_sha256": "b6b29c9f622ed6720f84eed3e5d9fff945c9e6caeff7c1177c21ed0c6cfd1516",
+    "upstream_m3_files_verified": 49
+  },
+  "dependency_recovery": {
+    "standalone_playable_from_exchange_only": false,
+    "required_from_upstream_m3": [
+      "exp_harbor_m3/layers/runtime/ (read-only raw lossless PNG layers for Mode A, Mode B, and Mode C 404 fallback)",
+      "exp_harbor_m3/movies/m3_harbor_dual_roundtrip_720p_unmarked.mp4 (direct reference for M3 original 10s 720p review button; not re-encoded)"
+    ],
+    "optional_from_exp_harbor_m3b_root": [
+      "exp_harbor_m3b/packs_c/*.m3pack (18 lossless GOP packs, 41.262 MiB total; required for Mode C fast path, auto-falls back to Mode B loose PNGs if omitted, or rebuild in ~0.5s via step3_build_lossless_pack_c.py)"
+    ],
+    "git_recovery_command": "git checkout 55e01c79e48a570c1396add3c42a07bddcfd76d3 -- exp_harbor_m3/layers/runtime exp_harbor_m3/movies/m3_harbor_dual_roundtrip_720p_unmarked.mp4",
+    "local_review_launch_command": "python3 -m http.server 8000  # then open http://127.0.0.1:8000/exp_harbor_m3b/replay/index.html"
+  },
+  "coordinates_and_color_conventions": {
+    "coordinate_system": "Right-handed Z-up, meters",
+    "resolution": [
+      1344,
+      756
+    ],
+    "fps": 24,
+    "continuous_range": [
+      60,
+      164
+    ],
+    "sampled_stills": [
+      0,
+      30,
+      204,
+      239
+    ],
+    "scripted_cuts": {
+      "to_lookback": 116,
+      "to_work": 138
+    },
+    "shipment_event_frame": 136,
+    "color_space": "8-bit sRGB straight-alpha PNG inputs; linear-space premult-safe composite; sRGB LUT output; 0-LSB lossless parity across Modes A/B/C",
+    "depth_encoding": "RG16 depth_m = ((R<<8)|G) * 0.003m (depthStepM=0.003m, max 196.605m, 0=inf, B=object ID); ZTOL=0.008m; edge fringe fill (Work 4-neighbor, Lookback 8-neighbor)",
+    "m3pk_v1_format": "4B ASCII magic 'M3PK' + 4B uint32LE header byte length + UTF-8 JSON manifest + unmodified raw PNG bytes concatenated"
+  },
+  "freeze_excludes_self": true,
+  "file_count": 27,
+  "total_bytes": 6682235,
+  "packs_c_count": 18,
+  "packs_c_total_bytes": 43266728,
+  "packs_c_inventory": [
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/lookback_g00_f060_075.m3pack",
+      "bytes": 2973328,
+      "sha256": "640621cffef36b92c2c085353bdf44383c0511d356b5b2d994280ebe8d6ffc05"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/lookback_g01_f076_091.m3pack",
+      "bytes": 2975975,
+      "sha256": "566cf9cd6fb5c47a63132ee5e7eda5156e6f2f92fb5d53d2a61e0a7b9e6e9b8a"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/lookback_g02_f092_107.m3pack",
+      "bytes": 1336281,
+      "sha256": "a6f0920c981eff826516a1de489580f5ab35da370a9a3a7fc9a4277e1cdd4f76"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/lookback_g03_f108_123.m3pack",
+      "bytes": 1337131,
+      "sha256": "c951fe91bb4aa2a97b7e7aca99beb89b8b0f117dc346b1a251f7b2984ce4e3f3"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/lookback_g04_f124_139.m3pack",
+      "bytes": 1275656,
+      "sha256": "b7bee20fa9bdb9afe89748d1ffaeeef2fcaa300004618e5da23477c0b6ec05fe"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/lookback_g05_f140_155.m3pack",
+      "bytes": 1102304,
+      "sha256": "57e7520ba2439a95f8de0134a1fe49e51117490bcd66493b4b0c151ea47df925"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/lookback_g06_f156_164.m3pack",
+      "bytes": 622862,
+      "sha256": "ff0b54f3e826c02ffe93f15dabab99fe390175211d8c5b79a40ca2f159f27f13"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/lookback_static_shared.m3pack",
+      "bytes": 1891110,
+      "sha256": "e69555b988a58ba0d41c4055e232c3fe8deeef487cc760a844b2a7f6dd6f125b"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/lookback_stills.m3pack",
+      "bytes": 506147,
+      "sha256": "5cf5e1a952b73ca8187574149630178b0f464587e67e326fe6fb463ca5dfec20"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/work_g00_f060_075.m3pack",
+      "bytes": 7019767,
+      "sha256": "2f606517412e98fdcbcd86fe74e20d46b989fca70c39d1d70b87fb64c5f378c3"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/work_g01_f076_091.m3pack",
+      "bytes": 7071172,
+      "sha256": "0b741614d8f32a8249502ce32df549ab3cd29510f8c656fddf4dae7cec298b0e"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/work_g02_f092_107.m3pack",
+      "bytes": 2648515,
+      "sha256": "511d3f69ffb5212578056b2a5c6268c10234563a77322ea938b4e80b8abd4c9b"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/work_g03_f108_123.m3pack",
+      "bytes": 2655785,
+      "sha256": "8793d3e5c67517d190be378f6acfda89ee6714b6121f1c4e8c5a6d1f7f6246fb"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/work_g04_f124_139.m3pack",
+      "bytes": 2634782,
+      "sha256": "66aeb16e034a87823ae7ae85f96b12d3f4f18cdbc15d58351f638be35b8882e3"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/work_g05_f140_155.m3pack",
+      "bytes": 2567277,
+      "sha256": "b5a19cd32eed6ece738f981a44d6d6092f9e9c314a8386612e82f5ad59f563ff"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/work_g06_f156_164.m3pack",
+      "bytes": 1455325,
+      "sha256": "596abe8c08ce32ecf567c74a23523073a537832ab6d308ba66addecfba1e88fd"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/work_static_shared.m3pack",
+      "bytes": 2065166,
+      "sha256": "43c1782933c23889b27d133c94065a8410996ee6838f1281d39d55749fe3884a"
+    },
+    {
+      "rel_path_from_repo_root": "exp_harbor_m3b/packs_c/work_stills.m3pack",
+      "bytes": 1128145,
+      "sha256": "3622e443f4c5c9d318a90a793da870c665b4492b3a39bf57def524e0854d2017"
+    }
+  ],
+  "files": [
+    {
+      "rel_path": "docs/HANDOFF.md",
+      "purpose": "Chinese M3b handoff guide, dependency recovery, URL options & reproduction commands",
+      "bytes": 5705,
+      "sha256": "cb03657b1cd2df426c447698b72e67c0ef2d3159cc07f593f97458b5e055b7b7"
+    },
+    {
+      "rel_path": "docs/README.md",
+      "purpose": "Concise Chinese entry README for exp_harbor_m3b/",
+      "bytes": 1203,
+      "sha256": "5361275fd7ecdeb62e177403ed1a9e7656f5f89922527cafbe046d95863b163c"
+    },
+    {
+      "rel_path": "docs/REPORT.md",
+      "purpose": "Chinese M3b experimental report with trade-offs, 3x cold/warm tables, limitations & next-camera guide",
+      "bytes": 30578,
+      "sha256": "9fa1eb17c8a784ffeda35333bf236ee6adddc3f6cd9d2a26e12916fc58b7d6b1"
+    },
+    {
+      "rel_path": "meta/m3b_ab_benchmark_and_qa.json",
+      "purpose": "Step 2 Mode A vs Mode B 3x cold/warm benchmark, 0-LSB parity, C01, stale-guard & WebGL2 VRAM QA",
+      "bytes": 82745,
+      "sha256": "675adea41e2c224e0432cb8f794c6e6988d910eba040e65fb9205e2f69487982"
+    },
+    {
+      "rel_path": "meta/m3b_asset_index.json",
+      "purpose": "Canonical dual-camera 109-frame resource & end-pose dedup index (JSON)",
+      "bytes": 624669,
+      "sha256": "723ef06f9fd109f1f80e3a3d6dc4db35998ea69770d356fe42a6f1bca2a52125"
+    },
+    {
+      "rel_path": "meta/m3b_baseline_a_profile.json",
+      "purpose": "Step 1 unmodified M3 Baseline A same-machine phase breakdown profile",
+      "bytes": 10583,
+      "sha256": "d6f662d5d87c776609f3e875da75a4314f658fa1278744002cfd105ff1fe0b01"
+    },
+    {
+      "rel_path": "meta/m3b_input_and_redundancy_audit.json",
+      "purpose": "Step 0 M3 input freeze audit, 105f/109f water_V2 share & redundancy audit",
+      "bytes": 28636,
+      "sha256": "24cce47ce820d9c2a57fe16331a9532cafd920713764722ce18e6d8300f62b51"
+    },
+    {
+      "rel_path": "meta/m3b_pack_c_and_budget_eval.json",
+      "purpose": "Step 3b Mode C 3x cold/warm benchmark, 0-LSB parity, 404 fallback & Mode B stride-1 budget sweep",
+      "bytes": 46398,
+      "sha256": "96ef991448958cc684ff72224eb0d0c46bfb1c8a5404b6815eebb27c0625ce59"
+    },
+    {
+      "rel_path": "meta/m3b_pack_c_index.json",
+      "purpose": "Mode C M3PK v1 lossless 16-frame GOP pack index & entry hashes",
+      "bytes": 106365,
+      "sha256": "363c4729c7a4358bb049f539d928b887da83c7e9a3c850ebd14efc681cb138d5"
+    },
+    {
+      "rel_path": "qa_boards/m3b_board_ab_benchmark_summary.png",
+      "purpose": "Visual summary board comparing Mode A vs Mode B cold/warm 3x medians & gates",
+      "bytes": 188944,
+      "sha256": "2c092ba68b038bf66bbf5b4a91816b6787fd0134ca2b699aeeb6a45fd49c3a54"
+    },
+    {
+      "rel_path": "qa_boards/m3b_board_abc_comparison.png",
+      "purpose": "Visual summary board comparing Mode A vs B vs C and Mode B stride-1 moving-ship budget sweep",
+      "bytes": 208528,
+      "sha256": "efdc0361c46df7fde11e6a798dbba990309c3c21e76d0a8961e12692bc54543c"
+    },
+    {
+      "rel_path": "qa_screenshots/m3b_c01_blocked_720p.png",
+      "purpose": "Headless Chromium 1280x720 review screenshot (m3b_c01_blocked_720p)",
+      "bytes": 158198,
+      "sha256": "e2eedcfd030b242db0f059a5195dc3ba89d0da6273717bdf0a3a65a41d6c4a1c"
+    },
+    {
+      "rel_path": "qa_screenshots/m3b_modeB_nonpreset_demo_900p.png",
+      "purpose": "Headless Chromium 1440x900 review screenshot (m3b_modeB_nonpreset_demo_900p)",
+      "bytes": 1231915,
+      "sha256": "5cf95854a924fd6e110245ac188c2be70aeb7744278775d0e1565996f522c70c"
+    },
+    {
+      "rel_path": "qa_screenshots/m3b_modeB_work_f111_900p.png",
+      "purpose": "Headless Chromium 1440x900 review screenshot (m3b_modeB_work_f111_900p)",
+      "bytes": 1235547,
+      "sha256": "70a0b0cb361ff407b7eb55446e35b9429d39b54d315788c0e613ce3e7d93ee0e"
+    },
+    {
+      "rel_path": "qa_screenshots/m3b_modeC_lookback_f136.png",
+      "purpose": "Headless Chromium 1280x720 review screenshot (m3b_modeC_lookback_f136)",
+      "bytes": 935097,
+      "sha256": "7e451d55d53db5185ac6b836f1cd80632699d6aa30ec8516d6e6e669aa88748d"
+    },
+    {
+      "rel_path": "qa_screenshots/m3b_modeC_work_f111.png",
+      "purpose": "Headless Chromium 1280x720 review screenshot (m3b_modeC_work_f111)",
+      "bytes": 941593,
+      "sha256": "861bd8c597004ce0e3c1f6559839075aa2e6b826399ed8a1fac6d7be00645cc5"
+    },
+    {
+      "rel_path": "replay/index.html",
+      "purpose": "Offline review HTML entry with live A/B/C mode switcher, Canvas2D/WebGL2 toggle & non-preset script runner",
+      "bytes": 20185,
+      "sha256": "a371ce04230fc758b11e3b8cd16e6eaee12b27ac4f89414d831a35b1c3a0e521"
+    },
+    {
+      "rel_path": "replay/m3b_asset_index.js",
+      "purpose": "Browser-loadable canonical resource index bundle",
+      "bytes": 442697,
+      "sha256": "93f231f79653ca51ac0344f12d3566540a7447dc67bbd9f00bce20e6e3941a1e"
+    },
+    {
+      "rel_path": "replay/m3b_engine.js",
+      "purpose": "M3b layered playback engine (Mode A baseline, Mode B bounded sliding-window scheduler, Mode C M3PK loader + auto-fallback)",
+      "bytes": 84508,
+      "sha256": "192d52e6c40a9a0cfc83c7cae78ddd9490cf439abd046c3af1e074fc35a1251f"
+    },
+    {
+      "rel_path": "replay/m3b_pack_c_index.js",
+      "purpose": "Browser-loadable M3PK v1 pack lookup table",
+      "bytes": 93253,
+      "sha256": "79af41a534286fb1089f2a38722dbf7ecd10590f8c7531debb4c7531d299fc96"
+    },
+    {
+      "rel_path": "replay/state_gate_e2.js",
+      "purpose": "Upstream-aligned build-state gate (C01 zero-flash/zero-prefetch vs C13 open)",
+      "bytes": 47798,
+      "sha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de"
+    },
+    {
+      "rel_path": "scripts/step0_audit_m3_layers_and_redundancy.py",
+      "purpose": "Step 0 audit & canonical asset index generator",
+      "bytes": 21233,
+      "sha256": "64125e8f3e0459a65d19b994d4bc8d7ef9c9f498ecf1470d9a46b2f22c45aa38"
+    },
+    {
+      "rel_path": "scripts/step1_profile_baseline_a.py",
+      "purpose": "Step 1 non-invasive Baseline A phase profiler on read-only exp_harbor_m3/",
+      "bytes": 15849,
+      "sha256": "e0970bc329558602cef2371f27ae7822820ee5e004970276235f2ebfbd659866"
+    },
+    {
+      "rel_path": "scripts/step2_benchmark_ab_and_verify.py",
+      "purpose": "Step 2 Mode A vs B full QA & 3x cold/warm benchmark suite",
+      "bytes": 46605,
+      "sha256": "e110cc90b90939118dc49f9ee789bbb07be3e05a455121f43fb5efa2170a857d"
+    },
+    {
+      "rel_path": "scripts/step3_build_lossless_pack_c.py",
+      "purpose": "Step 3a lossless M3PK v1 16-frame GOP pack builder",
+      "bytes": 8118,
+      "sha256": "dac3070f759e873fc2f4a9119c8072923f5e8ac2182b6229acbf660cd04f9e81"
+    },
+    {
+      "rel_path": "scripts/step3_eval_pack_c_and_budget.py",
+      "purpose": "Step 3b Mode C parity/fallback/3x benchmark & Mode B stride-1 budget sweep",
+      "bytes": 43893,
+      "sha256": "75c2d0bd86d72510c0beda558d473e963469651a7ad61bc02c8bf7a198c485c8"
+    },
+    {
+      "rel_path": "scripts/step4_freeze_m3b_handoff.py",
+      "purpose": "Step 4 handoff freeze manifest generator & isolated clean-directory open verifier",
+      "bytes": 21392,
+      "sha256": "fb94ecc5d87b45c21e94deaacf7f52390eae9639c7c5a773329539a17b476d4d"
+    }
+  ]
+}

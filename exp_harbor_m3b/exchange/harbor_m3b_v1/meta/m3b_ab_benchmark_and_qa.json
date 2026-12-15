@@ -1,0 +1,2775 @@
+{
+  "schema": "starfire.m3b_ab_benchmark_and_qa.v1",
+  "generatedAtUtc": "2026-12-15T09:49:29.842127+00:00",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "backend_primary": "Canvas2D (same-machine controlled cold no-store vs warm max-age=3600)",
+  "real_device_gpu_status": "未测（远程无物理 GPU VM，WebGL2 仅软件 SwiftShader 验证生命周期与显存逐出）",
+  "c01_gate": {
+    "buildState": "C01_river_locked_s0",
+    "bannerVisible": true,
+    "canvas_nonzero": 0,
+    "net_req": 0,
+    "net_prefetch": 0,
+    "simDispatch": 0,
+    "console_errors": [],
+    "pass": true
+  },
+  "parity_checks": {
+    "key5_b_vs_a_max_rgb": [
+      0,
+      0,
+      0
+    ],
+    "key5_b_vs_a_diff_px": 0,
+    "stills_b_vs_a_max_rgb": [
+      0,
+      0,
+      0
+    ],
+    "stills_b_vs_a_diff_px": 0,
+    "work_layer_off_max_rgb": [
+      0,
+      0,
+      0
+    ],
+    "webgl2_work_f111_b_vs_a": {
+      "max_abs_rgb": [
+        0,
+        0,
+        0
+      ],
+      "exact0_px": 1016064,
+      "eq1_px": 0,
+      "gt1_px": 0
+    },
+    "pass": true,
+    "key5_details": {
+      "Cam_E0_Work": {
+        "f111": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_py_ref": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1012683,
+            "eq1_px": 3381,
+            "gt1_px": 0
+          }
+        },
+        "f120": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_py_ref": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1012672,
+            "eq1_px": 3392,
+            "gt1_px": 0
+          }
+        },
+        "f130": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_py_ref": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1012649,
+            "eq1_px": 3415,
+            "gt1_px": 0
+          }
+        },
+        "f136": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_py_ref": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1012655,
+            "eq1_px": 3409,
+            "gt1_px": 0
+          }
+        },
+        "f161": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_py_ref": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1012648,
+            "eq1_px": 3416,
+            "gt1_px": 0
+          }
+        }
+      },
+      "Cam_M1_Lookback": {
+        "f111": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_py_ref": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1014576,
+            "eq1_px": 1488,
+            "gt1_px": 0
+          }
+        },
+        "f120": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_py_ref": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1014497,
+            "eq1_px": 1567,
+            "gt1_px": 0
+          }
+        },
+        "f130": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_py_ref": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1014463,
+            "eq1_px": 1601,
+            "gt1_px": 0
+          }
+        },
+        "f136": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_py_ref": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1014499,
+            "eq1_px": 1565,
+            "gt1_px": 0
+          }
+        },
+        "f161": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_py_ref": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1014488,
+            "eq1_px": 1576,
+            "gt1_px": 0
+          }
+        }
+      }
+    },
+    "stills_details": {
+      "Cam_E0_Work": {
+        "f000": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_still": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1013134,
+            "eq1_px": 2930,
+            "gt1_px": 0
+          }
+        },
+        "f030": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_still": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1012837,
+            "eq1_px": 3227,
+            "gt1_px": 0
+          }
+        },
+        "f204": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_still": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1012432,
+            "eq1_px": 3632,
+            "gt1_px": 0
+          }
+        },
+        "f239": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_still": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1012588,
+            "eq1_px": 3476,
+            "gt1_px": 0
+          }
+        }
+      },
+      "Cam_M1_Lookback": {
+        "f000": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_still": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1014424,
+            "eq1_px": 1640,
+            "gt1_px": 0
+          }
+        },
+        "f030": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_still": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1014423,
+            "eq1_px": 1641,
+            "gt1_px": 0
+          }
+        },
+        "f204": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_still": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1014307,
+            "eq1_px": 1757,
+            "gt1_px": 0
+          }
+        },
+        "f239": {
+          "b_vs_a": {
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0
+          },
+          "b_vs_m3_still": {
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "exact0_px": 1014310,
+            "eq1_px": 1754,
+            "gt1_px": 0
+          }
+        }
+      }
+    }
+  },
+  "stale_overwrite_guard": {
+    "lastCommittedCamera": "Cam_M1_Lookback",
+    "lastCommittedFrame": 111,
+    "stale_discarded_count": 1,
+    "canvas_vs_lookback_f111_max_rgb": [
+      1,
+      1,
+      1
+    ],
+    "canvas_vs_lookback_f111_gt1_px": 0,
+    "pass": true
+  },
+  "route2_non_preset_3x": {
+    "cold_no_store": {
+      "mode_A": [
+        {
+          "mode": "A",
+          "first_frame_visible_ms": 1050.28,
+          "first_frame_decode_ms": 607.4,
+          "first_frame_composite_ms": 167.1,
+          "first_frame_cpu_mib": 40.02,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 562.48,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 464.6,
+              "composite_ms": 78.1,
+              "cpu_cur_mib": 79.14,
+              "cpu_peak_mib": 79.14
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 384.78,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 98.5,
+              "composite_ms": 84.2,
+              "cpu_cur_mib": 81.83,
+              "cpu_peak_mib": 81.83
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 196.26,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 102.5,
+              "composite_ms": 76.9,
+              "cpu_cur_mib": 82.99,
+              "cpu_peak_mib": 82.99
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 173.71,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 95.8,
+              "composite_ms": 59.5,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 78.46,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.1,
+              "composite_ms": 67.9,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "advance_f161": {
+              "visible_ms": 196.27,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 121.7,
+              "composite_ms": 61.3,
+              "cpu_cur_mib": 85.28,
+              "cpu_peak_mib": 85.28
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 237.77,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 162.2,
+              "composite_ms": 60.3,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 77.14,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.2,
+              "composite_ms": 63.3,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 62,
+            "network_requests_prefetch": 0,
+            "network_bytes_total": 5352048,
+            "network_bytes_prefetch": 0,
+            "network_bytes_water": 979739,
+            "cpu_cur_mib": 88.43,
+            "cpu_peak_mib": 88.43,
+            "cpu_evictions": 0,
+            "aborted_requests": 0,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        },
+        {
+          "mode": "A",
+          "first_frame_visible_ms": 859.04,
+          "first_frame_decode_ms": 520,
+          "first_frame_composite_ms": 152.3,
+          "first_frame_cpu_mib": 40.02,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 592.62,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 494.7,
+              "composite_ms": 78.9,
+              "cpu_cur_mib": 79.14,
+              "cpu_peak_mib": 79.14
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 392.2,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 113.3,
+              "composite_ms": 81.8,
+              "cpu_cur_mib": 81.83,
+              "cpu_peak_mib": 81.83
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 207.81,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 103.9,
+              "composite_ms": 85.9,
+              "cpu_cur_mib": 82.99,
+              "cpu_peak_mib": 82.99
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 194.39,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 107.4,
+              "composite_ms": 66.6,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 76.47,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.2,
+              "composite_ms": 63.1,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "advance_f161": {
+              "visible_ms": 197.08,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 115,
+              "composite_ms": 71.4,
+              "cpu_cur_mib": 85.28,
+              "cpu_peak_mib": 85.28
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 273.5,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 165.8,
+              "composite_ms": 87,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 76.99,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.2,
+              "composite_ms": 62.8,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 62,
+            "network_requests_prefetch": 0,
+            "network_bytes_total": 5352048,
+            "network_bytes_prefetch": 0,
+            "network_bytes_water": 979739,
+            "cpu_cur_mib": 88.43,
+            "cpu_peak_mib": 88.43,
+            "cpu_evictions": 0,
+            "aborted_requests": 0,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        },
+        {
+          "mode": "A",
+          "first_frame_visible_ms": 874.57,
+          "first_frame_decode_ms": 503.3,
+          "first_frame_composite_ms": 136.7,
+          "first_frame_cpu_mib": 40.02,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 545.56,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 435.1,
+              "composite_ms": 84.5,
+              "cpu_cur_mib": 79.14,
+              "cpu_peak_mib": 79.14
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 407.1,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 115.1,
+              "composite_ms": 82.5,
+              "cpu_cur_mib": 81.83,
+              "cpu_peak_mib": 81.83
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 175.25,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 94.8,
+              "composite_ms": 70.9,
+              "cpu_cur_mib": 82.99,
+              "cpu_peak_mib": 82.99
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 158.92,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 86.3,
+              "composite_ms": 59.9,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 77.31,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.2,
+              "composite_ms": 60.2,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "advance_f161": {
+              "visible_ms": 210.83,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 125.8,
+              "composite_ms": 69.7,
+              "cpu_cur_mib": 85.28,
+              "cpu_peak_mib": 85.28
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 266.35,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 164.5,
+              "composite_ms": 87,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 84.84,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.1,
+              "composite_ms": 62.1,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 62,
+            "network_requests_prefetch": 0,
+            "network_bytes_total": 5352048,
+            "network_bytes_prefetch": 0,
+            "network_bytes_water": 979739,
+            "cpu_cur_mib": 88.43,
+            "cpu_peak_mib": 88.43,
+            "cpu_evictions": 0,
+            "aborted_requests": 0,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        }
+      ],
+      "mode_B": [
+        {
+          "mode": "B",
+          "first_frame_visible_ms": 747.89,
+          "first_frame_decode_ms": 397.6,
+          "first_frame_composite_ms": 106.1,
+          "first_frame_cpu_mib": 24.33,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 76.19,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 0.2,
+              "composite_ms": 54.7,
+              "cpu_cur_mib": 52.53,
+              "cpu_peak_mib": 58.42
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 331.26,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 97.5,
+              "composite_ms": 44.1,
+              "cpu_cur_mib": 47.87,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 158.29,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 40.9,
+              "composite_ms": 46.1,
+              "cpu_cur_mib": 46.43,
+              "cpu_peak_mib": 58.42
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 146.84,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 86.5,
+              "composite_ms": 45.7,
+              "cpu_cur_mib": 46.45,
+              "cpu_peak_mib": 58.42
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 162.48,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 80.9,
+              "composite_ms": 54.5,
+              "cpu_cur_mib": 46.43,
+              "cpu_peak_mib": 58.42
+            },
+            "advance_f161": {
+              "visible_ms": 131.1,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 76.1,
+              "composite_ms": 41.2,
+              "cpu_cur_mib": 46.69,
+              "cpu_peak_mib": 58.42
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 201.41,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 136.6,
+              "composite_ms": 44.9,
+              "cpu_cur_mib": 48.72,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 141.62,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 32.4,
+              "composite_ms": 38.9,
+              "cpu_cur_mib": 46.7,
+              "cpu_peak_mib": 58.42
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 163,
+            "network_requests_prefetch": 106,
+            "network_bytes_total": 7825235,
+            "network_bytes_prefetch": 4111122,
+            "network_bytes_water": 3031896,
+            "cpu_cur_mib": 47.45,
+            "cpu_peak_mib": 58.42,
+            "cpu_evictions": 93,
+            "aborted_requests": 10,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        },
+        {
+          "mode": "B",
+          "first_frame_visible_ms": 700.58,
+          "first_frame_decode_ms": 335.2,
+          "first_frame_composite_ms": 119.3,
+          "first_frame_cpu_mib": 24.33,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 76.71,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 0,
+              "composite_ms": 55.4,
+              "cpu_cur_mib": 52.57,
+              "cpu_peak_mib": 58.42
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 295.49,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 80.6,
+              "composite_ms": 45.2,
+              "cpu_cur_mib": 47.87,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 137.18,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 30.7,
+              "composite_ms": 43.5,
+              "cpu_cur_mib": 46.43,
+              "cpu_peak_mib": 58.42
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 147.6,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 36.2,
+              "composite_ms": 44,
+              "cpu_cur_mib": 46.45,
+              "cpu_peak_mib": 58.42
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 143.42,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 27.5,
+              "composite_ms": 51.7,
+              "cpu_cur_mib": 46.43,
+              "cpu_peak_mib": 58.42
+            },
+            "advance_f161": {
+              "visible_ms": 138.02,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 30.8,
+              "composite_ms": 41.9,
+              "cpu_cur_mib": 46.69,
+              "cpu_peak_mib": 58.42
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 215.52,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 147.3,
+              "composite_ms": 43.9,
+              "cpu_cur_mib": 48.76,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 141.44,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 27.5,
+              "composite_ms": 42.8,
+              "cpu_cur_mib": 46.7,
+              "cpu_peak_mib": 58.42
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 172,
+            "network_requests_prefetch": 115,
+            "network_bytes_total": 7941755,
+            "network_bytes_prefetch": 4227642,
+            "network_bytes_water": 3031896,
+            "cpu_cur_mib": 47.5,
+            "cpu_peak_mib": 58.42,
+            "cpu_evictions": 98,
+            "aborted_requests": 3,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        },
+        {
+          "mode": "B",
+          "first_frame_visible_ms": 674.16,
+          "first_frame_decode_ms": 326.6,
+          "first_frame_composite_ms": 106.1,
+          "first_frame_cpu_mib": 24.33,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 84.79,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 0,
+              "composite_ms": 60.2,
+              "cpu_cur_mib": 52.53,
+              "cpu_peak_mib": 58.42
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 292.25,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 74.4,
+              "composite_ms": 56,
+              "cpu_cur_mib": 47.81,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 167.27,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 99.4,
+              "composite_ms": 44,
+              "cpu_cur_mib": 46.43,
+              "cpu_peak_mib": 58.42
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 153.49,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 42.4,
+              "composite_ms": 45.6,
+              "cpu_cur_mib": 46.5,
+              "cpu_peak_mib": 58.42
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 149.25,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 78.3,
+              "composite_ms": 47.9,
+              "cpu_cur_mib": 47.17,
+              "cpu_peak_mib": 58.42
+            },
+            "advance_f161": {
+              "visible_ms": 86.57,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 26.3,
+              "composite_ms": 40.2,
+              "cpu_cur_mib": 46.69,
+              "cpu_peak_mib": 58.42
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 225.3,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 150,
+              "composite_ms": 48.6,
+              "cpu_cur_mib": 48.72,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 153.01,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 35.4,
+              "composite_ms": 43.9,
+              "cpu_cur_mib": 46.7,
+              "cpu_peak_mib": 58.42
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 170,
+            "network_requests_prefetch": 113,
+            "network_bytes_total": 7934833,
+            "network_bytes_prefetch": 4220720,
+            "network_bytes_water": 3031896,
+            "cpu_cur_mib": 47.45,
+            "cpu_peak_mib": 58.42,
+            "cpu_evictions": 97,
+            "aborted_requests": 6,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        }
+      ]
+    },
+    "warm_http_cache": {
+      "mode_A": [
+        {
+          "mode": "A",
+          "first_frame_visible_ms": 840.16,
+          "first_frame_decode_ms": 515.3,
+          "first_frame_composite_ms": 139.2,
+          "first_frame_cpu_mib": 40.02,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 528.53,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 424.2,
+              "composite_ms": 84.5,
+              "cpu_cur_mib": 79.14,
+              "cpu_peak_mib": 79.14
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 382.08,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 102.3,
+              "composite_ms": 74.6,
+              "cpu_cur_mib": 81.83,
+              "cpu_peak_mib": 81.83
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 211.53,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 102.2,
+              "composite_ms": 84.2,
+              "cpu_cur_mib": 82.99,
+              "cpu_peak_mib": 82.99
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 173.15,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 96.9,
+              "composite_ms": 60.7,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 78.78,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.2,
+              "composite_ms": 61.4,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "advance_f161": {
+              "visible_ms": 193.46,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 113.2,
+              "composite_ms": 62.8,
+              "cpu_cur_mib": 85.28,
+              "cpu_peak_mib": 85.28
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 227.06,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 146.6,
+              "composite_ms": 65.3,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 87.12,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.5,
+              "composite_ms": 70.6,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 62,
+            "network_requests_prefetch": 0,
+            "network_bytes_total": 5352048,
+            "network_bytes_prefetch": 0,
+            "network_bytes_water": 979739,
+            "cpu_cur_mib": 88.43,
+            "cpu_peak_mib": 88.43,
+            "cpu_evictions": 0,
+            "aborted_requests": 0,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        },
+        {
+          "mode": "A",
+          "first_frame_visible_ms": 900.08,
+          "first_frame_decode_ms": 520.9,
+          "first_frame_composite_ms": 144.1,
+          "first_frame_cpu_mib": 40.02,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 591.19,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 477.2,
+              "composite_ms": 91.7,
+              "cpu_cur_mib": 79.14,
+              "cpu_peak_mib": 79.14
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 414.16,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 106.2,
+              "composite_ms": 80.9,
+              "cpu_cur_mib": 81.83,
+              "cpu_peak_mib": 81.83
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 240.04,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 110.6,
+              "composite_ms": 107.6,
+              "cpu_cur_mib": 82.99,
+              "cpu_peak_mib": 82.99
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 178.02,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 95.9,
+              "composite_ms": 65,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 94.13,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.2,
+              "composite_ms": 75.1,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "advance_f161": {
+              "visible_ms": 195.97,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 114.5,
+              "composite_ms": 65.6,
+              "cpu_cur_mib": 85.28,
+              "cpu_peak_mib": 85.28
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 240.64,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 161.6,
+              "composite_ms": 63.8,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 78.11,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.1,
+              "composite_ms": 63.6,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 62,
+            "network_requests_prefetch": 0,
+            "network_bytes_total": 5352048,
+            "network_bytes_prefetch": 0,
+            "network_bytes_water": 979739,
+            "cpu_cur_mib": 88.43,
+            "cpu_peak_mib": 88.43,
+            "cpu_evictions": 0,
+            "aborted_requests": 0,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        },
+        {
+          "mode": "A",
+          "first_frame_visible_ms": 819.02,
+          "first_frame_decode_ms": 449.7,
+          "first_frame_composite_ms": 156.1,
+          "first_frame_cpu_mib": 40.02,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 490.13,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 398.7,
+              "composite_ms": 73.4,
+              "cpu_cur_mib": 79.14,
+              "cpu_peak_mib": 79.14
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 361.26,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 93.2,
+              "composite_ms": 88.1,
+              "cpu_cur_mib": 81.83,
+              "cpu_peak_mib": 81.83
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 196.77,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 95.9,
+              "composite_ms": 83.2,
+              "cpu_cur_mib": 82.99,
+              "cpu_peak_mib": 82.99
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 173.67,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 87.9,
+              "composite_ms": 71,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 95.03,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.1,
+              "composite_ms": 83,
+              "cpu_cur_mib": 84.15,
+              "cpu_peak_mib": 84.15
+            },
+            "advance_f161": {
+              "visible_ms": 195.28,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 108.8,
+              "composite_ms": 72.5,
+              "cpu_cur_mib": 85.28,
+              "cpu_peak_mib": 85.28
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 321.37,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 220.3,
+              "composite_ms": 81.4,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 80.43,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 0.3,
+              "composite_ms": 64.3,
+              "cpu_cur_mib": 88.43,
+              "cpu_peak_mib": 88.43
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 62,
+            "network_requests_prefetch": 0,
+            "network_bytes_total": 5352048,
+            "network_bytes_prefetch": 0,
+            "network_bytes_water": 979739,
+            "cpu_cur_mib": 88.43,
+            "cpu_peak_mib": 88.43,
+            "cpu_evictions": 0,
+            "aborted_requests": 0,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        }
+      ],
+      "mode_B": [
+        {
+          "mode": "B",
+          "first_frame_visible_ms": 636.41,
+          "first_frame_decode_ms": 334.2,
+          "first_frame_composite_ms": 107.3,
+          "first_frame_cpu_mib": 24.33,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 75.96,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 0.1,
+              "composite_ms": 55.5,
+              "cpu_cur_mib": 52.53,
+              "cpu_peak_mib": 58.42
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 299.37,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 86.5,
+              "composite_ms": 45.6,
+              "cpu_cur_mib": 47.96,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 93.73,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 32.5,
+              "composite_ms": 48.2,
+              "cpu_cur_mib": 46.43,
+              "cpu_peak_mib": 58.42
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 142.12,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 31.4,
+              "composite_ms": 44.8,
+              "cpu_cur_mib": 47.83,
+              "cpu_peak_mib": 58.42
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 88.68,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 23,
+              "composite_ms": 49.2,
+              "cpu_cur_mib": 46.43,
+              "cpu_peak_mib": 58.42
+            },
+            "advance_f161": {
+              "visible_ms": 143.96,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 71.7,
+              "composite_ms": 39.7,
+              "cpu_cur_mib": 47.49,
+              "cpu_peak_mib": 58.42
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 153.64,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 89.2,
+              "composite_ms": 44.1,
+              "cpu_cur_mib": 48.72,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 176.24,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 30.8,
+              "composite_ms": 39.9,
+              "cpu_cur_mib": 47.81,
+              "cpu_peak_mib": 58.42
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 169,
+            "network_requests_prefetch": 112,
+            "network_bytes_total": 7888542,
+            "network_bytes_prefetch": 4174429,
+            "network_bytes_water": 2984973,
+            "cpu_cur_mib": 47.81,
+            "cpu_peak_mib": 58.42,
+            "cpu_evictions": 96,
+            "aborted_requests": 19,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        },
+        {
+          "mode": "B",
+          "first_frame_visible_ms": 629.59,
+          "first_frame_decode_ms": 372.8,
+          "first_frame_composite_ms": 103.5,
+          "first_frame_cpu_mib": 24.33,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 78.43,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 0.1,
+              "composite_ms": 55.2,
+              "cpu_cur_mib": 53.32,
+              "cpu_peak_mib": 58.42
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 223.34,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 69.5,
+              "composite_ms": 47.2,
+              "cpu_cur_mib": 47.94,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 101.49,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 26.5,
+              "composite_ms": 49.8,
+              "cpu_cur_mib": 46.47,
+              "cpu_peak_mib": 58.42
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 127.54,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 26.3,
+              "composite_ms": 45.9,
+              "cpu_cur_mib": 46.72,
+              "cpu_peak_mib": 58.42
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 172.75,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 27.6,
+              "composite_ms": 79.8,
+              "cpu_cur_mib": 46.75,
+              "cpu_peak_mib": 58.42
+            },
+            "advance_f161": {
+              "visible_ms": 155.41,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 21.4,
+              "composite_ms": 46.5,
+              "cpu_cur_mib": 47.49,
+              "cpu_peak_mib": 58.42
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 183.97,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 106.7,
+              "composite_ms": 46.5,
+              "cpu_cur_mib": 49.54,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 82.79,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 20.7,
+              "composite_ms": 39.3,
+              "cpu_cur_mib": 46.75,
+              "cpu_peak_mib": 58.42
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 174,
+            "network_requests_prefetch": 117,
+            "network_bytes_total": 7956904,
+            "network_bytes_prefetch": 4242791,
+            "network_bytes_water": 3031896,
+            "cpu_cur_mib": 47.5,
+            "cpu_peak_mib": 58.42,
+            "cpu_evictions": 100,
+            "aborted_requests": 4,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        },
+        {
+          "mode": "B",
+          "first_frame_visible_ms": 691.84,
+          "first_frame_decode_ms": 319.9,
+          "first_frame_composite_ms": 113.7,
+          "first_frame_cpu_mib": 24.33,
+          "event_ok": true,
+          "steps": {
+            "f111_pause_cut_to_lookback": {
+              "visible_ms": 86.83,
+              "camera": "Cam_M1_Lookback",
+              "frame": 111,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 0.3,
+              "composite_ms": 56,
+              "cpu_cur_mib": 52.53,
+              "cpu_peak_mib": 58.42
+            },
+            "f130_jump_back_to_work": {
+              "visible_ms": 282.82,
+              "camera": "Cam_E0_Work",
+              "frame": 130,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 76.9,
+              "composite_ms": 50.5,
+              "cpu_cur_mib": 47.81,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_landing_first_fire": {
+              "visible_ms": 194.31,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 70.9,
+              "composite_ms": 45.3,
+              "cpu_cur_mib": 47.81,
+              "cpu_peak_mib": 58.42
+            },
+            "scrub_back_to_f110": {
+              "visible_ms": 133.03,
+              "camera": "Cam_E0_Work",
+              "frame": 110,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 25.3,
+              "composite_ms": 44.6,
+              "cpu_cur_mib": 47.83,
+              "cpu_peak_mib": 58.42
+            },
+            "recross_f136_no_double_fire": {
+              "visible_ms": 99.18,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 25.1,
+              "composite_ms": 47.8,
+              "cpu_cur_mib": 47.81,
+              "cpu_peak_mib": 58.42
+            },
+            "advance_f161": {
+              "visible_ms": 89.05,
+              "camera": "Cam_E0_Work",
+              "frame": 161,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 23.8,
+              "composite_ms": 44.3,
+              "cpu_cur_mib": 46.69,
+              "cpu_peak_mib": 58.42
+            },
+            "explicit_replay_reset": {
+              "visible_ms": 209.69,
+              "camera": "Cam_E0_Work",
+              "frame": 60,
+              "shipmentCount": 0,
+              "shipmentArmed": true,
+              "simDispatch": 0,
+              "decode_ms": 96.6,
+              "composite_ms": 47.8,
+              "cpu_cur_mib": 48.72,
+              "cpu_peak_mib": 58.42
+            },
+            "f136_after_replay_refires": {
+              "visible_ms": 180.86,
+              "camera": "Cam_E0_Work",
+              "frame": 136,
+              "shipmentCount": 1,
+              "shipmentArmed": false,
+              "simDispatch": 0,
+              "decode_ms": 29.1,
+              "composite_ms": 55.2,
+              "cpu_cur_mib": 47.5,
+              "cpu_peak_mib": 58.42
+            }
+          },
+          "end_telemetry": {
+            "network_requests_total": 175,
+            "network_requests_prefetch": 118,
+            "network_bytes_total": 7957873,
+            "network_bytes_prefetch": 4243760,
+            "network_bytes_water": 3031896,
+            "cpu_cur_mib": 47.81,
+            "cpu_peak_mib": 58.42,
+            "cpu_evictions": 101,
+            "aborted_requests": 7,
+            "stale_discarded": 0
+          },
+          "console_errors": []
+        }
+      ]
+    }
+  },
+  "route1_roundtrip_24fps_3x": {
+    "cold_no_store": {
+      "mode_A": [
+        {
+          "mode": "A",
+          "first_f60_visible_ms": 826.1,
+          "wall_ms": 4572.2,
+          "rendered_frames": 24,
+          "dropped_frames": 81,
+          "cut_f116_visible_ms": 425.8,
+          "cut_f138_visible_ms": 157,
+          "frame_p50_ms": 163.8,
+          "frame_p95_ms": 321.0,
+          "frame_max_ms": 425.8,
+          "decode_p50_ms": 99.3,
+          "composite_p50_ms": 64.3,
+          "composite_p95_ms": 94.0,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 120.16,
+          "cpu_end_mib": 120.16,
+          "cpu_water_end_mib": 19.57,
+          "network_requests_total": 160,
+          "network_requests_prefetch": 0,
+          "network_bytes_total": 9368859,
+          "network_bytes_prefetch": 0,
+          "network_bytes_water": 3039576,
+          "cpu_evictions": 0,
+          "console_errors": []
+        },
+        {
+          "mode": "A",
+          "first_f60_visible_ms": 828.1,
+          "wall_ms": 4651.2,
+          "rendered_frames": 23,
+          "dropped_frames": 82,
+          "cut_f116_visible_ms": 585.9,
+          "cut_f138_visible_ms": 197.1,
+          "frame_p50_ms": 191.3,
+          "frame_p95_ms": 286.8,
+          "frame_max_ms": 585.9,
+          "decode_p50_ms": 118.6,
+          "composite_p50_ms": 63.8,
+          "composite_p95_ms": 90.7,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 118.25,
+          "cpu_end_mib": 118.25,
+          "cpu_water_end_mib": 18.91,
+          "network_requests_total": 152,
+          "network_requests_prefetch": 0,
+          "network_bytes_total": 9364780,
+          "network_bytes_prefetch": 0,
+          "network_bytes_water": 3092070,
+          "cpu_evictions": 0,
+          "console_errors": []
+        },
+        {
+          "mode": "A",
+          "first_f60_visible_ms": 1009.74,
+          "wall_ms": 4562.5,
+          "rendered_frames": 25,
+          "dropped_frames": 80,
+          "cut_f116_visible_ms": 459.7,
+          "cut_f138_visible_ms": 145.9,
+          "frame_p50_ms": 157.9,
+          "frame_p95_ms": 299.1,
+          "frame_max_ms": 459.7,
+          "decode_p50_ms": 96.1,
+          "composite_p50_ms": 60.3,
+          "composite_p95_ms": 97.1,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 121.31,
+          "cpu_end_mib": 121.31,
+          "cpu_water_end_mib": 20.41,
+          "network_requests_total": 164,
+          "network_requests_prefetch": 0,
+          "network_bytes_total": 9532130,
+          "network_bytes_prefetch": 0,
+          "network_bytes_water": 3187433,
+          "cpu_evictions": 0,
+          "console_errors": []
+        }
+      ],
+      "mode_B": [
+        {
+          "mode": "B",
+          "first_f60_visible_ms": 669.27,
+          "wall_ms": 5299.9,
+          "rendered_frames": 17,
+          "dropped_frames": 88,
+          "cut_f116_visible_ms": 1105.1,
+          "cut_f138_visible_ms": 160.9,
+          "frame_p50_ms": 160.9,
+          "frame_p95_ms": 1105.7,
+          "frame_max_ms": 1105.7,
+          "decode_p50_ms": 107.4,
+          "composite_p50_ms": 49.1,
+          "composite_p95_ms": 78.0,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 64.85,
+          "cpu_end_mib": 46.71,
+          "cpu_water_end_mib": 0.83,
+          "network_requests_total": 176,
+          "network_requests_prefetch": 77,
+          "network_bytes_total": 10884176,
+          "network_bytes_prefetch": 4772992,
+          "network_bytes_water": 2878707,
+          "cpu_evictions": 99,
+          "console_errors": []
+        },
+        {
+          "mode": "B",
+          "first_f60_visible_ms": 709.92,
+          "wall_ms": 4499.4,
+          "rendered_frames": 35,
+          "dropped_frames": 70,
+          "cut_f116_visible_ms": 130.1,
+          "cut_f138_visible_ms": 125,
+          "frame_p50_ms": 124.4,
+          "frame_p95_ms": 177.6,
+          "frame_max_ms": 261.2,
+          "decode_p50_ms": 80.8,
+          "composite_p50_ms": 42.0,
+          "composite_p95_ms": 54.8,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 64.85,
+          "cpu_end_mib": 47.66,
+          "cpu_water_end_mib": 1.67,
+          "network_requests_total": 270,
+          "network_requests_prefetch": 75,
+          "network_bytes_total": 13497837,
+          "network_bytes_prefetch": 4670953,
+          "network_bytes_water": 4937318,
+          "cpu_evictions": 161,
+          "console_errors": []
+        },
+        {
+          "mode": "B",
+          "first_f60_visible_ms": 709.9,
+          "wall_ms": 4547.5,
+          "rendered_frames": 26,
+          "dropped_frames": 79,
+          "cut_f116_visible_ms": 152.1,
+          "cut_f138_visible_ms": 124.7,
+          "frame_p50_ms": 136.8,
+          "frame_p95_ms": 228.6,
+          "frame_max_ms": 1085.1,
+          "decode_p50_ms": 94.6,
+          "composite_p50_ms": 45.3,
+          "composite_p95_ms": 77.2,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 64.85,
+          "cpu_end_mib": 47.67,
+          "cpu_water_end_mib": 1.67,
+          "network_requests_total": 220,
+          "network_requests_prefetch": 69,
+          "network_bytes_total": 12269089,
+          "network_bytes_prefetch": 4588747,
+          "network_bytes_water": 3907044,
+          "cpu_evictions": 127,
+          "console_errors": []
+        }
+      ]
+    },
+    "warm_http_cache": {
+      "mode_A": [
+        {
+          "mode": "A",
+          "first_f60_visible_ms": 957.2,
+          "wall_ms": 4609.5,
+          "rendered_frames": 23,
+          "dropped_frames": 82,
+          "cut_f116_visible_ms": 459.8,
+          "cut_f138_visible_ms": 160.5,
+          "frame_p50_ms": 171.2,
+          "frame_p95_ms": 407.4,
+          "frame_max_ms": 459.8,
+          "decode_p50_ms": 103.0,
+          "composite_p50_ms": 64.3,
+          "composite_p95_ms": 122.6,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 116.63,
+          "cpu_end_mib": 116.63,
+          "cpu_water_end_mib": 18.82,
+          "network_requests_total": 150,
+          "network_requests_prefetch": 0,
+          "network_bytes_total": 9012241,
+          "network_bytes_prefetch": 0,
+          "network_bytes_water": 2993562,
+          "cpu_evictions": 0,
+          "console_errors": []
+        },
+        {
+          "mode": "A",
+          "first_f60_visible_ms": 927.02,
+          "wall_ms": 4551.8,
+          "rendered_frames": 25,
+          "dropped_frames": 80,
+          "cut_f116_visible_ms": 430.3,
+          "cut_f138_visible_ms": 159.1,
+          "frame_p50_ms": 149.7,
+          "frame_p95_ms": 274.2,
+          "frame_max_ms": 430.3,
+          "decode_p50_ms": 93.2,
+          "composite_p50_ms": 60.2,
+          "composite_p95_ms": 99.7,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 121.31,
+          "cpu_end_mib": 121.31,
+          "cpu_water_end_mib": 20.41,
+          "network_requests_total": 164,
+          "network_requests_prefetch": 0,
+          "network_bytes_total": 9530222,
+          "network_bytes_prefetch": 0,
+          "network_bytes_water": 3188344,
+          "cpu_evictions": 0,
+          "console_errors": []
+        },
+        {
+          "mode": "A",
+          "first_f60_visible_ms": 751.36,
+          "wall_ms": 4525.4,
+          "rendered_frames": 25,
+          "dropped_frames": 80,
+          "cut_f116_visible_ms": 455.7,
+          "cut_f138_visible_ms": 174.5,
+          "frame_p50_ms": 160.4,
+          "frame_p95_ms": 252.5,
+          "frame_max_ms": 455.7,
+          "decode_p50_ms": 94.4,
+          "composite_p50_ms": 64.2,
+          "composite_p95_ms": 83.7,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 121.31,
+          "cpu_end_mib": 121.31,
+          "cpu_water_end_mib": 20.41,
+          "network_requests_total": 166,
+          "network_requests_prefetch": 0,
+          "network_bytes_total": 9530846,
+          "network_bytes_prefetch": 0,
+          "network_bytes_water": 3186339,
+          "cpu_evictions": 0,
+          "console_errors": []
+        }
+      ],
+      "mode_B": [
+        {
+          "mode": "B",
+          "first_f60_visible_ms": 752.34,
+          "wall_ms": 4560.8,
+          "rendered_frames": 26,
+          "dropped_frames": 79,
+          "cut_f116_visible_ms": 134.3,
+          "cut_f138_visible_ms": 149.6,
+          "frame_p50_ms": 140.6,
+          "frame_p95_ms": 248.1,
+          "frame_max_ms": 1118.8,
+          "decode_p50_ms": 95.0,
+          "composite_p50_ms": 44.7,
+          "composite_p95_ms": 73.8,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 64.85,
+          "cpu_end_mib": 47.66,
+          "cpu_water_end_mib": 1.67,
+          "network_requests_total": 226,
+          "network_requests_prefetch": 75,
+          "network_bytes_total": 12095227,
+          "network_bytes_prefetch": 4671048,
+          "network_bytes_water": 4009230,
+          "cpu_evictions": 130,
+          "console_errors": []
+        },
+        {
+          "mode": "B",
+          "first_f60_visible_ms": 684.13,
+          "wall_ms": 4541.4,
+          "rendered_frames": 36,
+          "dropped_frames": 69,
+          "cut_f116_visible_ms": 111,
+          "cut_f138_visible_ms": 118,
+          "frame_p50_ms": 118.0,
+          "frame_p95_ms": 186.9,
+          "frame_max_ms": 272.8,
+          "decode_p50_ms": 78.2,
+          "composite_p50_ms": 40.6,
+          "composite_p95_ms": 56.2,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 64.85,
+          "cpu_end_mib": 48.78,
+          "cpu_water_end_mib": 2.41,
+          "network_requests_total": 283,
+          "network_requests_prefetch": 82,
+          "network_bytes_total": 13564311,
+          "network_bytes_prefetch": 4843041,
+          "network_bytes_water": 5133188,
+          "cpu_evictions": 167,
+          "console_errors": []
+        },
+        {
+          "mode": "B",
+          "first_f60_visible_ms": 667.79,
+          "wall_ms": 4494.8,
+          "rendered_frames": 38,
+          "dropped_frames": 67,
+          "cut_f116_visible_ms": 133.2,
+          "cut_f138_visible_ms": 117.1,
+          "frame_p50_ms": 117.5,
+          "frame_p95_ms": 154.0,
+          "frame_max_ms": 269.6,
+          "decode_p50_ms": 74.9,
+          "composite_p50_ms": 41.2,
+          "composite_p95_ms": 61.5,
+          "shipmentCount": 1,
+          "simDispatch": 0,
+          "cpu_peak_mib": 64.85,
+          "cpu_end_mib": 47.66,
+          "cpu_water_end_mib": 1.67,
+          "network_requests_total": 279,
+          "network_requests_prefetch": 70,
+          "network_bytes_total": 13667174,
+          "network_bytes_prefetch": 4507476,
+          "network_bytes_water": 5085104,
+          "cpu_evictions": 167,
+          "console_errors": []
+        }
+      ]
+    }
+  },
+  "route3_three_round_residency": {
+    "mode_A_unbounded": {
+      "mode": "A",
+      "extra_qs": "",
+      "elapsed_s": 30.34,
+      "rounds": [
+        {
+          "round": 1,
+          "roundPeakMib": 259.2,
+          "worstAt": "Cam_M1_Lookback@f60",
+          "endCpuMib": 259.2,
+          "endStaticMib": 34.88,
+          "endDynMib": 224.32,
+          "endWaterMib": 83.84,
+          "cumPeakCpuMib": 259.2,
+          "evictions": 0,
+          "netReq": 657,
+          "netBytes": 22805019,
+          "netPrefetchBytes": 0
+        },
+        {
+          "round": 2,
+          "roundPeakMib": 259.2,
+          "worstAt": "Cam_E0_Work@f60",
+          "endCpuMib": 259.2,
+          "endStaticMib": 34.88,
+          "endDynMib": 224.32,
+          "endWaterMib": 83.84,
+          "cumPeakCpuMib": 259.2,
+          "evictions": 0,
+          "netReq": 657,
+          "netBytes": 22805019,
+          "netPrefetchBytes": 0
+        },
+        {
+          "round": 3,
+          "roundPeakMib": 259.2,
+          "worstAt": "Cam_E0_Work@f60",
+          "endCpuMib": 259.2,
+          "endStaticMib": 34.88,
+          "endDynMib": 224.32,
+          "endWaterMib": 83.84,
+          "cumPeakCpuMib": 259.2,
+          "evictions": 0,
+          "netReq": 657,
+          "netBytes": 22805019,
+          "netPrefetchBytes": 0
+        }
+      ]
+    },
+    "mode_B_budget76_selected": {
+      "mode": "B",
+      "extra_qs": "&budgetMiB=76",
+      "elapsed_s": 35.75,
+      "rounds": [
+        {
+          "round": 1,
+          "roundPeakMib": 50.06,
+          "worstAt": "Cam_M1_Lookback@f88",
+          "endCpuMib": 50.06,
+          "endStaticMib": 42.64,
+          "endDynMib": 7.42,
+          "endWaterMib": 1.5,
+          "cumPeakCpuMib": 52.22,
+          "evictions": 415,
+          "netReq": 657,
+          "netBytes": 22805019,
+          "netPrefetchBytes": 1773675
+        },
+        {
+          "round": 2,
+          "roundPeakMib": 51.79,
+          "worstAt": "Cam_E0_Work@f88",
+          "endCpuMib": 50.06,
+          "endStaticMib": 42.64,
+          "endDynMib": 7.42,
+          "endWaterMib": 1.5,
+          "cumPeakCpuMib": 54.81,
+          "evictions": 840,
+          "netReq": 1296,
+          "netBytes": 41656779,
+          "netPrefetchBytes": 2207808
+        },
+        {
+          "round": 3,
+          "roundPeakMib": 51.79,
+          "worstAt": "Cam_E0_Work@f88",
+          "endCpuMib": 50.06,
+          "endStaticMib": 42.64,
+          "endDynMib": 7.42,
+          "endWaterMib": 1.5,
+          "cumPeakCpuMib": 54.81,
+          "evictions": 1265,
+          "netReq": 1935,
+          "netBytes": 60508539,
+          "netPrefetchBytes": 2641941
+        }
+      ]
+    },
+    "mode_B_budget52_tight": {
+      "mode": "B",
+      "extra_qs": "&budgetMiB=52",
+      "elapsed_s": 38.01,
+      "rounds": [
+        {
+          "round": 1,
+          "roundPeakMib": 50.06,
+          "worstAt": "Cam_M1_Lookback@f88",
+          "endCpuMib": 50.06,
+          "endStaticMib": 42.64,
+          "endDynMib": 7.42,
+          "endWaterMib": 1.5,
+          "cumPeakCpuMib": 52.22,
+          "evictions": 415,
+          "netReq": 657,
+          "netBytes": 22805019,
+          "netPrefetchBytes": 1773675
+        },
+        {
+          "round": 2,
+          "roundPeakMib": 51.79,
+          "worstAt": "Cam_E0_Work@f88",
+          "endCpuMib": 50.06,
+          "endStaticMib": 42.64,
+          "endDynMib": 7.42,
+          "endWaterMib": 1.5,
+          "cumPeakCpuMib": 54.81,
+          "evictions": 840,
+          "netReq": 1296,
+          "netBytes": 41656779,
+          "netPrefetchBytes": 2207808
+        },
+        {
+          "round": 3,
+          "roundPeakMib": 51.79,
+          "worstAt": "Cam_E0_Work@f88",
+          "endCpuMib": 50.06,
+          "endStaticMib": 42.64,
+          "endDynMib": 7.42,
+          "endWaterMib": 1.5,
+          "cumPeakCpuMib": 54.81,
+          "evictions": 1265,
+          "netReq": 1935,
+          "netBytes": 60508539,
+          "netPrefetchBytes": 2641941
+        }
+      ]
+    },
+    "mode_B_budget112_half_old_peak": {
+      "mode": "B",
+      "extra_qs": "&budgetMiB=112",
+      "elapsed_s": 35.87,
+      "rounds": [
+        {
+          "round": 1,
+          "roundPeakMib": 50.06,
+          "worstAt": "Cam_M1_Lookback@f88",
+          "endCpuMib": 50.06,
+          "endStaticMib": 42.64,
+          "endDynMib": 7.42,
+          "endWaterMib": 1.5,
+          "cumPeakCpuMib": 52.22,
+          "evictions": 415,
+          "netReq": 657,
+          "netBytes": 22805019,
+          "netPrefetchBytes": 1773675
+        },
+        {
+          "round": 2,
+          "roundPeakMib": 51.79,
+          "worstAt": "Cam_E0_Work@f88",
+          "endCpuMib": 50.06,
+          "endStaticMib": 42.64,
+          "endDynMib": 7.42,
+          "endWaterMib": 1.5,
+          "cumPeakCpuMib": 54.81,
+          "evictions": 840,
+          "netReq": 1296,
+          "netBytes": 41656779,
+          "netPrefetchBytes": 2207808
+        },
+        {
+          "round": 3,
+          "roundPeakMib": 51.79,
+          "worstAt": "Cam_E0_Work@f88",
+          "endCpuMib": 50.06,
+          "endStaticMib": 42.64,
+          "endDynMib": 7.42,
+          "endWaterMib": 1.5,
+          "cumPeakCpuMib": 54.81,
+          "evictions": 1265,
+          "netReq": 1935,
+          "netBytes": 60508539,
+          "netPrefetchBytes": 2641941
+        }
+      ]
+    },
+    "counterexample_B_no_prefetch": {
+      "mode": "B",
+      "first_frame_visible_ms": 672.67,
+      "first_frame_decode_ms": 343.4,
+      "first_frame_composite_ms": 120.6,
+      "first_frame_cpu_mib": 24.33,
+      "event_ok": true,
+      "steps": {
+        "f111_pause_cut_to_lookback": {
+          "visible_ms": 326.21,
+          "camera": "Cam_M1_Lookback",
+          "frame": 111,
+          "shipmentCount": 0,
+          "shipmentArmed": true,
+          "simDispatch": 0,
+          "decode_ms": 256,
+          "composite_ms": 50.8,
+          "cpu_cur_mib": 47.8,
+          "cpu_peak_mib": 47.8
+        },
+        "f130_jump_back_to_work": {
+          "visible_ms": 247.59,
+          "camera": "Cam_E0_Work",
+          "frame": 130,
+          "shipmentCount": 0,
+          "shipmentArmed": true,
+          "simDispatch": 0,
+          "decode_ms": 74.8,
+          "composite_ms": 45.3,
+          "cpu_cur_mib": 47.81,
+          "cpu_peak_mib": 49.19
+        },
+        "f136_landing_first_fire": {
+          "visible_ms": 139.6,
+          "camera": "Cam_E0_Work",
+          "frame": 136,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0,
+          "decode_ms": 73.6,
+          "composite_ms": 43.4,
+          "cpu_cur_mib": 46.43,
+          "cpu_peak_mib": 49.19
+        },
+        "scrub_back_to_f110": {
+          "visible_ms": 145.35,
+          "camera": "Cam_E0_Work",
+          "frame": 110,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0,
+          "decode_ms": 78,
+          "composite_ms": 47.6,
+          "cpu_cur_mib": 46.45,
+          "cpu_peak_mib": 49.19
+        },
+        "recross_f136_no_double_fire": {
+          "visible_ms": 142.53,
+          "camera": "Cam_E0_Work",
+          "frame": 136,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0,
+          "decode_ms": 63.4,
+          "composite_ms": 63.6,
+          "cpu_cur_mib": 46.43,
+          "cpu_peak_mib": 49.19
+        },
+        "advance_f161": {
+          "visible_ms": 112.37,
+          "camera": "Cam_E0_Work",
+          "frame": 161,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0,
+          "decode_ms": 58,
+          "composite_ms": 42.4,
+          "cpu_cur_mib": 46.42,
+          "cpu_peak_mib": 49.19
+        },
+        "explicit_replay_reset": {
+          "visible_ms": 195.19,
+          "camera": "Cam_E0_Work",
+          "frame": 60,
+          "shipmentCount": 0,
+          "shipmentArmed": true,
+          "simDispatch": 0,
+          "decode_ms": 135.3,
+          "composite_ms": 42.7,
+          "cpu_cur_mib": 48.44,
+          "cpu_peak_mib": 49.39
+        },
+        "f136_after_replay_refires": {
+          "visible_ms": 128.23,
+          "camera": "Cam_E0_Work",
+          "frame": 136,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0,
+          "decode_ms": 70.7,
+          "composite_ms": 40.6,
+          "cpu_cur_mib": 46.43,
+          "cpu_peak_mib": 49.4
+        }
+      },
+      "end_telemetry": {
+        "network_requests_total": 70,
+        "network_requests_prefetch": 0,
+        "network_bytes_total": 5672192,
+        "network_bytes_prefetch": 0,
+        "network_bytes_water": 1276117,
+        "cpu_cur_mib": 46.43,
+        "cpu_peak_mib": 49.4,
+        "cpu_evictions": 34,
+        "aborted_requests": 0,
+        "stale_discarded": 0
+      },
+      "console_errors": []
+    }
+  },
+  "webgl2_eviction_check": {
+    "mode_A": {
+      "renderer": "webgl2",
+      "gpu_cur_mib": 134.4,
+      "gpu_peak_mib": 134.4,
+      "gpu_evictions": 0,
+      "gpu_uploads": 342,
+      "cached_gpu_entries": 342
+    },
+    "mode_B": {
+      "renderer": "webgl2",
+      "gpu_cur_mib": 43.12,
+      "gpu_peak_mib": 46.56,
+      "gpu_evictions": 324,
+      "gpu_uploads": 346,
+      "cached_gpu_entries": 12
+    }
+  },
+  "summary": {
+    "non_preset_cold": {
+      "mode_A": {
+        "first_visible_ms_med": 874.57,
+        "first_visible_ms_all": [
+          1050.28,
+          859.04,
+          874.57
+        ],
+        "f111_cut_lb_ms_med": 562.48,
+        "f111_cut_lb_ms_all": [
+          562.48,
+          592.62,
+          545.56
+        ],
+        "f130_jump_wk_ms_med": 392.2,
+        "f136_land_ms_med": 196.26,
+        "cpu_peak_mib_med": 88.43,
+        "net_req_med": 62,
+        "net_mib_med": 5.1,
+        "net_prefetch_mib_med": 0.0,
+        "all_events_ok": true
+      },
+      "mode_B": {
+        "first_visible_ms_med": 700.58,
+        "first_visible_ms_all": [
+          747.89,
+          700.58,
+          674.16
+        ],
+        "f111_cut_lb_ms_med": 76.71,
+        "f111_cut_lb_ms_all": [
+          76.19,
+          76.71,
+          84.79
+        ],
+        "f130_jump_wk_ms_med": 295.49,
+        "f136_land_ms_med": 158.29,
+        "cpu_peak_mib_med": 58.42,
+        "net_req_med": 170,
+        "net_mib_med": 7.57,
+        "net_prefetch_mib_med": 4.03,
+        "all_events_ok": true
+      }
+    },
+    "non_preset_warm": {
+      "mode_A": {
+        "first_visible_ms_med": 840.16,
+        "first_visible_ms_all": [
+          840.16,
+          900.08,
+          819.02
+        ],
+        "f111_cut_lb_ms_med": 528.53,
+        "f111_cut_lb_ms_all": [
+          528.53,
+          591.19,
+          490.13
+        ],
+        "f130_jump_wk_ms_med": 382.08,
+        "f136_land_ms_med": 211.53,
+        "cpu_peak_mib_med": 88.43,
+        "net_req_med": 62,
+        "net_mib_med": 5.1,
+        "net_prefetch_mib_med": 0.0,
+        "all_events_ok": true
+      },
+      "mode_B": {
+        "first_visible_ms_med": 636.41,
+        "first_visible_ms_all": [
+          636.41,
+          629.59,
+          691.84
+        ],
+        "f111_cut_lb_ms_med": 78.43,
+        "f111_cut_lb_ms_all": [
+          75.96,
+          78.43,
+          86.83
+        ],
+        "f130_jump_wk_ms_med": 282.82,
+        "f136_land_ms_med": 101.49,
+        "cpu_peak_mib_med": 58.42,
+        "net_req_med": 174,
+        "net_mib_med": 7.59,
+        "net_prefetch_mib_med": 4.05,
+        "all_events_ok": true
+      }
+    },
+    "roundtrip_cold": {
+      "mode_A": {
+        "first_f60_ms_med": 828.1,
+        "cut_f116_ms_med": 459.7,
+        "cut_f138_ms_med": 157.0,
+        "dropped_med": 81,
+        "dropped_all": [
+          81,
+          82,
+          80
+        ],
+        "frame_p50_ms_med": 163.8,
+        "frame_p95_ms_med": 299.1,
+        "decode_p50_ms_med": 99.3,
+        "composite_p50_ms_med": 63.8,
+        "cpu_peak_mib_med": 120.16,
+        "cpu_end_mib_med": 120.16,
+        "net_req_med": 160,
+        "net_mib_med": 8.93,
+        "net_prefetch_mib_med": 0.0,
+        "net_water_mib_med": 2.95
+      },
+      "mode_B": {
+        "first_f60_ms_med": 709.9,
+        "cut_f116_ms_med": 152.1,
+        "cut_f138_ms_med": 125.0,
+        "dropped_med": 79,
+        "dropped_all": [
+          88,
+          70,
+          79
+        ],
+        "frame_p50_ms_med": 136.8,
+        "frame_p95_ms_med": 228.6,
+        "decode_p50_ms_med": 94.6,
+        "composite_p50_ms_med": 45.3,
+        "cpu_peak_mib_med": 64.85,
+        "cpu_end_mib_med": 47.66,
+        "net_req_med": 220,
+        "net_mib_med": 11.7,
+        "net_prefetch_mib_med": 4.45,
+        "net_water_mib_med": 3.73
+      }
+    },
+    "roundtrip_warm": {
+      "mode_A": {
+        "first_f60_ms_med": 927.02,
+        "cut_f116_ms_med": 455.7,
+        "cut_f138_ms_med": 160.5,
+        "dropped_med": 80,
+        "dropped_all": [
+          82,
+          80,
+          80
+        ],
+        "frame_p50_ms_med": 160.4,
+        "frame_p95_ms_med": 274.2,
+        "decode_p50_ms_med": 94.4,
+        "composite_p50_ms_med": 64.2,
+        "cpu_peak_mib_med": 121.31,
+        "cpu_end_mib_med": 121.31,
+        "net_req_med": 164,
+        "net_mib_med": 9.09,
+        "net_prefetch_mib_med": 0.0,
+        "net_water_mib_med": 3.04
+      },
+      "mode_B": {
+        "first_f60_ms_med": 684.13,
+        "cut_f116_ms_med": 133.2,
+        "cut_f138_ms_med": 118.0,
+        "dropped_med": 69,
+        "dropped_all": [
+          79,
+          69,
+          67
+        ],
+        "frame_p50_ms_med": 118.0,
+        "frame_p95_ms_med": 186.9,
+        "decode_p50_ms_med": 78.2,
+        "composite_p50_ms_med": 41.2,
+        "cpu_peak_mib_med": 64.85,
+        "cpu_end_mib_med": 47.66,
+        "net_req_med": 279,
+        "net_mib_med": 12.94,
+        "net_prefetch_mib_med": 4.45,
+        "net_water_mib_med": 4.85
+      }
+    },
+    "three_round_residency": {
+      "mode_A_peak_mib": 259.2,
+      "mode_A_r3_end_mib": 259.2,
+      "mode_B_76_peak_mib": 54.81,
+      "mode_B_r3_end_mib": 50.06,
+      "mode_B_52_peak_mib": 54.81,
+      "mode_B_52_r3_end_mib": 50.06,
+      "mode_B_112_peak_mib": 54.81,
+      "mode_B_112_r3_end_mib": 50.06,
+      "counterexample_no_prefetch_f111_cut_ms": 326.21
+    }
+  },
+  "elapsed_s": 340.71
+}

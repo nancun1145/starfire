@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Starfire M3b · 河港分层回放减负（A 原始基线 ↔ B 滑窗调度 ↔ C M3PK无损小包）</title>
+<style>
+  :root {
+    --bg: #0e1311; --panel: #161e1b; --border: #2a3731;
+    --gold: #eab967; --mint: #6be5a4; --coral: #ee8277; --sky: #7ecbf0;
+    --text: #e6ece8; --muted: #98aba0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    font-size: 13px; overflow-x: hidden;
+  }
+  body.pure-mode .chrome { display: none !important; }
+  body.pure-mode #stageWrap {
+    width: 100vw; height: 100vh; padding: 0; margin: 0; max-width: none;
+    display: flex; align-items: center; justify-content: center; background: #000;
+  }
+  body.pure-mode #viewportBox {
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    border: none; border-radius: 0;
+  }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 9px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .title { font-weight: 700; font-size: 14px; color: var(--gold); }
+  .subtitle { font-size: 11px; color: var(--muted); }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  button, select {
+    background: #202b27; color: var(--text); border: 1px solid #354740;
+    border-radius: 6px; padding: 4px 9px; font-size: 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--gold); }
+  button.active-m3 { background: #1c3a2c; border-color: var(--mint); color: var(--mint); font-weight: 700; }
+  button.active-wk { background: #3b2220; border-color: var(--coral); color: var(--coral); font-weight: 700; }
+  button.active-sky { background: #1a2f3d; border-color: var(--sky); color: var(--sky); font-weight: 700; }
+  button.active-gold { background: #382e18; border-color: var(--gold); color: var(--gold); font-weight: 700; }
+  #stageWrap {
+    max-width: 1440px; margin: 8px auto; padding: 0 12px;
+    display: grid; grid-template-columns: 1fr 370px; gap: 10px; align-items: start;
+  }
+  @media (max-width: 1120px) { #stageWrap { grid-template-columns: 1fr; } }
+  #viewportBox {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    background: #070908; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  #canvas2d, #canvasGl, #videoPlayer {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  #canvasGl, #videoPlayer { display: none; }
+  #videoPlayer { background: #000; object-fit: contain; }
+  #blockedBanner {
+    display: none; position: absolute; inset: 0; z-index: 20; background: #0a0e0d;
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+  }
+  #blockedBanner h2 { color: var(--coral); margin: 0 0 8px 0; font-size: 17px; }
+  #blockedBanner p { color: var(--muted); max-width: 520px; line-height: 1.5; margin: 4px 0; }
+  .sidePanel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .sectionTitle {
+    font-size: 11px; letter-spacing: 0.4px; color: var(--gold); font-weight: 700;
+    border-bottom: 1px solid var(--border); padding-bottom: 2px;
+  }
+  .kv { display: flex; justify-content: space-between; font-size: 11.5px; gap: 8px; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .checks label {
+    display: flex; align-items: center; gap: 5px; font-size: 11.5px;
+    background: #1d2723; padding: 3px 6px; border-radius: 5px; cursor: pointer;
+  }
+  .kfGrid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .kfGrid button { padding: 3px 6px; font-size: 11px; }
+  .timelineBar {
+    grid-column: 1 / -1; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  #frameSlider { flex: 1; min-width: 200px; accent-color: var(--mint); }
+  #scriptLog {
+    display: none; font-family: ui-monospace, monospace; font-size: 11px;
+    background: #0d1310; border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px; max-height: 120px; overflow: auto; white-space: pre-wrap; color: var(--mint);
+  }
+  .disclaimer {
+    grid-column: 1 / -1; font-size: 11px; color: var(--muted);
+    padding: 2px 4px 12px 4px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar chrome">
+  <div>
+    <div class="title">Starfire M3b · 河港分层回放减负（A 原始基线 ↔ B 滑窗调度 ↔ C M3PK无损小包）</div>
+    <div class="subtitle">无损复用 M3 原 PNG（零画质损失 / 零降分辨率 / 零整帧截图缓存）· 随时切镜 + 预算封顶 + 迟到丢弃 + 失败自动回退</div>
+  </div>
+  <div class="btn-group">
+    <button id="btnCamWork" class="active-wk">1. 作业镜 Work</button>
+    <button id="btnCamLookback">2. 回望镜 Lookback</button>
+    <button id="btnSwapCam" title="快捷键 C">⇄ 同帧换镜 [C]</button>
+    <button id="btnModeVideo">M3 720p 原片</button>
+    <button id="btnPure" title="快捷键 F">F 纯画</button>
+  </div>
+</div>
+
+<div id="stageWrap">
+  <div id="viewportBox">
+    <canvas id="canvas2d" width="1344" height="756"></canvas>
+    <canvas id="canvasGl" width="1344" height="756"></canvas>
+    <video id="videoPlayer" controls playsinline preload="metadata"></video>
+    <div id="blockedBanner">
+      <h2>状态闸门阻断：C01_river_locked_s0（河港未建态）</h2>
+      <p>关闭全部建成内容，首帧零闪现且彻底关闭后台预取（网络请求 = 0，simDispatch = 0）。</p>
+      <p id="blockedMeta" style="font-family:monospace; color:#eab967;"></p>
+    </div>
+  </div>
+
+  <div class="sidePanel chrome">
+    <div class="sectionTitle">A / B / C 策略与渲染后端切换</div>
+    <div class="btn-group">
+      <button id="btnModeA">A · 原始</button>
+      <button id="btnModeB">B · 滑窗+调度</button>
+      <button id="btnModeC" class="active-sky">C · 无损小包</button>
+      <button id="btnEngC2d" class="active-gold">Canvas2D</button>
+      <button id="btnEngGl">WebGL2</button>
+    </div>
+
+    <div class="sectionTitle">实时减负遥测（应用解码 / 预取 / 逐出 / 取消）</div>
+    <div class="kv"><span>策略 / 机位 / 后端</span><span id="stHeader">--</span></div>
+    <div class="kv"><span>世界帧 / 木箱阶段</span><span id="stFrame">--</span></div>
+    <div class="kv"><span>f136 装运计数 / simDispatch</span><span id="stEvent">--</span></div>
+    <div class="kv"><span>本帧耗时（解码 / 合成）</span><span id="stMs">--</span></div>
+    <div class="kv"><span>最近切镜延迟 / 冷加载</span><span id="stSw">--</span></div>
+    <div class="kv"><span>网络下载（总 / 预取 / 水面）</span><span id="stNet">--</span></div>
+    <div class="kv"><span>CPU 解码（当前 / 峰值 / 预算）</span><span id="stCpu">--</span></div>
+    <div class="kv"><span>CPU 构成（静态 / 动态 / 水面）</span><span id="stCpuSplit">--</span></div>
+    <div class="kv"><span>GPU 纹理（当前 / 峰值）</span><span id="stGpu">--</span></div>
+    <div class="kv"><span>逐出 / 取消 / 丢弃 / 小包回退</span><span id="stLife">--</span></div>
+
+    <div class="sectionTitle">独立图层与状态闸门</div>
+    <div class="checks">
+      <label><input type="checkbox" id="chkBg" checked /> 清底油画</label>
+      <label><input type="checkbox" id="chkShadow" checked /> T3 桥面影</label>
+      <label><input type="checkbox" id="chkWater" checked /> E4 船下水</label>
+      <label><input type="checkbox" id="chkShip" checked /> F1 货船</label>
+      <label><input type="checkbox" id="chkWorker" checked /> E5 搬运工</label>
+      <label><input type="checkbox" id="chkCrate" checked /> 木箱</label>
+    </div>
+    <div class="btn-group">
+      <button id="btnAllOn">全开</button>
+      <button id="btnAllOff">全关动层</button>
+      <label style="font-size:11px;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="chkOrigPlate" /> 旧开阔底回退</label>
+    </div>
+    <select id="selState">
+      <option value="C13_wonder_100pct_complete">C13_wonder_100pct_complete（晴天满建允许）</option>
+      <option value="C01_river_locked_s0">C01_river_locked_s0（未建阻断·零闪现零预取）</option>
+    </select>
+
+    <div class="sectionTitle">自动操作回放与关键帧跳转</div>
+    <div class="btn-group">
+      <button id="btnRunScript" class="active-sky">▶ 回放非预设切镜/倒拖序列</button>
+    </div>
+    <div id="scriptLog"></div>
+    <div class="kfGrid" id="kfLoading"></div>
+    <div class="kfGrid" id="kfStills"></div>
+  </div>
+
+  <div class="timelineBar chrome">
+    <button id="btnPlay">▶ 播放 (f060–164, 24fps)</button>
+    <button id="btnReplay">↺ 重播 (复位 f136)</button>
+    <button id="btnStepBack">◀ -1f</button>
+    <button id="btnStepFwd">+1f ▶</button>
+    <input id="frameSlider" type="range" min="60" max="164" value="111" />
+    <span id="sliderLabel" style="font-family:monospace; min-width:150px; text-align:right;">f111</span>
+  </div>
+
+  <div class="disclaimer chrome">
+    <span>M3b 直接从固定上游 `exp_harbor_m3/layers/runtime/` 读取原始 PNG，支持 `?mode=A|B|C&budgetMiB=76&cam=...&frame=...`</span>
+    <span>快捷键：[1] 作业 · [2] 回望 · [C] 同帧切镜 · [Space] 播放 · [←/→] 单帧 · [F] 纯画</span>
+  </div>
+</div>
+
+<script src="./state_gate_e2.js"></script>
+<script src="./m3b_asset_index.js"></script>
+<script src="./m3b_pack_c_index.js"></script>
+<script src="./m3b_engine.js"></script>
+<script>
+(() => {
+  const pad3 = (n) => String(n).padStart(3, "0");
+  const mb = (b) => (b / 1048576).toFixed(1);
+  const videoEl = document.getElementById("videoPlayer");
+
+  const engine = window.createM3bEngine({
+    canvas2d: document.getElementById("canvas2d"),
+    canvasGl: document.getElementById("canvasGl"),
+    videoEl,
+    blockedBanner: document.getElementById("blockedBanner"),
+    blockedMeta: document.getElementById("blockedMeta"),
+    onHudUpdate: updateHUD,
+  });
+  window.__M3B_REPLAY__ = engine;
+
+  function updateHUD() {
+    const s = engine.getState();
+    const t = s.telemetry;
+    const fm = engine.IDX.frames[String(s.worldFrame)];
+    const isStill = engine.IDX.sampledStills.includes(s.worldFrame);
+    document.getElementById("stHeader").textContent = `Mode ${s.mode} · ${s.camera === "Cam_E0_Work" ? "Work" : "Lookback"} · ${s.renderer}`;
+    document.getElementById("stFrame").textContent = `f${pad3(s.worldFrame)} (${fm.t.toFixed(3)}s) · ${fm.cratePhase}`;
+    document.getElementById("stEvent").textContent = `${s.shipmentCount} (${s.shipmentArmed ? "待触发" : "已锁"}) / sim=${s.simDispatch}`;
+    document.getElementById("stMs").textContent = `${s.lastRenderMs.toFixed(1)} ms (解 ${t.lastPhaseMs.decodeMs} / 合 ${t.lastPhaseMs.compositeMs})`;
+    document.getElementById("stSw").textContent = `${s.lastSwitchMs.toFixed(1)} ms / 冷 ${s.coldLoadMs.toFixed(1)} ms`;
+    document.getElementById("stNet").textContent = `${mb(t.networkBytesTotal)}MB (${t.networkRequestsTotal}req) / 预 ${mb(t.networkBytesPrefetch)} / 水 ${mb(t.networkBytesWaterV2)}`;
+    const packInfo = t.packBufferBytesPeak > 0 ? ` (+包 ${mb(t.packBufferBytesCurrent)}/${mb(t.packBufferBytesPeak)}M)` : "";
+    document.getElementById("stCpu").textContent = `${mb(t.cpuDecodedBytesCurrent)} / 峰 ${mb(t.cpuDecodedBytesPeak)} / 限 ${t.budgetMiB}M${packInfo}`;
+    document.getElementById("stCpuSplit").textContent = `静 ${mb(t.cpuStaticBytesCurrent)} / 动 ${mb(t.cpuDynamicBytesCurrent)} / 水 ${mb(t.cpuWaterBytesCurrent)}MB`;
+    document.getElementById("stGpu").textContent = `${mb(t.gpuTextureBytesCurrent)} / 峰 ${mb(t.gpuTextureBytesPeak)}MB (up ${t.gpuUploadCount})`;
+    document.getElementById("stLife").textContent = `逐 ${t.cpuEvictionCount}/${t.gpuEvictionCount} · 取 ${t.abortedRequestsCount} · 丢 ${t.staleDiscardedCount} · 回退 ${t.packFallbackCount}`;
+
+    document.getElementById("btnModeA").className = s.mode === "A" ? "active-wk" : "";
+    document.getElementById("btnModeB").className = s.mode === "B" ? "active-m3" : "";
+    document.getElementById("btnModeC").className = s.mode === "C" ? "active-sky" : "";
+    document.getElementById("btnEngC2d").className = s.renderer === "canvas2d" ? "active-gold" : "";
+    document.getElementById("btnEngGl").className = s.renderer === "webgl2" ? "active-sky" : "";
+    document.getElementById("btnCamWork").className = s.camera === "Cam_E0_Work" ? "active-wk" : "";
+    document.getElementById("btnCamLookback").className = s.camera === "Cam_M1_Lookback" ? "active-m3" : "";
+    document.getElementById("btnPlay").textContent = s.playing ? "⏸ 暂停" : "▶ 播放 (f060–164, 24fps)";
+    document.getElementById("selState").value = s.buildState;
+    if (!isStill) {
+      document.getElementById("frameSlider").value = String(s.worldFrame);
+      document.getElementById("sliderLabel").textContent = `f${pad3(s.worldFrame)} (${s.worldFrame - 60}/104)`;
+    } else {
+      document.getElementById("sliderLabel").textContent = `f${pad3(s.worldFrame)} (段外抽样)`;
+    }
+  }
+
+  // Non-preset interactive operation replay directly clickable in browser!
+  async function runNonPresetSequenceDemo() {
+    const box = document.getElementById("scriptLog");
+    box.style.display = "block";
+    const lines = [];
+    const step = async (label, fn) => {
+      const t0 = performance.now();
+      await fn();
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const ms = (performance.now() - t0).toFixed(1);
+      const s = engine.getState();
+      lines.push(`${label} -> ${s.camera === "Cam_E0_Work" ? "Work" : "Lookback"} f${pad3(s.worldFrame)} | ${ms}ms | cnt=${s.shipmentCount} | cpu=${mb(s.telemetry.cpuDecodedBytesCurrent)}MB`);
+      box.textContent = lines.join("\n");
+    };
+    await step("1. 起始 Work f111", async () => { await engine.replayFromStart(); await engine.setCamera("Cam_E0_Work"); await engine.setWorldFrame(111); await engine.waitPrefetchIdle(1500); });
+    await step("2. f111 暂停切回望", () => engine.setCamera("Cam_M1_Lookback"));
+    await step("3. f130 跳回作业", async () => { await engine.setWorldFrame(130); await engine.setCamera("Cam_E0_Work"); });
+    await step("4. f136 落箱首次计数", () => engine.setWorldFrame(136));
+    await step("5. 倒拖至 f110", () => engine.setWorldFrame(110));
+    await step("6. 再次跨过 f136 (不重复)", () => engine.setWorldFrame(136));
+    await step("7. 推进至 f161", () => engine.setWorldFrame(161));
+    await step("8. 显式重播复位", () => engine.replayFromStart());
+    await step("9. 重播后过 f136 再计一次", () => engine.setWorldFrame(136));
+    return lines;
+  }
+  window.__M3B_REPLAY__.runNonPresetSequenceDemo = runNonPresetSequenceDemo;
+
+  // UI Wiring
+  document.getElementById("btnModeA").onclick = () => engine.setMode("A");
+  document.getElementById("btnModeB").onclick = () => engine.setMode("B");
+  document.getElementById("btnModeC").onclick = () => engine.setMode("C");
+  document.getElementById("btnEngC2d").onclick = () => engine.setRenderer("canvas2d");
+  document.getElementById("btnEngGl").onclick = () => engine.setRenderer("webgl2");
+  document.getElementById("btnCamWork").onclick = () => engine.setCamera("Cam_E0_Work");
+  document.getElementById("btnCamLookback").onclick = () => engine.setCamera("Cam_M1_Lookback");
+  document.getElementById("btnSwapCam").onclick = () => engine.setCamera(engine.state.camera === "Cam_E0_Work" ? "Cam_M1_Lookback" : "Cam_E0_Work");
+  document.getElementById("btnPlay").onclick = () => (engine.state.playing ? engine.stopPlay() : engine.startPlay());
+  document.getElementById("btnReplay").onclick = () => engine.replayFromStart();
+  document.getElementById("btnStepBack").onclick = () => { engine.stopPlay(); if (engine.state.worldFrame > 60 && engine.state.worldFrame <= 164) engine.setWorldFrame(engine.state.worldFrame - 1); };
+  document.getElementById("btnStepFwd").onclick = () => { engine.stopPlay(); if (engine.state.worldFrame >= 60 && engine.state.worldFrame < 164) engine.setWorldFrame(engine.state.worldFrame + 1); };
+  document.getElementById("frameSlider").oninput = (e) => { engine.stopPlay(); engine.setWorldFrame(Number(e.target.value)); };
+  document.getElementById("btnRunScript").onclick = () => runNonPresetSequenceDemo();
+  for (const [id, k] of [["chkBg","bg"],["chkShadow","shadow"],["chkWater","water"],["chkShip","ship"],["chkWorker","worker"],["chkCrate","crate"]]) {
+    document.getElementById(id).onchange = (e) => engine.setLayers({ [k]: e.target.checked });
+  }
+  document.getElementById("btnAllOn").onclick = () => {
+    for (const id of ["chkBg","chkShadow","chkWater","chkShip","chkWorker","chkCrate"]) document.getElementById(id).checked = true;
+    engine.setLayers({ bg: true, shadow: true, water: true, ship: true, worker: true, crate: true });
+  };
+  document.getElementById("btnAllOff").onclick = () => {
+    document.getElementById("chkBg").checked = true;
+    for (const id of ["chkShadow","chkWater","chkShip","chkWorker","chkCrate"]) document.getElementById(id).checked = false;
+    engine.setLayers({ bg: true, shadow: false, water: false, ship: false, worker: false, crate: false });
+  };
+  document.getElementById("chkOrigPlate").onchange = (e) => engine.setUseOrigPlate(e.target.checked);
+  document.getElementById("selState").onchange = (e) => engine.setBuildState(e.target.value);
+  document.getElementById("btnPure").onclick = () => engine.setPureMode(!engine.state.pureMode);
+  document.getElementById("btnModeVideo").onclick = () => {
+    engine.state.viewMode = engine.state.viewMode === "canvas" ? "video" : "canvas";
+    engine.stopPlay();
+    document.getElementById("btnModeVideo").className = engine.state.viewMode === "video" ? "active-gold" : "";
+    if (engine.state.viewMode === "video") {
+      document.getElementById("canvas2d").style.display = "none";
+      document.getElementById("canvasGl").style.display = "none";
+      videoEl.style.display = "block";
+      videoEl.src = engine.movieUrl; videoEl.load();
+    } else {
+      videoEl.pause(); engine.renderFrame();
+    }
+  };
+
+  const kfL = document.getElementById("kfLoading");
+  for (const [f, tag] of [[60,"f060"],[111,"f111"],[116,"f116 切1"],[120,"f120"],[130,"f130"],[136,"f136"],[138,"f138 切2"],[161,"f161"]]) {
+    const b = document.createElement("button"); b.textContent = tag;
+    b.onclick = () => { engine.stopPlay(); engine.setWorldFrame(f); };
+    kfL.appendChild(b);
+  }
+  const kfS = document.getElementById("kfStills");
+  for (const [f, tag] of [[0,"f000"],[30,"f030"],[204,"f204"],[239,"f239"]]) {
+    const b = document.createElement("button"); b.textContent = tag;
+    b.onclick = () => { engine.stopPlay(); engine.setWorldFrame(f); };
+    kfS.appendChild(b);
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "1") engine.setCamera("Cam_E0_Work");
+    else if (e.key === "2") engine.setCamera("Cam_M1_Lookback");
+    else if (e.key.toLowerCase() === "c") engine.setCamera(engine.state.camera === "Cam_E0_Work" ? "Cam_M1_Lookback" : "Cam_E0_Work");
+    else if (e.key.toLowerCase() === "f") engine.setPureMode(!engine.state.pureMode);
+    else if (e.key === " ") { e.preventDefault(); document.getElementById("btnPlay").click(); }
+    else if (e.key === "ArrowLeft") document.getElementById("btnStepBack").click();
+    else if (e.key === "ArrowRight") document.getElementById("btnStepFwd").click();
+  });
+
+  engine.boot();
+})();
+</script>
+</body>
+</html>

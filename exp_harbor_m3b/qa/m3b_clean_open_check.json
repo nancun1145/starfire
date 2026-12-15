@@ -1,0 +1,38 @@
+{
+  "schema": "starfire.m3b.clean_open_check.v1",
+  "generated_at_utc": "2026-12-15T10:27:30.183136+00:00",
+  "note": "Saved outside exchange/harbor_m3b_v1/freeze.json to avoid self-referential hash circularity.",
+  "freeze_json_sha256": "30b768ab570a2721cd75f90d7d58d5f1207a065155afe7d7bc552dfb6b0bd9a5",
+  "freeze_files_verified": 27,
+  "packs_c_files_verified": 18,
+  "host_path_scan_zero_hits": true,
+  "clean_open_with_packs": {
+    "default_mode": "C",
+    "pack_fetch_count": 2,
+    "pack_fallback_count": 0,
+    "canvas_nonzero_samples": 63504,
+    "after_cut_f136_lookback_shipmentCount": 1,
+    "after_cut_f136_simDispatch": 0,
+    "mode_B_switch_ok": true,
+    "mode_A_switch_ok": true,
+    "console_errors": [],
+    "pass": true
+  },
+  "clean_open_c01_gate": {
+    "buildState": "C01_river_locked_s0",
+    "canvas_nonzero_samples": 0,
+    "net_req": 0,
+    "net_prefetch": 0,
+    "simDispatch": 0,
+    "console_errors": [],
+    "pass": true
+  },
+  "clean_open_without_packs_auto_fallback": {
+    "mode": "C",
+    "pack_fetch_count": 0,
+    "pack_fallback_count": 2,
+    "canvas_nonzero_samples": 63504,
+    "page_errors": [],
+    "pass": true
+  }
+}

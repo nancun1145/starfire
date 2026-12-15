@@ -1,0 +1,332 @@
+{
+  "schema": "starfire.m3b_baseline_a_profile.v1",
+  "generatedAtUtc": "2026-12-15T09:25:40.109161+00:00",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "start_frame": 111,
+  "http_cache_mode": "no-store (cold network)",
+  "runs": {
+    "canvas2d_work_3x": [
+      {
+        "engine": "canvas2d",
+        "start_cam": "Cam_E0_Work",
+        "other_cam": "Cam_M1_Lookback",
+        "first_frame": {
+          "app_cold_ms": 1949.9,
+          "first_visible_wall_ms": 2349.19,
+          "first_commit_since_nav_ms": 2236.5,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 2223755,
+          "http_fetch_wall_span_ms": 1503,
+          "http_fetch_sum_ms": 1978.1,
+          "png_img_decode_sum_ms": 4712.7,
+          "tex_upload_sum_ms": 584.7,
+          "read_pixels_extract_sum_ms": 524.1,
+          "put_image_data_ms": 35.5,
+          "draw_arrays_ms": 0,
+          "cpu_decoded_mib": 40.02,
+          "gpu_tex_mib": 0.0
+        },
+        "first_camera_switch": {
+          "visible_ms": 1084.31,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 1958079,
+          "http_fetch_wall_span_ms": 828.1,
+          "png_img_decode_sum_ms": 2737.5,
+          "tex_upload_sum_ms": 365.6,
+          "read_pixels_extract_sum_ms": 209.4,
+          "put_image_data_ms": 3.5,
+          "cpu_decoded_after_mib": 79.14,
+          "gpu_tex_after_mib": 0.0
+        },
+        "warm_20f_start_cam": {
+          "p50_ms": 85.5,
+          "p95_ms": 230,
+          "max_ms": 230,
+          "fetch_count": 0,
+          "put_image_data_avg_ms": 2.5,
+          "composite_cpu_dominant": true
+        }
+      },
+      {
+        "engine": "canvas2d",
+        "start_cam": "Cam_E0_Work",
+        "other_cam": "Cam_M1_Lookback",
+        "first_frame": {
+          "app_cold_ms": 549.8,
+          "first_visible_wall_ms": 709.58,
+          "first_commit_since_nav_ms": 652.1,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 2223755,
+          "http_fetch_wall_span_ms": 376,
+          "http_fetch_sum_ms": 659.7,
+          "png_img_decode_sum_ms": 991.1,
+          "tex_upload_sum_ms": 129.6,
+          "read_pixels_extract_sum_ms": 95.5,
+          "put_image_data_ms": 7.1,
+          "draw_arrays_ms": 0,
+          "cpu_decoded_mib": 40.02,
+          "gpu_tex_mib": 0.0
+        },
+        "first_camera_switch": {
+          "visible_ms": 468.06,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 1958079,
+          "http_fetch_wall_span_ms": 330.7,
+          "png_img_decode_sum_ms": 1066.4,
+          "tex_upload_sum_ms": 104.5,
+          "read_pixels_extract_sum_ms": 102,
+          "put_image_data_ms": 4.4,
+          "cpu_decoded_after_mib": 79.14,
+          "gpu_tex_after_mib": 0.0
+        },
+        "warm_20f_start_cam": {
+          "p50_ms": 137.3,
+          "p95_ms": 204.8,
+          "max_ms": 204.8,
+          "fetch_count": 0,
+          "put_image_data_avg_ms": 1.02,
+          "composite_cpu_dominant": true
+        }
+      },
+      {
+        "engine": "canvas2d",
+        "start_cam": "Cam_E0_Work",
+        "other_cam": "Cam_M1_Lookback",
+        "first_frame": {
+          "app_cold_ms": 525.6,
+          "first_visible_wall_ms": 702.8,
+          "first_commit_since_nav_ms": 648.2,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 2223755,
+          "http_fetch_wall_span_ms": 379.1,
+          "http_fetch_sum_ms": 481.9,
+          "png_img_decode_sum_ms": 1081.5,
+          "tex_upload_sum_ms": 129.9,
+          "read_pixels_extract_sum_ms": 96.4,
+          "put_image_data_ms": 5.8,
+          "draw_arrays_ms": 0,
+          "cpu_decoded_mib": 40.02,
+          "gpu_tex_mib": 0.0
+        },
+        "first_camera_switch": {
+          "visible_ms": 455.52,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 1958079,
+          "http_fetch_wall_span_ms": 331.3,
+          "png_img_decode_sum_ms": 948.9,
+          "tex_upload_sum_ms": 102.9,
+          "read_pixels_extract_sum_ms": 99,
+          "put_image_data_ms": 4.1,
+          "cpu_decoded_after_mib": 79.14,
+          "gpu_tex_after_mib": 0.0
+        },
+        "warm_20f_start_cam": {
+          "p50_ms": 71,
+          "p95_ms": 204.3,
+          "max_ms": 204.3,
+          "fetch_count": 0,
+          "put_image_data_avg_ms": 1.0,
+          "composite_cpu_dominant": true
+        }
+      }
+    ],
+    "canvas2d_lookback_3x": [
+      {
+        "engine": "canvas2d",
+        "start_cam": "Cam_M1_Lookback",
+        "other_cam": "Cam_E0_Work",
+        "first_frame": {
+          "app_cold_ms": 525.5,
+          "first_visible_wall_ms": 630.69,
+          "first_commit_since_nav_ms": 575.5,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 1958079,
+          "http_fetch_wall_span_ms": 415.8,
+          "http_fetch_sum_ms": 634.8,
+          "png_img_decode_sum_ms": 1027.3,
+          "tex_upload_sum_ms": 124.5,
+          "read_pixels_extract_sum_ms": 98.5,
+          "put_image_data_ms": 5.6,
+          "draw_arrays_ms": 0,
+          "cpu_decoded_mib": 39.12,
+          "gpu_tex_mib": 0.0
+        },
+        "first_camera_switch": {
+          "visible_ms": 528.33,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 2223755,
+          "http_fetch_wall_span_ms": 288.8,
+          "png_img_decode_sum_ms": 1058.9,
+          "tex_upload_sum_ms": 106.9,
+          "read_pixels_extract_sum_ms": 92.7,
+          "put_image_data_ms": 4.3,
+          "cpu_decoded_after_mib": 79.14,
+          "gpu_tex_after_mib": 0.0
+        },
+        "warm_20f_start_cam": {
+          "p50_ms": 40.2,
+          "p95_ms": 49.3,
+          "max_ms": 49.3,
+          "fetch_count": 0,
+          "put_image_data_avg_ms": 1.08,
+          "composite_cpu_dominant": true
+        }
+      },
+      {
+        "engine": "canvas2d",
+        "start_cam": "Cam_M1_Lookback",
+        "other_cam": "Cam_E0_Work",
+        "first_frame": {
+          "app_cold_ms": 569.7,
+          "first_visible_wall_ms": 732.29,
+          "first_commit_since_nav_ms": 671.7,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 1958079,
+          "http_fetch_wall_span_ms": 434.1,
+          "http_fetch_sum_ms": 536.4,
+          "png_img_decode_sum_ms": 1267.8,
+          "tex_upload_sum_ms": 137.8,
+          "read_pixels_extract_sum_ms": 105.2,
+          "put_image_data_ms": 9.5,
+          "draw_arrays_ms": 0,
+          "cpu_decoded_mib": 39.12,
+          "gpu_tex_mib": 0.0
+        },
+        "first_camera_switch": {
+          "visible_ms": 490.25,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 2223755,
+          "http_fetch_wall_span_ms": 304.8,
+          "png_img_decode_sum_ms": 1172.9,
+          "tex_upload_sum_ms": 110.7,
+          "read_pixels_extract_sum_ms": 101.8,
+          "put_image_data_ms": 4.2,
+          "cpu_decoded_after_mib": 79.14,
+          "gpu_tex_after_mib": 0.0
+        },
+        "warm_20f_start_cam": {
+          "p50_ms": 40.4,
+          "p95_ms": 49,
+          "max_ms": 49,
+          "fetch_count": 0,
+          "put_image_data_avg_ms": 1.0,
+          "composite_cpu_dominant": true
+        }
+      },
+      {
+        "engine": "canvas2d",
+        "start_cam": "Cam_M1_Lookback",
+        "other_cam": "Cam_E0_Work",
+        "first_frame": {
+          "app_cold_ms": 507.6,
+          "first_visible_wall_ms": 664.26,
+          "first_commit_since_nav_ms": 610.2,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 1958079,
+          "http_fetch_wall_span_ms": 377.6,
+          "http_fetch_sum_ms": 465,
+          "png_img_decode_sum_ms": 1104.2,
+          "tex_upload_sum_ms": 124.5,
+          "read_pixels_extract_sum_ms": 103.4,
+          "put_image_data_ms": 5.2,
+          "draw_arrays_ms": 0,
+          "cpu_decoded_mib": 39.12,
+          "gpu_tex_mib": 0.0
+        },
+        "first_camera_switch": {
+          "visible_ms": 490.03,
+          "http_fetch_count": 13,
+          "http_fetch_bytes": 2223755,
+          "http_fetch_wall_span_ms": 320.2,
+          "png_img_decode_sum_ms": 1055.7,
+          "tex_upload_sum_ms": 110.8,
+          "read_pixels_extract_sum_ms": 98,
+          "put_image_data_ms": 3.7,
+          "cpu_decoded_after_mib": 79.14,
+          "gpu_tex_after_mib": 0.0
+        },
+        "warm_20f_start_cam": {
+          "p50_ms": 40.7,
+          "p95_ms": 46.4,
+          "max_ms": 46.4,
+          "fetch_count": 0,
+          "put_image_data_avg_ms": 1.03,
+          "composite_cpu_dominant": true
+        }
+      }
+    ],
+    "software_webgl2_work_1x": {
+      "engine": "webgl2",
+      "start_cam": "Cam_E0_Work",
+      "other_cam": "Cam_M1_Lookback",
+      "first_frame": {
+        "app_cold_ms": 303.6,
+        "first_visible_wall_ms": 614.71,
+        "first_commit_since_nav_ms": 349.2,
+        "http_fetch_count": 13,
+        "http_fetch_bytes": 2223755,
+        "http_fetch_wall_span_ms": 134.9,
+        "http_fetch_sum_ms": 1436.2,
+        "png_img_decode_sum_ms": 1687.3,
+        "tex_upload_sum_ms": 143.1,
+        "read_pixels_extract_sum_ms": 0,
+        "put_image_data_ms": 0,
+        "draw_arrays_ms": 0.3,
+        "cpu_decoded_mib": 0.0,
+        "gpu_tex_mib": 22.57
+      },
+      "first_camera_switch": {
+        "visible_ms": 241.79,
+        "http_fetch_count": 13,
+        "http_fetch_bytes": 1958079,
+        "http_fetch_wall_span_ms": 131.1,
+        "png_img_decode_sum_ms": 989.2,
+        "tex_upload_sum_ms": 129.1,
+        "read_pixels_extract_sum_ms": 0,
+        "put_image_data_ms": 0,
+        "cpu_decoded_after_mib": 0.0,
+        "gpu_tex_after_mib": 44.25
+      },
+      "warm_20f_start_cam": {
+        "p50_ms": 0.1,
+        "p95_ms": 2,
+        "max_ms": 2,
+        "fetch_count": 0,
+        "put_image_data_avg_ms": 0.0,
+        "composite_cpu_dominant": false
+      }
+    }
+  },
+  "summary_medians": {
+    "canvas2d_work": {
+      "first_visible_wall_ms": 709.58,
+      "app_cold_ms": 549.8,
+      "http_fetch_wall_span_ms": 379.1,
+      "png_decode_sum_ms": 1081.5,
+      "read_pixels_sum_ms": 96.4,
+      "first_switch_visible_ms": 468.06,
+      "warm_p50_ms": 85.5,
+      "warm_p95_ms": 204.8
+    },
+    "canvas2d_lookback": {
+      "first_visible_wall_ms": 664.26,
+      "app_cold_ms": 525.5,
+      "http_fetch_wall_span_ms": 415.8,
+      "png_decode_sum_ms": 1104.2,
+      "read_pixels_sum_ms": 103.4,
+      "first_switch_visible_ms": 490.25,
+      "warm_p50_ms": 40.4,
+      "warm_p95_ms": 49
+    },
+    "software_webgl2_work": {
+      "first_visible_wall_ms": 614.71,
+      "http_fetch_wall_span_ms": 134.9,
+      "tex_upload_sum_ms": 143.1,
+      "first_switch_visible_ms": 241.79
+    }
+  },
+  "elapsed_s": 50.74
+}
