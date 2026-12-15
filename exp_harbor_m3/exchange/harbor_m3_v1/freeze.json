@@ -1,0 +1,369 @@
+{
+  "schema": "starfire.harbor_m3_handoff_freeze.v1",
+  "generatedAtUtc": "2026-12-15T07:32:00.207380+00:00",
+  "package_name": "harbor_m3_v1",
+  "excludes_self": true,
+  "coordinate_and_color_conventions": {
+    "coordinate_system": "右手米制 Z 向上（Z-up, meters）",
+    "frame_rate_fps": 24,
+    "resolution_px": [
+      1344,
+      756
+    ],
+    "color_space": "Rec.709 / sRGB (IEC 61966-2-1) 线性光合成，输出 8-bit sRGB",
+    "alpha_convention": "Straight Alpha（非预乘 PNG，WebGL2 与 Canvas2D 共用同一组原始 PNG）",
+    "depth_encoding": "RG16+ID PNG（R=高8位, G=低8位, depth_m=(R*256+G)*0.003, B=物体/结构 ID, depth_tol=0.008 m, 同深排序键 Z+prio*1e-4）"
+  },
+  "scope_and_boundaries": {
+    "climate": "仅晴天（单气候，不含阴天/雨天/夜晚）",
+    "cameras": [
+      "Cam_E0_Work（M1b 修桥静态底+水掩码 + E6 B 动作）",
+      "Cam_M1_Lookback（M1 静态底与船水 + M2 E6 动作）"
+    ],
+    "continuous_segment": "f060–f164 共 105 帧（4.375 s @ 24 fps；往返片切镜 f116 Work->Lookback、f138 Lookback->Work）",
+    "off_segment_stills": [
+      "f000",
+      "f030",
+      "f204",
+      "f239"
+    ],
+    "state_gate": "仅开放 C13_wonder_100pct_complete；C01_river_locked_s0 阻断且零闪现已建画面；simDispatch=0（只读）",
+    "browser_engines": "Canvas2D 线性 Rec.709 基线 + WebGL2 GPU 片元着色器路径（同源原始 PNG、支持无损回退 Canvas2D）",
+    "out_of_scope": "不改游戏逻辑/上游/主分支；不引入新机位、天气或有损打包；不整树复制上游目录"
+  },
+  "fixed_upstream_inputs": {
+    "M2_exp_harbor_m2": {
+      "commit": "557fe282e9ff2b288d44a83672796771fbd82d71",
+      "path": "exp_harbor_m2/exchange/dual_motion_m2_v1/",
+      "role": "Cam_M1_Lookback E6 新动作动态层、帧索引规则、状态闸门与回望对照基准"
+    },
+    "M1b_exp_harbor_m1b": {
+      "commit": "58be51168c2d30f4ef295117f5536641922d4895",
+      "path": "exp_harbor_m1b/exchange/work_bridge_m1b_v1/",
+      "role": "Cam_E0_Work 修桥后静态底图、RG16+ID、depth_m.exr、阴影掩码与裁剪水掩码"
+    },
+    "M1_exp_harbor_m1": {
+      "commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "path": "exp_harbor_m1/exchange/lookback_m1_v1/",
+      "role": "Cam_M1_Lookback 静态底图与原有货船、船下水层、共享代理参考"
+    },
+    "E6_exp_harbor_e6": {
+      "commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "path": "exp_harbor_e6/",
+      "role": "Cam_E0_Work E6 B 新动作搬运工/木箱/单次 T3 投影与 E3/E4 货船水层"
+    },
+    "plate_v1_exp_harbor_work_art": {
+      "commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "path": "exp_harbor_work_art/exchange/plate_v1/",
+      "role": "原作业开阔底图回退（orig_plate）、不变的 receiver_deck.png 与相机依赖核查"
+    }
+  },
+  "upstream_freeze_sha256": {
+    "M2_dual_motion_m2_v1": "c77516073b718835762757e2948fa50433965c1b1d8cccc554b3ce52e4c3ab1d",
+    "M1b_work_bridge_m1b_v1": "a77dfe634119f1138ae13baf29a4d4381dde7e6515113063c13383aba4d3267a",
+    "M1_lookback_m1_v1": "f8cf019f11e5c66acfa5c440789199475b1272c0a442635e2cc1e9aa79f83870",
+    "E6_motion_e6_v1": "266ab0b94a84548fec6c921b5f603fab3a5614e1a17e8d3bc66b64a57545d85d"
+  },
+  "runtime_layers_reference": {
+    "note": "交接包 exchange/harbor_m3_v1 不重复塞入整树上游或 109 帧动态图层副本；独立可运行压缩包与仓库目录 exp_harbor_m3/layers/runtime/ 中仅存放按固定提交裁剪的最小 109 帧运行 PNG，完整来源与 SHA-256 见 meta/m3_asset_provenance.json。",
+    "provenance_manifest": "meta/m3_asset_provenance.json"
+  },
+  "file_count": 49,
+  "total_bytes": 46262766,
+  "files": [
+    {
+      "path": "docs/HANDOFF.md",
+      "purpose": "M3 中文交接文档（固定上游清单、复现命令、本地与实机 GPU 复查入口）",
+      "bytes": 8371,
+      "sha256": "7cf20331ba24722aaad4a86bd0190935c3b461c273254690b469ca743a9e6601"
+    },
+    {
+      "path": "docs/README.md",
+      "purpose": "M3 目录导览与一键审片说明",
+      "bytes": 2279,
+      "sha256": "e1f3787f517ef469e5215bc2a7db7a72ad0cac028eae26213b4ee33f476001c1"
+    },
+    {
+      "path": "docs/REPORT.md",
+      "purpose": "M3 中文实验报告（首段画幅结论与取舍、实测/估算/主观/未测、成本与错误拦截）",
+      "bytes": 23145,
+      "sha256": "b92b7e4ab86aadc2e3d2239fba66b9db0ec59003ac0e6915cf4e4d0782f34728"
+    },
+    {
+      "path": "meta/camera_lookback_m2.json",
+      "purpose": "回望机位 Cam_M1_Lookback 实测内外参（取自 M2/M1b 冻结包）",
+      "bytes": 2449,
+      "sha256": "0543c500cc11aaf9dfb9b5cc28e77b6740e89229b880c778ee06b63782e3c697"
+    },
+    {
+      "path": "meta/camera_work_m1b.json",
+      "purpose": "作业机位 Cam_E0_Work 实测内外参（取自 M1b 冻结包，与 plate_v1 一致）",
+      "bytes": 4380,
+      "sha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215"
+    },
+    {
+      "path": "meta/deps_lock.json",
+      "purpose": "固定上游提交与只读依赖校验锁（不整树复制上游目录）",
+      "bytes": 3702,
+      "sha256": "9896f1be7730841e256ed50b728306969bfab3b5ec62716b608d48d246abac15"
+    },
+    {
+      "path": "meta/m3_asset_provenance.json",
+      "purpose": "M3 运行时分层素材来源表（逐目录/文件固定上游路径、字节与 SHA-256）",
+      "bytes": 8146,
+      "sha256": "ca8838d730971b57167c3f021b871178308ba2bec2b7b900b7875314e9778eab"
+    },
+    {
+      "path": "meta/m3_browser_and_webgl2_qa.json",
+      "purpose": "Playwright 实机浏览器 QA：Canvas2D 基线 vs WebGL2（5 帧与全 105 帧）、C01 零闪现、回退、冷/热/切镜遥测与视频解码",
+      "bytes": 38787,
+      "sha256": "ef6bb17a9ff6d957dcefc4ff81cfa850285c7eac1644e721ae168a821571bf99"
+    },
+    {
+      "path": "meta/m3_frame_index.json",
+      "purpose": "f060–164 连续段 105 帧 + 4 个段外静帧的逐帧世界时钟与双机位映射索引",
+      "bytes": 56775,
+      "sha256": "43419bcbbb5afe89d2730d01ca707b02108ba74d5bc827d317749c3d766d3cfb"
+    },
+    {
+      "path": "meta/m3_input_and_header_audit.json",
+      "purpose": "上游 4 份 freeze.json 复核与 M1b PNG/EXR 真实文件头审计",
+      "bytes": 15568,
+      "sha256": "f36a55695ef11e10eaf8bdd8ec1f9064da27ab1c550181c27a58f6bebeb92d38"
+    },
+    {
+      "path": "meta/m3_key5_audit.json",
+      "purpose": "五关键帧双机位零差/1px 对照、两例故意错配拦截与远岸小棚跨镜记录",
+      "bytes": 3719,
+      "sha256": "5116909762e8580bae3339d8a4d1149164324334dd199b1c1a238496d6ec6327"
+    },
+    {
+      "path": "movies/m3_harbor_dual_roundtrip_720p_unmarked.mp4",
+      "purpose": "720p 无字原速双机位往返合片（f060–164，f116 切回望、f138 切回作业，24 fps）",
+      "bytes": 1324440,
+      "sha256": "6e2bb2fbde483393d1221c4652d326fbd44fa5f210b1a7c257e5c6c762d33330"
+    },
+    {
+      "path": "qa_boards/m3_board1_key5_dual_camera_overview.png",
+      "purpose": "机位对照板 1：f111/120/130/136/161 双机位正常画幅总览",
+      "bytes": 3378841,
+      "sha256": "9807de3cf4fed37f9be23f8eb4b5a3b2b6e8caa8431ceea7de612988a08d1e20"
+    },
+    {
+      "path": "qa_boards/m3_board2_key5_details_piers_and_faults.png",
+      "purpose": "机位对照板 2：两墩尖端水线、手箱分离、索具前后、T7 落箱、返程投影及两例拦截错配特写",
+      "bytes": 1215829,
+      "sha256": "aee73a1c5dfa4323ef3cc7d4dd1143a7f3ff10c910fa8700272e89dae869074c"
+    },
+    {
+      "path": "qa_boards/m3_board_4stills_dual.png",
+      "purpose": "四个段外抽样点（f000/030/204/239）双机位对照板",
+      "bytes": 2269103,
+      "sha256": "2f87dfa007bd56c7ae21347c5429fe24b24f0f0d18000a0c590f62672da631ab"
+    },
+    {
+      "path": "qa_boards/m3_board_far_bank_shed_note_for_03.png",
+      "purpose": "跨镜远岸小棚可见差异记录板（供星火 03 复查，本轮保持锁定输入不变）",
+      "bytes": 471427,
+      "sha256": "1100bcd2d71fc1a042661b643fd06ca18807c2e33f3b025405c25aba15e2eb45"
+    },
+    {
+      "path": "qa_boards/m3_board_webgl2_vs_canvas2d_parity.png",
+      "purpose": "浏览器合成对照板：Canvas2D 基线 vs WebGL2 GPU 着色器及 16× 绝对差值放大",
+      "bytes": 1648400,
+      "sha256": "130f29a1f4675fb8363f54192f1820477c18a72053560175b5b72204f79a5485"
+    },
+    {
+      "path": "qa_parity_refs/lookback_f111.png",
+      "purpose": "五关键帧离线无损合成真值 PNG（双机位共 10 帧，用于浏览器逐像素复核）",
+      "bytes": 1729264,
+      "sha256": "42790e0e55845a4c079addfb4ee7044bb261be23a10e4558b3e11e02dda0f436"
+    },
+    {
+      "path": "qa_parity_refs/lookback_f120.png",
+      "purpose": "五关键帧离线无损合成真值 PNG（双机位共 10 帧，用于浏览器逐像素复核）",
+      "bytes": 1729151,
+      "sha256": "abd62ee965bb9598aa31b8b660e5c59c9732b862ec02ad83a36d48eba19e1015"
+    },
+    {
+      "path": "qa_parity_refs/lookback_f130.png",
+      "purpose": "五关键帧离线无损合成真值 PNG（双机位共 10 帧，用于浏览器逐像素复核）",
+      "bytes": 1729078,
+      "sha256": "04421969c5337e7309c9d6e5d203695f3c81401b369998d043937dfbb537797f"
+    },
+    {
+      "path": "qa_parity_refs/lookback_f136.png",
+      "purpose": "五关键帧离线无损合成真值 PNG（双机位共 10 帧，用于浏览器逐像素复核）",
+      "bytes": 1728845,
+      "sha256": "b999d67fcb9912c2949e16430b649b35209e32a1a643a6c579b1e075aac80896"
+    },
+    {
+      "path": "qa_parity_refs/lookback_f161.png",
+      "purpose": "五关键帧离线无损合成真值 PNG（双机位共 10 帧，用于浏览器逐像素复核）",
+      "bytes": 1729021,
+      "sha256": "8f79a7aee2e4ae389c744fa135093f95af8ee6dc2df0bbbba5e11c597b9596f5"
+    },
+    {
+      "path": "qa_parity_refs/work_f111.png",
+      "purpose": "五关键帧离线无损合成真值 PNG（双机位共 10 帧，用于浏览器逐像素复核）",
+      "bytes": 1773913,
+      "sha256": "f1c4db5d48a6dd253838e9cf78c2fed95e899e9e0e7c550467145d1109a9e80d"
+    },
+    {
+      "path": "qa_parity_refs/work_f120.png",
+      "purpose": "五关键帧离线无损合成真值 PNG（双机位共 10 帧，用于浏览器逐像素复核）",
+      "bytes": 1774244,
+      "sha256": "3f9238503b6a6bb5b8b0d1b43ca93e678a145c011d7acc59bbd7a13a7287fc40"
+    },
+    {
+      "path": "qa_parity_refs/work_f130.png",
+      "purpose": "五关键帧离线无损合成真值 PNG（双机位共 10 帧，用于浏览器逐像素复核）",
+      "bytes": 1774414,
+      "sha256": "46b68efee1e6c55fe9d0486dc33c34088a5b6b4cfce1b47283471f38e41a0ce8"
+    },
+    {
+      "path": "qa_parity_refs/work_f136.png",
+      "purpose": "五关键帧离线无损合成真值 PNG（双机位共 10 帧，用于浏览器逐像素复核）",
+      "bytes": 1774264,
+      "sha256": "cea97090b1427acb253268e15fa4c3adcf0495b8a2cfbc5d3c3c32e87a81ba55"
+    },
+    {
+      "path": "qa_parity_refs/work_f161.png",
+      "purpose": "五关键帧离线无损合成真值 PNG（双机位共 10 帧，用于浏览器逐像素复核）",
+      "bytes": 1774416,
+      "sha256": "fcbe3c32e7bca8d443d8ed8d6f173e677bf7ff285a34c01955d93636d16535c5"
+    },
+    {
+      "path": "qa_screenshots/m3_browser_c01_blocked_720p.png",
+      "purpose": "浏览器 720p/1080p 实测截图（双机位分层、WebGL2、C01 阻断与视频模式）",
+      "bytes": 139543,
+      "sha256": "1757e4b2ad9d63555d30ec73fe170e730e371a98815aa5d62a0e4745222f52ed"
+    },
+    {
+      "path": "qa_screenshots/m3_browser_lookback_f130_1080p.png",
+      "purpose": "浏览器 720p/1080p 实测截图（双机位分层、WebGL2、C01 阻断与视频模式）",
+      "bytes": 1261082,
+      "sha256": "67a6f52abacc9cec16e3f131656ddd9aee36ef685ae27c70515b612ecced6f86"
+    },
+    {
+      "path": "qa_screenshots/m3_browser_video_720p.png",
+      "purpose": "浏览器 720p/1080p 实测截图（双机位分层、WebGL2、C01 阻断与视频模式）",
+      "bytes": 863871,
+      "sha256": "00a168933f057c857894a421acc2b9ae0c7b45c06e0b7c1f2a98c90f41a0a7b0"
+    },
+    {
+      "path": "qa_screenshots/m3_browser_webgl2_work_f136_720p.png",
+      "purpose": "浏览器 720p/1080p 实测截图（双机位分层、WebGL2、C01 阻断与视频模式）",
+      "bytes": 946277,
+      "sha256": "fc1e758bcad3692440c556214d81af3d814d0a252cd5fdf631501072fb388263"
+    },
+    {
+      "path": "qa_screenshots/m3_browser_work_f111_1080p.png",
+      "purpose": "浏览器 720p/1080p 实测截图（双机位分层、WebGL2、C01 阻断与视频模式）",
+      "bytes": 1269712,
+      "sha256": "1423219e735f4091933b02b0e7689fff46a348260c2443ae7b5185b069e5d96b"
+    },
+    {
+      "path": "replay/e2_samples.json",
+      "purpose": "浏览器实时分层双机位合片入口（Canvas2D 基线 + WebGL2 着色器 + 状态闸门）",
+      "bytes": 55610,
+      "sha256": "ef34ea87e967ad1272aa1e216d394353daf080d97884d50a00aebfab6f6d64ad"
+    },
+    {
+      "path": "replay/index.html",
+      "purpose": "浏览器实时分层双机位合片入口（Canvas2D 基线 + WebGL2 着色器 + 状态闸门）",
+      "bytes": 59293,
+      "sha256": "7c899c7e3a1ac1c37286a52f697532cc5d956a4432aa54baca207e0c0e0f66e7"
+    },
+    {
+      "path": "replay/m3_replay_bundle.js",
+      "purpose": "浏览器实时分层双机位合片入口（Canvas2D 基线 + WebGL2 着色器 + 状态闸门）",
+      "bytes": 33347,
+      "sha256": "f55b9425c4c45126a561896028f1727c5703b51c1a95e95e89c3ae363b0903ef"
+    },
+    {
+      "path": "replay/state_gate_e2.js",
+      "purpose": "浏览器实时分层双机位合片入口（Canvas2D 基线 + WebGL2 着色器 + 状态闸门）",
+      "bytes": 47798,
+      "sha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de"
+    },
+    {
+      "path": "scripts/step0_audit_m3_inputs.py",
+      "purpose": "零硬编码路径可复现审计、合成、打包与 Playwright 验证脚本",
+      "bytes": 12470,
+      "sha256": "5c74a2864e7b92a9c507ee01f8c3f948c825631d692d1c723b5a6b93d820f777"
+    },
+    {
+      "path": "scripts/step1_composite_m3_and_audit.py",
+      "purpose": "零硬编码路径可复现审计、合成、打包与 Playwright 验证脚本",
+      "bytes": 38777,
+      "sha256": "5caf9c3f8072b98de167ba75a3db971d5757f7ef55031a2c67cef03310ae41dc"
+    },
+    {
+      "path": "scripts/step2_stage_m3_replay_and_provenance.py",
+      "purpose": "零硬编码路径可复现审计、合成、打包与 Playwright 验证脚本",
+      "bytes": 22288,
+      "sha256": "f714c642e0de65ba88020f516ac4e6d0f8e60eb21caeedadf36760f7b7d37923"
+    },
+    {
+      "path": "scripts/step3_verify_m3_browser_and_webgl2.py",
+      "purpose": "零硬编码路径可复现审计、合成、打包与 Playwright 验证脚本",
+      "bytes": 46883,
+      "sha256": "0a34fae8a1928df4f2beb5c8ae8dfb4b176457b59c40b36f3fe5acabe3f65ade"
+    },
+    {
+      "path": "scripts/step4_freeze_m3_handoff_and_zip.py",
+      "purpose": "零硬编码路径可复现审计、合成、打包与 Playwright 验证脚本",
+      "bytes": 24681,
+      "sha256": "537191da498f60ef14bea413bbcd59b4941f309782744b8dfc87fbccfe22765f"
+    },
+    {
+      "path": "stills/f000_lookback_m3.png",
+      "purpose": "段外抽样双机位无损静帧（f000 / f030 / f204 / f239）",
+      "bytes": 1654957,
+      "sha256": "36d9e6c57344d41cdc3b59f3120d66b96d88b25cb9fe467fa0cc9f46b0477765"
+    },
+    {
+      "path": "stills/f000_work_m3.png",
+      "purpose": "段外抽样双机位无损静帧（f000 / f030 / f204 / f239）",
+      "bytes": 1703941,
+      "sha256": "aa5ee08aed40d0e92baa7333151ee261049c6949a436bde5fd70be51cfbbb56a"
+    },
+    {
+      "path": "stills/f030_lookback_m3.png",
+      "purpose": "段外抽样双机位无损静帧（f000 / f030 / f204 / f239）",
+      "bytes": 1656060,
+      "sha256": "9ca0c90b39e3ca944e4c3032b337661169a9a35fd1644095d643954af4cc632c"
+    },
+    {
+      "path": "stills/f030_work_m3.png",
+      "purpose": "段外抽样双机位无损静帧（f000 / f030 / f204 / f239）",
+      "bytes": 1705597,
+      "sha256": "21057154103f2166df6a93af237bd87cda05af4987c5aab8ca0b5bd99a1f41d3"
+    },
+    {
+      "path": "stills/f204_lookback_m3.png",
+      "purpose": "段外抽样双机位无损静帧（f000 / f030 / f204 / f239）",
+      "bytes": 1656431,
+      "sha256": "e106fb6a4ca5cd059e14a788e8a0cda81d1dfc472ce6443d0c91092d05fe59b0"
+    },
+    {
+      "path": "stills/f204_work_m3.png",
+      "purpose": "段外抽样双机位无损静帧（f000 / f030 / f204 / f239）",
+      "bytes": 1707921,
+      "sha256": "3117c077b0ebea86d8c522b62b474cdfd0d27a81f5daa6930b5b6b71b9b01ba3"
+    },
+    {
+      "path": "stills/f239_lookback_m3.png",
+      "purpose": "段外抽样双机位无损静帧（f000 / f030 / f204 / f239）",
+      "bytes": 1656286,
+      "sha256": "fe7ba1705939fc70f869e2fde86738f3d3bf2a5ea125c6dc0dc3f5e68f59bc6e"
+    },
+    {
+      "path": "stills/f239_work_m3.png",
+      "purpose": "段外抽样双机位无损静帧（f000 / f030 / f204 / f239）",
+      "bytes": 1707970,
+      "sha256": "3b415c652d951350cb4a6dd216aee480b997972be22ac2adca0aef1012e88de2"
+    }
+  ]
+}

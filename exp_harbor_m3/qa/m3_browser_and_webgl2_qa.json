@@ -1,0 +1,1505 @@
+{
+  "schema": "starfire.m3_browser_and_webgl2_qa.v1",
+  "generatedAtUtc": "2026-12-15T06:59:32.148241+00:00",
+  "real_device_gpu_status": "未测（当前运行于无物理 GPU 的远程 Linux VM / SwiftShader 软件 WebGL2；入口已保留 ?renderer=webgl2&bench=1 与实机基准按钮供物理 GPU 设备直接复查）",
+  "c01_zero_flash_gate": {
+    "buildState": "C01_river_locked_s0",
+    "bannerVisible": true,
+    "canvasNonZeroByteCount": 0,
+    "networkFilesFetched": 0,
+    "simDispatch": 0,
+    "console_errors": [],
+    "pass": true
+  },
+  "webgl2_lossless_fallback": {
+    "requested_renderer": "webgl2",
+    "webgl2Available": false,
+    "active_renderer": "canvas2d",
+    "fallback_reason": "forced_webgl2_unavailable_test",
+    "work_f111_vs_python_ref": {
+      "total_px": 1016064,
+      "exact0_px": 1012683,
+      "eq1_px": 3381,
+      "gt1_px": 0,
+      "gt2_px": 0,
+      "max_abs_rgb": [
+        1,
+        1,
+        1
+      ],
+      "mean_abs_rgb": [
+        0.001644,
+        0.0008,
+        0.001041
+      ],
+      "sample_gt1_coords": []
+    },
+    "console_errors": [],
+    "pass": true
+  },
+  "mandatory_sequence_test": {
+    "canvas2d": {
+      "engine": "canvas2d",
+      "pass": true,
+      "steps": [
+        {
+          "step": "f119_pre_release",
+          "camera": "Cam_E0_Work",
+          "renderer": "canvas2d",
+          "worldFrame": 119,
+          "playing": false,
+          "shipmentCount": 0,
+          "shipmentArmed": true,
+          "simDispatch": 0
+        },
+        {
+          "step": "f120_release",
+          "camera": "Cam_E0_Work",
+          "renderer": "canvas2d",
+          "worldFrame": 120,
+          "playing": false,
+          "shipmentCount": 0,
+          "shipmentArmed": true,
+          "simDispatch": 0
+        },
+        {
+          "step": "f130_mid_flight",
+          "camera": "Cam_E0_Work",
+          "renderer": "canvas2d",
+          "worldFrame": 130,
+          "playing": false,
+          "shipmentCount": 0,
+          "shipmentArmed": true,
+          "simDispatch": 0
+        },
+        {
+          "step": "f136_landing_first_fire",
+          "camera": "Cam_E0_Work",
+          "renderer": "canvas2d",
+          "worldFrame": 136,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "f136_paused_cut_to_lookback",
+          "camera": "Cam_M1_Lookback",
+          "renderer": "canvas2d",
+          "worldFrame": 136,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "f136_paused_cut_back_to_work",
+          "camera": "Cam_E0_Work",
+          "renderer": "canvas2d",
+          "worldFrame": 136,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "scrub_back_to_f110",
+          "camera": "Cam_E0_Work",
+          "renderer": "canvas2d",
+          "worldFrame": 110,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "re_cross_f136_no_double_fire",
+          "camera": "Cam_E0_Work",
+          "renderer": "canvas2d",
+          "worldFrame": 136,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "advance_to_f161",
+          "camera": "Cam_E0_Work",
+          "renderer": "canvas2d",
+          "worldFrame": 161,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "explicit_replay_reset",
+          "camera": "Cam_E0_Work",
+          "renderer": "canvas2d",
+          "worldFrame": 60,
+          "playing": false,
+          "shipmentCount": 0,
+          "shipmentArmed": true,
+          "simDispatch": 0
+        },
+        {
+          "step": "f136_after_replay_fires_again",
+          "camera": "Cam_E0_Work",
+          "renderer": "canvas2d",
+          "worldFrame": 136,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        }
+      ]
+    },
+    "webgl2": {
+      "engine": "webgl2",
+      "pass": true,
+      "steps": [
+        {
+          "step": "f119_pre_release",
+          "camera": "Cam_E0_Work",
+          "renderer": "webgl2",
+          "worldFrame": 119,
+          "playing": false,
+          "shipmentCount": 0,
+          "shipmentArmed": true,
+          "simDispatch": 0
+        },
+        {
+          "step": "f120_release",
+          "camera": "Cam_E0_Work",
+          "renderer": "webgl2",
+          "worldFrame": 120,
+          "playing": false,
+          "shipmentCount": 0,
+          "shipmentArmed": true,
+          "simDispatch": 0
+        },
+        {
+          "step": "f130_mid_flight",
+          "camera": "Cam_E0_Work",
+          "renderer": "webgl2",
+          "worldFrame": 130,
+          "playing": false,
+          "shipmentCount": 0,
+          "shipmentArmed": true,
+          "simDispatch": 0
+        },
+        {
+          "step": "f136_landing_first_fire",
+          "camera": "Cam_E0_Work",
+          "renderer": "webgl2",
+          "worldFrame": 136,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "f136_paused_cut_to_lookback",
+          "camera": "Cam_M1_Lookback",
+          "renderer": "webgl2",
+          "worldFrame": 136,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "f136_paused_cut_back_to_work",
+          "camera": "Cam_E0_Work",
+          "renderer": "webgl2",
+          "worldFrame": 136,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "scrub_back_to_f110",
+          "camera": "Cam_E0_Work",
+          "renderer": "webgl2",
+          "worldFrame": 110,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "re_cross_f136_no_double_fire",
+          "camera": "Cam_E0_Work",
+          "renderer": "webgl2",
+          "worldFrame": 136,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "advance_to_f161",
+          "camera": "Cam_E0_Work",
+          "renderer": "webgl2",
+          "worldFrame": 161,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        },
+        {
+          "step": "explicit_replay_reset",
+          "camera": "Cam_E0_Work",
+          "renderer": "webgl2",
+          "worldFrame": 60,
+          "playing": false,
+          "shipmentCount": 0,
+          "shipmentArmed": true,
+          "simDispatch": 0
+        },
+        {
+          "step": "f136_after_replay_fires_again",
+          "camera": "Cam_E0_Work",
+          "renderer": "webgl2",
+          "worldFrame": 136,
+          "playing": false,
+          "shipmentCount": 1,
+          "shipmentArmed": false,
+          "simDispatch": 0
+        }
+      ]
+    },
+    "pass": true
+  },
+  "layer_isolation_and_fallback_checks": {
+    "canvas2d": {
+      "Cam_E0_Work": {
+        "layer_off_vs_clean_plate": {
+          "total_px": 1016064,
+          "exact0_px": 1016064,
+          "eq1_px": 0,
+          "gt1_px": 0,
+          "gt2_px": 0,
+          "max_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "mean_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "sample_gt1_coords": []
+        },
+        "ship_off_clears_water": {
+          "total_px": 1016064,
+          "exact0_px": 1016064,
+          "eq1_px": 0,
+          "gt1_px": 0,
+          "gt2_px": 0,
+          "max_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "mean_abs_rgb": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sample_gt1_coords": []
+        },
+        "pass": true
+      },
+      "Cam_M1_Lookback": {
+        "layer_off_vs_clean_plate": {
+          "total_px": 1016064,
+          "exact0_px": 1016064,
+          "eq1_px": 0,
+          "gt1_px": 0,
+          "gt2_px": 0,
+          "max_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "mean_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "sample_gt1_coords": []
+        },
+        "ship_off_clears_water": {
+          "total_px": 1016064,
+          "exact0_px": 1016064,
+          "eq1_px": 0,
+          "gt1_px": 0,
+          "gt2_px": 0,
+          "max_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "mean_abs_rgb": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sample_gt1_coords": []
+        },
+        "pass": true
+      }
+    },
+    "webgl2": {
+      "Cam_E0_Work": {
+        "layer_off_vs_clean_plate": {
+          "total_px": 1016064,
+          "exact0_px": 1016064,
+          "eq1_px": 0,
+          "gt1_px": 0,
+          "gt2_px": 0,
+          "max_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "mean_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "sample_gt1_coords": []
+        },
+        "ship_off_clears_water": {
+          "total_px": 1016064,
+          "exact0_px": 1016064,
+          "eq1_px": 0,
+          "gt1_px": 0,
+          "gt2_px": 0,
+          "max_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "mean_abs_rgb": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sample_gt1_coords": []
+        },
+        "pass": true
+      },
+      "Cam_M1_Lookback": {
+        "layer_off_vs_clean_plate": {
+          "total_px": 1016064,
+          "exact0_px": 1016064,
+          "eq1_px": 0,
+          "gt1_px": 0,
+          "gt2_px": 0,
+          "max_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "mean_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "sample_gt1_coords": []
+        },
+        "ship_off_clears_water": {
+          "total_px": 1016064,
+          "exact0_px": 1016064,
+          "eq1_px": 0,
+          "gt1_px": 0,
+          "gt2_px": 0,
+          "max_abs_rgb": [
+            0,
+            0,
+            0
+          ],
+          "mean_abs_rgb": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sample_gt1_coords": []
+        },
+        "pass": true
+      }
+    },
+    "orig_plate_fallback_toggle": {
+      "vs_fallback_orig_plate": {
+        "total_px": 1016064,
+        "exact0_px": 1016064,
+        "eq1_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "mean_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "sample_gt1_coords": []
+      },
+      "pass": true
+    }
+  },
+  "key5_parity": {
+    "all_pass_le1_lsb": true,
+    "details": {
+      "Cam_E0_Work": {
+        "f111": {
+          "canvas2d_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1012683,
+            "eq1_px": 3381,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.001644,
+              0.0008,
+              0.001041
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "mean_abs_rgb": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_canvas2d": {
+            "total_px": 1016064,
+            "exact0_px": 1012683,
+            "eq1_px": 3381,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.001644,
+              0.0008,
+              0.001041
+            ],
+            "sample_gt1_coords": []
+          },
+          "pass_le1_lsb": true
+        },
+        "f120": {
+          "canvas2d_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1012672,
+            "eq1_px": 3392,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.001627,
+              0.000809,
+              0.001061
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "mean_abs_rgb": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_canvas2d": {
+            "total_px": 1016064,
+            "exact0_px": 1012672,
+            "eq1_px": 3392,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.001627,
+              0.000809,
+              0.001061
+            ],
+            "sample_gt1_coords": []
+          },
+          "pass_le1_lsb": true
+        },
+        "f130": {
+          "canvas2d_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1012649,
+            "eq1_px": 3415,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.001633,
+              0.000801,
+              0.001098
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "mean_abs_rgb": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_canvas2d": {
+            "total_px": 1016064,
+            "exact0_px": 1012649,
+            "eq1_px": 3415,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.001633,
+              0.000801,
+              0.001098
+            ],
+            "sample_gt1_coords": []
+          },
+          "pass_le1_lsb": true
+        },
+        "f136": {
+          "canvas2d_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1012655,
+            "eq1_px": 3409,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.001631,
+              0.000799,
+              0.001087
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "mean_abs_rgb": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_canvas2d": {
+            "total_px": 1016064,
+            "exact0_px": 1012655,
+            "eq1_px": 3409,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.001631,
+              0.000799,
+              0.001087
+            ],
+            "sample_gt1_coords": []
+          },
+          "pass_le1_lsb": true
+        },
+        "f161": {
+          "canvas2d_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1012648,
+            "eq1_px": 3416,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.001626,
+              0.000838,
+              0.001055
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1016062,
+            "eq1_px": 2,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              0,
+              1
+            ],
+            "mean_abs_rgb": [
+              1e-06,
+              0.0,
+              1e-06
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_canvas2d": {
+            "total_px": 1016064,
+            "exact0_px": 1012648,
+            "eq1_px": 3416,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.001627,
+              0.000838,
+              0.001054
+            ],
+            "sample_gt1_coords": []
+          },
+          "pass_le1_lsb": true
+        }
+      },
+      "Cam_M1_Lookback": {
+        "f111": {
+          "canvas2d_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1014576,
+            "eq1_px": 1488,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.000637,
+              0.000447,
+              0.00045
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1016063,
+            "eq1_px": 1,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              0,
+              0
+            ],
+            "mean_abs_rgb": [
+              1e-06,
+              0.0,
+              0.0
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_canvas2d": {
+            "total_px": 1016064,
+            "exact0_px": 1014575,
+            "eq1_px": 1489,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.000638,
+              0.000447,
+              0.00045
+            ],
+            "sample_gt1_coords": []
+          },
+          "pass_le1_lsb": true
+        },
+        "f120": {
+          "canvas2d_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1014497,
+            "eq1_px": 1567,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.000653,
+              0.000482,
+              0.000481
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1016064,
+            "eq1_px": 0,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              0,
+              0,
+              0
+            ],
+            "mean_abs_rgb": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_canvas2d": {
+            "total_px": 1016064,
+            "exact0_px": 1014497,
+            "eq1_px": 1567,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.000653,
+              0.000482,
+              0.000481
+            ],
+            "sample_gt1_coords": []
+          },
+          "pass_le1_lsb": true
+        },
+        "f130": {
+          "canvas2d_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1014463,
+            "eq1_px": 1601,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.000686,
+              0.000491,
+              0.000471
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1016063,
+            "eq1_px": 1,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              0,
+              0
+            ],
+            "mean_abs_rgb": [
+              1e-06,
+              0.0,
+              0.0
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_canvas2d": {
+            "total_px": 1016064,
+            "exact0_px": 1014462,
+            "eq1_px": 1602,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.000687,
+              0.000491,
+              0.000471
+            ],
+            "sample_gt1_coords": []
+          },
+          "pass_le1_lsb": true
+        },
+        "f136": {
+          "canvas2d_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1014499,
+            "eq1_px": 1565,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.000656,
+              0.000484,
+              0.000479
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1016063,
+            "eq1_px": 1,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              0,
+              0
+            ],
+            "mean_abs_rgb": [
+              1e-06,
+              0.0,
+              0.0
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_canvas2d": {
+            "total_px": 1016064,
+            "exact0_px": 1014498,
+            "eq1_px": 1566,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.000657,
+              0.000484,
+              0.000479
+            ],
+            "sample_gt1_coords": []
+          },
+          "pass_le1_lsb": true
+        },
+        "f161": {
+          "canvas2d_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1014488,
+            "eq1_px": 1576,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.000633,
+              0.000487,
+              0.00051
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_python": {
+            "total_px": 1016064,
+            "exact0_px": 1016063,
+            "eq1_px": 1,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              0,
+              0
+            ],
+            "mean_abs_rgb": [
+              1e-06,
+              0.0,
+              0.0
+            ],
+            "sample_gt1_coords": []
+          },
+          "webgl2_vs_canvas2d": {
+            "total_px": 1016064,
+            "exact0_px": 1014487,
+            "eq1_px": 1577,
+            "gt1_px": 0,
+            "gt2_px": 0,
+            "max_abs_rgb": [
+              1,
+              1,
+              1
+            ],
+            "mean_abs_rgb": [
+              0.000634,
+              0.000487,
+              0.00051
+            ],
+            "sample_gt1_coords": []
+          },
+          "pass_le1_lsb": true
+        }
+      }
+    }
+  },
+  "full_105f_parity": {
+    "Cam_E0_Work": {
+      "frames_verified": 105,
+      "webgl2_vs_canvas2d": {
+        "max_abs_rgb_all_105f": [
+          1,
+          1,
+          1
+        ],
+        "mean_abs_rgb_all_105f": [
+          0.001626,
+          0.000823,
+          0.001067
+        ],
+        "total_eq1_px_all_105f": 358373,
+        "total_gt1_px_all_105f": 0,
+        "total_gt2_px_all_105f": 0,
+        "worst_frame": {
+          "f": 60,
+          "max_lsb": 1,
+          "max_abs_rgb": [
+            1,
+            1,
+            1
+          ],
+          "eq1_px": 3457,
+          "gt1_px": 0,
+          "sample_eq1_coords": [
+            [
+              501,
+              176,
+              0,
+              0,
+              1
+            ],
+            [
+              501,
+              178,
+              1,
+              0,
+              0
+            ],
+            [
+              495,
+              183,
+              0,
+              0,
+              1
+            ],
+            [
+              495,
+              188,
+              0,
+              0,
+              1
+            ],
+            [
+              482,
+              202,
+              0,
+              1,
+              0
+            ]
+          ],
+          "sample_gt1_coords": []
+        },
+        "frames_with_gt1": []
+      },
+      "webgl2_vs_python_offline": {
+        "verified": true,
+        "max_abs_rgb_all_105f": [
+          1,
+          1,
+          1
+        ],
+        "mean_abs_rgb_all_105f": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "total_gt1_px_all_105f": 0,
+        "total_gt2_px_all_105f": 0,
+        "worst_frame": {
+          "f": 61,
+          "max_lsb": 1,
+          "max_abs_rgb": [
+            0,
+            1,
+            0
+          ],
+          "eq1_px": 1,
+          "gt1_px": 0,
+          "sample_gt1_coords": []
+        }
+      },
+      "pass_le1_lsb_all_105f": true
+    },
+    "Cam_M1_Lookback": {
+      "frames_verified": 105,
+      "webgl2_vs_canvas2d": {
+        "max_abs_rgb_all_105f": [
+          1,
+          1,
+          1
+        ],
+        "mean_abs_rgb_all_105f": [
+          0.000649,
+          0.00049,
+          0.000478
+        ],
+        "total_eq1_px_all_105f": 164915,
+        "total_gt1_px_all_105f": 0,
+        "total_gt2_px_all_105f": 0,
+        "worst_frame": {
+          "f": 60,
+          "max_lsb": 1,
+          "max_abs_rgb": [
+            1,
+            1,
+            1
+          ],
+          "eq1_px": 1686,
+          "gt1_px": 0,
+          "sample_eq1_coords": [
+            [
+              672,
+              473,
+              0,
+              1,
+              0
+            ],
+            [
+              676,
+              483,
+              0,
+              0,
+              1
+            ],
+            [
+              670,
+              484,
+              1,
+              0,
+              0
+            ],
+            [
+              666,
+              486,
+              0,
+              1,
+              0
+            ],
+            [
+              670,
+              486,
+              1,
+              0,
+              0
+            ]
+          ],
+          "sample_gt1_coords": []
+        },
+        "frames_with_gt1": []
+      },
+      "webgl2_vs_python_offline": {
+        "verified": true,
+        "max_abs_rgb_all_105f": [
+          1,
+          1,
+          1
+        ],
+        "mean_abs_rgb_all_105f": [
+          1e-06,
+          0.0,
+          0.0
+        ],
+        "total_gt1_px_all_105f": 0,
+        "total_gt2_px_all_105f": 0,
+        "worst_frame": {
+          "f": 60,
+          "max_lsb": 1,
+          "max_abs_rgb": [
+            1,
+            0,
+            0
+          ],
+          "eq1_px": 1,
+          "gt1_px": 0,
+          "sample_gt1_coords": []
+        }
+      },
+      "pass_le1_lsb_all_105f": true
+    }
+  },
+  "video_decode_qa": {
+    "readyState": 4,
+    "videoWidth": 1280,
+    "videoHeight": 720,
+    "duration": 4.375,
+    "currentTime": 2.5,
+    "decode_ready_ms": 181.99,
+    "http_206_range_responses": 3,
+    "pass": true
+  },
+  "main_page_console_errors": [],
+  "performance_and_memory_telemetry": {
+    "canvas2d_start_work": {
+      "engine_requested": "canvas2d",
+      "engine_active": "canvas2d",
+      "webgl_vendor": "Google Inc. (Google)",
+      "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "start_camera": "Cam_E0_Work",
+      "switch_to_camera": "Cam_M1_Lookback",
+      "cold_load_app_ms": 1567.3,
+      "cold_load_wall_ms": 1691.06,
+      "initial_required_download_bytes": 2223755,
+      "initial_required_files": 13,
+      "initial_cpu_cache_bytes": 41959308,
+      "initial_gpu_texture_bytes": 0,
+      "initial_gpu_upload_ms": 0,
+      "initial_gpu_upload_count": 0,
+      "first_camera_switch_ms": 1171.9,
+      "first_switch_extra_download_bytes": 1958079,
+      "after_switch_total_download_bytes": 4181834,
+      "after_switch_cpu_cache_bytes": 82980140,
+      "after_switch_gpu_texture_bytes": 0,
+      "after_switch_gpu_upload_delta_ms": 0,
+      "after_switch_gpu_upload_delta_count": 0,
+      "console_errors": [],
+      "warm_playback_20f": {
+        "Cam_E0_Work": {
+          "frames_tested": 20,
+          "js_submit_p50_ms": 62.3,
+          "gpu_synced_p50_ms": 62.3,
+          "gpu_synced_p95_ms": 189.7,
+          "gpu_synced_max_ms": 189.7,
+          "gpu_synced_mean_ms": 71.99,
+          "implied_fps_gpu_synced_p50": 16.1
+        },
+        "Cam_M1_Lookback": {
+          "frames_tested": 20,
+          "js_submit_p50_ms": 41.7,
+          "gpu_synced_p50_ms": 41.7,
+          "gpu_synced_p95_ms": 48.9,
+          "gpu_synced_max_ms": 48.9,
+          "gpu_synced_mean_ms": 42.42,
+          "implied_fps_gpu_synced_p50": 24.0
+        }
+      },
+      "full_105f_memory_and_download": {
+        "after_Cam_E0_Work_105f": {
+          "sweep_s": 17.01,
+          "network_bytes_total": 31548413,
+          "network_bytes_by_cam": {
+            "Cam_E0_Work": 28020677,
+            "Cam_M1_Lookback": 3527736
+          },
+          "network_files_fetched": 772,
+          "cpu_decoded_bytes_peak": 307440708,
+          "cpu_decoded_mib_peak": 293.2,
+          "gpu_texture_bytes_peak": 0,
+          "gpu_texture_mib_peak": 0.0,
+          "gpu_upload_count_total": 0,
+          "gpu_upload_ms_total": 0
+        },
+        "after_Cam_M1_Lookback_105f": {
+          "sweep_s": 13.18,
+          "network_bytes_total": 41433561,
+          "network_bytes_by_cam": {
+            "Cam_E0_Work": 28020677,
+            "Cam_M1_Lookback": 13412884
+          },
+          "network_files_fetched": 1290,
+          "cpu_decoded_bytes_peak": 461100452,
+          "cpu_decoded_mib_peak": 439.74,
+          "gpu_texture_bytes_peak": 0,
+          "gpu_texture_mib_peak": 0.0,
+          "gpu_upload_count_total": 0,
+          "gpu_upload_ms_total": 0
+        }
+      }
+    },
+    "canvas2d_start_lookback": {
+      "engine_requested": "canvas2d",
+      "engine_active": "canvas2d",
+      "webgl_vendor": "Google Inc. (Google)",
+      "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "start_camera": "Cam_M1_Lookback",
+      "switch_to_camera": "Cam_E0_Work",
+      "cold_load_app_ms": 557.5,
+      "cold_load_wall_ms": 692.55,
+      "initial_required_download_bytes": 1958079,
+      "initial_required_files": 13,
+      "initial_cpu_cache_bytes": 41020832,
+      "initial_gpu_texture_bytes": 0,
+      "initial_gpu_upload_ms": 0,
+      "initial_gpu_upload_count": 0,
+      "first_camera_switch_ms": 520.77,
+      "first_switch_extra_download_bytes": 2223755,
+      "after_switch_total_download_bytes": 4181834,
+      "after_switch_cpu_cache_bytes": 82980140,
+      "after_switch_gpu_texture_bytes": 0,
+      "after_switch_gpu_upload_delta_ms": 0,
+      "after_switch_gpu_upload_delta_count": 0,
+      "console_errors": []
+    },
+    "software_webgl2_start_work": {
+      "engine_requested": "webgl2",
+      "engine_active": "webgl2",
+      "webgl_vendor": "Google Inc. (Google)",
+      "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "start_camera": "Cam_E0_Work",
+      "switch_to_camera": "Cam_M1_Lookback",
+      "cold_load_app_ms": 277.7,
+      "cold_load_wall_ms": 441.3,
+      "initial_required_download_bytes": 2223755,
+      "initial_required_files": 13,
+      "initial_cpu_cache_bytes": 0,
+      "initial_gpu_texture_bytes": 23670156,
+      "initial_gpu_upload_ms": 140.1,
+      "initial_gpu_upload_count": 13,
+      "first_camera_switch_ms": 1156.42,
+      "first_switch_extra_download_bytes": 1958079,
+      "after_switch_total_download_bytes": 4181834,
+      "after_switch_cpu_cache_bytes": 0,
+      "after_switch_gpu_texture_bytes": 46401836,
+      "after_switch_gpu_upload_delta_ms": 204.6,
+      "after_switch_gpu_upload_delta_count": 13,
+      "console_errors": [],
+      "warm_playback_20f": {
+        "Cam_E0_Work": {
+          "frames_tested": 20,
+          "js_submit_p50_ms": 0.3,
+          "gpu_synced_p50_ms": 342.2,
+          "gpu_synced_p95_ms": 373.6,
+          "gpu_synced_max_ms": 373.6,
+          "gpu_synced_mean_ms": 344.38,
+          "implied_fps_gpu_synced_p50": 2.9
+        },
+        "Cam_M1_Lookback": {
+          "frames_tested": 20,
+          "js_submit_p50_ms": 0.3,
+          "gpu_synced_p50_ms": 337.4,
+          "gpu_synced_p95_ms": 381.4,
+          "gpu_synced_max_ms": 381.4,
+          "gpu_synced_mean_ms": 342.13,
+          "implied_fps_gpu_synced_p50": 3.0
+        }
+      },
+      "full_105f_memory_and_download": {
+        "after_Cam_E0_Work_105f": {
+          "sweep_s": 39.87,
+          "network_bytes_total": 31548413,
+          "network_bytes_by_cam": {
+            "Cam_E0_Work": 28020677,
+            "Cam_M1_Lookback": 3527736
+          },
+          "network_files_fetched": 772,
+          "cpu_decoded_bytes_peak": 0,
+          "cpu_decoded_mib_peak": 0.0,
+          "gpu_texture_bytes_peak": 270862404,
+          "gpu_texture_mib_peak": 258.31,
+          "gpu_upload_count_total": 772,
+          "gpu_upload_ms_total": 8880.4
+        },
+        "after_Cam_M1_Lookback_105f": {
+          "sweep_s": 38.88,
+          "network_bytes_total": 41433561,
+          "network_bytes_by_cam": {
+            "Cam_E0_Work": 28020677,
+            "Cam_M1_Lookback": 13412884
+          },
+          "network_files_fetched": 1290,
+          "cpu_decoded_bytes_peak": 0,
+          "cpu_decoded_mib_peak": 0.0,
+          "gpu_texture_bytes_peak": 424522148,
+          "gpu_texture_mib_peak": 404.86,
+          "gpu_upload_count_total": 1290,
+          "gpu_upload_ms_total": 17745.0
+        }
+      }
+    },
+    "software_webgl2_start_lookback": {
+      "engine_requested": "webgl2",
+      "engine_active": "webgl2",
+      "webgl_vendor": "Google Inc. (Google)",
+      "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "start_camera": "Cam_M1_Lookback",
+      "switch_to_camera": "Cam_E0_Work",
+      "cold_load_app_ms": 277.1,
+      "cold_load_wall_ms": 418.79,
+      "initial_required_download_bytes": 1958079,
+      "initial_required_files": 13,
+      "initial_cpu_cache_bytes": 0,
+      "initial_gpu_texture_bytes": 22731680,
+      "initial_gpu_upload_ms": 144.2,
+      "initial_gpu_upload_count": 13,
+      "first_camera_switch_ms": 1143.46,
+      "first_switch_extra_download_bytes": 2223755,
+      "after_switch_total_download_bytes": 4181834,
+      "after_switch_cpu_cache_bytes": 0,
+      "after_switch_gpu_texture_bytes": 46401836,
+      "after_switch_gpu_upload_delta_ms": 199.8,
+      "after_switch_gpu_upload_delta_count": 13,
+      "console_errors": []
+    },
+    "isolated_single_cam_105f": {
+      "canvas2d_work": {
+        "engine": "canvas2d",
+        "camera": "Cam_E0_Work",
+        "sweep_s": 16.23,
+        "network_bytes_105f": 28020677,
+        "network_mib_105f": 26.72,
+        "network_files_105f": 645,
+        "cpu_decoded_bytes_peak": 236086148,
+        "cpu_decoded_mib_peak": 225.15,
+        "gpu_texture_bytes_peak": 0,
+        "gpu_texture_mib_peak": 0.0,
+        "gpu_upload_count": 0,
+        "gpu_upload_ms_total": 0
+      },
+      "canvas2d_lookback": {
+        "engine": "canvas2d",
+        "camera": "Cam_M1_Lookback",
+        "sweep_s": 14.24,
+        "network_bytes_105f": 13412884,
+        "network_mib_105f": 12.79,
+        "network_files_105f": 645,
+        "cpu_decoded_bytes_peak": 225014304,
+        "cpu_decoded_mib_peak": 214.59,
+        "gpu_texture_bytes_peak": 0,
+        "gpu_texture_mib_peak": 0.0,
+        "gpu_upload_count": 0,
+        "gpu_upload_ms_total": 0
+      },
+      "software_webgl2_work": {
+        "engine": "webgl2",
+        "camera": "Cam_E0_Work",
+        "sweep_s": 41.45,
+        "network_bytes_105f": 28020677,
+        "network_mib_105f": 26.72,
+        "network_files_105f": 645,
+        "cpu_decoded_bytes_peak": 0,
+        "cpu_decoded_mib_peak": 0.0,
+        "gpu_texture_bytes_peak": 217796996,
+        "gpu_texture_mib_peak": 207.71,
+        "gpu_upload_count": 645,
+        "gpu_upload_ms_total": 10577.3
+      },
+      "software_webgl2_lookback": {
+        "engine": "webgl2",
+        "camera": "Cam_M1_Lookback",
+        "sweep_s": 40.94,
+        "network_bytes_105f": 13412884,
+        "network_mib_105f": 12.79,
+        "network_files_105f": 645,
+        "cpu_decoded_bytes_peak": 0,
+        "cpu_decoded_mib_peak": 0.0,
+        "gpu_texture_bytes_peak": 206725152,
+        "gpu_texture_mib_peak": 197.15,
+        "gpu_upload_count": 645,
+        "gpu_upload_ms_total": 14920.6
+      }
+    }
+  },
+  "elapsed_s": 518.14,
+  "all_checks_passed": true,
+  "telemetryRefreshedAtUtc": "2026-12-15T07:15:46.652368+00:00"
+}

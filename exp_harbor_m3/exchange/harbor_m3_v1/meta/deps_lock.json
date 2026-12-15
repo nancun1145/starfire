@@ -1,0 +1,53 @@
+{
+  "schema": "starfire.m3_deps_lock.v1",
+  "generatedAtUtc": "2026-12-15T07:31:59.979203+00:00",
+  "policy": "上游目录只读且不整树复制；按固定提交 SHA 与相对路径校验并复原所需最小分层。",
+  "repository": "https://github.com/nancun1145/starfire",
+  "upstream_commits": {
+    "M2_exp_harbor_m2": {
+      "commit": "557fe282e9ff2b288d44a83672796771fbd82d71",
+      "path": "exp_harbor_m2/exchange/dual_motion_m2_v1/",
+      "role": "Cam_M1_Lookback E6 新动作动态层、帧索引规则、状态闸门与回望对照基准"
+    },
+    "M1b_exp_harbor_m1b": {
+      "commit": "58be51168c2d30f4ef295117f5536641922d4895",
+      "path": "exp_harbor_m1b/exchange/work_bridge_m1b_v1/",
+      "role": "Cam_E0_Work 修桥后静态底图、RG16+ID、depth_m.exr、阴影掩码与裁剪水掩码"
+    },
+    "M1_exp_harbor_m1": {
+      "commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "path": "exp_harbor_m1/exchange/lookback_m1_v1/",
+      "role": "Cam_M1_Lookback 静态底图与原有货船、船下水层、共享代理参考"
+    },
+    "E6_exp_harbor_e6": {
+      "commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "path": "exp_harbor_e6/",
+      "role": "Cam_E0_Work E6 B 新动作搬运工/木箱/单次 T3 投影与 E3/E4 货船水层"
+    },
+    "plate_v1_exp_harbor_work_art": {
+      "commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "path": "exp_harbor_work_art/exchange/plate_v1/",
+      "role": "原作业开阔底图回退（orig_plate）、不变的 receiver_deck.png 与相机依赖核查"
+    }
+  },
+  "upstream_freeze_sha256": {
+    "M2_dual_motion_m2_v1": "c77516073b718835762757e2948fa50433965c1b1d8cccc554b3ce52e4c3ab1d",
+    "M1b_work_bridge_m1b_v1": "a77dfe634119f1138ae13baf29a4d4381dde7e6515113063c13383aba4d3267a",
+    "M1_lookback_m1_v1": "f8cf019f11e5c66acfa5c440789199475b1272c0a442635e2cc1e9aa79f83870",
+    "E6_motion_e6_v1": "266ab0b94a84548fec6c921b5f603fab3a5614e1a17e8d3bc66b64a57545d85d"
+  },
+  "plate_v1_fallback_hashes": {
+    "plate.png": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+    "camera.json": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215"
+  },
+  "recovery_commands": [
+    "git worktree add --detach ../wt_m1b 58be51168c2d30f4ef295117f5536641922d4895",
+    "git worktree add --detach ../wt_e6 221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+    "git worktree add --detach ../wt_plate_v1 a042c28a0f746ebb1b6ecced053f133c31269795",
+    "python3 exp_harbor_m3/scripts/step0_audit_m3_inputs.py --m2-dir exp_harbor_m2 --m1b-dir ../wt_m1b/exp_harbor_m1b --m1-dir exp_harbor_m1 --e6-dir ../wt_e6/exp_harbor_e6 --plate-v1-dir ../wt_plate_v1/exp_harbor_work_art/exchange/plate_v1 --out-dir exp_harbor_m3",
+    "python3 exp_harbor_m3/scripts/step1_composite_m3_and_audit.py --m2-dir exp_harbor_m2 --m1b-dir ../wt_m1b/exp_harbor_m1b --m1-dir exp_harbor_m1 --e6-dir ../wt_e6/exp_harbor_e6 --plate-v1-dir ../wt_plate_v1/exp_harbor_work_art/exchange/plate_v1 --out-dir exp_harbor_m3 --mode key5",
+    "python3 exp_harbor_m3/scripts/step1_composite_m3_and_audit.py --m2-dir exp_harbor_m2 --m1b-dir ../wt_m1b/exp_harbor_m1b --m1-dir exp_harbor_m1 --e6-dir ../wt_e6/exp_harbor_e6 --plate-v1-dir ../wt_plate_v1/exp_harbor_work_art/exchange/plate_v1 --out-dir exp_harbor_m3 --mode full109",
+    "python3 exp_harbor_m3/scripts/step2_stage_m3_replay_and_provenance.py --m2-dir exp_harbor_m2 --m1b-dir ../wt_m1b/exp_harbor_m1b --m1-dir exp_harbor_m1 --e6-dir ../wt_e6/exp_harbor_e6 --plate-v1-dir ../wt_plate_v1/exp_harbor_work_art/exchange/plate_v1 --out-dir exp_harbor_m3",
+    "python3 exp_harbor_m3/scripts/step3_verify_m3_browser_and_webgl2.py --m3-dir exp_harbor_m3"
+  ]
+}

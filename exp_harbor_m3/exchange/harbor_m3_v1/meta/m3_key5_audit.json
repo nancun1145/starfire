@@ -1,0 +1,105 @@
+{
+  "schema": "starfire_m3_key5_audit_v1",
+  "generated_at_utc": "2026-12-15T06:50:15.344318+00:00",
+  "elapsed_s": 10.64,
+  "layer_off_clean_plate_parity_max_lsb": {
+    "Cam_E0_Work": 0,
+    "Cam_M1_Lookback": 0
+  },
+  "key5_results": {
+    "f111": {
+      "work_vs_ref": {
+        "ref_source": "m1b_lossless_qa/e6_B_after_f111.png",
+        "vs_m1b_2pass_max_lsb": 75,
+        "vs_m1b_2pass_diff_px": 1,
+        "vs_m1b_1pass_max_lsb": 0,
+        "vs_m1b_1pass_diff_px": 0
+      },
+      "work_water_v2_on_pier_stone_px": 0,
+      "lookback_vs_m2_lossless_max_lsb": 0,
+      "lookback_vs_m2_lossless_diff_px": 0
+    },
+    "f120": {
+      "work_vs_ref": {
+        "ref_source": "offline_layered_composite (M1b lacks lossless PNG; cross-checked vs E6 keyframes_e6 inside waterRoi/deckRoi)",
+        "deckRoi_vs_e6_max_lsb": 0,
+        "waterRoi_vs_e6_max_lsb": 0
+      },
+      "work_water_v2_on_pier_stone_px": 0,
+      "lookback_vs_m2_lossless_max_lsb": 0,
+      "lookback_vs_m2_lossless_diff_px": 0
+    },
+    "f130": {
+      "work_vs_ref": {
+        "ref_source": "m1b_lossless_qa/e6_B_after_f130.png",
+        "vs_m1b_2pass_max_lsb": 75,
+        "vs_m1b_2pass_diff_px": 1,
+        "vs_m1b_1pass_max_lsb": 0,
+        "vs_m1b_1pass_diff_px": 0
+      },
+      "work_water_v2_on_pier_stone_px": 0,
+      "lookback_vs_m2_lossless_max_lsb": 0,
+      "lookback_vs_m2_lossless_diff_px": 0
+    },
+    "f136": {
+      "work_vs_ref": {
+        "ref_source": "m1b_lossless_qa/e6_B_after_f136.png",
+        "vs_m1b_2pass_max_lsb": 75,
+        "vs_m1b_2pass_diff_px": 1,
+        "vs_m1b_1pass_max_lsb": 0,
+        "vs_m1b_1pass_diff_px": 0
+      },
+      "work_water_v2_on_pier_stone_px": 0,
+      "lookback_vs_m2_lossless_max_lsb": 0,
+      "lookback_vs_m2_lossless_diff_px": 0
+    },
+    "f161": {
+      "work_vs_ref": {
+        "ref_source": "offline_layered_composite (M1b & E6 lack lossless PNG; exact linear Rec.709 reference built from frozen layers)"
+      },
+      "work_water_v2_on_pier_stone_px": 0,
+      "lookback_vs_m2_lossless_max_lsb": 0,
+      "lookback_vs_m2_lossless_diff_px": 0
+    }
+  },
+  "bonus_m1b_lossless_frames": {
+    "f060": {
+      "vs_m1b_2pass_max_lsb": 62,
+      "vs_m1b_1pass_max_lsb": 0
+    },
+    "f156": {
+      "vs_m1b_2pass_max_lsb": 75,
+      "vs_m1b_1pass_max_lsb": 0
+    },
+    "f204": {
+      "vs_m1b_2pass_max_lsb": 75,
+      "vs_m1b_1pass_max_lsb": 0
+    }
+  },
+  "deliberate_negative_faults": {
+    "fault1_legacy_water_mask_climbing_piers": {
+      "verdict_before_fix": "FAIL_STALE_WATER_MASK_ON_PIERS",
+      "legacy_water_vs_painted_stone_px": 198874,
+      "synth_water_ripple_bleed_on_stone_legacy_px": 190582,
+      "synth_water_ripple_bleed_on_stone_m1b_px": 0,
+      "verdict_after_fix": "PASS"
+    },
+    "fault2_legacy_e2_motion_on_lookback_f111": {
+      "verdict_before_fix": "FAIL_STALE_E2_MOTION_DETECTED",
+      "lookback_f111_diff_px_gt10_vs_m2_e6": 916,
+      "lookback_f111_max_abs_lsb_vs_m2_e6": 184,
+      "world_3d_drift_from_m2_check": {
+        "pelvis_m": 0.306277,
+        "crate_m": 0.323793
+      },
+      "verdict_after_fix": "PASS"
+    }
+  },
+  "far_bank_shed_cross_camera_note_for_03": {
+    "observed_discrepancy": true,
+    "location": "Inner Peninsula Harbor (ID=11) visible through Bridge Arch 2",
+    "work_m1b_state": "Clean bare stone quay with steps at top of Arch 2 ([480..860, 0..155]), no wooden shed painted.",
+    "lookback_m1_state": "Wooden shed + crates + distant tiny figures painted on left half of the same stone quay ([555..825, 260..445]).",
+    "action_taken": "Recorded screenshot board qa/boards/m3_board_far_bank_shed_note_for_03.png for Starfire 03; frozen M1b & M1 inputs strictly preserved untouched per M3 spec."
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "schema": "starfire_m3_asset_provenance_v1",
+  "generated_at_utc": "2026-12-15T06:55:45.298344+00:00",
+  "elapsed_s": 0.71,
+  "no_full_upstream_tree_copy": true,
+  "runtime_summary_109f": {
+    "Cam_E0_Work_109f_bytes": 29145051,
+    "Cam_E0_Work_109f_mib": 27.79,
+    "Cam_M1_Lookback_109f_bytes": 13915160,
+    "Cam_M1_Lookback_109f_mib": 13.27,
+    "dual_camera_109f_total_bytes": 43060211,
+    "dual_camera_109f_total_mib": 41.07,
+    "optional_fallback_orig_plate_bytes": 1574628
+  },
+  "runtime_summary_105f_continuous": {
+    "Cam_E0_Work": {
+      "static_bytes": 1783038,
+      "dynamic_105f_bytes": 26237639,
+      "total_105f_bytes": 28020677,
+      "total_105f_mib": 26.72
+    },
+    "Cam_M1_Lookback": {
+      "static_bytes": 1773675,
+      "dynamic_105f_bytes": 11639209,
+      "total_105f_bytes": 13412884,
+      "total_105f_mib": 12.79
+    }
+  },
+  "groups": {
+    "work_static_m1b": {
+      "upstream_commit": "58be51168c2d30f4ef295117f5536641922d4895",
+      "upstream_path": "exp_harbor_m1b/exchange/work_bridge_m1b_v1/static/",
+      "file_count": 4,
+      "total_bytes": 1780643,
+      "total_mib": 1.698,
+      "combined_sha256": "cd5e6ee2b3ef594a8d63785841751007b04c8cf76399a437ec82d15d2a780242",
+      "purpose": "Cam_E0_Work M1b bridge-repaired clean plate, hybrid depth/ID, shadow mask & pier-clipped water mask"
+    },
+    "work_static_receiver_deck_plate_v1": {
+      "upstream_commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "upstream_path": "exp_harbor_work_art/exchange/plate_v1/receiver_deck.png",
+      "file_count": 1,
+      "total_bytes": 2395,
+      "total_mib": 0.002,
+      "combined_sha256": "eaa0893bdab82a29e9103f89ea33735f112e3c8453a3ea50233273843c10d19c",
+      "purpose": "Cam_E0_Work unchanged deck shadow receiver mask"
+    },
+    "work_static_fallback_orig_plate_v1": {
+      "upstream_commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "upstream_path": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+      "file_count": 1,
+      "total_bytes": 1574628,
+      "total_mib": 1.502,
+      "combined_sha256": "76a6c3262dea281991d7dc67b9efc41efbfab29686836828cbed5254a4b152b0",
+      "purpose": "Optional old open-water fallback plate (not loaded during normal M3 runtime unless user toggles fallback)"
+    },
+    "work_dyn_ship_35f": {
+      "upstream_commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "upstream_path": "exp_harbor_e6/layers/replay_assets/e3/{ship_f1_rgba,rg16_depth/ship}",
+      "file_count": 70,
+      "total_bytes": 9558297,
+      "total_mib": 9.116,
+      "combined_sha256": "9f20e7ceb638dd1df7c9b3efa0e0207664a3a880e32587ea1cf96b5985ee6ba7",
+      "purpose": "Cam_E0_Work E3 F1 ship 35 unique poses (via E6)"
+    },
+    "work_dyn_water_v2_109f": {
+      "upstream_commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "upstream_path": "exp_harbor_e6/layers/replay_assets/e4/water_V2_rgba",
+      "file_count": 109,
+      "total_bytes": 16071306,
+      "total_mib": 15.327,
+      "combined_sha256": "7ecb31c246ddd5519ffa823e71d55fca967dec5188042475c1101aaf2618fa37",
+      "purpose": "Cam_E0_Work E4 V2 waterline/reflection contact layer 109f (clipped by M1b water.png)"
+    },
+    "work_dyn_worker_e6_109f": {
+      "upstream_commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "upstream_path": "exp_harbor_e6/layers/worker_e6_f1_{rgba,rg16_id}",
+      "file_count": 218,
+      "total_bytes": 1214682,
+      "total_mib": 1.158,
+      "combined_sha256": "0829c6d2883e8dc312b16940162406724481100cfe958d84dd623baa2bcfcdd3",
+      "purpose": "Cam_E0_Work E6 B 26-bone E5 worker 109f"
+    },
+    "work_dyn_crate_pre_e6_62f": {
+      "upstream_commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "upstream_path": "exp_harbor_e6/layers/crate_e6_f1_{rgba,rg16_id}",
+      "file_count": 124,
+      "total_bytes": 288724,
+      "total_mib": 0.275,
+      "combined_sha256": "98fd18ebad83b29ece422f7746a1e0cff8acfcb0aaf3de3aadbe438b3cb7413f",
+      "purpose": "Cam_E0_Work E6 B pre-release crate 62 poses (f000,f030,f060..f119)"
+    },
+    "work_dyn_crate_post_e3_17f": {
+      "upstream_commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "upstream_path": "exp_harbor_e6/layers/replay_assets/e3/{crate_painterly_rgba,rg16_depth/crate}",
+      "file_count": 34,
+      "total_bytes": 76575,
+      "total_mib": 0.073,
+      "combined_sha256": "2f6e4a9cfbe3669baa5fdd0cb0a6ae600ecbd9423437bd16880831403ede0136",
+      "purpose": "Cam_E0_Work locked post-release crate 17 poses (f120..f136)"
+    },
+    "work_dyn_deck_t3_e6_109f": {
+      "upstream_commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "upstream_path": "exp_harbor_e6/layers/deck_A_T3_alpha_e6",
+      "file_count": 109,
+      "total_bytes": 152429,
+      "total_mib": 0.145,
+      "combined_sha256": "e2a8cb3f9e31f56a5e85ea6752d077483aeeae88ce49d4968b45b6ca88f94cdb",
+      "purpose": "Cam_E0_Work single-pass union E6 T3 deck shadow alpha 109f"
+    },
+    "lookback_static_m1": {
+      "upstream_commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "upstream_path": "exp_harbor_m1/exchange/lookback_m1_v1/m1_static/",
+      "file_count": 5,
+      "total_bytes": 1773675,
+      "total_mib": 1.692,
+      "combined_sha256": "9905be076900f3d48a7da7de0787882d73b9a757a8e0c068c4311c61ee3b2a71",
+      "purpose": "Cam_M1_Lookback clean plate, static depth/ID, deck/shadow/water masks"
+    },
+    "lookback_dyn_ship_m1_35f": {
+      "upstream_commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "upstream_path": "exp_harbor_m1/exchange/lookback_m1_v1/m1_dynamic/ship_{rgba,rg16}",
+      "file_count": 70,
+      "total_bytes": 3548638,
+      "total_mib": 3.384,
+      "combined_sha256": "3afed0a2db13cf0535164f3a23b41927b3936748a82ad8f78eada7b2d5e0293f",
+      "purpose": "Cam_M1_Lookback reused F1 ship 35 unique poses"
+    },
+    "lookback_dyn_water_v2_m1_109f": {
+      "upstream_commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "upstream_path": "exp_harbor_m1/exchange/lookback_m1_v1/m1_dynamic/water_V2_rgba",
+      "file_count": 109,
+      "total_bytes": 5125483,
+      "total_mib": 4.888,
+      "combined_sha256": "b3265ace3f9889bc064e626440385b07e66e5704436f24ae6b751e9f8baf3b19",
+      "purpose": "Cam_M1_Lookback reused E4 V2 water reflection/contact layer 109f"
+    },
+    "lookback_dyn_crate_post_m1_17f": {
+      "upstream_commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "upstream_path": "exp_harbor_m1/exchange/lookback_m1_v1/m1_dynamic/crate_{rgba,rg16} (f120..f136)",
+      "file_count": 34,
+      "total_bytes": 240560,
+      "total_mib": 0.229,
+      "combined_sha256": "1d0e2379d5073d0ee4ec8eb5b875c0f9267a7814438fb6f79d554b4ccc8ceb5c",
+      "purpose": "Cam_M1_Lookback verified 0-diff reused post-release crate 17 poses"
+    },
+    "lookback_dyn_worker_m2_109f": {
+      "upstream_commit": "557fe282e9ff2b288d44a83672796771fbd82d71",
+      "upstream_path": "exp_harbor_m2/exchange/dual_motion_m2_v1/m2_lookback_dynamic/worker_{rgba,rg16}",
+      "file_count": 218,
+      "total_bytes": 2107932,
+      "total_mib": 2.01,
+      "combined_sha256": "1fef3e29cff8c815ea78912388e80d56f8317a6052a61d3cf751000d37865b06",
+      "purpose": "Cam_M1_Lookback M2 E6 worker 109f"
+    },
+    "lookback_dyn_crate_pre_m2_62f": {
+      "upstream_commit": "557fe282e9ff2b288d44a83672796771fbd82d71",
+      "upstream_path": "exp_harbor_m2/exchange/dual_motion_m2_v1/m2_lookback_dynamic/crate_{rgba,rg16}",
+      "file_count": 124,
+      "total_bytes": 887753,
+      "total_mib": 0.847,
+      "combined_sha256": "6206320b4e1f622f3b82e14a58659048cf96044c25d13f37ca968bc2a36e0c4b",
+      "purpose": "Cam_M1_Lookback M2 E6 pre-release crate 62 poses"
+    },
+    "lookback_dyn_deck_t3_m2_109f": {
+      "upstream_commit": "557fe282e9ff2b288d44a83672796771fbd82d71",
+      "upstream_path": "exp_harbor_m2/exchange/dual_motion_m2_v1/m2_lookback_dynamic/deck_A_T3_alpha",
+      "file_count": 109,
+      "total_bytes": 231119,
+      "total_mib": 0.22,
+      "combined_sha256": "9827af310a7bdfa1449fe7dc23a776462ed03a34c6ca44903ef301de630017aa",
+      "purpose": "Cam_M1_Lookback M2 single-pass raytraced T3 deck shadow alpha 109f"
+    }
+  }
+}

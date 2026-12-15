@@ -1,0 +1,674 @@
+{
+  "schema": "starfire_m3_input_and_header_audit_v1",
+  "generated_at_utc": "2026-12-15T06:46:41.448511+00:00",
+  "upstream_fixed_commits": {
+    "exp_harbor_m2": {
+      "commit": "557fe282e9ff2b288d44a83672796771fbd82d71",
+      "freeze": {
+        "freeze_sha256": "c77516073b718835762757e2948fa50433965c1b1d8cccc554b3ce52e4c3ab1d",
+        "verified_files": 486,
+        "total_files": 486,
+        "mismatches": []
+      }
+    },
+    "exp_harbor_m1b": {
+      "commit": "58be51168c2d30f4ef295117f5536641922d4895",
+      "freeze": {
+        "freeze_sha256": "a77dfe634119f1138ae13baf29a4d4381dde7e6515113063c13383aba4d3267a",
+        "verified_files": 34,
+        "total_files": 34,
+        "mismatches": []
+      }
+    },
+    "exp_harbor_m1": {
+      "commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "freeze": {
+        "freeze_sha256": "f8cf019f11e5c66acfa5c440789199475b1272c0a442635e2cc1e9aa79f83870",
+        "verified_files": 694,
+        "total_files": 694,
+        "mismatches": []
+      }
+    },
+    "exp_harbor_e6": {
+      "commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "freeze": {
+        "freeze_sha256": "266ab0b94a84548fec6c921b5f603fab3a5614e1a17e8d3bc66b64a57545d85d",
+        "verified_files": 40,
+        "total_files": 40,
+        "mismatches": []
+      }
+    },
+    "exp_harbor_work_art": {
+      "commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "plate_png_sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+      "camera_json_sha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215"
+    }
+  },
+  "camera_parity": {
+    "Cam_E0_Work_m1b": {
+      "resolution": [
+        1344,
+        756
+      ],
+      "lens_mm": 35.0,
+      "cam_loc": [
+        -24.5,
+        90.0,
+        10.8
+      ],
+      "max_loc_diff_vs_plate_v1_m": 0.0,
+      "focal_px_m1b": 1306.6666666666667,
+      "focal_px_plate_v1": 1306.6666666666667
+    },
+    "Cam_M1_Lookback_m1b_vs_m2": {
+      "exact_json_equal": true,
+      "cam_loc": [
+        -36.5,
+        75.5,
+        14.8
+      ],
+      "lens_mm": 35.0,
+      "yaw_deg": -26.0,
+      "pitch_down_deg": 7.6
+    }
+  },
+  "m1b_channel_sanity": {
+    "water_vs_painted_stone_overlap_m1b_px": 0,
+    "water_vs_painted_stone_overlap_legacy_plate_v1_px": 198874,
+    "deck_allowed_diff_vs_legacy_px": 0,
+    "static_rg16_b_channel_unique_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      11,
+      12,
+      17
+    ],
+    "m1b_compat_240f_max_alpha_overlap_with_stone_px": {
+      "worker": 0,
+      "crate": 0,
+      "ship": 0
+    },
+    "m1b_available_lossless_e6_after_keyframes": [
+      "e6_B_after_f060.png",
+      "e6_B_after_f111.png",
+      "e6_B_after_f130.png",
+      "e6_B_after_f136.png",
+      "e6_B_after_f156.png",
+      "e6_B_after_f204.png"
+    ]
+  },
+  "real_file_headers": {
+    "m1b_work_static": {
+      "work_bridge_plate.png": {
+        "file": "work_bridge_plate.png",
+        "bytes": 1660164,
+        "sha256": "8c664d320cd928d97b67428025f27f2a62d7197bc6b3a8483bf0ceea01f106b7",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 2,
+        "color_type": "RGB",
+        "pil_mode": "RGB",
+        "shape": [
+          756,
+          1344,
+          3
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 256,
+        "unique_sample": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "orig_plate.png": {
+        "file": "orig_plate.png",
+        "bytes": 1574628,
+        "sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 2,
+        "color_type": "RGB",
+        "pil_mode": "RGB",
+        "shape": [
+          756,
+          1344,
+          3
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 256,
+        "unique_sample": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "static_rg16_id.png": {
+        "file": "static_rg16_id.png",
+        "bytes": 98402,
+        "sha256": "47e1aad1fb44c69746ddee0a7b154387cf8fab7c176b235ebda4b27b50515170",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 6,
+        "color_type": "RGBA",
+        "pil_mode": "RGBA",
+        "shape": [
+          756,
+          1344,
+          4
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 256,
+        "unique_sample": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "id.png": {
+        "file": "id.png",
+        "bytes": 7433,
+        "sha256": "268b4eb9254b62f5ef3cb9b657769f7200f9ee9c3267fb742aafedd939f2c3cd",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 0,
+        "color_type": "Grayscale(L)",
+        "pil_mode": "L",
+        "shape": [
+          756,
+          1344
+        ],
+        "dtype": "uint8",
+        "min": 1,
+        "max": 27,
+        "unique_count": 11,
+        "unique_sample": [
+          1,
+          2,
+          6,
+          7,
+          11,
+          21,
+          23,
+          24,
+          25,
+          26,
+          27
+        ]
+      },
+      "depth_m.exr": {
+        "file": "depth_m.exr",
+        "bytes": 1650891,
+        "sha256": "9a1f70da8d4a83b00a34737be6c8f69c6a079688dafc4ebb1123826ea4d0886b",
+        "format": "OpenEXR",
+        "magic_hex": "762f3101",
+        "exr_header": {
+          "channels": [
+            {
+              "name": "B",
+              "pixel_type": "FLOAT"
+            },
+            {
+              "name": "G",
+              "pixel_type": "FLOAT"
+            },
+            {
+              "name": "R",
+              "pixel_type": "FLOAT"
+            }
+          ],
+          "compression_code": 3,
+          "dataWindow": [
+            0,
+            0,
+            1343,
+            755
+          ],
+          "resolution": [
+            1344,
+            756
+          ]
+        }
+      },
+      "static_shadow_mask.png": {
+        "file": "static_shadow_mask.png",
+        "bytes": 17092,
+        "sha256": "e2cd2ec3fbc58c7f250e1aa8ab9819b7897643dfadd196208289a571617f647c",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 0,
+        "color_type": "Grayscale(L)",
+        "pil_mode": "L",
+        "shape": [
+          756,
+          1344
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 2,
+        "unique_sample": [
+          0,
+          255
+        ]
+      },
+      "water.png": {
+        "file": "water.png",
+        "bytes": 4985,
+        "sha256": "6f2c83a48bc345e593325bec6f570252a1760dcc2db5480a072a8020ca3bcea1",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 0,
+        "color_type": "Grayscale(L)",
+        "pil_mode": "L",
+        "shape": [
+          756,
+          1344
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 2,
+        "unique_sample": [
+          0,
+          255
+        ]
+      },
+      "e0_bridge_painted_stone_mask.png": {
+        "file": "e0_bridge_painted_stone_mask.png",
+        "bytes": 3271,
+        "sha256": "1360bba3096f9c8af6b7bebff73f3e12282d3db267b02edb3cf8682e5982433f",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 0,
+        "color_type": "Grayscale(L)",
+        "pil_mode": "L",
+        "shape": [
+          756,
+          1344
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 2,
+        "unique_sample": [
+          0,
+          255
+        ]
+      }
+    },
+    "plate_v1_fallback": {
+      "plate.png": {
+        "file": "plate.png",
+        "bytes": 1574628,
+        "sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 2,
+        "color_type": "RGB",
+        "pil_mode": "RGB",
+        "shape": [
+          756,
+          1344,
+          3
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 256,
+        "unique_sample": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "water.png": {
+        "file": "water.png",
+        "bytes": 4834,
+        "sha256": "e6a3fb83a43cd09e9c78c3befb005a3972412c5ae480ad709eef992f18b33612",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 0,
+        "color_type": "Grayscale(L)",
+        "pil_mode": "L",
+        "shape": [
+          756,
+          1344
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 2,
+        "unique_sample": [
+          0,
+          255
+        ]
+      },
+      "receiver_deck.png": {
+        "file": "receiver_deck.png",
+        "bytes": 2395,
+        "sha256": "45a9b79c0922cb181745de9cb790d9c16ed9bf44965b9efad5c44e727c109b7c",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 0,
+        "color_type": "Grayscale(L)",
+        "pil_mode": "L",
+        "shape": [
+          756,
+          1344
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 2,
+        "unique_sample": [
+          0,
+          255
+        ]
+      },
+      "static_shadow_mask.png": {
+        "file": "static_shadow_mask.png",
+        "bytes": 15487,
+        "sha256": "4a9acf0fcedcbcef36dcc9ff204fd489921562f9fd701a46105a2c9c0d87c16f",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 0,
+        "color_type": "Grayscale(L)",
+        "pil_mode": "L",
+        "shape": [
+          756,
+          1344
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 2,
+        "unique_sample": [
+          0,
+          255
+        ]
+      }
+    },
+    "m1_lookback_static": {
+      "m1_plate.png": {
+        "file": "m1_plate.png",
+        "bytes": 1637280,
+        "sha256": "a2b16b07b4d183516949a690103e0c9f0979d408e913533e87a4c1b0d8b2e299",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 2,
+        "color_type": "RGB",
+        "pil_mode": "RGB",
+        "shape": [
+          756,
+          1344,
+          3
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 256,
+        "unique_sample": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "static_rg16_id.png": {
+        "file": "static_rg16_id.png",
+        "bytes": 123570,
+        "sha256": "acd23fb90314d3a46203377b17b9bec7eca808ab7e9f7eb0dc238d03d252ac27",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 6,
+        "color_type": "RGBA",
+        "pil_mode": "RGBA",
+        "shape": [
+          756,
+          1344,
+          4
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 256,
+        "unique_sample": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "id.png": {
+        "file": "id.png",
+        "bytes": 9163,
+        "sha256": "4c5e7bf7352e31015d137f08e1829c2c3d9c5e434259f71c4e9059f527d871ad",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 0,
+        "color_type": "Grayscale(L)",
+        "pil_mode": "L",
+        "shape": [
+          756,
+          1344
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 27,
+        "unique_count": 18,
+        "unique_sample": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "depth_m.exr": {
+        "file": "depth_m.exr",
+        "bytes": 1775420,
+        "sha256": "31c7dd364da6ea709195f70469d99ab1f38d8d30026aec31bb5a8a090b31c5b3",
+        "format": "OpenEXR",
+        "magic_hex": "762f3101",
+        "exr_header": {
+          "channels": [
+            {
+              "name": "B",
+              "pixel_type": "FLOAT"
+            },
+            {
+              "name": "G",
+              "pixel_type": "FLOAT"
+            },
+            {
+              "name": "R",
+              "pixel_type": "FLOAT"
+            }
+          ],
+          "compression_code": 3,
+          "dataWindow": [
+            0,
+            0,
+            1343,
+            755
+          ],
+          "resolution": [
+            1344,
+            756
+          ]
+        }
+      },
+      "static_shadow_mask.png": {
+        "file": "static_shadow_mask.png",
+        "bytes": 7184,
+        "sha256": "e22b2d532c644076d194fed6231fcd4dac545732b4f4a1075ef6ae9aaa7de1a0",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 0,
+        "color_type": "Grayscale(L)",
+        "pil_mode": "L",
+        "shape": [
+          756,
+          1344
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 2,
+        "unique_sample": [
+          0,
+          255
+        ]
+      },
+      "water.png": {
+        "file": "water.png",
+        "bytes": 4002,
+        "sha256": "7fa494521a5f63902b5587c50b7d7e64918616edba40a52046bdcb24b1c7a814",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 0,
+        "color_type": "Grayscale(L)",
+        "pil_mode": "L",
+        "shape": [
+          756,
+          1344
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 2,
+        "unique_sample": [
+          0,
+          255
+        ]
+      },
+      "receiver_deck.png": {
+        "file": "receiver_deck.png",
+        "bytes": 1639,
+        "sha256": "187249223037e432a34afaa5b26354864e56f768e46fda77151bb4731e371083",
+        "format": "PNG",
+        "width": 1344,
+        "height": 756,
+        "bit_depth": 8,
+        "color_type_code": 0,
+        "color_type": "Grayscale(L)",
+        "pil_mode": "L",
+        "shape": [
+          756,
+          1344
+        ],
+        "dtype": "uint8",
+        "min": 0,
+        "max": 255,
+        "unique_count": 2,
+        "unique_sample": [
+          0,
+          255
+        ]
+      }
+    }
+  }
+}

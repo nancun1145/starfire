@@ -1,0 +1,55 @@
+{
+  "pass": true,
+  "zip_path_name": "exp_harbor_m3_v1.zip",
+  "zip_bytes": 136057822,
+  "zip_sha256": "5b161783eb9b1c9847f687f9a434f30f5f9c290b4c53134de6ff85a31d3ec04b",
+  "freeze_files_verified": 49,
+  "work_f111_webgl2_vs_ref": {
+    "total_px": 1016064,
+    "exact0_px": 1016064,
+    "eq1_px": 0,
+    "gt1_px": 0,
+    "gt2_px": 0,
+    "max_abs_rgb": [
+      0,
+      0,
+      0
+    ],
+    "mean_abs_rgb": [
+      0,
+      0,
+      0
+    ],
+    "sample_gt1_coords": []
+  },
+  "lookback_f136_webgl2_vs_ref": {
+    "total_px": 1016064,
+    "exact0_px": 1016063,
+    "eq1_px": 1,
+    "gt1_px": 0,
+    "gt2_px": 0,
+    "max_abs_rgb": [
+      1,
+      0,
+      0
+    ],
+    "mean_abs_rgb": [
+      1e-06,
+      0,
+      0
+    ],
+    "sample_gt1_coords": []
+  },
+  "c01_zero_flash_ok": true,
+  "video_clean_open": {
+    "w": 1280,
+    "h": 720,
+    "dur": 4.375,
+    "readyState": 4
+  },
+  "console_errors": [],
+  "freeze_json_sha256": "b6b29c9f622ed6720f84eed3e5d9fff945c9e6caeff7c1177c21ed0c6cfd1516",
+  "freeze_file_count": 49,
+  "zip_file_count": 1435,
+  "elapsed_s": 14.46
+}

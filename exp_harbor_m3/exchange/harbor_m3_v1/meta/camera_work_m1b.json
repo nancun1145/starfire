@@ -1,0 +1,247 @@
+{
+  "name": "Cam_E0_Work",
+  "resolution": [
+    1344,
+    756
+  ],
+  "lens_mm": 35.0,
+  "sensor_w": 36.0,
+  "sensor_h": 20.25,
+  "focal_px": 1306.6666666666667,
+  "principal_point_px": [
+    671.5,
+    377.5
+  ],
+  "hfov_deg": 54.4322,
+  "vfov_deg": 32.2688,
+  "cam_loc": [
+    -24.5,
+    90.0,
+    10.8
+  ],
+  "target_loc": [
+    -14.7,
+    112.4,
+    1.85
+  ],
+  "pitch_down_rad": 0.35090457113911744,
+  "pitch_down_deg": 20.1054,
+  "yaw_rad": -0.41241044159738727,
+  "yaw_deg": -23.6294,
+  "rot_euler_xyz": [
+    1.2198917556557791,
+    0.0,
+    -0.41241044159738727
+  ],
+  "basis_world": {
+    "right": [
+      0.916157,
+      -0.400819,
+      0.0
+    ],
+    "up": [
+      0.13778,
+      0.314927,
+      0.939062
+    ],
+    "forward": [
+      0.376394,
+      0.860329,
+      -0.343747
+    ]
+  },
+  "intrinsics_K": [
+    [
+      1306.666667,
+      0.0,
+      671.5
+    ],
+    [
+      0.0,
+      1306.666667,
+      377.5
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "cam_to_world_4x4": [
+    [
+      0.916157,
+      0.13778,
+      -0.376394,
+      -24.5
+    ],
+    [
+      -0.400819,
+      0.314927,
+      -0.860329,
+      90.0
+    ],
+    [
+      0.0,
+      0.939062,
+      0.343747,
+      10.8
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "world_to_cam_4x4": [
+    [
+      0.916157,
+      -0.400819,
+      0.0,
+      58.51955
+    ],
+    [
+      0.13778,
+      0.314927,
+      0.939062,
+      -35.109654
+    ],
+    [
+      -0.376394,
+      -0.860329,
+      0.343747,
+      64.495461
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "world_to_cam_cv_4x4": [
+    [
+      0.916157,
+      -0.400819,
+      0.0,
+      58.51955
+    ],
+    [
+      -0.13778,
+      -0.314927,
+      -0.939062,
+      35.109654
+    ],
+    [
+      0.376394,
+      0.860329,
+      -0.343747,
+      -64.495461
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "projection_3x4": [
+    [
+      1449.860686,
+      53.974098,
+      -230.826377,
+      33156.842806
+    ],
+    [
+      -37.944438,
+      -86.730143,
+      -1356.805856,
+      21529.577395
+    ],
+    [
+      0.376394,
+      0.860329,
+      -0.343747,
+      -64.495461
+    ]
+  ],
+  "relationship_to_cam_l3": {
+    "cam_l3_loc": [
+      -6.0,
+      50.0,
+      17.5
+    ],
+    "cam_l3_yaw_deg": -5.5,
+    "cam_l3_pitch_down_deg": 4.6,
+    "cam_l3_lens_mm": 35.0,
+    "world_delta_xyz_m": [
+      -18.5,
+      40.0,
+      -6.7
+    ],
+    "world_euclidean_shift_m": 44.5773,
+    "yaw_delta_deg": -18.1294,
+    "pitch_down_delta_deg": 15.5054,
+    "optical_dist_to_walk_mid_l3_m": 60.935,
+    "optical_dist_to_walk_mid_e0_m": 25.851,
+    "distance_ratio_e0_over_l3": 0.4242,
+    "continuity_note": "Moved forward and slightly West over the river along the outer side of the jetty (-17.8 deg yaw delta, +15.6 deg pitch_down delta vs Cam_L3). Preserves exact same shore-on-right / ship-on-left / river-basin spatial orientation as Cam_L3."
+  },
+  "framing_and_scale_summary": {
+    "walk_optical_distance_m": [
+      24.487,
+      27.214
+    ],
+    "person_height_1344px": [
+      80.28,
+      88.12
+    ],
+    "person_height_720px": [
+      76.46,
+      83.92
+    ],
+    "person_height_1080px": [
+      114.68,
+      125.88
+    ],
+    "crate_short_edge_720px": [
+      15.82,
+      17.36
+    ],
+    "meets_720p_person_48px_gate": true,
+    "meets_720p_crate_10px_gate": true
+  },
+  "depth_16bit_encoding": {
+    "min_m": 15.1777,
+    "max_m": 149.0703,
+    "p01_m": 15.4854,
+    "p99_m": 139.3912,
+    "encoding": "uint16 log-disparity: round(65535 * (1 - (ln(z)-ln(min))/(ln(max)-ln(min)))), sky=0",
+    "decode_formula": "z = 15.1777 * (149.0703 / 15.1777) ** (1 - raw / 65535)",
+    "normal_space": "camera-space RGB ((N_cam*0.5+0.5)*255), +X right, +Y up, +Z toward Cam_E0, sky=(128,128,255)",
+    "object_id_pixel_counts": {
+      "1": 174729,
+      "2": 758139,
+      "3": 24001,
+      "4": 5911,
+      "5": 5650,
+      "6": 1530,
+      "7": 12628,
+      "8": 33190,
+      "9": 286
+    },
+    "water_mask_pixels": 758139,
+    "occluder_mask_pixels": {
+      "total": 40023,
+      "near_piles_id5": 5650,
+      "jetty_fascia_id4": 5911,
+      "ship_fg_gunwale_mast_id8": 28462,
+      "z_bench_threshold_m": 28.3434
+    },
+    "pass_render_timings_s": {
+      "e0_base_clean_s": 10.654,
+      "e0_docked_ship_only_s": 10.848,
+      "raw_geometry_passes_s": 1.889
+    }
+  }
+}
