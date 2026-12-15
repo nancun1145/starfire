@@ -1,0 +1,220 @@
+{
+  "version": "weathering_w2b_v1",
+  "status": "FROZEN_FOR_HANDOFF",
+  "recommendation": {
+    "stone_quay": "D (strongly recommended: -73.1% sunlit speckle HF energy, 0.0009/255 B/C/D spread)",
+    "wood_jetty": "D (recommended: -70.9% sunlit speckle HF energy, 0.0036/255 B/C/D spread; optional drop to A dry saves exact 41,296 B runtime mask)",
+    "runtime_bytes_both_stone_D_and_wood_D": 147414,
+    "runtime_bytes_stone_D_only_drop_wood": 106118,
+    "bytes_saved_by_dropping_second_material_runtime": 41296
+  },
+  "fixed_upstream_inputs": {
+    "repository": "https://github.com/nancun1145/starfire",
+    "w2_parent_commit": "652829af98ea6bf3226b31b67161d87684361816",
+    "w2_freeze_sha256": "e5d47b1993464e3ceaf88209abe02dd6ce623e8d6cffc04b31617e18834fa7cb",
+    "m1b_commit": "58be51168c2d30f4ef295117f5536641922d4895",
+    "m1b_work_bridge_plate_rel": "exp_harbor_m1b/exchange/work_bridge_m1b_v1/static/work_bridge_plate.png",
+    "m1b_work_bridge_plate_sha256": "8c664d320cd928d97b67428025f27f2a62d7197bc6b3a8483bf0ceea01f106b7",
+    "e6_commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+    "e6_cut": "B_E6 (frames f111, f130, f136, f161 only)",
+    "e6_freeze_sha256": "266ab0b94a84548fec6c921b5f603fab3a5614e1a17e8d3bc66b64a57545d85d",
+    "plate_v1_commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "plate_v1_plate_sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+    "plate_v1_camera_sha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+    "upstream_trees_bundled_in_exchange": false
+  },
+  "conventions": {
+    "camera": "Cam_E0_Work, 35mm, 1344x756, top-left origin (0,0), Z-up meters (water Z=0, deck Z=1.50m)",
+    "color_space": "Base plates sRGB IEC 61966-2-1; weathering and E6 compositing in Linear Rec.709; masks Linear Non-sRGB RGBA8 with 8px RGB edge dilation into A==0",
+    "layer_order": "Layer 0: M1b work_bridge_plate + W2b Weathering -> Layer 1: E6 deck_A_T3_alpha_e6 -> Layer 2: E6 water_V2_rgba (M1b water) -> Layer 3: Front-to-back depth-sorted ship/worker/crate (M1b static_rg16_id)",
+    "clock_separation": "Weathering dry_time_min clock is strictly decoupled from E6 action frame clock; long_term_grime fixed at 0.0; S0_off, S1_dry, and S4_dried restore exact dry baseline (0 LSB)"
+  },
+  "supported_scope": {
+    "camera_scope": "Cam_E0_Work ONLY (single work-harbor camera; no M3 changes, no lookback expansion, no rain particles, no relighting)",
+    "included_surfaces": [
+      "stone_quay (135,522 px / 13.34%)",
+      "wood_jetty (22,085 px / 2.17%, optional)"
+    ],
+    "e6_verified_frames": [
+      "f111",
+      "f130",
+      "f136",
+      "f161"
+    ],
+    "explicitly_excluded": [
+      "M1b bridge stone (198,874 px), updated river water (592,741 px), M1b inpainted area (380,345 px)",
+      "Opaque dynamic actors (ship, worker, crate: 0 px changed; semi-transparent anti-aliased edges reported separately)",
+      "M3, lookback camera M1, rain particles, specular mirror overlays, global relighting"
+    ]
+  },
+  "files_excluding_self": [
+    {
+      "path": "CHANNEL_SPEC.md",
+      "bytes": 3500,
+      "sha256": "be61d58a5309cfd55c404f864a109ec74adec24013f69da9462d7323b81daa51",
+      "scope": "spec_doc",
+      "game_runtime_required": false,
+      "purpose": "W2b 通道表、宏微分离约定与 M1b/E6 四层合成顺序规范"
+    },
+    {
+      "path": "REUSE_AND_01_INPUTS.md",
+      "bytes": 3694,
+      "sha256": "2679e58a1818705ca4f9ec3e4a3b68432042683f7c413b7f3fcffe5e065cea89",
+      "scope": "spec_doc",
+      "game_runtime_required": false,
+      "purpose": "分表面选档建议、去掉第二材质省字节账单与 01 下轮直读清单"
+    },
+    {
+      "path": "blind_answer_key.json",
+      "bytes": 773,
+      "sha256": "fe715930464923c93e21224f69e0550fbc13e2bc333f1738b197021b5ac843e0",
+      "scope": "review_answer_key",
+      "game_runtime_required": false,
+      "purpose": "S3 28 min 无标签盲切图（blind_S3_01..03.png）B/C/D 对应答案键"
+    },
+    {
+      "path": "board0_m1b_w2_overlap_audit.png",
+      "bytes": 1052642,
+      "sha256": "4337fbc21d38b0789a076af180fe516f20f4a01b674a415a4208bc401ca273d0",
+      "scope": "review_board",
+      "game_runtime_required": false,
+      "purpose": "W2 可写面与 M1b 新底图相交审计图（0 px 冲突实证）"
+    },
+    {
+      "path": "board1_w2b_macro_vs_detail_explain.png",
+      "bytes": 474222,
+      "sha256": "846ef59cb91edd21e69a57effe8b73e511b17b10e24060d05b01902af4828d5e",
+      "scope": "review_board",
+      "game_runtime_required": false,
+      "purpose": "C 原结构 vs D 大结构/细节贡献与去除黑斑对比解释板"
+    },
+    {
+      "path": "board2_w2b_s3_four_spots_CD.png",
+      "bytes": 833338,
+      "sha256": "0071ac2dfe46a9afbc0fac1dc479cb789b86ef303eed9d04e2c3c2014c522a1a",
+      "scope": "review_board",
+      "game_runtime_required": false,
+      "purpose": "S3 28 min 四处定点（石心/主缝/木板/钉缝）A/B/C/D 局部对照板"
+    },
+    {
+      "path": "board5_w2b_e6_four_frames_dry_vs_wet.png",
+      "bytes": 2027451,
+      "sha256": "9da4963d6c294f986e19c63309c90e6eb9922f3eba7c229cb60ac50b4ac8ec24",
+      "scope": "review_board",
+      "game_runtime_required": false,
+      "purpose": "E6 成片 B 四帧（f111/130/136/161）同帧干湿对照总览板"
+    },
+    {
+      "path": "generate_w2b_surfaces.py",
+      "bytes": 22904,
+      "sha256": "6b4fd31d5ac6e86c61968afc16fa6647d52179429c7b0c7008df64c947c84659",
+      "scope": "reusable_tool",
+      "game_runtime_required": false,
+      "purpose": "石/木共用宏微分离 D 档遮罩生成器（0 行材质特化分支）"
+    },
+    {
+      "path": "presets_w2b.json",
+      "bytes": 2269,
+      "sha256": "ad0f736f7f09dfd8cffca3fb01113416e72de88cdcbc5e2671f68e1cf90eaafa",
+      "scope": "runtime_state_config",
+      "game_runtime_required": true,
+      "purpose": "5 态顺序无关确定性干湿参数与 S2→S4 独立时钟时间轴（长期沉积固定 0）"
+    },
+    {
+      "path": "step3_composite_e6_and_verify.py",
+      "bytes": 32592,
+      "sha256": "60ae9f504f79c704ea0a3de7905d5ec23312e5bb8c95a2432501fe34fb488c08",
+      "scope": "reusable_tool",
+      "game_runtime_required": false,
+      "purpose": "M1b 精确四层合成器、E6 四帧保护/零漂移与故意越界故障校验脚本"
+    },
+    {
+      "path": "stone_quay_D_detail_contrib.png",
+      "bytes": 18773,
+      "sha256": "ce4633382b05690253a7c3cb8a67602fc5d4740c09c749d1edb9fb10e19bc880",
+      "scope": "diagnostic_explain_map",
+      "game_runtime_required": false,
+      "purpose": "石岸 D 细节贡献图（仅湿润大结构内门控介入，干石心为 0）"
+    },
+    {
+      "path": "stone_quay_D_macro_contrib.png",
+      "bytes": 49280,
+      "sha256": "f97131dc9728f5f954fe0f8b2113e5e2c5d7cc89b0092048f01fc43dad100d50",
+      "scope": "diagnostic_explain_map",
+      "game_runtime_required": false,
+      "purpose": "石岸 D 大结构贡献图（大块低洼 + 8-连通主石缝）"
+    },
+    {
+      "path": "stone_quay_D_mask_rgba.png",
+      "bytes": 103849,
+      "sha256": "b6888d296a4a245ba1793b330ae15042ea45ee60ab287b1bf838325084638165",
+      "scope": "runtime_mask",
+      "game_runtime_required": true,
+      "purpose": "石岸 D 档最少单张线性 RGBA8 运行图（R宏微积水/G排水/B日照/A可写，8px 扩边）"
+    },
+    {
+      "path": "stone_quay_protected_roi.png",
+      "bytes": 1708,
+      "sha256": "c2ddc5af8e08bc283170ab743a13de78a43d3f71538b1d97cbe5de78ae590aaf",
+      "scope": "qa_truth_mask",
+      "game_runtime_required": false,
+      "purpose": "石岸保护区真值图（叠加 M1b 水域/桥石/道具/草，供自动化无损回归）"
+    },
+    {
+      "path": "stone_quay_w2b.json",
+      "bytes": 4803,
+      "sha256": "8f8374bd0310aeb2eef66f551f2df941c19092084e022f3690e29a315dddda37",
+      "scope": "surface_config",
+      "game_runtime_required": false,
+      "purpose": "石岸 D 档精简表面配置（宏微分离参数、等均值校准干燥曲线与 2 处定点坐标）"
+    },
+    {
+      "path": "verify_w2b_s3.py",
+      "bytes": 27724,
+      "sha256": "45f9de2fc1050d2acb1b3fad0fe518b4a341703d09b910f2520ba7874ebe8ac9",
+      "scope": "reusable_tool",
+      "game_runtime_required": false,
+      "purpose": "Linear Rec.709 湿润合成器与 S3 分材质 B/C/D 等均值评测脚本"
+    },
+    {
+      "path": "wood_jetty_D_detail_contrib.png",
+      "bytes": 4610,
+      "sha256": "73d5d3e0b17bee57271e60b3d923b4b623036d2be2d6fcad6d0f6767a31349d8",
+      "scope": "diagnostic_explain_map",
+      "game_runtime_required": false,
+      "purpose": "木栈桥 D 细节贡献图（仅湿润板缝/低洼内门控介入）"
+    },
+    {
+      "path": "wood_jetty_D_macro_contrib.png",
+      "bytes": 11622,
+      "sha256": "d83fa3b89c501c19eee9ddbcca80e9a1a4b45c5613ed9fdb9bec7a67c8f633de",
+      "scope": "diagnostic_explain_map",
+      "game_runtime_required": false,
+      "purpose": "木栈桥 D 大结构贡献图（板面低洼 + 8-连通木板缝）"
+    },
+    {
+      "path": "wood_jetty_D_mask_rgba.png",
+      "bytes": 41296,
+      "sha256": "352ec033ad7e7d5c775c1a5ffc8e3d1d9b3b162efe7c7802054efbf816fac320",
+      "scope": "runtime_mask",
+      "game_runtime_required": true,
+      "purpose": "木栈桥 D 档最少单张线性 RGBA8 运行图（可选第二材质；去掉可省 41,296 B）"
+    },
+    {
+      "path": "wood_jetty_protected_roi.png",
+      "bytes": 1063,
+      "sha256": "ccd73f453642ed52a1292aa3cc52478aa3738b5fcf2074672ea9b3ed45f45d87",
+      "scope": "qa_truth_mask",
+      "game_runtime_required": false,
+      "purpose": "木栈桥保护区真值图（叠加 M1b 水域/桥石/木桩/绳/侧板）"
+    },
+    {
+      "path": "wood_jetty_w2b.json",
+      "bytes": 4290,
+      "sha256": "d30bd895592786e52449cec341fc663d7e319c0b31aaad16584e8d1bd9d3685c",
+      "scope": "surface_config",
+      "game_runtime_required": false,
+      "purpose": "木栈桥 D 档精简表面配置（复用同生成器零代码改动；含 2 处定点坐标）"
+    }
+  ]
+}

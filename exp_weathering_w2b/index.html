@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>W2b 保留湿缝，减轻黑斑 · 作业近景审片工作台</title>
+  <style>
+    :root {
+      --bg: #0f1319;
+      --panel: #161c25;
+      --border: #2a3444;
+      --text: #e6edf6;
+      --muted: #93a3b8;
+      --accent: #4ec98f;
+      --warn: #f0b65a;
+      --danger: #f05d64;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    body.ui-hidden header,
+    body.ui-hidden .sidebar,
+    body.ui-hidden .bottom-bar { display: none !important; }
+    body.ui-hidden .stage-wrap { padding: 0; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 600; color: #f3e3bd; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .tab-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    button, select {
+      background: #1e2633;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: #4f6482; }
+    button.active { background: #1e3a32; border-color: var(--accent); color: #d8ffeb; font-weight: 600; }
+    button.warn-active { background: #3f2b16; border-color: var(--warn); color: #ffe4b3; font-weight: 600; }
+    button.danger-active { background: #44191e; border-color: var(--danger); color: #ffd4d6; font-weight: 600; }
+    .main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+      background: #0a0d12;
+    }
+    #mainCanvas {
+      max-width: 100%;
+      max-height: calc(100vh - 108px);
+      width: auto;
+      height: auto;
+      display: block;
+      image-rendering: auto;
+      border: 1px solid #222b38;
+      background: #000;
+    }
+    #mainCanvas.pixelated { image-rendering: pixelated; }
+    #videoWrap {
+      display: none;
+      width: 100%;
+      max-width: 1344px;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    #videoWrap.show { display: flex; }
+    #evoVideo {
+      width: 100%;
+      max-height: calc(100vh - 150px);
+      background: #000;
+      border: 1px solid #222b38;
+    }
+    .sidebar {
+      width: 318px;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .card {
+      background: #121720;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cfe0f5;
+      letter-spacing: 0.3px;
+    }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .row > button { flex: 1 1 auto; }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-row label { display: flex; justify-content: space-between; color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .kv { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed #222c3b; padding: 3px 0; }
+    .kv span:first-child { color: var(--muted); }
+    .kv strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; }
+    .ok { color: #6be5a6; }
+    .bad { color: #ff7b82; }
+    .warn { color: #f6c873; }
+    .answer-box {
+      display: none;
+      background: #18232d;
+      border: 1px solid #355068;
+      border-radius: 6px;
+      padding: 8px;
+      line-height: 1.5;
+      color: #d7ebff;
+    }
+    .answer-box.show { display: block; }
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 16px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hidden { display: none !important; }
+    #loadBanner {
+      display: none;
+      position: absolute;
+      inset: 16px;
+      background: rgba(15,19,25,0.92);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      padding: 18px;
+      z-index: 20;
+      max-width: 560px;
+      margin: auto;
+      height: fit-content;
+    }
+    #loadBanner.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>W2b 保留湿缝，减轻黑斑 · 审片工作台</h1>
+      <span>Cam_E0_Work 1344×756 · M1b 新底图 + E6 成片 B（f111/130/136/161）</span>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="blind">1 · 盲切 B/C/D</button>
+      <button class="tab-btn" data-tab="e6">2 · E6 动作四帧</button>
+      <button class="tab-btn" data-tab="live">3 · 实时干湿 / 故障</button>
+      <button class="tab-btn" data-tab="video">4 · S2→S4 干湿演变</button>
+      <button id="btnHideUi" title="快捷键 H">隐藏 UI (H)</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="stage-wrap">
+      <canvas id="mainCanvas" width="1344" height="756"></canvas>
+      <div id="videoWrap">
+        <video id="evoVideo" controls loop playsinline preload="metadata" src="./movies/w2b_S2_S3_S4_drying_evolution.mp4"></video>
+        <div class="row" style="width:100%; justify-content:center;">
+          <span style="font-size:12px;color:#b8cae0;">无 UI 短片（1344×756, 24fps, 12s）：干湿时钟（S2 0m → S3 28m → S4 90m）与 E6 装卸四帧（f111→f130→f136→f161）独立推进，验证静止地面湿痕零漂移</span>
+        </div>
+      </div>
+      <div id="loadBanner">
+        <strong style="color:#ff898f;">资源加载提示</strong>
+        <p id="loadBannerMsg" style="font-size:12px;line-height:1.5;color:#dbe6f5;"></p>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <!-- PANEL 1: BLIND B/C/D SWITCHER -->
+      <div id="panelBlind" class="card">
+        <h2>原尺寸无标签盲切（S3 28 min · 等均值误差 ≤ 0.004/255）</h2>
+        <div class="row">
+          <button class="blind-btn active" data-blind="1">盲测 1 (键 1)</button>
+          <button class="blind-btn" data-blind="2">盲测 2 (键 2)</button>
+          <button class="blind-btn" data-blind="3">盲测 3 (键 3)</button>
+        </div>
+        <div class="row">
+          <button id="btnDryToggle">干画开关 A (键 A)</button>
+          <button id="btnRevealKey">显示答案键</button>
+        </div>
+        <div id="answerBox" class="answer-box"></div>
+        <div style="font-size:11px;color:var(--muted);">画布上不叠加任何版本标签；建议先正常画幅盲切，再切局部对比：</div>
+        <div class="row">
+          <button class="spot-btn active" data-spot="full">全幅 1344×756</button>
+          <button class="spot-btn" data-spot="stone_crown">一块石心</button>
+          <button class="spot-btn" data-spot="stone_main_seam">一条主缝</button>
+          <button class="spot-btn" data-spot="wood_plank">一块木板</button>
+          <button class="spot-btn" data-spot="wood_joint_nail">钉缝/板缝</button>
+        </div>
+      </div>
+
+      <!-- PANEL 2: E6 4-FRAME ACTION COMPARISON -->
+      <div id="panelE6" class="card hidden">
+        <h2>E6 成片 B 四时刻同帧干湿对照（独立动作时钟）</h2>
+        <div class="row">
+          <button class="e6-frame-btn" data-frame="111">f111 蓄力</button>
+          <button class="e6-frame-btn" data-frame="130">f130 越舷</button>
+          <button class="e6-frame-btn" data-frame="136">f136 落位</button>
+          <button class="e6-frame-btn active" data-frame="161">f161 返身*</button>
+        </div>
+        <div class="row">
+          <button id="btnE6Wet" class="active">湿润 D (S3 28m)</button>
+          <button id="btnE6Dry">干画基准 (A)</button>
+          <button id="btnE6Split">分屏对比</button>
+        </div>
+        <div class="slider-row" id="e6SplitWrap">
+          <label><span>左干 / 右湿分屏位置</span><span id="e6SplitVal">50%</span></label>
+          <input id="e6SplitSlider" type="range" min="0" max="100" value="50" />
+        </div>
+        <div style="font-size:11px;color:var(--muted);">四处动态复查定点（*f161 为木板遮挡最多帧）：</div>
+        <div class="row">
+          <button class="e6-spot-btn active" data-e6spot="full">全幅</button>
+          <button class="e6-spot-btn" data-e6spot="lamp">灯柱</button>
+          <button class="e6-spot-btn" data-e6spot="feet">工人脚边</button>
+          <button class="e6-spot-btn" data-e6spot="wood_deck">木板全段</button>
+          <button class="e6-spot-btn" data-e6spot="waterline">石岸水线</button>
+        </div>
+      </div>
+
+      <!-- PANEL 3: LIVE CANVAS2D COMPOSITOR + FAULT + MACRO/DETAIL -->
+      <div id="panelLive" class="card hidden">
+        <h2>实时线性合成（独立干湿时钟 + 越界故障 + 贡献图）</h2>
+        <div class="row" id="livePresetRow"></div>
+        <div class="slider-row">
+          <label><span>干燥时长（独立时钟）</span><span id="liveDryVal">28.0 min</span></label>
+          <input id="liveDrySlider" type="range" min="0" max="90" step="0.5" value="28" />
+        </div>
+        <div class="row">
+          <button id="btnSurfStone" class="active">石岸 D：开</button>
+          <button id="btnSurfWood" class="active">木栈桥 D：开</button>
+        </div>
+        <div class="row">
+          <button id="btnFaultToggle">故意扩大可写区报警</button>
+        </div>
+        <label style="color:var(--muted);font-size:11px;">诊断图层视图：</label>
+        <select id="liveViewSelect">
+          <option value="composite">实时 D 档线性合成（全幅）</option>
+          <option value="macro_stone">石岸 D 大结构贡献图（低洼 + 连通主缝）</option>
+          <option value="detail_stone">石岸 D 细节贡献图 ×3（湿区门控）</option>
+          <option value="macro_wood">木栈桥 D 大结构贡献图</option>
+          <option value="detail_wood">木栈桥 D 细节贡献图 ×3</option>
+          <option value="overlap_board">M1b 新底图相交审计总览图</option>
+        </select>
+      </div>
+
+      <!-- PANEL 4: VIDEO -->
+      <div id="panelVideo" class="card hidden">
+        <h2>胜出组合 S2 → S3 → S4 干湿演变</h2>
+        <div style="font-size:12px;color:#c7d6e8;line-height:1.5;">
+          胜出组合：<strong>石岸 D + 木栈桥 D</strong>（去掉木栈桥可省运行图 <code>41,296 B</code> / <code>40.3 KiB</code>）。<br/>
+          短片中 <code>4.8s–7.8s</code> 保持 <code>S3 28 min</code> 恒定，同时 E6 动作依次切过 <code>f111→f130→f136→f161</code>，验证静止地面湿痕零漂移。
+        </div>
+        <div class="row">
+          <button class="evo-jump" data-sec="0.2">跳 S2 刚停</button>
+          <button class="evo-jump" data-sec="5.2">跳 S3 残湿</button>
+          <button class="evo-jump" data-sec="11.0">跳 S4 干透</button>
+        </div>
+      </div>
+
+      <!-- TELEMETRY CARD -->
+      <div class="card">
+        <h2>实测指标与保护门禁</h2>
+        <div id="telemetryBox"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="bottom-bar">
+    <span id="statusLine">就绪 · 快捷键：1/2/3 盲切，A 干画开关，H 隐藏 UI，R 复位</span>
+    <span>渲染后端：HTML5 Canvas2D（CPU Linear Rec.709 LUT） · 真机 GPU 帧率未测 · 真人盲评未测</span>
+  </div>
+
+  <script src="./w2b_app.js"></script>
+</body>
+</html>

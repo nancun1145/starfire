@@ -1,0 +1,84 @@
+{
+  "schema_version": "w2b-surface-v1",
+  "surface_id": "wood_jetty",
+  "label_zh": "临岸木栈桥板面（W2b D 档：共享同套宏微分离生成器）",
+  "material_type": "wood",
+  "source_inputs": {
+    "m1b_commit": "58be51168c2d30f4ef295117f5536641922d4895",
+    "m1b_plate_rel": "exp_harbor_m1b/exchange/work_bridge_m1b_v1/static/work_bridge_plate.png",
+    "m1b_plate_sha256": "8c664d320cd928d97b67428025f27f2a62d7197bc6b3a8483bf0ceea01f106b7",
+    "w2_commit": "652829af98ea6bf3226b31b67161d87684361816",
+    "w2_spec_rel": "exp_weathering_w2/data/wood_jetty_v1.json",
+    "w2_c_mask_rel": "exp_weathering_w2/layers/wood_jetty_mask_rgba.png",
+    "plate_v1_commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "resolution": [1344, 756],
+    "camera_name": "Cam_E0_Work"
+  },
+  "roi_xywh": [596, 350, 472, 128],
+  "m1b_boundary_reuse": "REUSE_W2_EXACT_ZERO_CONFLICT",
+  "macro_detail_separation": {
+    "description": "Shared scale-separation + 8-connected groove filtering + macro-gated micro-detail parameters (zero material code branches).",
+    "sigma_pre_px": 1.4,
+    "sigma_mid_px": 6.5,
+    "norm_struct": 0.115,
+    "cc_thresh": 0.22,
+    "min_cc_area_px": 24,
+    "min_cc_span_px": 13,
+    "sigma_seam_soft_px": 1.6,
+    "seam_corridor_lock": 0.62,
+    "seam_margin_strength": 0.56,
+    "secondary_connected_seam_weight": 0.36,
+    "basin_soft_inner": 0.14,
+    "basin_soft_outer": 1.12,
+    "basin_noise_amp": 0.12,
+    "sigma_macro_smooth_px": 1.8,
+    "detail_gate_lo": 0.22,
+    "detail_gate_hi": 0.55,
+    "detail_weight": 0.16,
+    "final_mask_feather_px": 0.7
+  },
+  "layer_2_inferred_micro_topography": {
+    "status": "INFERRED_FROM_PAINTING_AND_REUSED_GENERATOR",
+    "seam_polylines_px": [
+      {"id": "W_plank_1", "width_px": 14.0, "strength": 0.92, "points": [[690,358],[642,402]]},
+      {"id": "W_plank_2", "width_px": 15.0, "strength": 0.95, "points": [[750,365],[702,412]]},
+      {"id": "W_plank_3", "width_px": 15.0, "strength": 0.94, "points": [[814,373],[770,424]]},
+      {"id": "W_plank_4", "width_px": 15.0, "strength": 0.96, "points": [[882,381],[842,436]]},
+      {"id": "W_plank_5", "width_px": 15.0, "strength": 0.94, "points": [[952,390],[916,448]]},
+      {"id": "W_plank_6", "width_px": 14.0, "strength": 0.95, "points": [[1018,399],[988,460]]}
+    ],
+    "low_point_depressions": [
+      {"id": "wp_berth_landing", "xy": [682, 386], "rx": 40, "ry": 16, "angle_deg": 10, "strength": 0.90},
+      {"id": "wp_mid_plank_sag", "xy": [826, 405], "rx": 52, "ry": 18, "angle_deg": 10, "strength": 0.95},
+      {"id": "wp_shore_ramp",    "xy": [978, 430], "rx": 48, "ry": 18, "angle_deg": 11, "strength": 0.94}
+    ],
+    "drainage_edges_px": [
+      {"id": "berth_outer_edge", "drain_width_px": 10.0, "points": [[602,395],[673,355]]},
+      {"id": "far_water_edge",   "drain_width_px": 11.0, "points": [[673,355],[860,377],[1058,401]]},
+      {"id": "near_water_edge",  "drain_width_px": 11.0, "points": [[602,395],[790,424],[1050,471]]}
+    ],
+    "shadow_zones": [
+      {"id": "shore_lamp_shadow_on_deck", "penumbra_px": 7.0, "exposure_floor": 0.18, "polygon": [[974,418],[1054,432],[1050,470],[966,454]]},
+      {"id": "pile_shadows_on_deck", "penumbra_px": 5.0, "exposure_floor": 0.24, "polygon": [[734,360],[782,366],[776,384],[730,378]]},
+      {"id": "pile5_shadow_on_deck", "penumbra_px": 5.0, "exposure_floor": 0.24, "polygon": [[866,376],[916,382],[910,398],[862,392]]}
+    ],
+    "use_upstream_static_shadow_mask": true
+  },
+  "material_params_D": {
+    "description": "Soft-front timber moisture parameters calibrated to match W2 C equal mean luminance change at S3 (28 min) within <= 0.01/255 while keeping sunlit plank faces clean.",
+    "capacity_base": 0.17,
+    "capacity_retain_scale": 0.96,
+    "front_width": 0.34,
+    "evap_rate": 1.0463,
+    "wet_darken_max": 0.68,
+    "puddle_extra_darken": 0.18,
+    "sat_boost": 0.32,
+    "capillary_rim_darken": 0.015,
+    "cool_sky_tint": [0.92, 0.94, 0.98],
+    "shadow_floor_guard": 0.56
+  },
+  "inspection_spots": {
+    "wood_plank": {"label_zh": "一块木板（日照木板去颗粒与柔化水边）", "xywh": [768, 368, 112, 72]},
+    "wood_joint_nail": {"label_zh": "钉缝与木板接缝（保留板缝滞水、去孤立黑点）", "xywh": [888, 384, 112, 76]}
+  }
+}

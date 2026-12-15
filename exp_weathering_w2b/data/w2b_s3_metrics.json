@@ -1,0 +1,170 @@
+{
+  "schema": "starfire_w2b_s3_eval_v1",
+  "state": "S3_partial_damp (28 min)",
+  "equal_luma_all_pass_le_0_05": true,
+  "surfaces": {
+    "stone_quay": {
+      "telemetry_B": {
+        "mean_luma_srgb_writable": 98.8716,
+        "mean_delta_luma_255": -18.2113,
+        "b_vs_target_err_255": 0.0009,
+        "uniform_rgb_ratio": [
+          0.7082,
+          0.6959,
+          0.6312
+        ]
+      },
+      "telemetry_C": {
+        "mean_luma_srgb_writable": 98.8707,
+        "mean_delta_luma_255": -18.2122,
+        "mean_W": 0.4659,
+        "dry_pct_of_writable": 29.81,
+        "damp_pct_of_writable": 14.69,
+        "puddle_pct_of_writable": 55.5
+      },
+      "telemetry_D": {
+        "mean_luma_srgb_writable": 98.8707,
+        "mean_delta_luma_255": -18.2122,
+        "mean_W": 0.4252,
+        "dry_pct_of_writable": 25.55,
+        "damp_pct_of_writable": 29.24,
+        "puddle_pct_of_writable": 45.21
+      },
+      "mean_luma_errors_255": {
+        "B_vs_C": 0.0009,
+        "D_vs_C": 0.0,
+        "D_vs_B": 0.0009,
+        "max_BCD_spread": 0.0009,
+        "pass_le_0_05": true
+      },
+      "structural_diff_vs_B": {
+        "mean_abs_C_vs_B_255": 14.069,
+        "mean_abs_D_vs_B_255": 14.188,
+        "mean_abs_D_vs_C_255": 5.943
+      },
+      "sunlit_speckle_suppression": {
+        "hf_darkening_energy_C": 3.25,
+        "hf_darkening_energy_D": 0.873,
+        "hf_darkening_reduction_pct": 73.1,
+        "hard_dark_speckle_px_C": 10214,
+        "hard_dark_speckle_px_D": 3746
+      },
+      "inspection_spots": {
+        "stone_crown": {
+          "label_zh": "一块石心（日照石面去黑点）",
+          "xywh": [
+            1030,
+            540,
+            128,
+            108
+          ],
+          "mean_darkening_C_255": 18.93,
+          "mean_darkening_D_255": 19.02,
+          "hf_speckle_energy_C": 3.738,
+          "hf_speckle_energy_D": 1.079,
+          "hf_reduction_pct": 71.1,
+          "hard_dark_speckle_px_C": 2036,
+          "hard_dark_speckle_px_D": 788
+        },
+        "stone_main_seam": {
+          "label_zh": "一条主缝（护岸主石缝与低洼滞水）",
+          "xywh": [
+            904,
+            556,
+            136,
+            114
+          ],
+          "mean_darkening_C_255": 22.36,
+          "mean_darkening_D_255": 22.09,
+          "hf_speckle_energy_C": 3.812,
+          "hf_speckle_energy_D": 1.435,
+          "hf_reduction_pct": 62.3,
+          "hard_dark_speckle_px_C": 2626,
+          "hard_dark_speckle_px_D": 1362
+        }
+      }
+    },
+    "wood_jetty": {
+      "telemetry_B": {
+        "mean_luma_srgb_writable": 122.2859,
+        "mean_delta_luma_255": -15.283,
+        "b_vs_target_err_255": 0.0036,
+        "uniform_rgb_ratio": [
+          0.7911,
+          0.7736,
+          0.7016
+        ]
+      },
+      "telemetry_C": {
+        "mean_luma_srgb_writable": 122.2895,
+        "mean_delta_luma_255": -15.2794,
+        "mean_W": 0.3102,
+        "dry_pct_of_writable": 47.84,
+        "damp_pct_of_writable": 19.81,
+        "puddle_pct_of_writable": 32.35
+      },
+      "telemetry_D": {
+        "mean_luma_srgb_writable": 122.2889,
+        "mean_delta_luma_255": -15.28,
+        "mean_W": 0.265,
+        "dry_pct_of_writable": 47.44,
+        "damp_pct_of_writable": 27.34,
+        "puddle_pct_of_writable": 25.22
+      },
+      "mean_luma_errors_255": {
+        "B_vs_C": 0.0036,
+        "D_vs_C": 0.0006,
+        "D_vs_B": 0.003,
+        "max_BCD_spread": 0.0036,
+        "pass_le_0_05": true
+      },
+      "structural_diff_vs_B": {
+        "mean_abs_C_vs_B_255": 17.023,
+        "mean_abs_D_vs_B_255": 16.66,
+        "mean_abs_D_vs_C_255": 7.607
+      },
+      "sunlit_speckle_suppression": {
+        "hf_darkening_energy_C": 3.783,
+        "hf_darkening_energy_D": 1.101,
+        "hf_darkening_reduction_pct": 70.9,
+        "hard_dark_speckle_px_C": 2401,
+        "hard_dark_speckle_px_D": 1033
+      },
+      "inspection_spots": {
+        "wood_plank": {
+          "label_zh": "一块木板（日照木板去颗粒与柔化水边）",
+          "xywh": [
+            768,
+            368,
+            112,
+            72
+          ],
+          "mean_darkening_C_255": 14.48,
+          "mean_darkening_D_255": 14.14,
+          "hf_speckle_energy_C": 4.198,
+          "hf_speckle_energy_D": 1.168,
+          "hf_reduction_pct": 72.2,
+          "hard_dark_speckle_px_C": 821,
+          "hard_dark_speckle_px_D": 367
+        },
+        "wood_joint_nail": {
+          "label_zh": "钉缝与木板接缝（保留板缝滞水、去孤立黑点）",
+          "xywh": [
+            888,
+            384,
+            112,
+            76
+          ],
+          "mean_darkening_C_255": 17.15,
+          "mean_darkening_D_255": 16.07,
+          "hf_speckle_energy_C": 3.636,
+          "hf_speckle_energy_D": 1.7,
+          "hf_reduction_pct": 53.2,
+          "hard_dark_speckle_px_C": 1006,
+          "hard_dark_speckle_px_D": 594
+        }
+      }
+    }
+  },
+  "elapsed_ms": 8500.76
+}

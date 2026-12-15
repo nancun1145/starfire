@@ -1,0 +1,22 @@
+{
+  "schema": "starfire_w2b_blind_answer_key_v1",
+  "state": "S3_partial_damp (28 min) on M1b work_bridge_plate.png",
+  "note": "No labels or borders are drawn on blind_S3_01..03.png; author self-review is never counted as human blind testing.",
+  "items": [
+    {
+      "file": "shots/blind_S3_01.png",
+      "version": "D",
+      "description": "W2b D 档：大结构低洼+主缝，压低黑斑与硬边（S3 28 min，M1b 新底图）"
+    },
+    {
+      "file": "shots/blind_S3_02.png",
+      "version": "B",
+      "description": "B 档：分材质等均值均匀调色（S3 28 min，M1b 新底图）"
+    },
+    {
+      "file": "shots/blind_S3_03.png",
+      "version": "C",
+      "description": "W2 C 档：原结构湿润（S3 28 min，M1b 新底图）"
+    }
+  ]
+}

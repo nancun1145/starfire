@@ -1,0 +1,25 @@
+{
+  "schema": "starfire_w2b_video_stats_v1",
+  "winning_combo": {
+    "stone_quay": "D",
+    "wood_jetty": "D"
+  },
+  "mp4_file": "movies/w2b_S2_S3_S4_drying_evolution.mp4",
+  "mp4_bytes": 1073552,
+  "width": 1344,
+  "height": 756,
+  "fps": 24,
+  "frames": 288,
+  "duration_s": 12.0,
+  "e6_frames_used": [
+    111,
+    130,
+    136,
+    161
+  ],
+  "decoupled_clocks_note": "Weathering clock runs S2(0m)->S3(28m)->S4(90m) independently while E6 action clock steps across f111/f130/f136/f161 during the constant-28m S3 hold to visually prove zero static-ground drift.",
+  "ffmpeg_cpu_decode_ok": true,
+  "ffmpeg_cpu_decode_ms": 648.28,
+  "ffmpeg_cpu_decode_fps": 444.3,
+  "render_elapsed_ms": 76472.62
+}

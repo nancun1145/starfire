@@ -1,0 +1,101 @@
+{
+  "stone_quay": {
+    "surface_id": "stone_quay",
+    "material_type": "stone",
+    "m1b_plate_sha256": "8c664d320cd928d97b67428025f27f2a62d7197bc6b3a8483bf0ceea01f106b7",
+    "roi_xywh": [
+      760,
+      404,
+      584,
+      352
+    ],
+    "writable_px": 135522,
+    "writable_pct_of_frame": 13.338,
+    "protected_overlap_px": 0,
+    "water_overlap_px": 0,
+    "mask_file": "layers/stone_quay_D_mask_rgba.png",
+    "mask_bytes": 103849,
+    "macro_contrib_file": "layers/stone_quay_D_macro_contrib.png",
+    "macro_contrib_bytes": 49280,
+    "detail_contrib_file": "layers/stone_quay_D_detail_contrib.png",
+    "detail_contrib_bytes": 18773,
+    "connected_component_filter": {
+      "total_components": 169,
+      "kept_components": 42,
+      "dropped_speckle_components": 127,
+      "kept_groove_px": 27155,
+      "dropped_speckle_px": 3523
+    },
+    "channel_means_writable": {
+      "R_ponding_C": 0.3691,
+      "R_ponding_D": 0.3407,
+      "macro_contrib_mean": 0.3279,
+      "detail_contrib_mean": 0.0146,
+      "detail_share_of_D_pct": 4.26,
+      "G_edge_drain": 0.9687,
+      "B_sun_exp": 0.6482
+    },
+    "hf_gradient_reduction_vs_C": {
+      "mean_grad_C": 0.10345,
+      "mean_grad_D": 0.02656,
+      "p95_grad_C": 0.38144,
+      "p95_grad_D": 0.09695,
+      "mean_grad_reduction_pct": 74.32,
+      "p95_grad_reduction_pct": 74.58
+    },
+    "fault_injection": {
+      "file": "layers/fault_expanded_stone_quay_D_rgba.png",
+      "bytes": 105007,
+      "injected_water_px": 3506,
+      "injected_total_protected_px": 3587
+    },
+    "generation_time_ms": 2359.07
+  },
+  "wood_jetty": {
+    "surface_id": "wood_jetty",
+    "material_type": "wood",
+    "m1b_plate_sha256": "8c664d320cd928d97b67428025f27f2a62d7197bc6b3a8483bf0ceea01f106b7",
+    "roi_xywh": [
+      596,
+      350,
+      472,
+      128
+    ],
+    "writable_px": 22085,
+    "writable_pct_of_frame": 2.174,
+    "protected_overlap_px": 0,
+    "water_overlap_px": 0,
+    "mask_file": "layers/wood_jetty_D_mask_rgba.png",
+    "mask_bytes": 41296,
+    "macro_contrib_file": "layers/wood_jetty_D_macro_contrib.png",
+    "macro_contrib_bytes": 11622,
+    "detail_contrib_file": "layers/wood_jetty_D_detail_contrib.png",
+    "detail_contrib_bytes": 4610,
+    "connected_component_filter": {
+      "total_components": 82,
+      "kept_components": 29,
+      "dropped_speckle_components": 53,
+      "kept_groove_px": 4353,
+      "dropped_speckle_px": 625
+    },
+    "channel_means_writable": {
+      "R_ponding_C": 0.4431,
+      "R_ponding_D": 0.3586,
+      "macro_contrib_mean": 0.3495,
+      "detail_contrib_mean": 0.0119,
+      "detail_share_of_D_pct": 3.28,
+      "G_edge_drain": 0.8494,
+      "B_sun_exp": 0.8306
+    },
+    "hf_gradient_reduction_vs_C": {
+      "mean_grad_C": 0.13085,
+      "mean_grad_D": 0.04042,
+      "p95_grad_C": 0.5189,
+      "p95_grad_D": 0.12365,
+      "mean_grad_reduction_pct": 69.11,
+      "p95_grad_reduction_pct": 76.17
+    },
+    "fault_injection": null,
+    "generation_time_ms": 362.14
+  }
+}

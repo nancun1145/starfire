@@ -1,0 +1,149 @@
+{
+  "schema": "starfire_w2b_m1b_overlap_audit_v1",
+  "registration_verified": {
+    "resolution": [
+      1344,
+      756
+    ],
+    "camera_json_sha256_plate_v1": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+    "camera_json_sha256_m1b": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+    "camera_match_exact": true,
+    "orig_plate_sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+    "m1b_work_bridge_plate_sha256": "8c664d320cd928d97b67428025f27f2a62d7197bc6b3a8483bf0ceea01f106b7"
+  },
+  "m1b_global_counts_px": {
+    "inpaint_support_edit_diff_mask_gt0": 380345,
+    "edit_diff_binary": 335263,
+    "actual_color_changed_plate_vs_m1b": 335263,
+    "m1b_water": 592741,
+    "m1b_bridge_painted_stone": 198874,
+    "m1b_static_shadow_mask": 88284,
+    "all_piles": 7180,
+    "props_mask": 12628,
+    "fascia_mask": 5911
+  },
+  "surfaces": {
+    "stone_quay": {
+      "roi_xywh": [
+        760,
+        404,
+        584,
+        352
+      ],
+      "writable_px": 135522,
+      "writable_pct_of_frame": 13.338,
+      "overlaps": {
+        "inpaint_support_edit_diff_mask_gt0_px": 0,
+        "edit_diff_binary_px": 0,
+        "actual_color_changed_plate_vs_m1b_px": 0,
+        "m1b_water_px": 0,
+        "orig_water_px": 0,
+        "m1b_bridge_painted_stone_px": 0,
+        "m1b_bridge_visible_3d_px": 0,
+        "m1b_id_eq_7_bridge_px": 0,
+        "jetty_piles_near_and_far_px": 0,
+        "props_bollard_lamp_awning_px": 0,
+        "side_planks_fascia_px": 0,
+        "m1b_static_shadow_mask_px": 111,
+        "orig_static_shadow_mask_px": 111,
+        "painted_naturally_shaded_surface_B_lt_0_5_px": 54658
+      },
+      "max_rgb_diff_orig_vs_m1b_inside_writable_lsb": 0,
+      "actual_color_changed_inside_roi_bbox_outside_writable_px": 0,
+      "conflict_detected": false,
+      "reuse_decision": "REUSE_DIRECTLY_ZERO_CONFLICT"
+    },
+    "wood_jetty": {
+      "roi_xywh": [
+        596,
+        350,
+        472,
+        128
+      ],
+      "writable_px": 22085,
+      "writable_pct_of_frame": 2.174,
+      "overlaps": {
+        "inpaint_support_edit_diff_mask_gt0_px": 0,
+        "edit_diff_binary_px": 0,
+        "actual_color_changed_plate_vs_m1b_px": 0,
+        "m1b_water_px": 0,
+        "orig_water_px": 0,
+        "m1b_bridge_painted_stone_px": 0,
+        "m1b_bridge_visible_3d_px": 0,
+        "m1b_id_eq_7_bridge_px": 0,
+        "jetty_piles_near_and_far_px": 0,
+        "props_bollard_lamp_awning_px": 0,
+        "side_planks_fascia_px": 0,
+        "m1b_static_shadow_mask_px": 606,
+        "orig_static_shadow_mask_px": 606,
+        "painted_naturally_shaded_surface_B_lt_0_5_px": 4080
+      },
+      "max_rgb_diff_orig_vs_m1b_inside_writable_lsb": 0,
+      "actual_color_changed_inside_roi_bbox_outside_writable_px": 0,
+      "conflict_detected": false,
+      "reuse_decision": "REUSE_DIRECTLY_ZERO_CONFLICT"
+    }
+  },
+  "any_conflict_across_all_surfaces": false,
+  "e6_cut_b_four_frames_occlusion": {
+    "f111": {
+      "frame": 111,
+      "phaseE6": "anticipation_dip",
+      "crateUseE6B": true,
+      "wood_occluded_by_actors_any_px": 170,
+      "wood_occluded_by_actors_opaque_px": 115,
+      "wood_occluded_by_worker_px": 99,
+      "wood_occluded_by_crate_px": 0,
+      "wood_occluded_by_ship_px": 71,
+      "wood_covered_by_deck_shadow_px": 1323,
+      "wood_occluded_union_actors_or_shadow_px": 1372,
+      "wood_occluded_union_pct": 6.21,
+      "stone_occluded_by_actors_any_px": 0
+    },
+    "f130": {
+      "frame": 130,
+      "phaseE6": "over_gunwale_flight",
+      "crateUseE6B": false,
+      "wood_occluded_by_actors_any_px": 166,
+      "wood_occluded_by_actors_opaque_px": 112,
+      "wood_occluded_by_worker_px": 95,
+      "wood_occluded_by_crate_px": 0,
+      "wood_occluded_by_ship_px": 71,
+      "wood_covered_by_deck_shadow_px": 1323,
+      "wood_occluded_union_actors_or_shadow_px": 1373,
+      "wood_occluded_union_pct": 6.22,
+      "stone_occluded_by_actors_any_px": 0
+    },
+    "f136": {
+      "frame": 136,
+      "phaseE6": "landed_followthrough",
+      "crateUseE6B": false,
+      "wood_occluded_by_actors_any_px": 173,
+      "wood_occluded_by_actors_opaque_px": 116,
+      "wood_occluded_by_worker_px": 102,
+      "wood_occluded_by_crate_px": 0,
+      "wood_occluded_by_ship_px": 71,
+      "wood_covered_by_deck_shadow_px": 1323,
+      "wood_occluded_union_actors_or_shadow_px": 1377,
+      "wood_occluded_union_pct": 6.24,
+      "stone_occluded_by_actors_any_px": 0
+    },
+    "f161": {
+      "frame": 161,
+      "phaseE6": "empty_return",
+      "crateUseE6B": false,
+      "wood_occluded_by_actors_any_px": 313,
+      "wood_occluded_by_actors_opaque_px": 228,
+      "wood_occluded_by_worker_px": 242,
+      "wood_occluded_by_crate_px": 0,
+      "wood_occluded_by_ship_px": 71,
+      "wood_covered_by_deck_shadow_px": 2998,
+      "wood_occluded_union_actors_or_shadow_px": 3143,
+      "wood_occluded_union_pct": 14.23,
+      "stone_occluded_by_actors_any_px": 0
+    }
+  },
+  "debug_first_max_wood_occlusion_frame": "f161",
+  "overlap_board_path": "shots/board0_m1b_w2_overlap_audit.png",
+  "overlap_board_bytes": 1052642
+}

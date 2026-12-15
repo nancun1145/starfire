@@ -1,0 +1,84 @@
+{
+  "schema_version": "w2b-surface-v1",
+  "surface_id": "stone_quay",
+  "label_zh": "前景石板岸路（W2b D 档：保留主缝低洼，压低石心黑斑与硬边）",
+  "material_type": "stone",
+  "source_inputs": {
+    "m1b_commit": "58be51168c2d30f4ef295117f5536641922d4895",
+    "m1b_plate_rel": "exp_harbor_m1b/exchange/work_bridge_m1b_v1/static/work_bridge_plate.png",
+    "m1b_plate_sha256": "8c664d320cd928d97b67428025f27f2a62d7197bc6b3a8483bf0ceea01f106b7",
+    "w2_commit": "652829af98ea6bf3226b31b67161d87684361816",
+    "w2_spec_rel": "exp_weathering_w2/data/stone_quay_v1.json",
+    "w2_c_mask_rel": "exp_weathering_w2/layers/stone_quay_mask_rgba.png",
+    "plate_v1_commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "resolution": [1344, 756],
+    "camera_name": "Cam_E0_Work"
+  },
+  "roi_xywh": [760, 404, 584, 352],
+  "m1b_boundary_reuse": "REUSE_W2_EXACT_ZERO_CONFLICT",
+  "macro_detail_separation": {
+    "description": "Shared scale-separation + 8-connected groove filtering + macro-gated micro-detail parameters (zero material code branches).",
+    "sigma_pre_px": 1.8,
+    "sigma_mid_px": 8.0,
+    "norm_struct": 0.115,
+    "cc_thresh": 0.22,
+    "min_cc_area_px": 56,
+    "min_cc_span_px": 18,
+    "sigma_seam_soft_px": 2.0,
+    "seam_corridor_lock": 0.58,
+    "seam_margin_strength": 0.62,
+    "secondary_connected_seam_weight": 0.34,
+    "basin_soft_inner": 0.16,
+    "basin_soft_outer": 1.08,
+    "basin_noise_amp": 0.14,
+    "sigma_macro_smooth_px": 2.0,
+    "detail_gate_lo": 0.24,
+    "detail_gate_hi": 0.58,
+    "detail_weight": 0.18,
+    "final_mask_feather_px": 0.8
+  },
+  "layer_2_inferred_micro_topography": {
+    "status": "INFERRED_FROM_PAINTING_NOT_IN_3D_PROXY",
+    "seam_polylines_px": [
+      {"id": "L1_curb_inner", "width_px": 11.5, "strength": 1.00, "points": [[862,755],[894,716],[934,668],[970,620],[1004,572],[1034,524],[1062,480],[1086,440]]},
+      {"id": "L2_mid_left",   "width_px": 10.5, "strength": 0.94, "points": [[960,755],[990,712],[1026,664],[1056,614],[1084,564],[1114,514],[1142,466],[1164,424]]},
+      {"id": "L3_mid_right",  "width_px": 10.0, "strength": 0.92, "points": [[1062,755],[1092,704],[1124,652],[1156,600],[1188,548],[1218,496],[1246,446]]},
+      {"id": "L4_right_shad", "width_px": 10.0, "strength": 0.90, "points": [[1162,755],[1194,698],[1226,642],[1260,586],[1292,534],[1324,480]]},
+      {"id": "C2_fg_cross",   "width_px": 10.0, "strength": 0.90, "points": [[844,668],[946,700],[1052,738],[1112,755]]},
+      {"id": "C3_mid_cross",  "width_px": 9.5,  "strength": 0.92, "points": [[882,620],[984,650],[1096,686],[1216,728],[1296,755]]},
+      {"id": "C4_mid_cross",  "width_px": 9.0,  "strength": 0.88, "points": [[920,574],[1024,604],[1138,640],[1256,678],[1343,706]]}
+    ],
+    "low_point_depressions": [
+      {"id": "lp_fg_curb_puddle",    "xy": [948, 672],  "rx": 68, "ry": 32, "angle_deg": 24, "strength": 0.98},
+      {"id": "lp_bollard_trough",    "xy": [1036, 568], "rx": 62, "ry": 28, "angle_deg": 22, "strength": 0.94},
+      {"id": "lp_shadow_edge_basin", "xy": [1114, 668], "rx": 82, "ry": 38, "angle_deg": 19, "strength": 0.98},
+      {"id": "lp_shaded_se_trough",  "xy": [1232, 684], "rx": 76, "ry": 36, "angle_deg": 18, "strength": 0.94}
+    ],
+    "drainage_edges_px": [
+      {"id": "river_curb_dropoff", "drain_width_px": 28.0, "points": [[771,755],[792,728],[822,696],[854,656],[886,616],[918,578],[946,542],[974,512],[1002,482],[1026,464],[1054,462]]}
+    ],
+    "shadow_zones": [
+      {"id": "oblique_lower_right_building_shadow", "penumbra_px": 16.0, "exposure_floor": 0.14, "polygon": [[1343,530],[1262,556],[1196,584],[1142,618],[1084,656],[1014,696],[930,738],[894,755],[1343,755]]},
+      {"id": "bollard_cast_shadow", "penumbra_px": 6.0, "exposure_floor": 0.22, "polygon": [[1084,486],[1042,486],[1042,504],[1088,504]]},
+      {"id": "lamp_cast_shadow", "penumbra_px": 7.0, "exposure_floor": 0.24, "polygon": [[1184,440],[1110,432],[1108,450],[1184,458]]}
+    ],
+    "use_upstream_static_shadow_mask": true
+  },
+  "material_params_D": {
+    "description": "Soft-front stone moisture parameters calibrated to match W2 C equal mean luminance change at S3 (28 min) within <= 0.01/255 while keeping sunlit stone crowns clean.",
+    "capacity_base": 0.19,
+    "capacity_retain_scale": 0.96,
+    "front_width": 0.34,
+    "evap_rate": 0.9422,
+    "wet_darken_max": 0.72,
+    "puddle_extra_darken": 0.17,
+    "sat_boost": 0.28,
+    "capillary_rim_darken": 0.02,
+    "cool_sky_tint": [0.87, 0.94, 1.07],
+    "shadow_floor_guard": 0.60
+  },
+  "inspection_spots": {
+    "stone_crown": {"label_zh": "一块石心（日照石面去黑点）", "xywh": [1030, 540, 128, 108]},
+    "stone_main_seam": {"label_zh": "一条主缝（护岸主石缝与低洼滞水）", "xywh": [904, 556, 136, 114]}
+  }
+}

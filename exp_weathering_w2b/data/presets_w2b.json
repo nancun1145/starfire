@@ -1,0 +1,60 @@
+{
+  "schema_version": "w2b-presets-v1",
+  "description": "Order-independent deterministic post-rain presets for W2b (decoupled from E6 dynamic frame clock; long-term grime fixed at 0.0). S0_off, S1_dry, and S4_dried all restore bit-identical dry reference frame.",
+  "long_term_grime_fixed": 0.0,
+  "presets": [
+    {
+      "id": "S0_off",
+      "label_zh": "0 · 全关（干画基准）",
+      "label_en": "0 · All Off (Dry Baseline)",
+      "enabled": false,
+      "rain_wetness": 0.0,
+      "dry_time_min": 0.0,
+      "long_term_grime": 0.0
+    },
+    {
+      "id": "S1_dry",
+      "label_zh": "1 · 干燥（雨前）",
+      "label_en": "1 · Dry (Pre-Rain)",
+      "enabled": true,
+      "rain_wetness": 0.0,
+      "dry_time_min": 0.0,
+      "long_term_grime": 0.0
+    },
+    {
+      "id": "S2_just_stopped",
+      "label_zh": "2 · 刚停雨（0 min）",
+      "label_en": "2 · Just Stopped (0 min)",
+      "enabled": true,
+      "rain_wetness": 1.0,
+      "dry_time_min": 0.0,
+      "long_term_grime": 0.0
+    },
+    {
+      "id": "S3_partial_damp",
+      "label_zh": "3 · 局部残湿（28 min · 主评测态）",
+      "label_en": "3 · Partial Damp (28 min · Primary Eval)",
+      "enabled": true,
+      "rain_wetness": 1.0,
+      "dry_time_min": 28.0,
+      "long_term_grime": 0.0
+    },
+    {
+      "id": "S4_dried",
+      "label_zh": "4 · 干透（90 min）",
+      "label_en": "4 · Fully Dried (90 min)",
+      "enabled": true,
+      "rain_wetness": 1.0,
+      "dry_time_min": 90.0,
+      "long_term_grime": 0.0
+    }
+  ],
+  "drying_evolution_timeline": [
+    {"t_sec": 0.0, "label": "S2 刚停雨 (0 min)",  "enabled": true, "rain_wetness": 1.0, "dry_time_min": 0.0},
+    {"t_sec": 1.8, "label": "S2 刚停雨 (0 min)",  "enabled": true, "rain_wetness": 1.0, "dry_time_min": 0.0},
+    {"t_sec": 4.8, "label": "S3 局部残湿 (28 min)","enabled": true, "rain_wetness": 1.0, "dry_time_min": 28.0},
+    {"t_sec": 7.8, "label": "S3 局部残湿 (28 min)","enabled": true, "rain_wetness": 1.0, "dry_time_min": 28.0},
+    {"t_sec": 10.6,"label": "S4 干透 (90 min)",   "enabled": true, "rain_wetness": 1.0, "dry_time_min": 90.0},
+    {"t_sec": 12.0,"label": "S4 干透 (90 min)",   "enabled": true, "rain_wetness": 1.0, "dry_time_min": 90.0}
+  ]
+}

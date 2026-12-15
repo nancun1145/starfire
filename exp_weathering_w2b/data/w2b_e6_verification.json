@@ -1,0 +1,130 @@
+{
+  "schema": "starfire_w2b_e6_verification_v1",
+  "overall_pass": true,
+  "debug_first_frame": "f161",
+  "layer_order": "Layer 0: M1b work_bridge_plate + W2b Surface Weathering -> Layer 1: E6 deck_A_T3_alpha_e6 -> Layer 2: E6 water_V2_rgba (M1b water) -> Layer 3: Front-to-back depth-sorted ship/worker/crate (M1b static_rg16_id)",
+  "gates": {
+    "all_4_frames_restoration_zero_diff": true,
+    "all_4_frames_water_zero_changed": true,
+    "all_4_frames_bridge_stone_zero_changed": true,
+    "all_4_frames_opaque_dynamic_zero_changed": true,
+    "all_4_frames_static_protected_zero_changed": true,
+    "static_ground_wetness_zero_drift_across_worker_motion": true,
+    "intentional_expanded_writable_fault_caught": true
+  },
+  "static_ground_stability_across_4_frames": {
+    "common_unoccluded_wet_ground_px": 154509,
+    "drifted_px": 0,
+    "max_drift_lsb": 0
+  },
+  "intentional_expanded_writable_fault": {
+    "frame": "f161",
+    "fault_mask_file": "layers/fault_expanded_stone_quay_D_rgba.png",
+    "status_with_fault": "FAIL_PROTECTION_BREACH_CAUGHT",
+    "leaked_water_px": 3506,
+    "leaked_total_protected_px": 3587,
+    "max_rgb_diff_in_water_lsb": 107,
+    "water_leak_bbox_xyxy": [
+      805,
+      573,
+      910,
+      625
+    ],
+    "status_after_fix": "PASS_ZERO_LEAK"
+  },
+  "per_frame": {
+    "f111": {
+      "frame": 111,
+      "phaseE6": "anticipation_dip",
+      "restoration_max_abs_diff_vs_dry": {
+        "S0_off": 0,
+        "S1_dry": 0,
+        "S4_dried": 0
+      },
+      "protection_dry_vs_wet_S3_D": {
+        "water_changed_px": 0,
+        "bridge_stone_changed_px": 0,
+        "static_non_writable_changed_px": 0,
+        "opaque_dynamic_actors_changed_px": 0,
+        "semi_transparent_dynamic_edges_changed_px": 14,
+        "semi_transparent_dynamic_edges_max_diff_lsb": 14,
+        "dynamic_deck_shadow_over_wet_wood_px": 936
+      },
+      "actor_occluded_by_static_px": {
+        "ship": 1554,
+        "worker": 3,
+        "crate": 0
+      }
+    },
+    "f130": {
+      "frame": 130,
+      "phaseE6": "over_gunwale_flight",
+      "restoration_max_abs_diff_vs_dry": {
+        "S0_off": 0,
+        "S1_dry": 0,
+        "S4_dried": 0
+      },
+      "protection_dry_vs_wet_S3_D": {
+        "water_changed_px": 0,
+        "bridge_stone_changed_px": 0,
+        "static_non_writable_changed_px": 0,
+        "opaque_dynamic_actors_changed_px": 0,
+        "semi_transparent_dynamic_edges_changed_px": 15,
+        "semi_transparent_dynamic_edges_max_diff_lsb": 15,
+        "dynamic_deck_shadow_over_wet_wood_px": 937
+      },
+      "actor_occluded_by_static_px": {
+        "ship": 1554,
+        "worker": 1,
+        "crate": 0
+      }
+    },
+    "f136": {
+      "frame": 136,
+      "phaseE6": "landed_followthrough",
+      "restoration_max_abs_diff_vs_dry": {
+        "S0_off": 0,
+        "S1_dry": 0,
+        "S4_dried": 0
+      },
+      "protection_dry_vs_wet_S3_D": {
+        "water_changed_px": 0,
+        "bridge_stone_changed_px": 0,
+        "static_non_writable_changed_px": 0,
+        "opaque_dynamic_actors_changed_px": 0,
+        "semi_transparent_dynamic_edges_changed_px": 16,
+        "semi_transparent_dynamic_edges_max_diff_lsb": 14,
+        "dynamic_deck_shadow_over_wet_wood_px": 936
+      },
+      "actor_occluded_by_static_px": {
+        "ship": 1554,
+        "worker": 3,
+        "crate": 43
+      }
+    },
+    "f161": {
+      "frame": 161,
+      "phaseE6": "empty_return",
+      "restoration_max_abs_diff_vs_dry": {
+        "S0_off": 0,
+        "S1_dry": 0,
+        "S4_dried": 0
+      },
+      "protection_dry_vs_wet_S3_D": {
+        "water_changed_px": 0,
+        "bridge_stone_changed_px": 0,
+        "static_non_writable_changed_px": 0,
+        "opaque_dynamic_actors_changed_px": 0,
+        "semi_transparent_dynamic_edges_changed_px": 17,
+        "semi_transparent_dynamic_edges_max_diff_lsb": 22,
+        "dynamic_deck_shadow_over_wet_wood_px": 2280
+      },
+      "actor_occluded_by_static_px": {
+        "ship": 1554,
+        "worker": 0,
+        "crate": 43
+      }
+    }
+  },
+  "elapsed_ms": 14189.91
+}

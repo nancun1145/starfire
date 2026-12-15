@@ -1,0 +1,229 @@
+{
+  "schema": "starfire_w2b_browser_qa_v1",
+  "overall_pass": true,
+  "clean_directory_open_verified": true,
+  "environment_and_backend": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "canvasIntrinsic": [
+      1344,
+      756
+    ],
+    "workbenchRenderingBackend": "HTML5 Canvas2D (CPU Linear Rec.709 LUT compositing)",
+    "probeWebGLVendor": "Google Inc. (Google)",
+    "probeWebGLRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "performance_separated": {
+    "software_canvas2d_compositing_ms_median": 29.4,
+    "software_canvas2d_compositing_ms_max": 69.4,
+    "software_canvas2d_equiv_fps": 34.0,
+    "video_decode_cpu_ffmpeg_fps": 444.3,
+    "video_decode_cpu_ffmpeg_ms": 648.28,
+    "real_device_gpu_fps": "UNTESTED (headless Linux VM without interactive client GPU)"
+  },
+  "checks": {
+    "clean_directory_zero_console_errors": true,
+    "clean_directory_zero_page_errors": true,
+    "clean_directory_zero_failed_http_requests": true,
+    "s0_off_matches_dry_A": true,
+    "s1_dry_matches_dry_A": true,
+    "s4_dried_matches_dry_A": true,
+    "order_independent_S3": true,
+    "live_S3_zero_protected_leak": true,
+    "live_fault_mode_caught_leak": true,
+    "video_loads_in_clean_dir": true
+  },
+  "live_S3_telemetry": {
+    "stoneDeltaL": -18.2154,
+    "woodDeltaL": -15.2784,
+    "totalProtChanged": 0
+  },
+  "live_fault_caught_protected_px": 3587,
+  "video_element_metadata": {
+    "readyState": 4,
+    "width": 1344,
+    "height": 756,
+    "duration": 12
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "captures": {
+    "qa_720p_blind_1_D.png": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "bytes": 972931,
+      "telemetry": {
+        "tab": "blind",
+        "blindIdx": 1,
+        "blindDry": false,
+        "blindSpot": "full",
+        "frameMs": 0.10000000149011612,
+        "state": {
+          "tab": "blind",
+          "blindIdx": 1,
+          "blindDry": false,
+          "revealKey": false,
+          "blindSpot": "full",
+          "e6Frame": 161,
+          "e6Mode": "wet",
+          "e6SplitPct": 50,
+          "e6Spot": "full",
+          "livePreset": "S3_partial_damp",
+          "liveEnabled": true,
+          "liveRain": 1,
+          "liveDryMin": 28,
+          "stoneOn": true,
+          "woodOn": true,
+          "faultOn": false,
+          "liveView": "composite",
+          "uiHidden": false
+        }
+      }
+    },
+    "qa_720p_blind_2_B.png": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "bytes": 969490,
+      "telemetry": {
+        "tab": "blind",
+        "blindIdx": 2,
+        "blindDry": false,
+        "blindSpot": "full",
+        "frameMs": 0.19999999925494194,
+        "state": {
+          "tab": "blind",
+          "blindIdx": 2,
+          "blindDry": false,
+          "revealKey": false,
+          "blindSpot": "full",
+          "e6Frame": 161,
+          "e6Mode": "wet",
+          "e6SplitPct": 50,
+          "e6Spot": "full",
+          "livePreset": "S3_partial_damp",
+          "liveEnabled": true,
+          "liveRain": 1,
+          "liveDryMin": 28,
+          "stoneOn": true,
+          "woodOn": true,
+          "faultOn": false,
+          "liveView": "composite",
+          "uiHidden": false
+        }
+      }
+    },
+    "qa_720p_blind_3_C.png": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "bytes": 982793,
+      "telemetry": {
+        "tab": "blind",
+        "blindIdx": 3,
+        "blindDry": false,
+        "blindSpot": "full",
+        "frameMs": 0.09999999776482582,
+        "state": {
+          "tab": "blind",
+          "blindIdx": 3,
+          "blindDry": false,
+          "revealKey": false,
+          "blindSpot": "full",
+          "e6Frame": 161,
+          "e6Mode": "wet",
+          "e6SplitPct": 50,
+          "e6Spot": "full",
+          "livePreset": "S3_partial_damp",
+          "liveEnabled": true,
+          "liveRain": 1,
+          "liveDryMin": 28,
+          "stoneOn": true,
+          "woodOn": true,
+          "faultOn": false,
+          "liveView": "composite",
+          "uiHidden": false
+        }
+      }
+    },
+    "qa_1080p_e6_f161_split.png": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "bytes": 1878729,
+      "telemetry": {
+        "tab": "e6",
+        "e6Frame": 161,
+        "e6Mode": "split",
+        "e6Spot": "full",
+        "frameMs": 163.59999999776483,
+        "state": {
+          "tab": "e6",
+          "blindIdx": 3,
+          "blindDry": false,
+          "revealKey": false,
+          "blindSpot": "full",
+          "e6Frame": 161,
+          "e6Mode": "split",
+          "e6SplitPct": 50,
+          "e6Spot": "full",
+          "livePreset": "S3_partial_damp",
+          "liveEnabled": true,
+          "liveRain": 1,
+          "liveDryMin": 28,
+          "stoneOn": true,
+          "woodOn": true,
+          "faultOn": false,
+          "liveView": "composite",
+          "uiHidden": false
+        }
+      }
+    },
+    "qa_1080p_live_fault.png": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "bytes": 1819980,
+      "telemetry": {
+        "tab": "live",
+        "liveView": "composite",
+        "livePreset": "S2_just_stopped",
+        "liveDryMin": 0,
+        "stoneDeltaL": -30.675881108950033,
+        "woodDeltaL": -34.148580412037596,
+        "stoneProtChanged": 3587,
+        "woodProtChanged": 0,
+        "totalProtChanged": 3587,
+        "faultOn": true,
+        "frameMs": 67.89999999850988,
+        "state": {
+          "tab": "live",
+          "blindIdx": 3,
+          "blindDry": true,
+          "revealKey": false,
+          "blindSpot": "full",
+          "e6Frame": 161,
+          "e6Mode": "split",
+          "e6SplitPct": 50,
+          "e6Spot": "full",
+          "livePreset": "S2_just_stopped",
+          "liveEnabled": true,
+          "liveRain": 1,
+          "liveDryMin": 0,
+          "stoneOn": true,
+          "woodOn": true,
+          "faultOn": true,
+          "liveView": "composite",
+          "uiHidden": false
+        }
+      }
+    }
+  },
+  "qa_elapsed_ms": 22703.93
+}
