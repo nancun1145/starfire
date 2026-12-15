@@ -1,0 +1,24 @@
+{
+  "schema": "starfire_m4_step3_spatial_prep_v1",
+  "camera": "Cam_M4_Shelter",
+  "resolution": [
+    1344,
+    756
+  ],
+  "old_plate_visible_total_px": 432578,
+  "old_plate_visible_total_pct": 42.57,
+  "from_e0_work_px": 301007,
+  "from_m1_lookback_px": 131571,
+  "clean_low_stretch_reproj_px": 219860,
+  "clean_low_stretch_reproj_pct": 21.64,
+  "grazing_stretch_px": 212718,
+  "grazing_stretch_pct": 20.94,
+  "disoccluded_new_solid_px": 357913,
+  "disoccluded_new_solid_pct": 35.23,
+  "new_horizon_sky_px": 225573,
+  "new_horizon_sky_pct": 22.2,
+  "disoccluded_new_total_px": 583486,
+  "disoccluded_new_total_pct": 57.43,
+  "shelter_roof_underside_new_pct_of_roof": 63.4,
+  "shelter_posts_new_pct_of_posts": 76.4
+}

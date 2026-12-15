@@ -1,0 +1,366 @@
+{
+  "schema": "starfire_harbor_m4_freeze_v1",
+  "version": "shelter_m4_v1",
+  "created_utc": "2026-12-15T07:26:31Z",
+  "experiment": "exp_harbor_m4",
+  "camera_name": "Cam_M4_Shelter",
+  "scope_and_boundary": {
+    "supported_build_state": "C13_wonder_100pct_complete",
+    "blocked_states_verified": [
+      "C01_river_locked_s0"
+    ],
+    "validation_scope": "L3 局部走入空间方法验证（从右岸既有木棚内向外望向同一座码头、栈桥、泊位与三拱桥），严禁表述为完整 L4 仓库/全室内生产通过。",
+    "dynamic_layers_baked_in_plate": false,
+    "upstream_full_tree_copied": false
+  },
+  "conventions": {
+    "resolution": [
+      1344,
+      756
+    ],
+    "coordinate_system": "Right-handed metric Z-up (water Z=0.000m, quay Z=1.465m, jetty Z=1.500m, Cam_M4_Shelter eye Z=3.065m = floor + 1.600m); Blender camera looks along -Z with +Y up.",
+    "color_space": "sRGB 8-bit PNG for visual plates/masks; linear float32 EXR for depth_m.exr and normal_world.exr.",
+    "depth_encoding": {
+      "depth_m.exr": "float32 metric camera-Z depth in meters (1-spp, 0-AA)",
+      "static_rg16_id.png": "RGBA 8-bit PNG: R=high byte, G=low byte of uint16(round(depth_m / 0.003)) [depthScaleM=0.003], B=object pass_index, A=255"
+    },
+    "normal_encoding": {
+      "normal_world.exr": "float32 world-space unit normal (Z-up)",
+      "normal_cam.png": "8-bit RGB camera-space unit normal (+X right, +Y up, +Z toward camera) mapped via round((n*0.5+0.5)*255)"
+    },
+    "object_id_table": {
+      "0": "sky / background",
+      "1": "terrain / left-bank limestone cliff & shore boulders",
+      "2": "harbor river water surface",
+      "7": "stone three-arch bridge (locked M1_Bridge)",
+      "21": "foreground cobblestone stone quay & coping edge",
+      "23": "wooden jetty deck (locked E0_Jetty_Deck)",
+      "24": "wooden jetty fascia",
+      "25": "near mooring piles (E0_Near_Piles)",
+      "26": "far water-side mooring piles (E0_Far_Piles)",
+      "27": "shore lantern post & barrel/bollard props",
+      "31": "M4 local detail: right-shore shelter posts, stone plinths & diagonal knee braces",
+      "32": "M4 local detail: right-shore shelter timber roof beams/rafters/slats + aligned overhanging rafter tails (+55,402 px)",
+      "33": "M4 local detail: shelter amphorae"
+    }
+  },
+  "locked_upstream_dependencies_ref_only": [
+    {
+      "source_experiment": "M1b",
+      "commit": "58be51168c2d30f4ef295117f5536641922d4895",
+      "repo_relative_path": "exp_harbor_m1b/exchange/work_bridge_m1b_v1/freeze.json",
+      "bytes": 13106,
+      "sha256": "a77dfe634119f1138ae13baf29a4d4381dde7e6515113063c13383aba4d3267a",
+      "usage": "Locked M1b work-bridge freeze manifest (branch parent)"
+    },
+    {
+      "source_experiment": "M1b",
+      "commit": "58be51168c2d30f4ef295117f5536641922d4895",
+      "repo_relative_path": "exp_harbor_m1b/exchange/work_bridge_m1b_v1/static/work_bridge_plate.png",
+      "bytes": 1660164,
+      "sha256": "8c664d320cd928d97b67428025f27f2a62d7197bc6b3a8483bf0ceea01f106b7",
+      "usage": "Locked M1b bridged work plate (read-only projection & tri-cam ref)"
+    },
+    {
+      "source_experiment": "M1",
+      "commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "repo_relative_path": "exp_harbor_m1/exchange/lookback_m1_v1/freeze.json",
+      "bytes": 107810,
+      "sha256": "f8cf019f11e5c66acfa5c440789199475b1272c0a442635e2cc1e9aa79f83870",
+      "usage": "Locked M1 lookback freeze manifest"
+    },
+    {
+      "source_experiment": "M1",
+      "commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "repo_relative_path": "exp_harbor_m1/exchange/lookback_m1_v1/m1_static/m1_plate.png",
+      "bytes": 1637280,
+      "sha256": "a2b16b07b4d183516949a690103e0c9f0979d408e913533e87a4c1b0d8b2e299",
+      "usage": "Locked M1 lookback clean plate (read-only projection & tri-cam ref)"
+    },
+    {
+      "source_experiment": "M1",
+      "commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "repo_relative_path": "exp_harbor_m1/scene/scene_m1_shared_proxy.blend",
+      "bytes": 17885975,
+      "sha256": "09010ce54976dbc7ca978652be81aa6657ebaaf29cad07acc6399d1a3b502439",
+      "usage": "Locked shared harbor+bridge+shelter 3D proxy baseline"
+    },
+    {
+      "source_experiment": "E0",
+      "commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "repo_relative_path": "exp_harbor_work_art/exchange/plate_v1/freeze.json",
+      "bytes": 10726,
+      "sha256": "404087b3c666ee4fda851cbd90a9da7ccbc768862dc8ff73da150ed91f65c6aa",
+      "usage": "Locked E0 original work plate freeze manifest"
+    },
+    {
+      "source_experiment": "E0",
+      "commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "repo_relative_path": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+      "bytes": 1574628,
+      "sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+      "usage": "Locked E0 original work plate (read-only shelter registration ref)"
+    },
+    {
+      "source_experiment": "E6",
+      "commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "repo_relative_path": "exp_harbor_e6/scene/scene_e6_motion.blend",
+      "bytes": 16139045,
+      "sha256": "eac910d6c4edcd10bfaa9e40fd17c2d647e372e1f368afdc17a51dbf4b5418e8",
+      "usage": "Locked E6 Version B 3D animation poses for f111 & f136 occupancy test"
+    }
+  ],
+  "summary": {
+    "total_files_excluding_freeze_json": 41,
+    "total_bytes_excluding_freeze_json": 33110671,
+    "total_mib_excluding_freeze_json": 31.58
+  },
+  "files": [
+    {
+      "path": "gen_pack/m4_local_fix_guide.png",
+      "bytes": 1652703,
+      "sha256": "c51aac99a97a967e8653279d450a1020953c91da13acacf01bc94b15764d8a51",
+      "purpose": "Visual guidance input used for single localized phantom-arch removal patch"
+    },
+    {
+      "path": "gen_pack/m4_local_fix_mask_feathered.png",
+      "bytes": 4155,
+      "sha256": "82eddde51b37dddea8045c1c41b8d2ea9df432dde7054a7095a1c447b5d1f6a7",
+      "purpose": "Feathered localized cliff fix mask (11.71% support, hard 0 on real bridge/shelter/jetty)"
+    },
+    {
+      "path": "gen_pack/m4_plate_cand_v1_raw.png",
+      "bytes": 1745132,
+      "sha256": "b849dfa2ed50e1c6972749611758fe988fac899d3b6fcbcf4121f2334ed7ca4d",
+      "purpose": "Base Style E candidate #1 before localized cliff patch (preserved for traceability)"
+    },
+    {
+      "path": "gen_pack/prompt_m4_local_fix_v1.txt",
+      "bytes": 2138,
+      "sha256": "f26649307591f2046ac9a45809026b8718dd3e8241c443eba105f03c6b63b6aa",
+      "purpose": "Exact single localized cliff fix prompt"
+    },
+    {
+      "path": "gen_pack/prompt_m4_v1.txt",
+      "bytes": 4362,
+      "sha256": "67652120133a9a0b542638528ca126edc55d87b001b03c4078279b7e07cf0333",
+      "purpose": "Exact Style E base candidate generation prompt"
+    },
+    {
+      "path": "meta/camera_m4_shelter.json",
+      "bytes": 1585,
+      "sha256": "a04fe9f59e9038437b5fbf0aa1beaef7c36360812165593f37693abd1da858ab",
+      "purpose": "Canonical Cam_M4_Shelter camera intrinsics & extrinsics (28mm, 36x20.25mm, eye 1.60m)"
+    },
+    {
+      "path": "meta/m4_aligned_channels_and_occupancy.json",
+      "bytes": 7461,
+      "sha256": "83fd9b148b617a028156bbd9f3546e3a5366a189cca2ccfb3c5762495b1a90b6",
+      "purpose": "Step 4 aligned channel stats, tri-cam C1-C6 metrics & E6 B f111/f136 occlusion"
+    },
+    {
+      "path": "meta/m4_anchors.json",
+      "bytes": 20205,
+      "sha256": "0582bf6872e71544a7402bb37fce52b24f660a56b119b77fb819923976b8c87f",
+      "purpose": "Unified M4 anchor catalog (10 reg + 6 shelter holdout + 6 unoccluded tri-cam + 6 M4 holdout)"
+    },
+    {
+      "path": "meta/m4_browser_qa_report.json",
+      "bytes": 1465,
+      "sha256": "5c43530c1495af49d5621eede00d1cbc4ad9a9f0133ce476b03920564a828370",
+      "purpose": "Step 5c Headless Chromium 720p/1080p browser QA report"
+    },
+    {
+      "path": "meta/m4_catchable_error_trap.json",
+      "bytes": 3411,
+      "sha256": "07bbba6db3629c47742644806b29ae8f6fdf66c0b8ace744ca6bfdf38816ff29",
+      "purpose": "Step 5b deliberate bad-camera & bad-post catchable error trap metrics"
+    },
+    {
+      "path": "meta/m4_step1_3d_audit.json",
+      "bytes": 97426,
+      "sha256": "e68ee3cb884ddff95c7cbf93fa781304987cc50ad885672dc9f8cc29a23d23f5",
+      "purpose": "Step 1 Arch 2 raycast 4-category audit & shelter geometry facts"
+    },
+    {
+      "path": "meta/m4_step1_registration_eval.json",
+      "bytes": 14696,
+      "sha256": "b7267dbae480cf8a248c6635f11c18636a26837ae0c3e2299bb52d808a6cc4ba",
+      "purpose": "Step 1 shelter registration & held-out error table (math vs paint edge)"
+    },
+    {
+      "path": "meta/m4_step2_candidates_meta.json",
+      "bytes": 6492,
+      "sha256": "aa028e148938abbcceb5422b34948ad5eb43e59e5a9325afcefd04266131efef",
+      "purpose": "Step 2 local proxy delta stats & CandA 35mm vs CandB 28mm comparison"
+    },
+    {
+      "path": "meta/m4_step3_spatial_prep_stats.json",
+      "bytes": 718,
+      "sha256": "da04b371c9e163c13a5bb90d24f782b38afca244732ff16c7ece0582847eab53",
+      "purpose": "Step 3 E0+M1 reprojection, grazing stretch & disoccluded new area stats"
+    },
+    {
+      "path": "meta/m4_storage_and_cost.json",
+      "bytes": 2277,
+      "sha256": "d34a0f4fa681ba1aa78bea34b5b5e0efc72f535dd55780447e8326c63c930c31",
+      "purpose": "Proxy vertex/face delta, generation/retry cost log, and handoff byte breakdown"
+    },
+    {
+      "path": "occupancy_check/m4_occupancy_comp_f111.png",
+      "bytes": 1768911,
+      "sha256": "e74c96a99e4fb6281414849b7fc20ae617ea99b304ede167af0a832e9d16d8e1",
+      "purpose": "E6 Version B f111 (crate lift) 3D occupancy composite rendered directly from Cam_M4_Shelter"
+    },
+    {
+      "path": "occupancy_check/m4_occupancy_comp_f136.png",
+      "bytes": 1768609,
+      "sha256": "12e4116d74e5e6dab901abe68c0c35ca71affed1d8c94fced79f6d8414f2db59",
+      "purpose": "E6 Version B f136 (crate landed in ship hold) 3D occupancy composite rendered directly from Cam_M4_Shelter"
+    },
+    {
+      "path": "scene/scene_m4_shelter_proxy.blend",
+      "bytes": 17782739,
+      "sha256": "e14402359acdab3ba7a53c863463d5ddd2ebb7300094123a703c6989332f8858",
+      "purpose": "Editable local shelter proxy (+980 verts/+788 faces) with locked bridge/jetty/posts untouched (0.000m drift)"
+    },
+    {
+      "path": "scripts/serve_replay.py",
+      "bytes": 3522,
+      "sha256": "d71b4db4f8e65f297bb8f0685c452f055fd3ac00e4294c7c349c022f9ca54d4d",
+      "purpose": "Zero-dependency HTTP/1.1 Range (206) server for offline review bench"
+    },
+    {
+      "path": "scripts/step1_audit_arch2_and_shelter_blender.py",
+      "bytes": 18211,
+      "sha256": "3dc4c4d1e64eccdcd93d69baa394256ab212a5aba5ac05bd529834f59a9e6311",
+      "purpose": "Step 1: Arch 2 4-category audit & right-shore shelter 3D extraction"
+    },
+    {
+      "path": "scripts/step1b_render_step1_boards.py",
+      "bytes": 16523,
+      "sha256": "327504900cfd46d8bf069f1c10578430a7c0e3171ca6c23b206e3ffdd0edc35d",
+      "purpose": "Step 1b: Shelter registration + held-out eval & Step 1A/1B boards"
+    },
+    {
+      "path": "scripts/step2_build_refined_shelter_proxy_and_candidates.py",
+      "bytes": 20445,
+      "sha256": "af6060fcfcac9b81f1d01f370eacf4bd8da15ed72e281ffd29446bf197c7726c",
+      "purpose": "Step 2: Local shelter detail proxy & 2 eye-height white-model candidates"
+    },
+    {
+      "path": "scripts/step3_export_m4_spatial_pack.py",
+      "bytes": 9561,
+      "sha256": "2cda33c38a26e026cad398e322df8976b960abdadde93c79d090ad6133d480a4",
+      "purpose": "Step 3: Export 1344x756 spatial channels (depth/normal/id/white-model)"
+    },
+    {
+      "path": "scripts/step3b_compute_reproj_and_masks.py",
+      "bytes": 22787,
+      "sha256": "ccdc5c9f1c8e08a040c0ea4c97bf3a2e37f5286fcceebabe711cd1d5bbed65ad",
+      "purpose": "Step 3b: Multi-view E0+M1 reprojection, stretch & disocclusion masks"
+    },
+    {
+      "path": "scripts/step4_render_e6_occupancy_and_occlusion.py",
+      "bytes": 6852,
+      "sha256": "86fab6c2bf852c3b02f159da824bd2b9756cadbb5943c5635818f3e1cb4d013b",
+      "purpose": "Step 4: Render E6 Version B f111/f136 ship/worker/crate from Cam_M4_Shelter"
+    },
+    {
+      "path": "scripts/step4b_align_channels_and_audit_m4.py",
+      "bytes": 40244,
+      "sha256": "6e96f096fdf27ac8416b0f2161f6b2bd35daeaa7a9a19169610504c4e33fb217",
+      "purpose": "Step 4b: Composite clean plate, align channels, occupancy & error-trap QA"
+    },
+    {
+      "path": "scripts/step6_freeze_and_audit_cost.py",
+      "bytes": 19532,
+      "sha256": "161e2c14884c61fe8e7e1a8aeadee2e8180523b843c0cbe4d99abf1e6bab7ad5",
+      "purpose": "Step 6: Assemble frozen shelter_m4_v1 handoff, cost audit & freeze.json"
+    },
+    {
+      "path": "scripts/verify_m4_replay_browser.py",
+      "bytes": 13484,
+      "sha256": "95398de0df6e24bab8153e77825d70f66f06b25e77cc1206a4fc9d0b2bb512d2",
+      "purpose": "Headless Chromium 720p/1080p automated QA & proof board generator"
+    },
+    {
+      "path": "static/depth_m.exr",
+      "bytes": 2184935,
+      "sha256": "c2174c9e101aad7153f31283c61f7d13069ac86eac73c881d847492f195cb7b5",
+      "purpose": "Metric linear camera-Z depth (float32 EXR, 1-spp 0-AA)"
+    },
+    {
+      "path": "static/fg_occluders.png",
+      "bytes": 4299,
+      "sha256": "68e0e3369ec8828c757d749a02a016c19dfab8cae20ca105cc395f92b4d8a072",
+      "purpose": "Aligned 8-bit foreground occluder mask (shelter posts + overhanging rafter tails + near jetty piles)"
+    },
+    {
+      "path": "static/id.png",
+      "bytes": 8320,
+      "sha256": "346a8338354c5a3a8d0ac73890a6a1713f458c473a8e4e2c12f099f79a4badc6",
+      "purpose": "Aligned 8-bit static object pass_index mask (includes ID=31 posts, 32 roof+rafter tails, 33 amphorae)"
+    },
+    {
+      "path": "static/m4_disoccluded_new_mask.png",
+      "bytes": 8381,
+      "sha256": "e146f5637d48a26fa1297d7327c1f3b584f597d7d952f48a1762eb617dad4d24",
+      "purpose": "8-bit newly exposed disoccluded surface + new sky mask (57.43%)"
+    },
+    {
+      "path": "static/m4_grazing_stretch_mask.png",
+      "bytes": 9790,
+      "sha256": "0ec2323e17e6baedc53ba0cbe7d3ac5a3121ca2b2c2027fe81d26cf1b3d5ca40",
+      "purpose": "8-bit grazing-angle & magnification stretch mask (20.94%)"
+    },
+    {
+      "path": "static/m4_old_plate_reproj.png",
+      "bytes": 1179894,
+      "sha256": "83b7028e43d4c04cb02b1ed6342a96c610b178f82ff995ec1e41ae2e5f1e8560",
+      "purpose": "Multi-view E0+M1 old-plate reprojection into Cam_M4_Shelter (42.57% visible)"
+    },
+    {
+      "path": "static/m4_plate.png",
+      "bytes": 1739916,
+      "sha256": "4a82f1e44c8533e237e4239e5c579f58f4228874bcc46f3010be456f86ae00b7",
+      "purpose": "Clean unmarked Style E static plate (1344x756 sRGB RGB, 0 dynamic actors, 0 LSB outside cliff fix)"
+    },
+    {
+      "path": "static/m4_white_model.png",
+      "bytes": 1523074,
+      "sha256": "662cbe420deacbd5a196c5b89b39df58e2d2f4b67f3b3081a11cb32fc402e689",
+      "purpose": "Clay white-model guidance render from Cam_M4_Shelter (1344x756)"
+    },
+    {
+      "path": "static/normal_cam.png",
+      "bytes": 68782,
+      "sha256": "65a2d59ce26c2bae5086917642bf2794cf546f8af026ae6160564a59621188a5",
+      "purpose": "Camera-space normal PNG (8-bit RGB: +X right, +Y up, +Z toward camera mapped to [0,255])"
+    },
+    {
+      "path": "static/normal_world.exr",
+      "bytes": 1214397,
+      "sha256": "456b6588f53aa53aae3dcde86692bbae9e816928e4d36fa6c375dff3a9afcedf",
+      "purpose": "World-space unit normal (float32 EXR, Z-up metric convention)"
+    },
+    {
+      "path": "static/static_rg16_id.png",
+      "bytes": 108621,
+      "sha256": "cd06d6e109fb71d0d7b1d0e7ed0a337df7aff0fb8cfd856d72fb9c4f5ee08cf0",
+      "purpose": "Packed RG16 depth (depthScaleM=0.003) + B=Object ID + A=255, aligned to painted overhanging rafters"
+    },
+    {
+      "path": "static/walkable_mask.png",
+      "bytes": 2446,
+      "sha256": "4a565b177c8dc2cf0806d63bd1957ea1eba11ca55a6365bae2261da0fc71d1d9",
+      "purpose": "8-bit walkable surface mask (foreground stone quay + wooden jetty deck, minus posts/piles)"
+    },
+    {
+      "path": "static/water.png",
+      "bytes": 2170,
+      "sha256": "e2faa3c4a6135093e87024052d8113d3d41c4edb4ce34619488e9533028d15c9",
+      "purpose": "Aligned 8-bit river water mask (trimmed to sunlit rocky shore while preserving dark reflections)"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "schema": "starfire_camera_v1",
+  "name": "Cam_M4_Shelter",
+  "selected_from": "Cam_M4_CandB_28mm (beat CandA_35mm: frames both P_FL & P_FR posts + overhanging timber rafters + 11/12 landmarks)",
+  "resolution": [
+    1344,
+    756
+  ],
+  "fps": 24,
+  "focal_length_mm": 28.0,
+  "sensor_width_mm": 36.0,
+  "sensor_height_mm": 20.25,
+  "sensor_fit": "HORIZONTAL",
+  "hfov_deg": 65.47,
+  "vfov_deg": 39.761,
+  "intrinsics_K": [
+    [
+      1045.3333,
+      0.0,
+      672.0
+    ],
+    [
+      0.0,
+      1045.3333,
+      378.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "location_world_m": [
+    -2.08,
+    108.02,
+    3.065
+  ],
+  "local_quay_floor_z_m": 1.465,
+  "eye_height_above_local_floor_m": 1.6,
+  "rotation_euler_xyz_rad": [
+    1.527017,
+    0.0,
+    1.071751
+  ],
+  "matrix_world": [
+    [
+      0.4785879,
+      -0.0384279,
+      0.8771983,
+      -2.0799999
+    ],
+    [
+      0.8780396,
+      0.0209457,
+      -0.4781294,
+      108.0199966
+    ],
+    [
+      -0.0,
+      0.9990418,
+      0.0437656,
+      3.0650001
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "matrix_world_inv": [
+    [
+      0.4785879,
+      0.8780397,
+      -0.0,
+      -93.8503799
+    ],
+    [
+      -0.0384279,
+      0.0209457,
+      0.9990419,
+      -5.4045491
+    ],
+    [
+      0.8771983,
+      -0.4781294,
+      0.0437656,
+      53.3379631
+    ],
+    [
+      -0.0,
+      0.0,
+      -0.0,
+      1.0
+    ]
+  ],
+  "coordinate_convention": "Right-handed metric Z-up (water Z=0.000m, jetty Z=1.500m, quay Z=1.465m); Blender camera looks down -Z with +Y up."
+}

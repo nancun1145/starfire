@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M4 从木棚下看同一座码头 · 离线审片台 (shelter_m4_v1)</title>
+<style>
+  :root {
+    --bg: #0c1016;
+    --panel: #131922;
+    --border: #253141;
+    --text: #e6ecf3;
+    --muted: #93a7be;
+    --gold: #f0d08a;
+    --cyan: #5ed4f0;
+    --green: #64e396;
+    --red: #f26b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 13px;
+  }
+  body.pure-mode .chrome { display: none !important; }
+  body.pure-mode .stage-wrap {
+    position: fixed; inset: 0; padding: 0; margin: 0; background: #000;
+    display: flex; align-items: center; justify-content: center;
+  }
+  body.pure-mode #mainCanvas {
+    max-width: 100vw; max-height: 100vh; border: none; border-radius: 0;
+  }
+  .app { display: flex; flex-direction: column; min-height: 100vh; }
+  header.chrome {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .title-block { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .title-block h1 { margin: 0; font-size: 16px; color: var(--gold); font-weight: 600; }
+  .badge {
+    padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border); background: #1a2330; color: var(--cyan);
+  }
+  .badge.warn { color: #ffcf86; border-color: #5b4827; background: #261e12; }
+  .badge.ok { color: var(--green); border-color: #255a3b; background: #10261a; }
+  .badge.fail { color: var(--red); border-color: #6b2525; background: #2b1212; }
+  .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select, button {
+    background: #1a2330; color: var(--text); border: 1px solid #324359;
+    border-radius: 5px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  }
+  button:hover, select:hover { border-color: var(--cyan); }
+  button.active { background: #1e354a; border-color: var(--cyan); color: #fff; font-weight: 600; }
+  .tabs.chrome {
+    display: flex; gap: 6px; padding: 8px 16px; background: #0f141c;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .main-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px;
+    padding: 12px 16px; flex: 1; align-items: start;
+  }
+  @media (max-width: 1080px) { .main-grid { grid-template-columns: 1fr; } }
+  .stage-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  #mainCanvas {
+    width: 100%; max-width: 1344px; height: auto; aspect-ratio: 16 / 9;
+    background: #080b0f; border: 1px solid var(--border); border-radius: 6px; display: block;
+  }
+  .side-panel.chrome {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .section-title {
+    font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: 0.3px;
+    border-bottom: 1px solid var(--border); padding-bottom: 5px; margin: 0;
+  }
+  .toggle-list { display: flex; flex-direction: column; gap: 6px; }
+  .toggle-item {
+    display: flex; align-items: center; gap: 7px; padding: 4px 6px;
+    border-radius: 4px; background: #0f151e; border: 1px solid #1f2b3a; cursor: pointer;
+  }
+  .toggle-item input { margin: 0; accent-color: var(--cyan); }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .kv-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .kv-table th, .kv-table td {
+    text-align: left; padding: 4px 5px; border-bottom: 1px solid #1e2836;
+  }
+  .kv-table th { color: var(--muted); font-weight: 500; }
+  .kv-table td { color: var(--text); font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 0; }
+  .boards-strip.chrome {
+    padding: 8px 16px 14px; border-top: 1px solid var(--border); background: #0e131b;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .boards-strip a {
+    color: var(--cyan); text-decoration: none; font-size: 12px;
+    padding: 3px 8px; border: 1px solid #243448; border-radius: 4px; background: #141d29;
+  }
+  .boards-strip a:hover { border-color: var(--gold); color: var(--gold); }
+  footer.chrome {
+    padding: 7px 16px; background: #0a0e13; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 11px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="chrome">
+    <div class="title-block">
+      <h1>M4 从木棚下看同一座码头 · 离线审片台</h1>
+      <span class="badge">Cam_M4_Shelter · 28mm · 眼高 1.60m</span>
+      <span class="badge warn">L3 局部走入验证（非完整 L4 仓库通过）</span>
+      <span id="gateBadge" class="badge ok">C13 允许展示 · simDispatch=0</span>
+    </div>
+    <div class="top-controls">
+      <label for="stateSelect" style="color:var(--muted)">建造态门控:</label>
+      <select id="stateSelect">
+        <option value="C13_wonder_100pct_complete">C13 满建终态（允许展示）</option>
+        <option value="C01_river_locked_s0">C01 未建态 S0（阻断清画）</option>
+      </select>
+      <button id="btnPure" title="快捷键 F 切换纯画面无字模式">纯画面无字模式 (F)</button>
+    </div>
+  </header>
+
+  <nav class="tabs chrome">
+    <button class="tab-btn active" data-tab="plate_channels">1. 净底与通道审片</button>
+    <button class="tab-btn" data-tab="occupancy">2. E6 成片 B 三维占位与遮挡 (f111 / f136)</button>
+    <button class="tab-btn" data-tab="tricam_trap">3. 三镜同空间对照 &amp; 可检错误反例</button>
+  </nav>
+
+  <main class="main-grid">
+    <div class="stage-wrap">
+      <canvas id="mainCanvas" width="1344" height="756"></canvas>
+    </div>
+
+    <aside class="side-panel chrome">
+      <div id="panelPlate">
+        <h3 class="section-title">净底与通道叠加（全关 = 0 LSB 纯净底）</h3>
+        <div class="toggle-list" style="margin-top:8px">
+          <label class="toggle-item"><input type="checkbox" id="ovWhiteModel" /> 白模叠加 (m4_white_model)</label>
+          <label class="toggle-item"><input type="checkbox" id="ovOldReproj" /> 双旧画投射 (E0+M1 42.57%)</label>
+          <label class="toggle-item"><input type="checkbox" id="ovStretch" /> 掠射拉伸掩码 (20.94%)</label>
+          <label class="toggle-item"><input type="checkbox" id="ovDisocc" /> 新露面掩码 (57.43%)</label>
+          <label class="toggle-item"><input type="checkbox" id="ovFgOcc" /> 前景遮挡层 (fg_occluders · 含修齐椽尾)</label>
+          <label class="toggle-item"><input type="checkbox" id="ovWater" /> 水域掩膜 (water.png)</label>
+          <label class="toggle-item"><input type="checkbox" id="ovWalk" /> 可走域 (walkable_mask.png)</label>
+          <label class="toggle-item"><input type="checkbox" id="ovTriPts" /> 6 处三镜直视同名点 (C1–C6)</label>
+        </div>
+        <div class="btn-row" style="margin-top:8px">
+          <button id="btnClearOverlays">全部关闭（回纯净底）</button>
+        </div>
+        <p class="note" style="margin-top:8px" id="plateStatsNote">加载统计中…</p>
+      </div>
+
+      <div id="panelOccupancy" style="display:none">
+        <h3 class="section-title">E6 成片 B 3D 占位（本机位实算遮挡）</h3>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="occ-btn" data-occ="clean">纯净底无动态</button>
+          <button class="occ-btn active" data-occ="f111">f111 起吊持箱</button>
+          <button class="occ-btn" data-occ="f136">f136 落舱跟随</button>
+        </div>
+        <table class="kv-table" style="margin-top:8px" id="occTable">
+          <thead><tr><th>角色/物件</th><th>画内原像素</th><th>终可见</th><th>栈桥桩遮挡</th><th>棚框遮挡</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="note" style="margin-top:6px">
+          所有动态物件均按 <code>scene_e6_motion.blend</code> 原始世界位姿直接从 <code>Cam_M4_Shelter</code> 重算深度与遮挡，严禁画死进净底或跨镜复制 2D 精灵。
+        </p>
+      </div>
+
+      <div id="panelTricam" style="display:none">
+        <h3 class="section-title">三镜对应 &amp; 可检错误反例（自动退回门槛）</h3>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="tri-btn active" data-tri="tricam">三镜 6 点对照</button>
+          <button class="tri-btn" data-tri="trap_pass">正式标定 (PASS)</button>
+          <button class="tri-btn" data-tri="trap_fail">故意错相机 (FAIL)</button>
+        </div>
+        <table class="kv-table" style="margin-top:8px" id="triTable">
+          <thead><tr><th>点位</th><th>正式画边差</th><th>错相机偏移</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="note" style="margin-top:6px" id="trapSummaryNote"></p>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:8px">
+        <h3 class="section-title">状态门控与实时诊断</h3>
+        <table class="kv-table" style="margin-top:6px">
+          <tr><th>建造态</th><td id="diagState">C13_wonder_100pct_complete</td></tr>
+          <tr><th>允许展示 / simDispatch</th><td id="diagGate">true / 0</td></tr>
+          <tr><th>软件画布重绘耗时</th><td id="diagDrawMs">—</td></tr>
+          <tr><th>真机 GPU 帧率</th><td>未测（软件 Canvas 2D）</td></tr>
+        </table>
+      </div>
+    </aside>
+  </main>
+
+  <section class="boards-strip chrome">
+    <span style="color:var(--gold);font-weight:600">审图板直达:</span>
+    <a href="../qa/boards/m4_step1a_arch2_and_two_shelters_audit.png" target="_blank">1A 桥孔2与双木棚核验</a>
+    <a href="../qa/boards/m4_step1b_shelter_registration_and_holdout.png" target="_blank">1B 右岸棚配准与留出点</a>
+    <a href="../qa/boards/m4_step2_candidates_and_frustum_map.png" target="_blank">2 候选机位与视锥图</a>
+    <a href="../qa/boards/m4_step3_spatial_prep_4up.png" target="_blank">3 空间底稿与新露面掩码</a>
+    <a href="../qa/boards/m4_step3b_gen_and_local_fix_log.png" target="_blank">3B 成画与单次局部修补</a>
+    <a href="../qa/boards/m4_step4_occupancy_occlusion_f111_f136.png" target="_blank">4 E6成片B三维占位</a>
+    <a href="../qa/boards/m4_step5a_tricam_and_deviation.png" target="_blank">5A 三镜对应与轮廓偏差</a>
+    <a href="../qa/boards/m4_step5b_catchable_error_trap.png" target="_blank">5B 可检错误反例</a>
+  </section>
+
+  <footer class="chrome">
+    <span>版本: <code>shelter_m4_v1</code> | 仅覆盖 C13 满建终态（L3 局部走入验证） | 无外部网络依赖</span>
+    <span id="footerInfo">就绪</span>
+  </footer>
+</div>
+
+<script src="./state_gate_e2.js"></script>
+<script>
+(() => {
+  const W = 1344, H = 756;
+  const canvas = document.getElementById("mainCanvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const offCanvas = document.createElement("canvas");
+  offCanvas.width = W; offCanvas.height = H;
+  const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
+
+  const state = {
+    buildState: "C13_wonder_100pct_complete",
+    tab: "plate_channels",
+    occMode: "f111",
+    triMode: "tricam",
+    pure: false,
+    ready: false,
+    lastDrawMs: 0,
+    overlays: {
+      whiteModel: false, oldReproj: false, stretch: false, disocc: false,
+      fgOcc: false, water: false, walk: false, triPts: false
+    },
+    imgs: {},
+    tintCache: {},
+    meta: { aligned: null, trap: null, prep: null }
+  };
+
+  function loadImg(url) {
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error("Image load failed: " + url));
+      im.src = url;
+    });
+  }
+
+  function makeMaskTint(maskImg, rgba) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    x.drawImage(maskImg, 0, 0, W, H);
+    const id = x.getImageData(0, 0, W, H);
+    const d = id.data;
+    const [r, g, b, a] = rgba;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] > 127) {
+        d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = a;
+      } else {
+        d[i + 3] = 0;
+      }
+    }
+    x.putImageData(id, 0, 0);
+    return c;
+  }
+
+  function drawReticle(targetCtx, u, v, label, color, scale = 1.0) {
+    targetCtx.save();
+    targetCtx.strokeStyle = color;
+    targetCtx.lineWidth = Math.max(1.5, 2.5 * scale);
+    targetCtx.beginPath();
+    targetCtx.arc(u, v, 8 * scale, 0, Math.PI * 2);
+    targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.moveTo(u - 12 * scale, v); targetCtx.lineTo(u + 12 * scale, v);
+    targetCtx.moveTo(u, v - 12 * scale); targetCtx.lineTo(u, v + 12 * scale);
+    targetCtx.stroke();
+    const fontSize = Math.round(16 * scale);
+    targetCtx.font = `600 ${fontSize}px sans-serif`;
+    const tw = targetCtx.measureText(label).width;
+    const lx = Math.max(4, Math.min(W - tw - 12, u + 10 * scale));
+    const ly = Math.max(4, Math.min(H - fontSize - 8, v - 10 * scale));
+    targetCtx.fillStyle = "rgba(12,16,22,0.88)";
+    targetCtx.fillRect(lx - 3, ly - 2, tw + 8, fontSize + 6);
+    targetCtx.fillStyle = color;
+    targetCtx.fillText(label, lx + 1, ly + fontSize - 2);
+    targetCtx.restore();
+  }
+
+  function updateSidebarTables() {
+    const aln = state.meta.aligned;
+    const trap = state.meta.trap;
+    if (aln) {
+      const ch = aln.channel_alignment_to_actual_plate;
+      const gf = aln.generation_and_local_fix;
+      document.getElementById("plateStatsNote").textContent =
+        `成画 ${gf.base_candidates_generated} 次 + 局部修补 ${gf.local_fix_patches} 次（掩膜支撑 ${gf.local_fix_support_pct}%，掩膜外最大差 ${gf.max_diff_outside_local_fix_lsb} LSB）| 伸出椽尾修齐 +${ch.overhanging_rafter_tails_added_to_fg_occluders_px.toLocaleString()} px | 前景遮挡 ${ch.fg_occluders_pct}% · 可走域 ${ch.walkable_mask_pct}%`;
+
+      const occBody = document.querySelector("#occTable tbody");
+      occBody.innerHTML = "";
+      const fKey = state.occMode === "f136" ? "f136" : "f111";
+      const rows = aln.e6_b_3d_occupancy_and_occlusion[fKey];
+      const names = { ship: "靠泊船 (ship)", worker: "搬运工 (worker)", crate: "货箱 (crate)" };
+      for (const k of ["ship", "worker", "crate"]) {
+        const r = rows[k];
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${names[k]}</td><td>${r.raw_in_frame_px.toLocaleString()}</td><td>${r.final_visibility_pct}%</td><td>${r.occluded_by_jetty_or_piles_px.toLocaleString()}</td><td>${r.occluded_by_shelter_posts_or_eaves_px.toLocaleString()}</td>`;
+        occBody.appendChild(tr);
+      }
+    }
+    if (trap) {
+      const tb = document.querySelector("#triTable tbody");
+      tb.innerHTML = "";
+      for (const p of trap.fault1_deliberate_bad_camera.points) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${p.id.split("_")[0]} ${p.name}</td><td style="color:var(--green)">${p.true_cam_paint_edge_dist_px} px</td><td style="color:var(--red)">+${p.reproj_displacement_px} px</td>`;
+        tb.appendChild(tr);
+      }
+      const f1 = trap.fault1_deliberate_bad_camera;
+      const f2 = trap.fault2_deliberate_bad_shelter_post;
+      document.getElementById("trapSummaryNote").textContent =
+        `自动退回红线 > ${trap.gate_thresholds_px.camera_holdout_max_median_px} px：正式中位 ${f1.true_cam_holdout_median_paint_edge_px} px (${f1.status_true}) vs 故意错相机中位 ${f1.fault_cam_holdout_median_displacement_px} px / 最大 ${f1.fault_cam_holdout_max_displacement_px} px (${f1.status_fault})；故意移柱 +0.40m 令旧画漂移 E0=${f2.e0_work_shift_px} px / M1=${f2.m1_lookback_shift_px} px (${f2.status_fault})。`;
+    }
+  }
+
+  function render() {
+    if (!state.ready) return;
+    const t0 = performance.now();
+    const gate = window.M4StateGate.evaluate(state.buildState);
+    const badge = document.getElementById("gateBadge");
+    document.getElementById("diagState").textContent = gate.id;
+    document.getElementById("diagGate").textContent = `${gate.allowed} / ${gate.simDispatch}`;
+    if (!gate.allowed) {
+      badge.className = "badge fail";
+      badge.textContent = `已阻断清画 · ${gate.id} · simDispatch=0`;
+      ctx.fillStyle = "#090c10";
+      ctx.fillRect(0, 0, W, H);
+      if (!state.pure) {
+        ctx.fillStyle = "#f26b6b";
+        ctx.font = "700 26px sans-serif";
+        ctx.fillText("STATE GATE BLOCKED · 未建态已阻断清画", 60, 340);
+        ctx.fillStyle = "#c8d5e3";
+        ctx.font = "18px sans-serif";
+        ctx.fillText(gate.reason, 60, 385);
+      }
+      state.lastDrawMs = +(performance.now() - t0).toFixed(2);
+      document.getElementById("diagDrawMs").textContent = `${state.lastDrawMs} ms`;
+      return;
+    }
+
+    badge.className = "badge ok";
+    badge.textContent = `C13 允许展示 · simDispatch=${gate.simDispatch}`;
+
+    if (state.pure || state.tab === "plate_channels") {
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(state.imgs.plate, 0, 0, W, H);
+      if (!state.pure) {
+        if (state.overlays.whiteModel) {
+          ctx.save(); ctx.globalAlpha = 0.52;
+          ctx.drawImage(state.imgs.whiteModel, 0, 0, W, H);
+          ctx.restore();
+        }
+        if (state.overlays.oldReproj) {
+          ctx.save(); ctx.globalAlpha = 0.65;
+          ctx.drawImage(state.imgs.oldReproj, 0, 0, W, H);
+          ctx.restore();
+        }
+        if (state.overlays.stretch) ctx.drawImage(state.tintCache.stretch, 0, 0);
+        if (state.overlays.disocc) ctx.drawImage(state.tintCache.disocc, 0, 0);
+        if (state.overlays.fgOcc) ctx.drawImage(state.tintCache.fgOcc, 0, 0);
+        if (state.overlays.water) ctx.drawImage(state.tintCache.water, 0, 0);
+        if (state.overlays.walk) ctx.drawImage(state.tintCache.walk, 0, 0);
+        if (state.overlays.triPts && state.meta.aligned) {
+          const cols = ["#ff5fd2", "#ffa541", "#46f582", "#41e1ff", "#ffe646", "#ff6e6e"];
+          state.meta.aligned.tricam_6_correspondences.forEach((pt, i) => {
+            if (pt.m4 && pt.m4.in_frame) drawReticle(ctx, pt.m4.u, pt.m4.v, `${pt.code} ${pt.name}`, cols[i % cols.length], 1.0);
+          });
+        }
+      }
+    } else if (state.tab === "occupancy") {
+      const src = state.occMode === "clean" ? state.imgs.plate :
+                  state.occMode === "f136" ? state.imgs.occ136 : state.imgs.occ111;
+      ctx.drawImage(src, 0, 0, W, H);
+    } else if (state.tab === "tricam_trap") {
+      if (state.triMode === "tricam") {
+        ctx.fillStyle = "#0b0f15";
+        ctx.fillRect(0, 0, W, H);
+        const panels = [
+          { img: state.imgs.refE0, key: "e0", title: "旧作业镜 Cam_E0_Work（补绘版）", x: 16, y: 18, w: 644, h: 350 },
+          { img: state.imgs.refM1, key: "m1", title: "旧回望镜 Cam_M1_Lookback", x: 684, y: 18, w: 644, h: 350 },
+          { img: state.imgs.plate, key: "m4", title: "新棚内低机位 Cam_M4_Shelter（同一套 6 处直视实物点）", x: 340, y: 394, w: 664, h: 346 },
+        ];
+        const cols = ["#ff5fd2", "#ffa541", "#46f582", "#41e1ff", "#ffe646", "#ff6e6e"];
+        for (const p of panels) {
+          ctx.drawImage(p.img, p.x, p.y, p.w, p.h);
+          ctx.strokeStyle = "#3a4c63"; ctx.lineWidth = 2;
+          ctx.strokeRect(p.x, p.y, p.w, p.h);
+          ctx.fillStyle = "rgba(10,14,20,0.82)";
+          ctx.fillRect(p.x + 6, p.y + 6, ctx.measureText(p.title).width + 24, 24);
+          ctx.fillStyle = "#f0d08a"; ctx.font = "600 13px sans-serif";
+          ctx.fillText(p.title, p.x + 12, p.y + 22);
+          if (state.meta.aligned) {
+            state.meta.aligned.tricam_6_correspondences.forEach((pt, idx) => {
+              const uv = pt[p.key];
+              if (uv && uv.in_frame) {
+                const sx = p.x + (uv.u / W) * p.w;
+                const sy = p.y + (uv.v / H) * p.h;
+                drawReticle(ctx, sx, sy, pt.code, cols[idx % cols.length], 0.72);
+              }
+            });
+          }
+        }
+      } else {
+        ctx.drawImage(state.imgs.plate, 0, 0, W, H);
+        const f1 = state.meta.trap.fault1_deliberate_bad_camera;
+        const isFail = state.triMode === "trap_fail";
+        for (const pt of f1.points) {
+          const [u0, v0] = pt.true_cam_uv;
+          const [u1, v1] = pt.fault_cam_uv;
+          if (!isFail) {
+            drawReticle(ctx, u0, v0, `${pt.id.split("_")[0]} (${pt.true_cam_paint_edge_dist_px}px)`, "#58f295", 1.0);
+          } else {
+            ctx.save();
+            ctx.strokeStyle = "#58f295"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(u0, v0, 6, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = "#ff4a4a"; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(u0, v0); ctx.lineTo(u1, v1); ctx.stroke();
+            ctx.restore();
+            drawReticle(ctx, u1, v1, `${pt.id.split("_")[0]} +${pt.reproj_displacement_px}px`, "#ff6666", 1.0);
+          }
+        }
+        ctx.fillStyle = isFail ? "rgba(65,12,12,0.88)" : "rgba(12,48,26,0.88)";
+        ctx.fillRect(16, 16, 680, 38);
+        ctx.fillStyle = isFail ? "#ff9b9b" : "#8cffb8";
+        ctx.font = "700 16px sans-serif";
+        ctx.fillText(
+          isFail
+            ? `FAIL REJECT · 故意错相机 (+0.55m/+3.8° Yaw)：中位偏移 ${f1.fault_cam_holdout_median_displacement_px} px > 8.0 px 门槛`
+            : `PASS · 正式标定 Cam_M4_Shelter：6 处直视独立留出点画面边中位 ${f1.true_cam_holdout_median_paint_edge_px} px < 8.0 px 门槛`,
+          28, 41
+        );
+      }
+    }
+
+    state.lastDrawMs = +(performance.now() - t0).toFixed(2);
+    document.getElementById("diagDrawMs").textContent = `${state.lastDrawMs} ms`;
+  }
+
+  function setTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    document.getElementById("panelPlate").style.display = tab === "plate_channels" ? "" : "none";
+    document.getElementById("panelOccupancy").style.display = tab === "occupancy" ? "" : "none";
+    document.getElementById("panelTricam").style.display = tab === "tricam_trap" ? "" : "none";
+    render();
+  }
+
+  function setPure(flag) {
+    state.pure = !!flag;
+    document.body.classList.toggle("pure-mode", state.pure);
+    document.getElementById("btnPure").classList.toggle("active", state.pure);
+    render();
+  }
+
+  function wireUI() {
+    document.getElementById("stateSelect").addEventListener("change", e => {
+      state.buildState = e.target.value; render();
+    });
+    document.getElementById("btnPure").addEventListener("click", () => setPure(!state.pure));
+    window.addEventListener("keydown", e => {
+      if (e.key === "f" || e.key === "F") setPure(!state.pure);
+    });
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    document.querySelectorAll(".occ-btn").forEach(b => b.addEventListener("click", () => {
+      state.occMode = b.dataset.occ;
+      document.querySelectorAll(".occ-btn").forEach(x => x.classList.toggle("active", x === b));
+      updateSidebarTables(); render();
+    }));
+    document.querySelectorAll(".tri-btn").forEach(b => b.addEventListener("click", () => {
+      state.triMode = b.dataset.tri;
+      document.querySelectorAll(".tri-btn").forEach(x => x.classList.toggle("active", x === b));
+      render();
+    }));
+    const ovMap = [
+      ["ovWhiteModel", "whiteModel"], ["ovOldReproj", "oldReproj"], ["ovStretch", "stretch"],
+      ["ovDisocc", "disocc"], ["ovFgOcc", "fgOcc"], ["ovWater", "water"], ["ovWalk", "walk"], ["ovTriPts", "triPts"]
+    ];
+    for (const [elId, key] of ovMap) {
+      document.getElementById(elId).addEventListener("change", e => {
+        state.overlays[key] = e.target.checked; render();
+      });
+    }
+    document.getElementById("btnClearOverlays").addEventListener("click", () => {
+      for (const [elId, key] of ovMap) {
+        state.overlays[key] = false;
+        document.getElementById(elId).checked = false;
+      }
+      render();
+    });
+  }
+
+  async function init() {
+    wireUI();
+    const [
+      plate, whiteModel, oldReproj, stretch, disocc, fgOcc, water, walk,
+      occ111, occ136, refE0, refM1, aligned, trap
+    ] = await Promise.all([
+      loadImg("../layers/m4_static_aligned/m4_plate.png"),
+      loadImg("../layers/m4_static_aligned/m4_white_model.png"),
+      loadImg("../layers/m4_static_aligned/m4_old_plate_reproj.png"),
+      loadImg("../layers/m4_static_aligned/m4_grazing_stretch_mask.png"),
+      loadImg("../layers/m4_static_aligned/m4_disoccluded_new_mask.png"),
+      loadImg("../layers/m4_static_aligned/fg_occluders.png"),
+      loadImg("../layers/m4_static_aligned/water.png"),
+      loadImg("../layers/m4_static_aligned/walkable_mask.png"),
+      loadImg("../layers/m4_occupancy_e6/m4_occupancy_comp_f111.png"),
+      loadImg("../layers/m4_occupancy_e6/m4_occupancy_comp_f136.png"),
+      loadImg("./refs/ref_e0_work_bridge_960.jpg"),
+      loadImg("./refs/ref_m1_lookback_960.jpg"),
+      fetch("../data/m4_aligned_channels_and_occupancy.json").then(r => r.json()),
+      fetch("../data/m4_catchable_error_trap.json").then(r => r.json()),
+    ]);
+    state.imgs = { plate, whiteModel, oldReproj, stretch, disocc, fgOcc, water, walk, occ111, occ136, refE0, refM1 };
+    state.meta.aligned = aligned;
+    state.meta.trap = trap;
+    state.tintCache.stretch = makeMaskTint(stretch, [255, 165, 50, 125]);
+    state.tintCache.disocc = makeMaskTint(disocc, [255, 70, 95, 115]);
+    state.tintCache.fgOcc = makeMaskTint(fgOcc, [240, 75, 185, 130]);
+    state.tintCache.water = makeMaskTint(water, [45, 205, 240, 115]);
+    state.tintCache.walk = makeMaskTint(walk, [80, 235, 120, 115]);
+    state.ready = true;
+    updateSidebarTables();
+    render();
+    document.getElementById("footerInfo").textContent = "已加载全部静态净底、对齐通道与三镜校验数据";
+  }
+
+  // Automation hook for Playwright browser QA verification
+  window.M4Bench = {
+    getState: () => ({
+      ready: state.ready, buildState: state.buildState, tab: state.tab,
+      occMode: state.occMode, triMode: state.triMode, pure: state.pure,
+      lastDrawMs: state.lastDrawMs,
+      gate: window.M4StateGate.evaluate(state.buildState),
+    }),
+    setState: (s) => { document.getElementById("stateSelect").value = s; state.buildState = s; render(); },
+    setTab,
+    setPure,
+    setOccMode: (m) => {
+      state.occMode = m;
+      document.querySelectorAll(".occ-btn").forEach(x => x.classList.toggle("active", x.dataset.occ === m));
+      updateSidebarTables(); render();
+    },
+    setTriMode: (m) => {
+      state.triMode = m;
+      document.querySelectorAll(".tri-btn").forEach(x => x.classList.toggle("active", x.dataset.tri === m));
+      render();
+    },
+    setOverlay: (key, val) => {
+      state.overlays[key] = !!val;
+      const map = { whiteModel: "ovWhiteModel", oldReproj: "ovOldReproj", stretch: "ovStretch", disocc: "ovDisocc", fgOcc: "ovFgOcc", water: "ovWater", walk: "ovWalk", triPts: "ovTriPts" };
+      if (map[key]) document.getElementById(map[key]).checked = !!val;
+      render();
+    },
+    computePlateDiffVsClean: () => {
+      offCtx.clearRect(0, 0, W, H);
+      offCtx.drawImage(state.imgs.plate, 0, 0, W, H);
+      const a = offCtx.getImageData(0, 0, W, H).data;
+      const b = ctx.getImageData(0, 0, W, H).data;
+      let maxDiff = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i+1] - b[i+1]), Math.abs(a[i+2] - b[i+2]));
+        if (d > maxDiff) maxDiff = d;
+      }
+      return maxDiff;
+    },
+    canvasSampleStats: () => {
+      const d = ctx.getImageData(0, 0, W, H).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 16) sum += d[i] + d[i+1] + d[i+2];
+      return { meanRgb: +(sum / (d.length / 16 * 3)).toFixed(2) };
+    }
+  };
+
+  init().catch(err => {
+    console.error(err);
+    document.getElementById("footerInfo").textContent = "加载错误: " + err.message;
+  });
+})();
+</script>
+</body>
+</html>

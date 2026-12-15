@@ -1,0 +1,292 @@
+{
+  "schema": "starfire_m4_step2_candidates_v1",
+  "added_local_proxy_stats": {
+    "M4_Shelter_Posts": {
+      "pass_index": 31,
+      "verts": 128,
+      "faces": 96
+    },
+    "M4_Shelter_Roof_Timber": {
+      "pass_index": 32,
+      "verts": 152,
+      "faces": 114
+    },
+    "M4_Shelter_Amphorae": {
+      "pass_index": 33,
+      "verts": 388,
+      "faces": 340
+    },
+    "M4_Shore_Lantern_And_Props": {
+      "pass_index": 27,
+      "verts": 168,
+      "faces": 130
+    },
+    "M4_Quay_Coping_Edge": {
+      "pass_index": 21,
+      "verts": 144,
+      "faces": 108
+    }
+  },
+  "added_total_verts": 980,
+  "added_total_faces": 788,
+  "legacy_replaced_E0_Occluder_Props": {
+    "verts": 336,
+    "faces": 200
+  },
+  "candidates": [
+    {
+      "name": "Cam_M4_CandA_35mm",
+      "label": "候选 A · 35mm 起步焦段（棚内右后位 · 眼高 1.60m · 传感器 36×20.25mm）",
+      "loc": [
+        -2.12,
+        108.05,
+        3.065
+      ],
+      "target": [
+        -11.5,
+        113.0,
+        2.55
+      ],
+      "lens_mm": 35.0,
+      "sensor_width_mm": 36.0,
+      "eye_height_above_local_quay_m": 1.6,
+      "sensor_height_mm_16x9": 20.25,
+      "hfov_deg": 54.43,
+      "vfov_deg": 32.27,
+      "rotation_euler_rad": [
+        1.52228,
+        0.0,
+        1.08522
+      ],
+      "matrix_world": [
+        [
+          0.466717,
+          -0.042894,
+          0.883366,
+          -2.12
+        ],
+        [
+          0.884407,
+          0.022636,
+          -0.466168,
+          108.050003
+        ],
+        [
+          -0.0,
+          0.998823,
+          0.0485,
+          3.065
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "landmarks_in_frame_count": 7,
+      "landmarks": {
+        "S01_PFL_Post": {
+          "u_1344": -70.9,
+          "v_756": 543.3,
+          "z_m": 2.66,
+          "in_frame": false
+        },
+        "S02_PFR_Post": {
+          "u_1344": 1490.8,
+          "v_756": 754.5,
+          "z_m": 1.38,
+          "in_frame": false
+        },
+        "S05_Eave_FL": {
+          "u_1344": -53.1,
+          "v_756": -38.7,
+          "z_m": 2.87,
+          "in_frame": false
+        },
+        "A01_Pile0_Top": {
+          "u_1344": 458.6,
+          "v_756": 405.2,
+          "z_m": 14.27,
+          "in_frame": true
+        },
+        "A02_Pile0_Water": {
+          "u_1344": 460.1,
+          "v_756": 593.6,
+          "z_m": 14.37,
+          "in_frame": true
+        },
+        "A03_Jetty_NW": {
+          "u_1344": 478.1,
+          "v_756": 453.3,
+          "z_m": 14.76,
+          "in_frame": true
+        },
+        "A04_Jetty_NE": {
+          "u_1344": 712.7,
+          "v_756": 467.8,
+          "z_m": 13.36,
+          "in_frame": true
+        },
+        "A05_Pile2_Water": {
+          "u_1344": 151.8,
+          "v_756": 726.5,
+          "z_m": 9.73,
+          "in_frame": true
+        },
+        "H05_Quay_Coping": {
+          "u_1344": 248.6,
+          "v_756": 772.8,
+          "z_m": 4.57,
+          "in_frame": false
+        },
+        "A07_Arch1_Crown": {
+          "u_1344": 1216.9,
+          "v_756": 100.2,
+          "z_m": 32.26,
+          "in_frame": true
+        },
+        "A08_Arch2_Crown": {
+          "u_1344": 1733.9,
+          "v_756": -225.3,
+          "z_m": 16.32,
+          "in_frame": false
+        },
+        "Pier1_Water_Foot": {
+          "u_1344": 1331.3,
+          "v_756": 455.3,
+          "z_m": 28.48,
+          "in_frame": true
+        }
+      },
+      "thumb_path": "/home/antigravity/starfire_harbor_m4/exp_harbor_m4/layers/m4_candidates/Cam_M4_CandA_35mm.png"
+    },
+    {
+      "name": "Cam_M4_CandB_28mm",
+      "label": "候选 B · 28mm 宽标准焦段（棚内右后位双柱框景 · 眼高 1.60m · 传感器 36×20.25mm）",
+      "loc": [
+        -2.08,
+        108.02,
+        3.065
+      ],
+      "target": [
+        -11.4,
+        113.1,
+        2.6
+      ],
+      "lens_mm": 28.0,
+      "sensor_width_mm": 36.0,
+      "eye_height_above_local_quay_m": 1.6,
+      "sensor_height_mm_16x9": 20.25,
+      "hfov_deg": 65.47,
+      "vfov_deg": 39.76,
+      "rotation_euler_rad": [
+        1.52702,
+        0.0,
+        1.07175
+      ],
+      "matrix_world": [
+        [
+          0.478588,
+          -0.038428,
+          0.877198,
+          -2.08
+        ],
+        [
+          0.87804,
+          0.020946,
+          -0.478129,
+          108.019997
+        ],
+        [
+          -0.0,
+          0.999042,
+          0.043766,
+          3.065
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "landmarks_in_frame_count": 11,
+      "landmarks": {
+        "S01_PFL_Post": {
+          "u_1344": 72.8,
+          "v_756": 513.3,
+          "z_m": 2.69,
+          "in_frame": true
+        },
+        "S02_PFR_Post": {
+          "u_1344": 1292.1,
+          "v_756": 669.6,
+          "z_m": 1.44,
+          "in_frame": true
+        },
+        "S05_Eave_FL": {
+          "u_1344": 86.8,
+          "v_756": 52.8,
+          "z_m": 2.9,
+          "in_frame": true
+        },
+        "A01_Pile0_Top": {
+          "u_1344": 488.0,
+          "v_756": 404.7,
+          "z_m": 14.28,
+          "in_frame": true
+        },
+        "A02_Pile0_Water": {
+          "u_1344": 489.1,
+          "v_756": 555.3,
+          "z_m": 14.38,
+          "in_frame": true
+        },
+        "A03_Jetty_NW": {
+          "u_1344": 503.5,
+          "v_756": 443.1,
+          "z_m": 14.77,
+          "in_frame": true
+        },
+        "A04_Jetty_NE": {
+          "u_1344": 691.0,
+          "v_756": 454.3,
+          "z_m": 13.41,
+          "in_frame": true
+        },
+        "A05_Pile2_Water": {
+          "u_1344": 242.1,
+          "v_756": 662.2,
+          "z_m": 9.72,
+          "in_frame": true
+        },
+        "H05_Quay_Coping": {
+          "u_1344": 322.8,
+          "v_756": 697.0,
+          "z_m": 4.59,
+          "in_frame": true
+        },
+        "A07_Arch1_Crown": {
+          "u_1344": 1090.6,
+          "v_756": 162.1,
+          "z_m": 32.52,
+          "in_frame": true
+        },
+        "A08_Arch2_Crown": {
+          "u_1344": 1494.4,
+          "v_756": -92.8,
+          "z_m": 16.58,
+          "in_frame": false
+        },
+        "Pier1_Water_Foot": {
+          "u_1344": 1181.5,
+          "v_756": 443.9,
+          "z_m": 28.71,
+          "in_frame": true
+        }
+      },
+      "thumb_path": "/home/antigravity/starfire_harbor_m4/exp_harbor_m4/layers/m4_candidates/Cam_M4_CandB_28mm.png"
+    }
+  ]
+}

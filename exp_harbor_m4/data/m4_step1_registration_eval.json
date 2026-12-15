@@ -1,0 +1,611 @@
+{
+  "schema": "starfire_m4_step1_registration_eval_v1",
+  "math_internal_reproj_err_px": 0.0,
+  "registration_10_pts_paint_edge_dist_px": {
+    "e0_median": 0.56,
+    "e0_max": 4.85,
+    "m1_median": 0.79,
+    "m1_max": 2.18
+  },
+  "held_out_6_pts_paint_edge_dist_px": {
+    "e0_median": 1.73,
+    "e0_max": 4.5,
+    "m1_median": 1.13,
+    "m1_max": 3.1
+  },
+  "note": "Distinguishes mathematical 3D-to-2D projection consistency (0.00 px) from nearest painted image edge deviation (Sobel local edge in original plate.png & m1_plate.png). Held-out points H01..H06 were NEVER used to fit the shelter proxy.",
+  "points": [
+    {
+      "id": "S01_PFL_Base",
+      "group": "registration",
+      "name": "近岸木棚·前左柱脚 (靠河/近栈桥)",
+      "world_xyz": [
+        -5.16,
+        107.945,
+        1.465
+      ],
+      "mesh": "E0_Occluder_Props[8]",
+      "note": "实有3D低模柱心与石岸顶面交点",
+      "proj_Cam_E0_Work": {
+        "u": 1202.48,
+        "v": 400.68,
+        "z_cam_m": 25.927,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1083.45,
+        "v": 600.59,
+        "z_cam_m": 44.287,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1202.0,
+        "v": 401.0,
+        "dist_px": 0.58,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1083.0,
+        "v": 601.0,
+        "dist_px": 0.61,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "S02_PFR_Base",
+      "group": "registration",
+      "name": "近岸木棚·前右柱脚 (靠河/近桥)",
+      "world_xyz": [
+        -2.92,
+        109.452,
+        1.465
+      ],
+      "mesh": "E0_Occluder_Props[7]",
+      "note": "实有3D低模柱心与石岸顶面交点",
+      "proj_Cam_E0_Work": {
+        "u": 1229.46,
+        "v": 362.49,
+        "z_cam_m": 28.067,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1100.93,
+        "v": 580.86,
+        "z_cam_m": 46.603,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1229.0,
+        "v": 363.0,
+        "dist_px": 0.69,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1101.0,
+        "v": 581.0,
+        "dist_px": 0.16,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "S03_PBL_Base",
+      "group": "registration",
+      "name": "近岸木棚·后左柱脚 (靠陆/近栈桥)",
+      "world_xyz": [
+        -4.1,
+        106.368,
+        1.465
+      ],
+      "mesh": "E0_Occluder_Props[9]",
+      "note": "实有3D低模柱心与石岸顶面交点",
+      "proj_Cam_E0_Work": {
+        "u": 1306.73,
+        "v": 419.9,
+        "z_cam_m": 24.969,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1141.98,
+        "v": 609.23,
+        "z_cam_m": 43.342,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1307.0,
+        "v": 421.0,
+        "dist_px": 1.13,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1142.0,
+        "v": 610.0,
+        "dist_px": 0.77,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "S04_PBR_Base",
+      "group": "registration",
+      "name": "近岸木棚·后右柱脚 (靠陆/近桥)",
+      "world_xyz": [
+        -1.859,
+        107.875,
+        1.465
+      ],
+      "mesh": "E0_Occluder_Props[10]",
+      "note": "实有3D低模柱心与石岸顶面交点",
+      "proj_Cam_E0_Work": {
+        "u": 1326.47,
+        "v": 378.83,
+        "z_cam_m": 27.109,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1156.87,
+        "v": 588.66,
+        "z_cam_m": 45.659,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1327.0,
+        "v": 379.0,
+        "dist_px": 0.56,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1157.0,
+        "v": 589.0,
+        "dist_px": 0.36,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "S05_Eave_FL",
+      "group": "registration",
+      "name": "近岸木棚·前左檐角 (高檐)",
+      "world_xyz": [
+        -5.438,
+        107.999,
+        3.865
+      ],
+      "mesh": "E0_Occluder_Props[11]",
+      "note": "高檐靠河左角 Z=3.865m",
+      "proj_Cam_E0_Work": {
+        "u": 1206.77,
+        "v": 285.0,
+        "z_cam_m": 25.044,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1078.96,
+        "v": 532.04,
+        "z_cam_m": 43.897,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1207.0,
+        "v": 285.0,
+        "dist_px": 0.23,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1079.0,
+        "v": 532.0,
+        "dist_px": 0.06,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "S06_Eave_FR",
+      "group": "registration",
+      "name": "近岸木棚·前右檐角 (高檐)",
+      "world_xyz": [
+        -2.866,
+        109.729,
+        3.865
+      ],
+      "mesh": "E0_Occluder_Props[11]",
+      "note": "高檐靠河右角 Z=3.865m",
+      "proj_Cam_E0_Work": {
+        "u": 1238.01,
+        "v": 250.59,
+        "z_cam_m": 27.5,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1099.32,
+        "v": 513.28,
+        "z_cam_m": 46.555,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1238.0,
+        "v": 251.0,
+        "dist_px": 0.41,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1100.0,
+        "v": 512.0,
+        "dist_px": 1.45,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "S07_Eave_BL",
+      "group": "registration",
+      "name": "近岸木棚·后左檐角 (低檐)",
+      "world_xyz": [
+        -4.154,
+        106.09,
+        3.525
+      ],
+      "mesh": "E0_Occluder_Props[11]",
+      "note": "低檐靠陆左角 Z=3.525m",
+      "proj_Cam_E0_Work": {
+        "u": 1335.69,
+        "v": 321.45,
+        "z_cam_m": 24.002,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1150.19,
+        "v": 550.94,
+        "z_cam_m": 42.799,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1336.0,
+        "v": 321.0,
+        "dist_px": 0.55,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1151.0,
+        "v": 551.0,
+        "dist_px": 0.81,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "S08_Eave_BR",
+      "group": "registration",
+      "name": "近岸木棚·后右檐角 (低檐)",
+      "world_xyz": [
+        -1.582,
+        107.821,
+        3.525
+      ],
+      "mesh": "E0_Occluder_Props[11]",
+      "note": "低檐靠陆右角 Z=3.525m",
+      "proj_Cam_E0_Work": {
+        "u": 1356.15,
+        "v": 282.28,
+        "z_cam_m": 26.459,
+        "in_frame": false
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1166.85,
+        "v": 530.62,
+        "z_cam_m": 45.459,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": null,
+        "v": null,
+        "dist_px": null,
+        "status": "out_of_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1166.0,
+        "v": 531.0,
+        "dist_px": 0.93,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "S09_Lamp_Base",
+      "group": "registration",
+      "name": "岸边灯柱底座 (A06 同名)",
+      "world_xyz": [
+        -7.515,
+        105.889,
+        1.5
+      ],
+      "mesh": "E0_Occluder_Props[0]",
+      "note": "与 M1b A06 同一锚点",
+      "proj_Cam_E0_Work": {
+        "u": 1188.4,
+        "v": 456.04,
+        "z_cam_m": 23.26,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1073.52,
+        "v": 626.87,
+        "z_cam_m": 41.427,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1188.0,
+        "v": 456.0,
+        "dist_px": 0.4,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1074.0,
+        "v": 629.0,
+        "dist_px": 2.18,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "S10_Bollard_Top",
+      "group": "registration",
+      "name": "栈桥口石系船柱顶心",
+      "world_xyz": [
+        -10.146,
+        105.223,
+        2.085
+      ],
+      "mesh": "E0_Occluder_Props[6]",
+      "note": "近岸石系船柱顶面中心",
+      "proj_Cam_E0_Work": {
+        "u": 1100.49,
+        "v": 463.84,
+        "z_cam_m": 21.495,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1023.53,
+        "v": 626.78,
+        "z_cam_m": 39.613,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1098.0,
+        "v": 468.0,
+        "dist_px": 4.85,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1024.0,
+        "v": 625.0,
+        "dist_px": 1.84,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "H01_Lantern_Ctr",
+      "group": "held_out",
+      "name": "【独立留出】吊灯灯笼中心",
+      "world_xyz": [
+        -7.805,
+        106.32,
+        3.74
+      ],
+      "mesh": "E0_Occluder_Props[2]",
+      "note": "不参与拟合，专用于复核相机/支架偏移",
+      "proj_Cam_E0_Work": {
+        "u": 1174.76,
+        "v": 331.47,
+        "z_cam_m": 22.751,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1059.7,
+        "v": 555.92,
+        "z_cam_m": 41.389,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1175.0,
+        "v": 334.0,
+        "dist_px": 2.54,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1062.0,
+        "v": 558.0,
+        "dist_px": 3.1,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "H02_Barrel_Top",
+      "group": "held_out",
+      "name": "【独立留出】灯柱旁小木桶顶心",
+      "world_xyz": [
+        -7.246,
+        105.923,
+        2.085
+      ],
+      "mesh": "E0_Occluder_Props[4]",
+      "note": "不参与拟合，专用于独立复核",
+      "proj_Cam_E0_Work": {
+        "u": 1203.09,
+        "v": 422.63,
+        "z_cam_m": 23.189,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1079.99,
+        "v": 607.58,
+        "z_cam_m": 41.497,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1202.0,
+        "v": 427.0,
+        "dist_px": 4.5,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1080.0,
+        "v": 610.0,
+        "dist_px": 2.42,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "H03_Amphora1_Rim",
+      "group": "held_out",
+      "name": "【独立留出】棚内左陶罐口顶",
+      "world_xyz": [
+        -3.536,
+        107.591,
+        2.245
+      ],
+      "mesh": "E0_Occluder_Props[15]",
+      "note": "不参与拟合，棚内地面高度/遮挡复核",
+      "proj_Cam_E0_Work": {
+        "u": 1283.7,
+        "v": 358.14,
+        "z_cam_m": 25.966,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1128.14,
+        "v": 574.96,
+        "z_cam_m": 44.574,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1284.0,
+        "v": 359.0,
+        "dist_px": 0.91,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1129.0,
+        "v": 574.0,
+        "dist_px": 1.29,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "H04_Amphora2_Rim",
+      "group": "held_out",
+      "name": "【独立留出】棚内右陶罐口顶",
+      "world_xyz": [
+        -3.012,
+        108.245,
+        2.245
+      ],
+      "mesh": "E0_Occluder_Props[13]",
+      "note": "不参与拟合，棚内地面高度/遮挡复核",
+      "proj_Cam_E0_Work": {
+        "u": 1276.97,
+        "v": 345.1,
+        "z_cam_m": 26.725,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1125.3,
+        "v": 568.33,
+        "z_cam_m": 45.384,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1277.0,
+        "v": 345.0,
+        "dist_px": 0.1,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1126.0,
+        "v": 569.0,
+        "dist_px": 0.97,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "H05_Quay_Coping",
+      "group": "held_out",
+      "name": "【独立留出】棚前石岸临水坎边",
+      "world_xyz": [
+        -6.786,
+        108.839,
+        1.465
+      ],
+      "mesh": "M1_Shore_Quay",
+      "note": "不参与拟合，验证石岸坎线与水线",
+      "proj_Cam_E0_Work": {
+        "u": 1106.71,
+        "v": 397.67,
+        "z_cam_m": 26.084,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 1028.05,
+        "v": 599.78,
+        "z_cam_m": 44.377,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 1107.0,
+        "v": 398.0,
+        "dist_px": 0.44,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 1028.0,
+        "v": 600.0,
+        "dist_px": 0.23,
+        "status": "in_frame"
+      }
+    },
+    {
+      "id": "H06_Pile0_Top",
+      "group": "held_out",
+      "name": "【独立留出】近岸靠泊桩 #0 桩顶 (A01)",
+      "world_xyz": [
+        -15.8,
+        112.634,
+        2.076
+      ],
+      "mesh": "E0_Near_Piles",
+      "note": "跨镜远距独立核验点，对错相机极敏感",
+      "proj_Cam_E0_Work": {
+        "u": 616.09,
+        "v": 371.18,
+        "z_cam_m": 25.746,
+        "in_frame": true
+      },
+      "proj_Cam_M1_Lookback": {
+        "u": 741.47,
+        "v": 586.96,
+        "z_cam_m": 43.76,
+        "in_frame": true
+      },
+      "math_reproj_consistency_px": 0.0,
+      "e0_nearest_paint_edge": {
+        "u": 615.0,
+        "v": 374.0,
+        "dist_px": 3.02,
+        "status": "in_frame"
+      },
+      "m1_nearest_paint_edge": {
+        "u": 741.0,
+        "v": 587.0,
+        "dist_px": 0.47,
+        "status": "in_frame"
+      }
+    }
+  ]
+}

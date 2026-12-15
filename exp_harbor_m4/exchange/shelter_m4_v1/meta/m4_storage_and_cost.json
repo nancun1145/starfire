@@ -1,0 +1,68 @@
+{
+  "schema": "starfire_m4_storage_and_cost_v1",
+  "proxy_delta": {
+    "added_local_verts": 980,
+    "added_local_faces": 788,
+    "legacy_replaced_E0_Occluder_Props_verts": 336,
+    "legacy_replaced_E0_Occluder_Props_faces": 200,
+    "locked_bridge_jetty_berth_post_drift_m": 0.0
+  },
+  "generation_and_retry_cost": {
+    "base_style_e_generations": 1,
+    "localized_inpaint_fixes": 1,
+    "failed_or_discarded_generations": 0,
+    "total_image_gen_calls": 2,
+    "white_model_cheap_thumbnails_rendered": 2,
+    "local_fix_reason": "Single coarse wedge M1_LeftBank_AbutmentCliff hallucinated as perpendicular stone arch in Candidate #1; patched cleanly inside 11.71% mask with 0 LSB drift outside mask.",
+    "script_debugging_iterations_recorded": [
+      "Step 1b: added out-of-frame guard for S08_Eave_BR in Cam_E0_Work & aligned H05_Quay_Coping to calibrated limestone rim.",
+      "Step 2: fixed double-Z offset on M4_Quay_Coping_Edge & tuned eye-level pitch to frame both posts + rafters.",
+      "Step 3b: aligned camera JSON key names (cam_to_world_4x4 / world_to_cam_4x4).",
+      "Step 4b: tightened water shoreline rock-trimming via cliff-connected sunlit BFS to keep dark boulder reflections intact, and upgraded C1-C6 & H06-H11 to 100% unoccluded direct line-of-sight points.",
+      "Step 5c: added 1x1 pixel readback flush in Playwright benchmark for honest Canvas 2D software latency reporting."
+    ]
+  },
+  "spatial_reproj_vs_new_surface": {
+    "old_plate_visible_pct": 42.57,
+    "clean_low_stretch_pct": 21.64,
+    "grazing_stretch_pct": 20.94,
+    "disoccluded_new_total_pct": 57.43
+  },
+  "handoff_shelter_m4_v1_breakdown": {
+    "static": {
+      "files": 13,
+      "bytes": 8055025,
+      "mib": 7.68
+    },
+    "occupancy_check": {
+      "files": 2,
+      "bytes": 3537520,
+      "mib": 3.37
+    },
+    "gen_pack": {
+      "files": 5,
+      "bytes": 3408490,
+      "mib": 3.25
+    },
+    "scene": {
+      "files": 1,
+      "bytes": 17782739,
+      "mib": 16.96
+    },
+    "meta": {
+      "files": 9,
+      "bytes": 153459,
+      "mib": 0.15
+    },
+    "scripts": {
+      "files": 10,
+      "bytes": 171161,
+      "mib": 0.16
+    }
+  },
+  "workspace_exp_harbor_m4_total_pre_freeze": {
+    "files": 116,
+    "bytes": 87817221,
+    "mib": 83.75
+  }
+}

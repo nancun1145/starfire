@@ -1,0 +1,16 @@
+# M4 Localized Fix Prompt (Allowed Single Local Patch #1)
+# Fixes phantom perpendicular stone arch hallucinated on M1_LeftBank_AbutmentCliff in m4_plate_cand_v1_raw.png.
+# Input 1: layers/m4_gen_pack/m4_local_fix_guide.png (locked painting with ONLY the center-right background cliff zone masked out)
+# Input 2: exp_harbor_m1/exchange/lookback_m1_v1/m1_static/m1_plate.png (canonical reference for natural rocky Mediterranean left riverbank)
+# Post-Composite: STRICTLY masked via m4_local_fix_mask_feathered.png back onto lossless m4_plate_cand_v1_raw.png (0 LSB outside 11.71% patch!).
+
+Localized painterly inpainting edit of Image 1, keeping EVERY pixel outside the washed-out pale-blue and tan masked region pixel-for-pixel identical (do NOT alter the wooden shelter roof, rafters, posts, cobblestone quay, wooden jetty, 6 piles, foreground turquoise river, left rocky shore, or the real stone arch bridge on the right).
+
+Inside ONLY the washed-out masked area in the center-right background of Image 1:
+- Upper pale-blue part: continue the exact late-afternoon pale azure sky and subtle warm sunlit clouds seamlessly from the surrounding sky.
+- Lower sloping tan part: paint a natural, sun-drenched Mediterranean limestone rocky cliffside and boulder-strewn riverbank rising organically from the rocky left shoreline up to meet the real stone bridge abutment on the right, with faceted warm ochre-buff boulders, craggy limestone outcrops, small patches of olive-green Mediterranean shrubs, and a natural rocky waterline with gentle reflections meeting the turquoise river (matching the rugged boulder-covered left riverbank next to the bridge in Image 2 and the thick impasto oil brushwork of Image 1).
+
+STRICT NEGATIVE CONSTRAINTS:
+- ABSOLUTELY NO stone arch, NO second bridge, NO aqueduct, NO stone wall archway, NO turret, NO building, and NO ruins inside the edited rocky cliffside — it is purely natural Mediterranean boulders, limestone crags, and olive scrub!
+- DO NOT add any boats, ships, people, or crates.
+- DO NOT modify the real stone bridge on the right, the wooden shelter, the wooden jetty, or the foreground water.

@@ -1,0 +1,139 @@
+{
+  "schema": "starfire_m4_catchable_error_trap_v1",
+  "gate_thresholds_px": {
+    "camera_holdout_max_median_px": 8.0,
+    "post_crossview_max_px": 6.0
+  },
+  "fault1_deliberate_bad_camera": {
+    "perturbation": "+0.55m X, -0.35m Y, +3.8 deg Yaw",
+    "true_cam_holdout_median_paint_edge_px": 1.11,
+    "fault_cam_holdout_median_displacement_px": 79.28,
+    "fault_cam_holdout_max_displacement_px": 134.72,
+    "status_true": "PASS",
+    "status_fault": "FAIL_REJECT",
+    "points": [
+      {
+        "id": "H06_A01_Pile0_Top",
+        "name": "近桩 #0 桩顶 (A01)",
+        "xyz": [
+          -15.8,
+          112.634,
+          2.076
+        ],
+        "true_cam_uv": [
+          487.96,
+          404.65
+        ],
+        "true_cam_paint_edge_dist_px": 0.65,
+        "fault_cam_uv": [
+          569.47,
+          400.9
+        ],
+        "reproj_displacement_px": 81.6
+      },
+      {
+        "id": "H07_FarPile0_Water",
+        "name": "临水远桩 #0 入水点",
+        "xyz": [
+          -13.815,
+          114.577,
+          0.0
+        ],
+        "true_cam_uv": [
+          682.87,
+          568.66
+        ],
+        "true_cam_paint_edge_dist_px": 0.36,
+        "fault_cam_uv": [
+          754.53,
+          558.54
+        ],
+        "reproj_displacement_px": 72.37
+      },
+      {
+        "id": "H08_FarPile1_Water",
+        "name": "临水中桩 #1 入水点",
+        "xyz": [
+          -12.045,
+          112.841,
+          0.0
+        ],
+        "true_cam_uv": [
+          621.88,
+          619.05
+        ],
+        "true_cam_paint_edge_dist_px": 0.96,
+        "fault_cam_uv": [
+          697.17,
+          603.13
+        ],
+        "reproj_displacement_px": 76.95
+      },
+      {
+        "id": "H09_FarPile2_Top",
+        "name": "临水近桩 #2 桩顶",
+        "xyz": [
+          -9.96,
+          110.785,
+          2.158
+        ],
+        "true_cam_uv": [
+          502.27,
+          446.91
+        ],
+        "true_cam_paint_edge_dist_px": 1.27,
+        "fault_cam_uv": [
+          589.77,
+          437.77
+        ],
+        "reproj_displacement_px": 87.98
+      },
+      {
+        "id": "H10_Quay_Coping",
+        "name": "石岸临水坎边 (H05)",
+        "xyz": [
+          -6.786,
+          108.839,
+          1.465
+        ],
+        "true_cam_uv": [
+          322.82,
+          696.97
+        ],
+        "true_cam_paint_edge_dist_px": 6.82,
+        "fault_cam_uv": [
+          447.73,
+          646.5
+        ],
+        "reproj_displacement_px": 134.72
+      },
+      {
+        "id": "H11_Arch1_Crown",
+        "name": "左孔 Arch 1 拱顶 (A07)",
+        "xyz": [
+          -24.63,
+          135.14,
+          8.35
+        ],
+        "true_cam_uv": [
+          1090.57,
+          162.14
+        ],
+        "true_cam_paint_edge_dist_px": 4.92,
+        "fault_cam_uv": [
+          1166.68,
+          160.62
+        ],
+        "reproj_displacement_px": 76.13
+      }
+    ]
+  },
+  "fault2_deliberate_bad_shelter_post": {
+    "perturbation": "Move P_FL +0.40 m along shore (+d_w) to artificially widen portal",
+    "e0_work_shift_px": 7.59,
+    "m1_lookback_shift_px": 4.14,
+    "m4_shelter_shift_px": 97.83,
+    "status_fault": "FAIL_REJECT"
+  },
+  "fix_and_reject_rule": "Reject any plate/camera if independent held-out median > 8.0 px or any moved shelter post causes > 6.0 px drift in Cam_E0_Work / Cam_M1_Lookback; revert to locked proxy coordinates and re-export."
+}
