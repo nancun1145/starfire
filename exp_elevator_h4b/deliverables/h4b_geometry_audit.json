@@ -1,0 +1,968 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H4B_SPACE_ELEVATOR_SCALE",
+  "overall_pass": true,
+  "elapsed_s": 30.238,
+  "pinned_upstream_integrity": {
+    "pass": true,
+    "pinned_commit_sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+    "actual_repo_head_sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+    "commit_matches": true,
+    "reused_file_count": 14,
+    "all_14_hashes_verified": true,
+    "duplicated_binary_assets_in_h4b_assets": [],
+    "zero_binary_duplication_pass": true,
+    "files": [
+      {
+        "id": "h4_spec",
+        "h4b_rel_path": "../exp_elevator_h4/elevator_spec.json",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 23353,
+        "sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+        "pass": true
+      },
+      {
+        "id": "h4_freeze",
+        "h4b_rel_path": "../exp_elevator_h4/exchange/elevator_h4_v1/freeze.json",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 16205,
+        "sha256": "25080a2e858eb47beb043a739647cf8c17bbffa306637485225b5bea2c61918a",
+        "pass": true
+      },
+      {
+        "id": "tether_core",
+        "h4b_rel_path": "../exp_elevator_h4/assets/meshes/tether_core.glb",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 1073572,
+        "sha256": "795685b70361fce6fc770c99925b84d78b6e6d586e0c0d594d186b2371ed3eff",
+        "pass": true
+      },
+      {
+        "id": "standard_segment_core",
+        "h4b_rel_path": "../exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 1501288,
+        "sha256": "52565bf6056e2a9823a7424d24bd127f706c44c661ab5db42b468acb95ce1aa4",
+        "pass": true
+      },
+      {
+        "id": "cladding_bone_ceramic_v1",
+        "h4b_rel_path": "../exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 765408,
+        "sha256": "6256a0822494bcd6141dc1f85dcaabd6128c1f6175d1f921788a8438beb3f7f3",
+        "pass": true
+      },
+      {
+        "id": "cladding_ochre_service_v1",
+        "h4b_rel_path": "../exp_elevator_h4/assets/meshes/cladding_ochre_service_v1.glb",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 1176552,
+        "sha256": "3a73add6a6fb2fd00df53d037597ea38fab4a395949cd43ae2299ad2db6ec836",
+        "pass": true
+      },
+      {
+        "id": "coupling_ring",
+        "h4b_rel_path": "../exp_elevator_h4/assets/meshes/coupling_ring.glb",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 796040,
+        "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+        "pass": true
+      },
+      {
+        "id": "ce_coupling_ring_shrunk_bore",
+        "h4b_rel_path": "../exp_elevator_h4/assets/meshes/ce_coupling_ring_shrunk_bore.glb",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 715460,
+        "sha256": "ecd1833c3d216faddd750bc87abdc575902dba5b0af637bca825b0f4f9309313",
+        "pass": true
+      },
+      {
+        "id": "climber_body",
+        "h4b_rel_path": "../exp_elevator_h4/assets/meshes/climber_body.glb",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 1400288,
+        "sha256": "d755405a8a0579d319eb3d482411aac5795fc9c202946521fd702806b6a4c560",
+        "pass": true
+      },
+      {
+        "id": "climber_roller_wheel",
+        "h4b_rel_path": "../exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 1063532,
+        "sha256": "7eb87a52e1eda938ffedc6f494558647664c57e4971acfa79408159c3e9c0504",
+        "pass": true
+      },
+      {
+        "id": "climber_brake_pad",
+        "h4b_rel_path": "../exp_elevator_h4/assets/meshes/climber_brake_pad.glb",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 654000,
+        "sha256": "e520346acb125812fbc04f9aeb01e98bce9adae73ec0f0450c88b2072b3efaf8",
+        "pass": true
+      },
+      {
+        "id": "planet_albedo_land",
+        "h4b_rel_path": "../exp_elevator_h4/assets/textures/planet_albedo_land.webp",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 141356,
+        "sha256": "853558a5a23e9205862c66d1acd9cd68d2772dbdc81f42492dc427d93e6a3d51",
+        "pass": true
+      },
+      {
+        "id": "f3_impasto_brush_512",
+        "h4b_rel_path": "../exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 519576,
+        "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+        "pass": true
+      },
+      {
+        "id": "diag_uv_checker_1024",
+        "h4b_rel_path": "../exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+        "exists": true,
+        "bytes_match": true,
+        "sha256_match": true,
+        "bytes": 82593,
+        "sha256": "fdb73b071547039f5e3a9febfa39f1ad3f23b13a3cc4e02a37063839889c8eaf",
+        "pass": true
+      }
+    ]
+  },
+  "glb_inventory": {
+    "tether_core": {
+      "repo_rel_file": "exp_elevator_h4/assets/meshes/tether_core.glb",
+      "bytes": 1073572,
+      "primitives": 2,
+      "primitive_materials": [
+        "mat_graphite",
+        "mat_tether"
+      ],
+      "vertices": 1800,
+      "triangles": 600,
+      "aabb_min_m": [
+        -0.65,
+        -900.0,
+        -0.18
+      ],
+      "aabb_max_m": [
+        0.65,
+        900.0,
+        0.18
+      ]
+    },
+    "standard_segment_core": {
+      "repo_rel_file": "exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+      "bytes": 1501288,
+      "primitives": 2,
+      "primitive_materials": [
+        "mat_ceramic",
+        "mat_graphite"
+      ],
+      "vertices": 14352,
+      "triangles": 4784,
+      "aabb_min_m": [
+        -8.35,
+        0.0,
+        -8.12
+      ],
+      "aabb_max_m": [
+        8.35,
+        48.0,
+        8.12
+      ]
+    },
+    "cladding_bone_ceramic_v1": {
+      "repo_rel_file": "exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+      "bytes": 765408,
+      "primitives": 2,
+      "primitive_materials": [
+        "mat_ceramic",
+        "mat_graphite"
+      ],
+      "vertices": 3840,
+      "triangles": 1280,
+      "aabb_min_m": [
+        -9.75,
+        4.2,
+        -5.8
+      ],
+      "aabb_max_m": [
+        9.75,
+        43.799999,
+        5.8
+      ]
+    },
+    "cladding_ochre_service_v1": {
+      "repo_rel_file": "exp_elevator_h4/assets/meshes/cladding_ochre_service_v1.glb",
+      "bytes": 1176552,
+      "primitives": 3,
+      "primitive_materials": [
+        "mat_graphite",
+        "mat_ochre",
+        "mat_beacon"
+      ],
+      "vertices": 8352,
+      "triangles": 2784,
+      "aabb_min_m": [
+        -9.95,
+        4.2,
+        -5.8
+      ],
+      "aabb_max_m": [
+        9.95,
+        43.799999,
+        5.8
+      ]
+    },
+    "coupling_ring": {
+      "repo_rel_file": "exp_elevator_h4/assets/meshes/coupling_ring.glb",
+      "bytes": 796040,
+      "primitives": 3,
+      "primitive_materials": [
+        "mat_ceramic",
+        "mat_graphite",
+        "mat_beacon"
+      ],
+      "vertices": 3648,
+      "triangles": 1216,
+      "aabb_min_m": [
+        -12.4,
+        -3.4,
+        -12.4
+      ],
+      "aabb_max_m": [
+        12.4,
+        3.4,
+        12.4
+      ]
+    },
+    "ce_coupling_ring_shrunk_bore": {
+      "repo_rel_file": "exp_elevator_h4/assets/meshes/ce_coupling_ring_shrunk_bore.glb",
+      "bytes": 715460,
+      "primitives": 3,
+      "primitive_materials": [
+        "mat_ceramic",
+        "mat_graphite",
+        "mat_beacon"
+      ],
+      "vertices": 2496,
+      "triangles": 832,
+      "aabb_min_m": [
+        -12.4,
+        -3.4,
+        -12.4
+      ],
+      "aabb_max_m": [
+        12.4,
+        3.4,
+        12.4
+      ]
+    },
+    "climber_body": {
+      "repo_rel_file": "exp_elevator_h4/assets/meshes/climber_body.glb",
+      "bytes": 1400288,
+      "primitives": 4,
+      "primitive_materials": [
+        "mat_ceramic",
+        "mat_graphite",
+        "mat_ochre",
+        "mat_beacon"
+      ],
+      "vertices": 8016,
+      "triangles": 2672,
+      "aabb_min_m": [
+        -3.45,
+        -7.0,
+        -2.75
+      ],
+      "aabb_max_m": [
+        3.45,
+        7.0,
+        2.75
+      ]
+    },
+    "climber_roller_wheel": {
+      "repo_rel_file": "exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+      "bytes": 1063532,
+      "primitives": 4,
+      "primitive_materials": [
+        "mat_ceramic",
+        "mat_graphite",
+        "mat_ochre",
+        "mat_beacon"
+      ],
+      "vertices": 3204,
+      "triangles": 1068,
+      "aabb_min_m": [
+        -0.7,
+        -0.7,
+        -0.36
+      ],
+      "aabb_max_m": [
+        0.7,
+        0.7,
+        0.36
+      ]
+    },
+    "climber_brake_pad": {
+      "repo_rel_file": "exp_elevator_h4/assets/meshes/climber_brake_pad.glb",
+      "bytes": 654000,
+      "primitives": 3,
+      "primitive_materials": [
+        "mat_graphite",
+        "mat_ochre",
+        "mat_beacon"
+      ],
+      "vertices": 888,
+      "triangles": 296,
+      "aabb_min_m": [
+        -0.55,
+        -0.95,
+        0.0
+      ],
+      "aabb_max_m": [
+        0.55,
+        0.95,
+        0.5
+      ]
+    }
+  },
+  "h4_invariance_and_scaling": {
+    "pass": true,
+    "2seg_bit_exact_vs_h4": {
+      "pass": true,
+      "instance_count": 19,
+      "max_mat_diff": 0.0
+    },
+    "3seg_bit_exact_vs_h4": {
+      "pass": true,
+      "instance_count": 22,
+      "max_mat_diff": 0.0
+    },
+    "10seg_h4_subset_bit_exact": {
+      "pass": true,
+      "max_mat_diff": 0.0
+    },
+    "10seg_layout": {
+      "default_num_segments_is_10": true,
+      "instance_count": 43,
+      "segment_count": 10,
+      "ring_count": 9,
+      "rail_bounds_y_m": [
+        -48,
+        432
+      ],
+      "truss_span_m": 480,
+      "ring_y_world_m": [
+        0,
+        48,
+        96,
+        144,
+        192,
+        240,
+        288,
+        336,
+        384
+      ],
+      "tether_above_seg9_top_m": 468.0,
+      "pass": true
+    },
+    "seg5_cladding_swap_and_restore": {
+      "changed_instance_ids": [
+        "seg_5_cladding"
+      ],
+      "restored_diff_ids": [],
+      "pass": true
+    },
+    "instance_table_10seg_parity": {
+      "ids_match_43": true,
+      "prototypes_and_transforms_match": true,
+      "mode_b_batch_counts_verified": true,
+      "pass": true
+    }
+  },
+  "a_joint_continuity": {
+    "pass": true,
+    "2_segments": {
+      "pass": true,
+      "joint_count": 1,
+      "joints": [
+        {
+          "joint_id": "joint_0",
+          "lower_segment": "seg_0",
+          "upper_segment": "seg_1",
+          "ring_id": "ring_0",
+          "nominal_y_m": 0,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        }
+      ]
+    },
+    "3_segments": {
+      "pass": true,
+      "joint_count": 2,
+      "joints": [
+        {
+          "joint_id": "joint_0",
+          "lower_segment": "seg_0",
+          "upper_segment": "seg_1",
+          "ring_id": "ring_0",
+          "nominal_y_m": 0,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        },
+        {
+          "joint_id": "joint_1",
+          "lower_segment": "seg_1",
+          "upper_segment": "seg_2",
+          "ring_id": "ring_1",
+          "nominal_y_m": 48,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        }
+      ]
+    },
+    "10_segments_all_9_joints": {
+      "pass": true,
+      "joint_count": 9,
+      "joints": [
+        {
+          "joint_id": "joint_0",
+          "lower_segment": "seg_0",
+          "upper_segment": "seg_1",
+          "ring_id": "ring_0",
+          "nominal_y_m": 0,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        },
+        {
+          "joint_id": "joint_1",
+          "lower_segment": "seg_1",
+          "upper_segment": "seg_2",
+          "ring_id": "ring_1",
+          "nominal_y_m": 48,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        },
+        {
+          "joint_id": "joint_2",
+          "lower_segment": "seg_2",
+          "upper_segment": "seg_3",
+          "ring_id": "ring_2",
+          "nominal_y_m": 96,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        },
+        {
+          "joint_id": "joint_3",
+          "lower_segment": "seg_3",
+          "upper_segment": "seg_4",
+          "ring_id": "ring_3",
+          "nominal_y_m": 144,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        },
+        {
+          "joint_id": "joint_4",
+          "lower_segment": "seg_4",
+          "upper_segment": "seg_5",
+          "ring_id": "ring_4",
+          "nominal_y_m": 192,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        },
+        {
+          "joint_id": "joint_5",
+          "lower_segment": "seg_5",
+          "upper_segment": "seg_6",
+          "ring_id": "ring_5",
+          "nominal_y_m": 240,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        },
+        {
+          "joint_id": "joint_6",
+          "lower_segment": "seg_6",
+          "upper_segment": "seg_7",
+          "ring_id": "ring_6",
+          "nominal_y_m": 288,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        },
+        {
+          "joint_id": "joint_7",
+          "lower_segment": "seg_7",
+          "upper_segment": "seg_8",
+          "ring_id": "ring_7",
+          "nominal_y_m": 336,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        },
+        {
+          "joint_id": "joint_8",
+          "lower_segment": "seg_8",
+          "upper_segment": "seg_9",
+          "ring_id": "ring_8",
+          "nominal_y_m": 384,
+          "glb_center_endpoint_misalignment_m": 0.0,
+          "glb_rail_max_endpoint_misalignment_m": 0.0,
+          "glb_rail_tangent_deviation_deg": 0.0,
+          "js_endpoint_misalignment_m": 0,
+          "js_tangent_deviation_deg": 0,
+          "pass": true
+        }
+      ]
+    }
+  },
+  "b_permitted_contacts": {
+    "pass": true,
+    "rollers": {
+      "glb_measured_outer_radius_m": 0.7,
+      "tangent_gap_posX_m": -0.0,
+      "tangent_gap_negX_m": -0.0,
+      "max_rotated_vertex_intrusion_301f_m": 0.0,
+      "pass": true
+    },
+    "brake_pads": {
+      "states": {
+        "start_clamped": {
+          "t_s": 0.0,
+          "pad_count": 8,
+          "measured_inner_abs_z_m": 0.85,
+          "measured_gap_m": -0.0,
+          "expected_gap_m": 0.0,
+          "max_penetration_m": 0.0,
+          "pass": true
+        },
+        "cruise_open": {
+          "t_s": 5.0,
+          "pad_count": 8,
+          "measured_inner_abs_z_m": 1.07,
+          "measured_gap_m": 0.22,
+          "expected_gap_m": 0.22,
+          "max_penetration_m": 0.0,
+          "pass": true
+        },
+        "stop_clamped": {
+          "t_s": 10.0,
+          "pad_count": 8,
+          "measured_inner_abs_z_m": 0.85,
+          "measured_gap_m": -0.0,
+          "expected_gap_m": 0.0,
+          "max_penetration_m": 0.0,
+          "pass": true
+        }
+      },
+      "pass": true
+    }
+  },
+  "c_forbidden_clearances": {
+    "pass": true,
+    "ring_clearance_distinction": {
+      "distinct_and_non_interchangeable": true,
+      "climber_vs_ring0_inner_bore_m": 2.45198,
+      "climber_vs_ring0_complete_with_saddles_m": 1.3,
+      "delta_m": 1.15198,
+      "note": "Bore-only clearance (2.4520 m) excludes rail anchor saddles; complete-ring GLB clearance (1.3000 m) includes rail anchor saddles (|x| in [4.75, 6.20] m). Distinct and non-interchangeable.",
+      "pass": true
+    },
+    "checks": {
+      "climber_body_vs_tether_ribbon": {
+        "min_clearance_m": 0.4,
+        "min_clearance_t_s": 4.8,
+        "min_clearance_y_m": 0,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "climber_body_vs_dual_rails": {
+        "min_clearance_m": 0.35,
+        "min_clearance_t_s": 4.8,
+        "min_clearance_y_m": 0,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "climber_body_vs_ring0_inner_bore": {
+        "min_clearance_m": 2.45198,
+        "min_clearance_t_s": 4.8,
+        "min_clearance_y_m": 0,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "climber_body_vs_ring0_rail_saddles": {
+        "min_clearance_m": 1.3,
+        "min_clearance_t_s": 4.05,
+        "min_clearance_y_m": -6.7742,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "climber_body_vs_ring0_complete_glb": {
+        "min_clearance_m": 1.3,
+        "min_clearance_t_s": 4.05,
+        "min_clearance_y_m": -6.7742,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "climber_body_vs_truss_columns_and_frame": {
+        "min_clearance_m": 1.285912,
+        "min_clearance_t_s": 1.4,
+        "min_clearance_y_m": -27.2322,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "climber_body_vs_cladding_baseline": {
+        "min_clearance_m": 4.9,
+        "min_clearance_t_s": 0,
+        "min_clearance_y_m": -28,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "rollers_vs_ring0_inner_bore": {
+        "min_clearance_m": 2.4,
+        "min_clearance_t_s": 4.0167,
+        "min_clearance_y_m": -7.0753,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "rollers_vs_ring0_rail_saddles": {
+        "min_clearance_m": 0.95,
+        "min_clearance_t_s": 4.0833,
+        "min_clearance_y_m": -6.4731,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "open_brake_pads_vs_ring0_complete_glb": {
+        "min_clearance_m": 0.156205,
+        "min_clearance_t_s": 4.8,
+        "min_clearance_y_m": 0,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.02,
+        "pass": true
+      },
+      "spot_joint4_ring_4_inner_bore": {
+        "min_clearance_m": 2.45198,
+        "min_clearance_t_s": 26.0,
+        "min_clearance_y_m": 192.0,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "spot_joint4_ring_4_complete_glb": {
+        "min_clearance_m": 1.3,
+        "min_clearance_t_s": 9.0,
+        "min_clearance_y_m": 185.2,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "spot_joint5_ring_5_inner_bore": {
+        "min_clearance_m": 2.45198,
+        "min_clearance_t_s": 26.0,
+        "min_clearance_y_m": 240.0,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "spot_joint5_ring_5_complete_glb": {
+        "min_clearance_m": 1.3,
+        "min_clearance_t_s": 9.0,
+        "min_clearance_y_m": 233.2,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "spot_joint8_ring_8_inner_bore": {
+        "min_clearance_m": 2.45198,
+        "min_clearance_t_s": 26.0,
+        "min_clearance_y_m": 384.0,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "spot_joint8_ring_8_complete_glb": {
+        "min_clearance_m": 1.3,
+        "min_clearance_t_s": 9.0,
+        "min_clearance_y_m": 377.2,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      },
+      "spot_seg5_ochre_cladding": {
+        "min_clearance_m": 4.9,
+        "min_clearance_t_s": 8.0,
+        "min_clearance_y_m": 216.0,
+        "triangle_intersections_count": 0,
+        "gate_min_m": 0.25,
+        "pass": true
+      }
+    }
+  },
+  "d_kinematics_parity": {
+    "pass": true,
+    "trips": {
+      "h4b_baseline": {
+        "y_start_m": -28,
+        "y_target_m": 28,
+        "v_cruise_m_s": 9.032258,
+        "a_max_m_s2": 6.513648,
+        "velocity_integral_error_m": 4.263256414560601e-13,
+        "stopping_error_t_stop_m": 0,
+        "stopping_error_t_end_m": 0,
+        "no_slip_wheel_max_err_rad": 0.0,
+        "python_vs_js_max_y_diff_m": 0.0,
+        "h4_vs_h4b_bit_exact_max_diff": 0.0,
+        "zero_end_frame_teleport": true,
+        "monotonic": true,
+        "pass": true
+      },
+      "h4b_change1": {
+        "y_start_m": 28,
+        "y_target_m": 72,
+        "v_cruise_m_s": 7.096774,
+        "a_max_m_s2": 5.117866,
+        "velocity_integral_error_m": 2.1316282072803006e-14,
+        "stopping_error_t_stop_m": 0,
+        "stopping_error_t_end_m": 0,
+        "no_slip_wheel_max_err_rad": 0.0,
+        "python_vs_js_max_y_diff_m": 0.0,
+        "h4_vs_h4b_bit_exact_max_diff": null,
+        "zero_end_frame_teleport": true,
+        "monotonic": true,
+        "pass": true
+      },
+      "h4b_change3": {
+        "y_start_m": -28,
+        "y_target_m": 14,
+        "v_cruise_m_s": 6.774194,
+        "a_max_m_s2": 4.885236,
+        "velocity_integral_error_m": 3.481659405224491e-13,
+        "stopping_error_t_stop_m": 0,
+        "stopping_error_t_end_m": 0,
+        "no_slip_wheel_max_err_rad": 0.0,
+        "python_vs_js_max_y_diff_m": 0.0,
+        "h4_vs_h4b_bit_exact_max_diff": null,
+        "zero_end_frame_teleport": true,
+        "monotonic": true,
+        "pass": true
+      }
+    }
+  },
+  "e_cameras_frustum_and_local_shadow": {
+    "pass": true,
+    "cam_overview_10seg": {
+      "visible_segments": "10/10",
+      "seg0_bot_v_pct": 87.74,
+      "seg9_top_v_pct": 12.04,
+      "within_12_88_band": true,
+      "tether_top_offscreen": true,
+      "tether_bot_offscreen": true,
+      "planet_limb_v_by_u": {
+        "u_0.1": 0.886,
+        "u_0.5": 0.769,
+        "u_0.9": 0.844
+      },
+      "planet_center_bottom_pct": 23.1,
+      "planet_visible_and_curved": true,
+      "pass": true
+    },
+    "cam_scale_tracking_10s": {
+      "timestamps_evaluated": 201,
+      "structure_aabb_13m_collisions": 0,
+      "min_clearance_to_structure_13m_m": 11.889,
+      "instance_aabb_43_collisions": 0,
+      "min_clearance_to_43_instances_m": 12.917,
+      "max_angular_velocity_deg_s": 33.22,
+      "max_angular_velocity_t_s": 4.75,
+      "ring0_occlusion_reveal_curve": {
+        "t_3.6s": 0.0,
+        "t_4.0s": 0.1429,
+        "t_4.3s": 0.4286,
+        "t_4.6s": 0.7714,
+        "t_4.8s": 0.7143,
+        "t_5.1s": 0.4286,
+        "t_5.4s": 0.1714,
+        "t_5.8s": 0.0
+      },
+      "ring0_occlusion_reveal_pass": true,
+      "arrived_hold_max_eye_drift_m": 0.0,
+      "arrival_landmarks_visible_ring0_climber_ring1": true,
+      "climber_1080p_metrics": {
+        "far_t00": {
+          "t_s": 0,
+          "stage": "far_overview",
+          "cam_dist_to_climber_m": 874.84,
+          "local_shadow_weight": 0,
+          "width_px": 14.5,
+          "height_px": 27.35,
+          "width_pct": 0.76,
+          "height_pct": 2.53,
+          "visible": true
+        },
+        "mid_t29": {
+          "t_s": 2.9,
+          "stage": "glide_to_mid",
+          "cam_dist_to_climber_m": 125.69,
+          "local_shadow_weight": 0.9218,
+          "width_px": 99.4,
+          "height_px": 178.18,
+          "width_pct": 5.18,
+          "height_pct": 16.5,
+          "visible": true
+        },
+        "close_ring_t48": {
+          "t_s": 4.8,
+          "stage": "ring_crossing_closeup",
+          "cam_dist_to_climber_m": 30.27,
+          "local_shadow_weight": 1,
+          "width_px": 475.67,
+          "height_px": 821.44,
+          "width_pct": 24.77,
+          "height_pct": 76.06,
+          "visible": true
+        },
+        "stop_t100": {
+          "t_s": 10,
+          "stage": "arrived_hold",
+          "cam_dist_to_climber_m": 78.9,
+          "local_shadow_weight": 1,
+          "width_px": 153.85,
+          "height_px": 262.87,
+          "width_pct": 8.01,
+          "height_pct": 24.34,
+          "visible": true
+        }
+      },
+      "pass": true
+    },
+    "frustum_culling": {
+      "overview_10seg_in_frustum": 43,
+      "overview_10seg_segments_visible": 10,
+      "diag_closeup_culled_instances": 37,
+      "roller_macro_culled_instances": 37,
+      "pass": true
+    },
+    "mode_c_local_shadow": {
+      "texel_size_cm": 2.734375,
+      "zero_static_swimming_max_subtexel_err": 0.00012207,
+      "weight_ramp": {
+        "220m": 0,
+        "180m": 0,
+        "145m": 0.5,
+        "110m": 1,
+        "50m": 1
+      },
+      "pass": true
+    }
+  },
+  "f_counterexamples": {
+    "pass": true,
+    "ce_g1_upper_joint_misaligned": {
+      "fault_injected": {
+        "joint": "joint_5",
+        "segment": "seg_6",
+        "dx_m": 0.65,
+        "tilt_deg": 3.5
+      },
+      "joint_5_glb_center_misalignment_m": 0.65,
+      "joint_5_glb_rail_max_misalignment_m": 0.696837,
+      "joint_5_glb_tangent_deviation_deg": 3.5,
+      "lower_joints_0_to_4_unaffected": true,
+      "assembly_joint_check_passed": false,
+      "expected_assembly_joint_check_passed": false,
+      "counterexample_caught_cleanly": true
+    },
+    "ce_1_shrunk_bore": {
+      "glb_file": "exp_elevator_h4/assets/meshes/ce_coupling_ring_shrunk_bore.glb",
+      "hull_triangle_intersections_at_y0": 320,
+      "hull_signed_clearance_m": -0.14802,
+      "expected_geometry_check_passed": false,
+      "counterexample_caught_cleanly": true
+    },
+    "ce_b1_instancing_bleed": {
+      "healthy_split_ochre_count": 1,
+      "healthy_split_bone_count": 9,
+      "buggy_bleed_ochre_count": 10,
+      "expected_batch_isolation_check_passed": false,
+      "counterexample_caught_cleanly": true
+    }
+  }
+}
