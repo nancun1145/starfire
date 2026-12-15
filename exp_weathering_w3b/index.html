@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starfire W3b · 棚檐如何改变同一场雨（三镜审片工作台）</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --panel: #171d27;
+      --panel2: #1e2633;
+      --border: #2c384a;
+      --text: #e4ecf5;
+      --muted: #93a6bd;
+      --accent: #55de92;
+      --gold: #f2d28b;
+      --warn: #f06565;
+      --blue: #5eaef8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.42;
+    }
+    header {
+      padding: 7px 14px;
+      background: linear-gradient(180deg, #161c26, #11161e);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--gold);
+      font-weight: 650;
+    }
+    .title-wrap .sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: #1f3d32;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    main {
+      padding: 7px 12px 18px;
+      max-width: 1700px;
+      margin: 0 auto;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .controls-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      align-items: center;
+    }
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+    button.pill {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    button.pill:hover { border-color: #4f6785; }
+    button.pill.active {
+      background: #203c32;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button.pill.fault-active {
+      background: #421d22;
+      border-color: var(--warn);
+      color: #ff9c9c;
+    }
+    select.sel {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      width: 112px;
+    }
+    .telemetry-strip {
+      background: #121821;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      margin-bottom: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      align-items: center;
+    }
+    .telemetry-strip strong { color: var(--text); }
+    .badge-ok { color: var(--accent); font-weight: 650; }
+    .badge-warn { color: var(--warn); font-weight: 650; }
+    .badge-blue { color: var(--blue); font-weight: 650; }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+    .stage-grid.single-mode {
+      grid-template-columns: 1fr;
+    }
+    .cam-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px;
+      overflow: auto;
+    }
+    .cam-card.hidden { display: none; }
+    .cam-card.highlight-m4 { border-color: #3d7559; }
+    .cam-card.fault-card { border-color: var(--warn); }
+    .cam-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--gold);
+      margin-bottom: 4px;
+      padding: 0 2px;
+      gap: 6px;
+    }
+    .cam-card-head .cam-stat { color: var(--muted); font-size: 10.5px; }
+    canvas.stage-canvas {
+      display: block;
+      margin: 0 auto;
+      background: #090c11;
+      border-radius: 4px;
+      max-width: 100%;
+      max-height: calc(100vh - 210px);
+      width: 100%;
+      height: auto;
+    }
+    .stage-grid.single-mode canvas.stage-canvas {
+      width: auto;
+      max-width: 100%;
+      max-height: calc(100vh - 210px);
+    }
+    canvas.stage-canvas.native-1to1 {
+      max-width: none !important;
+      max-height: none !important;
+      width: 1344px !important;
+      height: 756px !important;
+    }
+
+    .blind-img-wrap {
+      background: #090c11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      overflow: auto;
+    }
+    .blind-img-wrap img {
+      display: inline-block;
+      max-width: 100%;
+      max-height: calc(100vh - 155px);
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+    }
+    .blind-img-wrap img.native-1to1 {
+      max-width: none;
+      max-height: none;
+      width: 1280px;
+      height: 720px;
+    }
+    .answer-box {
+      margin-top: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+    }
+    .answer-box.hidden { display: none; }
+
+    .boards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .board-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .board-card h3 {
+      margin: 0 0 5px;
+      font-size: 14px;
+      color: var(--gold);
+    }
+    .board-card p {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .board-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    table.cost-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    table.cost-table th, table.cost-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    table.cost-table th {
+      background: var(--panel2);
+      color: var(--gold);
+    }
+    .note-banner {
+      background: #1a212e;
+      border-left: 3px solid var(--gold);
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: #d6e2ef;
+      margin-bottom: 8px;
+      border-radius: 4px;
+    }
+    @media (max-width: 1040px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1>Starfire W3b · 棚檐如何改变同一场雨（三镜统一时钟审片台）</h1>
+      <div class="sub">1344×756 Linear Rec.709 · 3D 屋面干区在 M4 画外 (0 px) → M4 采纳 B 档 (81.7 KB)，放弃专用遮雨通道 C (0 LSB 差异) · 离线独立审片</div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="live_tricam">1. 三镜同步实景审片 (E0/M1/M4)</button>
+      <button class="tab-btn" data-tab="blind_m4">2. M4b f161 720p 无字盲切 (A/B/C)</button>
+      <button class="tab-btn" data-tab="boards_cost">3. 平面覆盖 · 故障门禁 · 增量成本</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TAB 1: LIVE 3-CAMERA SAME-MOMENT WORKBENCH -->
+    <section id="tab_live_tricam" class="view-section active">
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">机位</span>
+          <button class="pill active" data-cam="all3">三镜同屏</button>
+          <button class="pill" data-cam="shelter">M4 棚下</button>
+          <button class="pill" data-cam="work">E0 工作</button>
+          <button class="pill" data-cam="lookback">M1 回望</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">动作帧(暂停态)</span>
+          <button class="pill" data-frame="111">f111</button>
+          <button class="pill" data-frame="136">f136</button>
+          <button class="pill" data-frame="145">f145</button>
+          <button class="pill active" data-frame="161">f161</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">统一雨后时钟</span>
+          <button class="pill" data-preset="S0_off">S0 关</button>
+          <button class="pill" data-preset="S1_dry">S1 晴</button>
+          <button class="pill" data-preset="S2_just_stopped">S2 0m</button>
+          <button class="pill active" data-preset="S3_partial_damp">S3 28m</button>
+          <button class="pill" data-preset="S4_dried">S4 90m</button>
+          <input id="drySlider" type="range" min="0" max="90" step="1" value="28" aria-label="停雨后分钟数" />
+          <span id="dryValLabel" style="font-size:11px;min-width:40px;">28 min</span>
+          <button id="btnSweep" class="pill">播演化</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">M4 档位/故障</span>
+          <select id="m4ModeSel" class="sel" aria-label="M4 档位或故障注入">
+            <option value="B_rec" selected>B 档 · 复用 W3 共享场 (推荐)</option>
+            <option value="C_shelter">C 档 · +3D 屋面遮雨 (=B 0 LSB)</option>
+            <option value="A_dry">A 档 · M4 晴天干画基准</option>
+            <option value="fault1_shadow_roof">故障 1 · 把太阳影当屋檐 (触发门禁)</option>
+            <option value="fault2_clock_desync">故障 2 · 跨相机时钟错开 (触发门禁)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">M1 旧镜</span>
+          <select id="m1SyncSel" class="sel" aria-label="M1 遮雨同步开关">
+            <option value="w3b_synced" selected>W3b 同步 3D 遮雨+影 (零新通道)</option>
+            <option value="w3_frozen">W3 原冻结版</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">比例</span>
+          <button class="pill active" data-scale="fit">适配</button>
+          <button class="pill" data-scale="native">1:1 原寸</button>
+        </div>
+      </div>
+
+      <div id="telemetryStrip" class="telemetry-strip">正在加载三镜独立审片资源...</div>
+
+      <div id="stageGrid" class="stage-grid">
+        <div id="cardWork" class="cam-card">
+          <div class="cam-card-head">
+            <span>Cam_E0_Work · W2b D 固定对照</span>
+            <span id="statWork" class="cam-stat">--</span>
+          </div>
+          <canvas id="canvasWork" class="stage-canvas" width="1344" height="756"></canvas>
+        </div>
+
+        <div id="cardLookback" class="cam-card">
+          <div class="cam-card-head">
+            <span id="headLookback">Cam_M1_Lookback · W3b 同步</span>
+            <span id="statLookback" class="cam-stat">--</span>
+          </div>
+          <canvas id="canvasLookback" class="stage-canvas" width="1344" height="756"></canvas>
+        </div>
+
+        <div id="cardShelter" class="cam-card highlight-m4">
+          <div class="cam-card-head">
+            <span id="headShelter">Cam_M4_Shelter · M4b Tier C + W3b B 档</span>
+            <span id="statShelter" class="cam-stat">--</span>
+          </div>
+          <canvas id="canvasShelter" class="stage-canvas" width="1344" height="756"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: UNLABELED 720p M4b f161 A/B/C BLIND SWITCH -->
+    <section id="tab_blind_m4" class="view-section">
+      <div class="note-banner">
+        <strong>720p 无字盲切说明：</strong>画面无任何文字、边框或版本提示，支持键盘 <code>1 / 2 / 3</code> 快速切换。注意：盲切页仅提供审片入口，<strong>作者自检不计入外部真人盲评（外部真人盲评为未测项）</strong>。
+      </div>
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">盲切时刻 (M4b f161)</span>
+          <button class="pill active" data-bstate="S3_28m">S3 · 停雨 28 min</button>
+          <button class="pill" data-bstate="S2_0m">S2 · 刚停雨 0 min</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">无字样本</span>
+          <button class="pill active" data-bidx="0">样本 1</button>
+          <button class="pill" data-bidx="1">样本 2</button>
+          <button class="pill" data-bidx="2">样本 3</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">显示尺寸</span>
+          <button class="pill active" data-bscale="fit">适配视窗</button>
+          <button class="pill" data-bscale="native">1:1 720p (1280×720)</button>
+        </div>
+        <div class="ctrl-group">
+          <button id="btnRevealKey" class="pill">展开对照答案</button>
+        </div>
+      </div>
+
+      <div class="blind-img-wrap">
+        <img id="blindImg" src="shots/blind_m4_f161_S3_01.png" alt="M4b f161 无字盲切样本" />
+      </div>
+      <div id="answerBox" class="answer-box hidden"></div>
+    </section>
+
+    <!-- TAB 3: PLAN VIEW, COVERAGE, FAULT GATES & PER-CAMERA COST -->
+    <section id="tab_boards_cost" class="view-section">
+      <div class="boards-stack">
+        <div class="board-card">
+          <h3>每镜增量运行时成本与跨场景复用结论（实测字节）</h3>
+          <p>仅统计运行时必需的湿润掩码与共享参数 JSON（不含审片静帧/对照板）；旧目录零改动。</p>
+          <div id="costTableWrap">加载中...</div>
+        </div>
+
+        <div class="board-card">
+          <h3>图板 0 · 3D 屋面垂直投影平面图 vs Cam_M4_Shelter 彩色覆盖图</h3>
+          <p>先看几何事实：3D 屋面垂直雨线 (3.12×2.30 m) 在 M4 画面内占 0 px（底边距雨线 ≥ 0.946 m）；画面底部暗带 34,735 px (55.3%) 实为 40.7° 太阳斜向投射的棚顶太阳影！</p>
+          <img src="shots/board0_w3b_plan_and_coverage.png" alt="W3b 平面投影与彩色覆盖图" loading="lazy" />
+        </div>
+
+        <div class="board-card">
+          <h3>图板 1 · Cam_M4_Shelter (M4b Tier C, f161) A / B / C 最小对照（S2 / S3 / S4 + 1:1 细节）</h3>
+          <p>C 与 B 在 S2/S3/S4 全部 0 LSB 完全一致；采纳 B（81,692 B，省木板 G 通道 10,057 B），放弃独立遮雨通道 C。</p>
+          <img src="shots/board1_w3b_m4_f161_ABC_S2_S3_S4.png" alt="M4b f161 A/B/C 最小对照" loading="lazy" />
+        </div>
+
+        <div class="board-card">
+          <h3>图板 2 · 旧机位 Cam_M1_Lookback 共享遮雨增量（屋下 1,124 px / 含檐口 1,239 px = 0.122%）与 3D 影同步</h3>
+          <p>同一 3D 屋面对 E0 可写面影响 0 px，对 M1 仅影响 0.122% 全幅；若需同步，直接折入 M1 现有 RGBA（零新通道，且缩减 1,163 B）。</p>
+          <img src="shots/board2_w3b_m1_incremental_shelter_and_corr.png" alt="M1 增量遮雨对照" loading="lazy" />
+        </div>
+
+        <div class="board-card">
+          <h3>图板 3 · 三镜同一时刻对照（f111 / f136 / f145 / f161，S3 28 min）与 1:1 人物脚底/石面检查</h3>
+          <p>三镜共享统一时钟；M4b 四关键帧静态不可写与不透明动态层 0 px 越界，静地面跨帧漂移 0 LSB。</p>
+          <img src="shots/board3_w3b_tricam_sync_and_4frames.png" alt="三镜同一时刻四帧对照" loading="lazy" />
+        </div>
+
+        <div class="board-card">
+          <h3>图板 4 · 两个可被自动门禁抓出的故障例（把太阳影当屋檐 / 跨相机时钟错开）</h3>
+          <p>自动门禁均可稳定量化拦截，防止目视误判或时钟漂移混入交付。</p>
+          <img src="shots/board4_w3b_catchable_faults.png" alt="W3b 双故障门禁对照" loading="lazy" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="w3b_app.js"></script>
+</body>
+</html>

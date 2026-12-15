@@ -1,0 +1,438 @@
+{
+  "schema": "starfire_w3b_tricam_verify_audit_v1",
+  "keyframes_verified": [
+    111,
+    136,
+    145,
+    161
+  ],
+  "dry_parity_audit": {
+    "f111": {
+      "m4b_max_lsb_vs_upstream_ref": 0,
+      "work_max_lsb_vs_m3_ref": 0,
+      "lookback_max_lsb_vs_m3_ref": 0
+    },
+    "f136": {
+      "m4b_max_lsb_vs_upstream_ref": 0,
+      "work_max_lsb_vs_m3_ref": 0,
+      "lookback_max_lsb_vs_m3_ref": 0
+    },
+    "f145": {},
+    "f161": {
+      "m4b_max_lsb_vs_upstream_ref": 0,
+      "work_max_lsb_vs_m3_ref": 0,
+      "lookback_max_lsb_vs_m3_ref": 0
+    }
+  },
+  "rollback_0_lsb_audit": {
+    "S0_off": {
+      "shelter_max_lsb": 0,
+      "work_max_lsb": 0,
+      "lookback_max_lsb": 0,
+      "pass_0_lsb": true
+    },
+    "S1_dry": {
+      "shelter_max_lsb": 0,
+      "work_max_lsb": 0,
+      "lookback_max_lsb": 0,
+      "pass_0_lsb": true
+    },
+    "S4_dried": {
+      "shelter_max_lsb": 0,
+      "work_max_lsb": 0,
+      "lookback_max_lsb": 0,
+      "pass_0_lsb": true
+    }
+  },
+  "m4b_protection_audit_S3": {
+    "f111": {
+      "static_unwritable_buckets": {
+        "shelter_roof_id32": {
+          "px": 93704,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "shelter_posts_id31": {
+          "px": 170715,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "piles_fascia_id24_25_26": {
+          "px": 38302,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "fg_occluders": {
+          "px": 286370,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_static": {
+          "px": 193697,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "bridge_id7": {
+          "px": 79131,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "sky_id0": {
+          "px": 170171,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "cliff_terrain_id1": {
+          "px": 117938,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "all_non_writable_static": {
+          "px": 904755,
+          "changed_px": 0,
+          "max_lsb": 0
+        }
+      },
+      "opaque_dynamic_actors_alpha255": {
+        "px": 25588,
+        "changed_px": 0,
+        "max_lsb": 0
+      },
+      "transparent_edges_and_coverage_separate": {
+        "deck_shadow_c_over_wet_deck": {
+          "px": 6160,
+          "changed_px": 3236,
+          "mean_lsb": 11.22,
+          "note": "Expected: semi-transparent Blender Cycles contact shadow composited over wet wood deck via linear src_over"
+        },
+        "actor_aa_edge_over_wet_ground": {
+          "px": 25,
+          "changed_px": 4,
+          "max_lsb": 1,
+          "note": "Expected: (1 - alpha_fg) background transmittance at worker/crate AA silhouette over wet deck"
+        },
+        "actor_aa_edge_over_nonwet_ground": {
+          "px": 8941,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_b_over_wet_ground": {
+          "px": 0,
+          "changed_px": 0
+        }
+      }
+    },
+    "f136": {
+      "static_unwritable_buckets": {
+        "shelter_roof_id32": {
+          "px": 93704,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "shelter_posts_id31": {
+          "px": 170715,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "piles_fascia_id24_25_26": {
+          "px": 38302,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "fg_occluders": {
+          "px": 286370,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_static": {
+          "px": 193697,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "bridge_id7": {
+          "px": 79131,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "sky_id0": {
+          "px": 170171,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "cliff_terrain_id1": {
+          "px": 117938,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "all_non_writable_static": {
+          "px": 904755,
+          "changed_px": 0,
+          "max_lsb": 0
+        }
+      },
+      "opaque_dynamic_actors_alpha255": {
+        "px": 25288,
+        "changed_px": 0,
+        "max_lsb": 0
+      },
+      "transparent_edges_and_coverage_separate": {
+        "deck_shadow_c_over_wet_deck": {
+          "px": 6248,
+          "changed_px": 3272,
+          "mean_lsb": 11.15,
+          "note": "Expected: semi-transparent Blender Cycles contact shadow composited over wet wood deck via linear src_over"
+        },
+        "actor_aa_edge_over_wet_ground": {
+          "px": 25,
+          "changed_px": 5,
+          "max_lsb": 1,
+          "note": "Expected: (1 - alpha_fg) background transmittance at worker/crate AA silhouette over wet deck"
+        },
+        "actor_aa_edge_over_nonwet_ground": {
+          "px": 8977,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_b_over_wet_ground": {
+          "px": 0,
+          "changed_px": 0
+        }
+      }
+    },
+    "f145": {
+      "static_unwritable_buckets": {
+        "shelter_roof_id32": {
+          "px": 93704,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "shelter_posts_id31": {
+          "px": 170715,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "piles_fascia_id24_25_26": {
+          "px": 38302,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "fg_occluders": {
+          "px": 286370,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_static": {
+          "px": 193697,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "bridge_id7": {
+          "px": 79131,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "sky_id0": {
+          "px": 170171,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "cliff_terrain_id1": {
+          "px": 117938,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "all_non_writable_static": {
+          "px": 904755,
+          "changed_px": 0,
+          "max_lsb": 0
+        }
+      },
+      "opaque_dynamic_actors_alpha255": {
+        "px": 24658,
+        "changed_px": 0,
+        "max_lsb": 0
+      },
+      "transparent_edges_and_coverage_separate": {
+        "deck_shadow_c_over_wet_deck": {
+          "px": 6312,
+          "changed_px": 3279,
+          "mean_lsb": 11.02,
+          "note": "Expected: semi-transparent Blender Cycles contact shadow composited over wet wood deck via linear src_over"
+        },
+        "actor_aa_edge_over_wet_ground": {
+          "px": 47,
+          "changed_px": 17,
+          "max_lsb": 1,
+          "note": "Expected: (1 - alpha_fg) background transmittance at worker/crate AA silhouette over wet deck"
+        },
+        "actor_aa_edge_over_nonwet_ground": {
+          "px": 8893,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_b_over_wet_ground": {
+          "px": 0,
+          "changed_px": 0
+        }
+      }
+    },
+    "f161": {
+      "static_unwritable_buckets": {
+        "shelter_roof_id32": {
+          "px": 93704,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "shelter_posts_id31": {
+          "px": 170715,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "piles_fascia_id24_25_26": {
+          "px": 38302,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "fg_occluders": {
+          "px": 286370,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_static": {
+          "px": 193697,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "bridge_id7": {
+          "px": 79131,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "sky_id0": {
+          "px": 170171,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "cliff_terrain_id1": {
+          "px": 117938,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "all_non_writable_static": {
+          "px": 904755,
+          "changed_px": 0,
+          "max_lsb": 0
+        }
+      },
+      "opaque_dynamic_actors_alpha255": {
+        "px": 25325,
+        "changed_px": 0,
+        "max_lsb": 0
+      },
+      "transparent_edges_and_coverage_separate": {
+        "deck_shadow_c_over_wet_deck": {
+          "px": 7445,
+          "changed_px": 3890,
+          "mean_lsb": 12.04,
+          "note": "Expected: semi-transparent Blender Cycles contact shadow composited over wet wood deck via linear src_over"
+        },
+        "actor_aa_edge_over_wet_ground": {
+          "px": 112,
+          "changed_px": 84,
+          "max_lsb": 34,
+          "note": "Expected: (1 - alpha_fg) background transmittance at worker/crate AA silhouette over wet deck"
+        },
+        "actor_aa_edge_over_nonwet_ground": {
+          "px": 8313,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_b_over_wet_ground": {
+          "px": 0,
+          "changed_px": 0
+        }
+      }
+    }
+  },
+  "m4b_unoccluded_static_wet_temporal_drift_max_lsb": 0,
+  "m4b_unoccluded_static_wet_px": 103029,
+  "motion_clip_f138_161_decision": {
+    "needed": false,
+    "reason": "Static wet ground has 0 LSB temporal drift across f111/f136/f145/f161; still-frame verdict (3D roof dry zone 100% out of frame -> C==B 0 LSB -> adopt B) does not depend on motion, and 4 keyframes already cover crate arrival, worker stepping onto deck, and standing contact shadow."
+  },
+  "fault_gates": {
+    "fault1_sun_shadow_as_roof": {
+      "description": "把棚顶斜向太阳影误当作屋面垂直遮雨干区，强行清零 M4 前景阴影石板湿润（34,735 px）",
+      "healthy_W3b": {
+        "sheltered_px_outside_roof_gt_0p2m": 0,
+        "sunlit_stone_W_S3": 0.0285,
+        "roof_sun_shadow_stone_W_S3": 0.3844,
+        "dry_order_valid": true,
+        "gate_verdict": "PASS"
+      },
+      "fault_injected": {
+        "sheltered_px_outside_roof_gt_0p2m": 34735,
+        "min_dist_outside_roof_m": 0.946,
+        "max_dist_outside_roof_m": 2.106,
+        "sunlit_stone_W_S3": 0.0287,
+        "roof_sun_shadow_stone_W_S3": 0.0,
+        "dry_order_inverted": true,
+        "gate_verdict": "FAIL_CAUGHT (SHELTER_OUTSIDE_ROOF_FOOTPRINT + DRY_ORDER_INVERSION)"
+      }
+    },
+    "fault2_tricam_clock_desync": {
+      "description": "跨相机天气时钟错开：E0 与 M1 在 S3 (28 min)，M4 错误停留在 S2 (0 min)",
+      "covisible_wood_px_excl_disocc": 42995,
+      "healthy_W3b_S3_S3": {
+        "clock_delta_min": 0.0,
+        "mean_W_E0_wood": 0.2442,
+        "mean_W_M4_wood": 0.1954,
+        "abs_mean_W_gap": 0.0489,
+        "threshold_max_gap": 0.12,
+        "gate_verdict": "PASS"
+      },
+      "fault_injected_S3_vs_S2": {
+        "clock_delta_min": 28.0,
+        "mean_W_E0_wood": 0.2442,
+        "mean_W_M4_wood": 0.5705,
+        "abs_mean_W_gap": 0.3263,
+        "threshold_max_gap": 0.12,
+        "gate_verdict": "FAIL_CAUGHT (UNIFIED_CLOCK_DESYNC + COVISIBLE_WOOD_WETNESS_JUMP)"
+      }
+    }
+  },
+  "per_camera_incremental_cost": {
+    "shared_world_and_presets_json_bytes": 24653,
+    "Cam_E0_Work_W2b_D": {
+      "surfaces": [
+        "stone_quay (RGBA D)",
+        "wood_jetty (RGBA D)"
+      ],
+      "runtime_mask_bytes": 145145,
+      "w3b_incremental_bytes": 0,
+      "note": "W2b D 固定对照，受共享遮雨影响=0 px，零改动"
+    },
+    "Cam_M1_Lookback_W3_rec": {
+      "surfaces": [
+        "stone_quay (RGBA C_noG)",
+        "wood_jetty (L8 B)"
+      ],
+      "w3_runtime_mask_bytes": 53943,
+      "w3b_if_kept_frozen_delta_bytes": 0,
+      "w3b_if_synced_shelter_and_3d_shadow_delta_bytes": -1163,
+      "note": "不加新通道；若采纳 W3b 同步遮雨+3D 棚顶影直接覆写原 RGBA，反而缩减 1,163 B"
+    },
+    "Cam_M4_Shelter_W3b_B": {
+      "surfaces": [
+        "stone_quay (RGBA B)",
+        "wood_jetty (RGBA B_noG)"
+      ],
+      "w3b_incremental_mask_bytes": 81692,
+      "rain_shelter_channel_bytes": 0,
+      "g_omission_saved_bytes": 10057,
+      "note": "采纳 B（直接投影 W3 共享场），省略木板 G 通道省 10,057 B；不增专用遮雨通道（0 B）"
+    },
+    "three_camera_total_runtime_mask_bytes": 280780
+  },
+  "elapsed_ms": 55766.59
+}

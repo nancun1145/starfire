@@ -1,0 +1,395 @@
+{
+  "schema": "starfire_w3b_geometry_and_tricam_audit_v1",
+  "shelter_roof_proxy": {
+    "source": "exp_harbor_m4/scripts/step2_build_refined_shelter_proxy_and_candidates.py (M4_Shelter_Roof_Timber, locked to E0_Occluder_Props)",
+    "center_xy_m": [
+      -3.5098,
+      107.9099
+    ],
+    "d_w_unit": [
+      -0.829712,
+      -0.558192
+    ],
+    "n_w_unit": [
+      -0.558192,
+      0.829712
+    ],
+    "span_along_quay_m": 3.12,
+    "depth_perp_quay_m": 2.3,
+    "area_m2": 7.176,
+    "eave_transition_m": 0.15,
+    "sun_dir_toward_sun": [
+      0.55127,
+      -0.5212,
+      0.6515
+    ],
+    "sun_elevation_deg": 40.65,
+    "vertical_rain_footprint_poly_xy_m": [
+      [
+        -1.5735,
+        107.8265
+      ],
+      [
+        -4.1622,
+        106.085
+      ],
+      [
+        -5.4461,
+        107.9933
+      ],
+      [
+        -2.8574,
+        109.7348
+      ]
+    ],
+    "oblique_sun_shadow_poly_xy_m": [
+      [
+        -3.3166,
+        109.4745
+      ],
+      [
+        -5.9053,
+        107.733
+      ],
+      [
+        -7.4599,
+        109.8973
+      ],
+      [
+        -4.8712,
+        111.6388
+      ]
+    ],
+    "posts_world_xyz_m": {
+      "P_FL": [
+        -5.1602,
+        107.9445,
+        1.465
+      ],
+      "P_FR": [
+        -2.92,
+        109.4516,
+        1.465
+      ],
+      "P_BL": [
+        -4.0996,
+        106.3681,
+        1.465
+      ],
+      "P_BR": [
+        -1.8594,
+        107.8752,
+        1.465
+      ]
+    }
+  },
+  "m4_target_surface_px": {
+    "stone_quay_raw_px": 65172,
+    "stone_quay_reliable_px": 62836,
+    "stone_quay_margin_excluded_px": 2336,
+    "stone_quay_sunlit_px": 28101,
+    "stone_quay_in_roof_sun_shadow_px": 34735,
+    "wood_jetty_raw_px": 51435,
+    "wood_jetty_reliable_px": 48473,
+    "wood_jetty_margin_excluded_px": 2962
+  },
+  "shelter_coverage_across_3_cameras": {
+    "Cam_M4_Shelter_stone_reliable": {
+      "total_px": 62836,
+      "pct_of_frame": 6.184,
+      "under_roof_vertical_px": 0,
+      "under_roof_pct_of_frame": 0.0,
+      "eave_015m_band_px": 0,
+      "in_roof_sun_shadow_px": 34735,
+      "in_roof_sun_shadow_pct_of_surface": 55.28,
+      "both_roof_and_sun_shadow_px": 0,
+      "min_dist_to_roof_drip_m": 0.946,
+      "world_x_range_m": [
+        -9.06,
+        -5.01
+      ],
+      "world_y_range_m": [
+        107.48,
+        110.78
+      ]
+    },
+    "Cam_M4_Shelter_stone_raw": {
+      "total_px": 65172,
+      "pct_of_frame": 6.414,
+      "under_roof_vertical_px": 0,
+      "under_roof_pct_of_frame": 0.0,
+      "eave_015m_band_px": 0,
+      "in_roof_sun_shadow_px": 35853,
+      "in_roof_sun_shadow_pct_of_surface": 55.01,
+      "both_roof_and_sun_shadow_px": 0,
+      "min_dist_to_roof_drip_m": 0.946,
+      "world_x_range_m": [
+        -9.11,
+        -4.98
+      ],
+      "world_y_range_m": [
+        107.48,
+        110.82
+      ]
+    },
+    "Cam_M4_Shelter_wood_reliable": {
+      "total_px": 48473,
+      "pct_of_frame": 4.771,
+      "under_roof_vertical_px": 0,
+      "under_roof_pct_of_frame": 0.0,
+      "eave_015m_band_px": 0,
+      "in_roof_sun_shadow_px": 0,
+      "in_roof_sun_shadow_pct_of_surface": 0.0,
+      "both_roof_and_sun_shadow_px": 0,
+      "min_dist_to_roof_drip_m": 2.733,
+      "world_x_range_m": [
+        -15.59,
+        -7.96
+      ],
+      "world_y_range_m": [
+        107.35,
+        114.38
+      ]
+    },
+    "Cam_E0_Work_stone_w2b_writable": {
+      "total_px": 135522,
+      "pct_of_frame": 13.338,
+      "under_roof_vertical_px": 0,
+      "under_roof_pct_of_frame": 0.0,
+      "eave_015m_band_px": 0,
+      "in_roof_sun_shadow_px": 0,
+      "in_roof_sun_shadow_pct_of_surface": 0.0,
+      "both_roof_and_sun_shadow_px": 0,
+      "min_dist_to_roof_drip_m": 1.261,
+      "world_x_range_m": [
+        -18.33,
+        -4.93
+      ],
+      "world_y_range_m": [
+        98.55,
+        108.39
+      ]
+    },
+    "Cam_E0_Work_raw_floor_under_roof_outside_w2b_px": 5121,
+    "Cam_M1_Lookback_stone_w3_writable": {
+      "total_px": 69253,
+      "pct_of_frame": 6.816,
+      "under_roof_vertical_px": 1124,
+      "under_roof_pct_of_frame": 0.1106,
+      "eave_015m_band_px": 273,
+      "in_roof_sun_shadow_px": 1152,
+      "in_roof_sun_shadow_pct_of_surface": 1.66,
+      "both_roof_and_sun_shadow_px": 0,
+      "min_dist_to_roof_drip_m": -1.145,
+      "world_x_range_m": [
+        -19.04,
+        3.35
+      ],
+      "world_y_range_m": [
+        95.61,
+        112.83
+      ]
+    },
+    "Cam_M1_Lookback_stone_raw_id21": {
+      "total_px": 81183,
+      "pct_of_frame": 7.99,
+      "under_roof_vertical_px": 1441,
+      "under_roof_pct_of_frame": 0.1418,
+      "eave_015m_band_px": 346,
+      "in_roof_sun_shadow_px": 1377,
+      "in_roof_sun_shadow_pct_of_surface": 1.7,
+      "both_roof_and_sun_shadow_px": 0,
+      "min_dist_to_roof_drip_m": -1.149,
+      "world_x_range_m": [
+        -19.13,
+        9.72
+      ],
+      "world_y_range_m": [
+        95.61,
+        114.62
+      ]
+    }
+  },
+  "m4_tricam_covisibility": {
+    "stone_quay": {
+      "m4_reliable_px": 62836,
+      "covisible_with_E0_px": 4323,
+      "covisible_with_E0_pct": 6.88,
+      "covisible_with_M1_px": 56491,
+      "covisible_with_M1_pct": 89.9,
+      "covisible_all_3_cams_px": 4323,
+      "m4_only_no_correspondence_px": 6345,
+      "disoccluded_new_px": 989,
+      "grazing_stretch_px": 57480,
+      "corr_eligible_E0_px": 4272,
+      "corr_eligible_M1_px": 55560
+    },
+    "wood_jetty": {
+      "m4_reliable_px": 48473,
+      "covisible_with_E0_px": 43189,
+      "covisible_with_E0_pct": 89.1,
+      "covisible_with_M1_px": 40756,
+      "covisible_with_M1_pct": 84.08,
+      "covisible_all_3_cams_px": 40023,
+      "m4_only_no_correspondence_px": 4551,
+      "disoccluded_new_px": 556,
+      "grazing_stretch_px": 3887,
+      "corr_eligible_E0_px": 42995,
+      "corr_eligible_M1_px": 40683
+    }
+  },
+  "tricam_6_landmark_position_errors_px": {
+    "points": [
+      {
+        "code": "C1",
+        "name": "木棚前左柱中段 (P_FL)",
+        "world_xyz_m": [
+          -5.16,
+          107.945,
+          2.6
+        ],
+        "m4_proj_uv": [
+          72.76,
+          513.33
+        ],
+        "e0_proj_uv": [
+          1210.08,
+          345.99
+        ],
+        "m1_proj_uv": [
+          1084.35,
+          567.54
+        ],
+        "m4_paint_edge_dist_px": 3.26,
+        "e0_paint_edge_dist_px": 3.09,
+        "m1_paint_edge_dist_px": 1.71
+      },
+      {
+        "code": "C2",
+        "name": "木棚前右柱中段 (P_FR)",
+        "world_xyz_m": [
+          -2.92,
+          109.452,
+          2.6
+        ],
+        "m4_proj_uv": [
+          1292.1,
+          669.65
+        ],
+        "e0_proj_uv": [
+          1236.82,
+          311.45
+        ],
+        "m1_proj_uv": [
+          1101.82,
+          549.37
+        ],
+        "m4_paint_edge_dist_px": 0.96,
+        "e0_paint_edge_dist_px": 2.86,
+        "m1_paint_edge_dist_px": 1.24
+      },
+      {
+        "code": "C3",
+        "name": "近岸靠泊桩 #0 桩顶 (A01)",
+        "world_xyz_m": [
+          -15.8,
+          112.634,
+          2.076
+        ],
+        "m4_proj_uv": [
+          487.96,
+          404.65
+        ],
+        "e0_proj_uv": [
+          615.59,
+          370.68
+        ],
+        "m1_proj_uv": [
+          740.97,
+          586.46
+        ],
+        "m4_paint_edge_dist_px": 0.65,
+        "e0_paint_edge_dist_px": 1.45,
+        "m1_paint_edge_dist_px": 0.54
+      },
+      {
+        "code": "C4",
+        "name": "近岸靠泊桩 #2 桩顶",
+        "world_xyz_m": [
+          -12.416,
+          109.102,
+          1.955
+        ],
+        "m4_proj_uv": [
+          238.28,
+          452.78
+        ],
+        "e0_proj_uv": [
+          857.22,
+          411.51
+        ],
+        "m1_proj_uv": [
+          886.17,
+          605.36
+        ],
+        "m4_paint_edge_dist_px": 1.8,
+        "e0_paint_edge_dist_px": 3.06,
+        "m1_paint_edge_dist_px": 1.65
+      },
+      {
+        "code": "C5",
+        "name": "临水侧中桩 #1 入水点",
+        "world_xyz_m": [
+          -12.045,
+          112.841,
+          0.0
+        ],
+        "m4_proj_uv": [
+          621.88,
+          619.05
+        ],
+        "e0_proj_uv": [
+          776.57,
+          434.91
+        ],
+        "m1_proj_uv": [
+          831.4,
+          628.67
+        ],
+        "m4_paint_edge_dist_px": 0.96,
+        "e0_paint_edge_dist_px": 4.21,
+        "m1_paint_edge_dist_px": 3.09
+      },
+      {
+        "code": "C6",
+        "name": "三拱桥左主墩港侧入水角 (Pier 1 SE)",
+        "world_xyz_m": [
+          -17.647,
+          129.507,
+          0.057
+        ],
+        "m4_proj_uv": [
+          1167.99,
+          463.02
+        ],
+        "e0_proj_uv": [
+          361.34,
+          270.47
+        ],
+        "m1_proj_uv": [
+          520.55,
+          536.76
+        ],
+        "m4_paint_edge_dist_px": 0.98,
+        "e0_paint_edge_dist_px": 1.51,
+        "m1_paint_edge_dist_px": 1.47
+      }
+    ],
+    "m4_mean_px": 1.43,
+    "e0_mean_px": 2.7,
+    "m1_mean_px": 1.62
+  },
+  "board0_path": "shots/board0_w3b_plan_and_coverage.png",
+  "board0_bytes": 686189,
+  "elapsed_ms": 2637.08
+}

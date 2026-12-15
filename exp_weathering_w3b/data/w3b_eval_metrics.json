@@ -1,0 +1,236 @@
+{
+  "schema": "starfire_w3b_eval_metrics_v1",
+  "m4b_f161_dry_parity_max_lsb": 0,
+  "w3_had_existing_rain_shelter_term": false,
+  "m4_layer_bytes_and_g_omission": {
+    "stone_quay": {
+      "roi_xywh": [
+        0,
+        610,
+        947,
+        146
+      ],
+      "writable_px": 62836,
+      "full_rgba_bytes": 42112,
+      "noG_rgba_bytes": 32043,
+      "noG_bytes_saved": 10069,
+      "noG_s3_mean_abs_diff_255": 0.2008,
+      "noG_s3_p95_diff_255": 1.0,
+      "protected_roi_bytes": 737,
+      "min_rain_exposure_in_frame": 1.0
+    },
+    "wood_jetty": {
+      "roi_xywh": [
+        0,
+        442,
+        684,
+        191
+      ],
+      "writable_px": 48473,
+      "full_rgba_bytes": 49637,
+      "noG_rgba_bytes": 39580,
+      "noG_bytes_saved": 10057,
+      "noG_s3_mean_abs_diff_255": 0.0515,
+      "noG_s3_p95_diff_255": 0.0,
+      "protected_roi_bytes": 1026,
+      "min_rain_exposure_in_frame": 1.0
+    }
+  },
+  "chosen_m4_mask_files": {
+    "stone_quay": "layers/m4_stone_quay_B_mask_rgba.png",
+    "wood_jetty": "layers/m4_wood_jetty_B_noG_mask_rgba.png"
+  },
+  "m4_total_chosen_mask_bytes": 81692,
+  "m4_f161_ABC_S2_S3_S4": {
+    "S2_0m": {
+      "telemetry_B": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 101.7855,
+          "mean_delta_luma_255": -22.8348,
+          "mean_W": 0.5012,
+          "dry_pct_of_writable": 0.0,
+          "damp_pct_of_writable": 45.82,
+          "puddle_pct_of_writable": 54.18
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 106.0386,
+          "mean_delta_luma_255": -31.1169,
+          "mean_W": 0.5623,
+          "dry_pct_of_writable": 0.0,
+          "damp_pct_of_writable": 41.9,
+          "puddle_pct_of_writable": 58.1
+        }
+      },
+      "telemetry_C": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 101.7855,
+          "mean_delta_luma_255": -22.8348,
+          "mean_W": 0.5012,
+          "dry_pct_of_writable": 0.0,
+          "damp_pct_of_writable": 45.82,
+          "puddle_pct_of_writable": 54.18
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 106.0386,
+          "mean_delta_luma_255": -31.1169,
+          "mean_W": 0.5623,
+          "dry_pct_of_writable": 0.0,
+          "damp_pct_of_writable": 41.9,
+          "puddle_pct_of_writable": 58.1
+        }
+      },
+      "max_lsb_C_vs_B": 0,
+      "max_lsb_B_vs_A": 114,
+      "m4_stone_sunlit_W": 0.3793,
+      "m4_stone_roof_sun_shadow_W": 0.5984
+    },
+    "S3_28m": {
+      "telemetry_B": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 116.7701,
+          "mean_delta_luma_255": -7.8502,
+          "mean_W": 0.2238,
+          "dry_pct_of_writable": 38.82,
+          "damp_pct_of_writable": 49.48,
+          "puddle_pct_of_writable": 11.69
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 126.1892,
+          "mean_delta_luma_255": -10.9663,
+          "mean_W": 0.1886,
+          "dry_pct_of_writable": 61.69,
+          "damp_pct_of_writable": 21.11,
+          "puddle_pct_of_writable": 17.2
+        }
+      },
+      "telemetry_C": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 116.7701,
+          "mean_delta_luma_255": -7.8502,
+          "mean_W": 0.2238,
+          "dry_pct_of_writable": 38.82,
+          "damp_pct_of_writable": 49.48,
+          "puddle_pct_of_writable": 11.69
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 126.1892,
+          "mean_delta_luma_255": -10.9663,
+          "mean_W": 0.1886,
+          "dry_pct_of_writable": 61.69,
+          "damp_pct_of_writable": 21.11,
+          "puddle_pct_of_writable": 17.2
+        }
+      },
+      "max_lsb_C_vs_B": 0,
+      "max_lsb_B_vs_A": 114,
+      "m4_stone_sunlit_W": 0.0285,
+      "m4_stone_roof_sun_shadow_W": 0.3844
+    },
+    "S4_90m": {
+      "telemetry_B": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 124.6204,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "dry_pct_of_writable": 100.0,
+          "damp_pct_of_writable": 0.0,
+          "puddle_pct_of_writable": 0.0
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 137.1556,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "dry_pct_of_writable": 100.0,
+          "damp_pct_of_writable": 0.0,
+          "puddle_pct_of_writable": 0.0
+        }
+      },
+      "telemetry_C": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 124.6204,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "dry_pct_of_writable": 100.0,
+          "damp_pct_of_writable": 0.0,
+          "puddle_pct_of_writable": 0.0
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 137.1556,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "dry_pct_of_writable": 100.0,
+          "damp_pct_of_writable": 0.0,
+          "puddle_pct_of_writable": 0.0
+        }
+      },
+      "max_lsb_C_vs_B": 0,
+      "max_lsb_B_vs_A": 0,
+      "m4_stone_sunlit_W": 0.0,
+      "m4_stone_roof_sun_shadow_W": 0.0
+    }
+  },
+  "m1_incremental_shared_shelter_eval": {
+    "S2_0m": {
+      "strict_roof_interior_px": 1124,
+      "affected_px_with_eave_native": 1239,
+      "affected_pct_of_frame": 0.1219,
+      "local_patch_mean_abs_diff_255": 27.81,
+      "local_patch_p95_diff_255": 41.67,
+      "full_frame_720p_mean_abs_diff_255": 0.0348,
+      "full_frame_720p_changed_gt4_px": 1136
+    },
+    "S3_28m": {
+      "strict_roof_interior_px": 1124,
+      "affected_px_with_eave_native": 1239,
+      "affected_pct_of_frame": 0.1219,
+      "local_patch_mean_abs_diff_255": 13.81,
+      "local_patch_p95_diff_255": 29.67,
+      "full_frame_720p_mean_abs_diff_255": 0.0171,
+      "full_frame_720p_changed_gt4_px": 829
+    },
+    "S4_90m": {
+      "strict_roof_interior_px": 1124,
+      "affected_px_with_eave_native": 1239,
+      "affected_pct_of_frame": 0.1219,
+      "local_patch_mean_abs_diff_255": 0.0,
+      "local_patch_p95_diff_255": 0.0,
+      "full_frame_720p_mean_abs_diff_255": 0.0,
+      "full_frame_720p_changed_gt4_px": 0
+    }
+  },
+  "m1_shelter_delta_l8_bytes": 1200,
+  "m1_folded_alpha_rgba_bytes": 54112,
+  "m1_w3b_synced_rgba_bytes": 52246,
+  "m1_w3_orig_rgba_bytes": 53409,
+  "tricam_covisible_wetness_correlation_S3_excl_disocc": {
+    "M4_vs_E0_wood_jetty_S3": {
+      "corr_eligible_covisible_px": 42995,
+      "pearson_r_S3": 0.823,
+      "mean_W_M4": 0.1954,
+      "mean_W_other": 0.2442,
+      "mean_abs_W_diff": 0.1012
+    },
+    "M4_vs_M1_stone_w3_frozen_S3": {
+      "corr_eligible_covisible_px": 55560,
+      "pearson_r_S3": 0.7287,
+      "mean_W_M4": 0.2271,
+      "mean_W_other": 0.1546,
+      "mean_abs_W_diff": 0.1064
+    },
+    "M4_vs_M1_stone_w3b_synced_S3": {
+      "corr_eligible_covisible_px": 55560,
+      "pearson_r_S3": 0.7559,
+      "mean_W_M4": 0.2271,
+      "mean_W_other": 0.1565,
+      "mean_abs_W_diff": 0.1046
+    },
+    "M4_vs_E0_stone_quay_S3": {
+      "corr_eligible_covisible_px": 4272,
+      "pearson_r_S3": 0.134,
+      "mean_W_M4": 0.0219,
+      "mean_W_other": 0.0741,
+      "mean_abs_W_diff": 0.0712
+    }
+  },
+  "elapsed_ms": 13746.95
+}

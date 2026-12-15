@@ -1,0 +1,43 @@
+{
+  "schema": "starfire_w3b_m4_blind_answer_key_v1",
+  "camera": "Cam_M4_Shelter (M4b Tier C, f161)",
+  "resolution": [
+    1280,
+    720
+  ],
+  "critical_note": "Zero text/borders on blind_m4_f161_*.png. Author self-review is NOT counted as external human blind testing. Because 3D vertical roof dry zone is 100% out of frame in Cam_M4_Shelter (0 px), B and C are bit-identical (0 LSB).",
+  "S3_28m_items": [
+    {
+      "file": "shots/blind_m4_f161_S3_01.png",
+      "version": "B",
+      "description": "B 档：直接沿用 W3 共享湿润场（S3 28 min，日照石板先干，棚顶太阳影石板与木板缝保持湿润）"
+    },
+    {
+      "file": "shots/blind_m4_f161_S3_02.png",
+      "version": "A",
+      "description": "A 档：M4b Tier C 晴天干画基准"
+    },
+    {
+      "file": "shots/blind_m4_f161_S3_03.png",
+      "version": "C",
+      "description": "C 档：叠加 3D 屋面垂直遮雨（因屋面干区 100% 在画外，与 B 档 0 LSB 比特级一致）"
+    }
+  ],
+  "S2_0m_items": [
+    {
+      "file": "shots/blind_m4_f161_S2_01.png",
+      "version": "A",
+      "description": "A 档：M4b Tier C 晴天干画基准"
+    },
+    {
+      "file": "shots/blind_m4_f161_S2_02.png",
+      "version": "C",
+      "description": "C 档：S2 (0 min) 叠加 3D 屋面垂直遮雨（与 B 档 0 LSB 比特级一致）"
+    },
+    {
+      "file": "shots/blind_m4_f161_S2_03.png",
+      "version": "B",
+      "description": "B 档：S2 (0 min) 刚停雨（全前景石板与露天木栈桥同步湿润）"
+    }
+  ]
+}
