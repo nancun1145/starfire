@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H6_EQUATORIAL_COAST_ANCHOR",
+  "task_id": "05-H6-Coast",
+  "title": "星火 05 · 离线渲染 ｜ H6 从赤道海岸认出电梯地表锚站",
+  "facility_and_site": {
+    "facility_id": "sf_orbital_elevator_eq01",
+    "anchor_id": "anchor_eq_coast_01",
+    "ground_datum_y_m": 0.0,
+    "sea_level_y_m": -4.2,
+    "vertical_axis": "+Y (exact radial zenith away from planet center)",
+    "altitude_milestones_km": {
+      "surface_anchor": 0.0,
+      "leo_transfer_h4b_10seg": 842.0,
+      "geo_synchronous_hub": 35786.0,
+      "outer_counterweight_schematic": 62000.0
+    },
+    "ground_visibility_truth": "At 842 km altitude, the 480 m H4b 10-segment terminal subtends 0.0327 deg (0.5346 px total at 720p, FOV 42 deg; 0.0535 px per 48 m segment; 0.0276 px per 24.8 m coupling ring) — strictly invisible as structural detail from the coastal ground anchor.",
+    "verified_uv_and_compass": {
+      "albedo_texture": "exp_elevator_h4/assets/textures/planet_albedo_land.webp",
+      "verified_uv": [0.5, 0.5],
+      "verified_pixel": [512, 256],
+      "km_per_texel_equator": 39.13,
+      "inland_direction_sf": "-X and -Z (continental headland cliffs & causeway approach)",
+      "seaward_direction_sf": "+Z and +X (turquoise equatorial bay & open ocean)",
+      "local_coastline_status": "Supplemental Local Design (补充设计) consistent with macro UV sea/land vectors; NOT claimed as meter-accurate global-texture coastline."
+    }
+  },
+  "coordinate_system": {
+    "handedness": "right-handed",
+    "units": "meters",
+    "starfire_axes": {
+      "+X": "Starboard / coastal seaward-right (ochre maintenance platform cantilevered toward +X)",
+      "+Y": "Zenith vertical (carbon tether axis strictly along x=0, z=0, y >= 0)",
+      "+Z": "Seaward bay front facing primary cameras"
+    },
+    "blender_axis_conversion": "Starfire (X, Y, Z) -> Blender Z-up (X_bl = X_sf, Y_bl = -Z_sf, Z_bl = Y_sf); determinant = +1"
+  },
+  "lighting_and_palette": {
+    "sun_dir_world_sf": [0.780146, 0.340064, 0.525098],
+    "solar_elevation_deg": 19.88,
+    "solar_azimuth_from_posZ_deg": 56.06,
+    "lighting_rule": "Warm sunlit upper-right front (+X/+Y/+Z) strictly locked with H5 Global L0 and H4b/H4d Orbital Terminal; cast shadows fall back-left inland (-X/-Z).",
+    "palette_inherited_from_h4_h4b_h4d_h5": {
+      "bone_white_ceramic": "#ddd7c8",
+      "graphite_structural_steel": "#3d4249",
+      "ochre_gold_maintenance": "#c99235",
+      "carbon_tether_ribbon": "#2b3038",
+      "amber_guidance_beacon": "#f6d594",
+      "basalt_marine_caisson": "#3e4248",
+      "equatorial_turquoise_shallow": "#2ea8b4",
+      "equatorial_cobalt_zenith": "#1f5494"
+    }
+  },
+  "parametric_anchor_components": {
+    "reused_h4_precision_interfaces": [
+      {
+        "asset": "exp_elevator_h4/assets/meshes/tether_core.glb",
+        "placement_sf_m": [0.0, 0.0, 0.0],
+        "role": "Continuous 1.30 m carbon tether ribbon rising vertically from underground anchor vault y=0 through y=+3600 m zenith (tiled x2)"
+      },
+      {
+        "asset": "exp_elevator_h4/assets/meshes/coupling_ring.glb",
+        "placement_sf_m": [0.0, 38.0, 0.0],
+        "role": "Upper Atmospheric Tension Collar (exact 24.8 m outer / 12.4 m open octagonal bore standard shared with H4/H4b/H4d)"
+      },
+      {
+        "asset": "exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+        "placement_sf_m": [0.0, 0.0, 0.0],
+        "role": "Open dark-graphite central guide truss anchored inside concrete vault (y=0..48 m, modified base-collar frame, NOT orbital cladding on sea)"
+      },
+      {
+        "asset": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+        "role": "Shared H4 impasto oil-brushstroke texture unifying 3D ceramic/ochre/basalt surfaces with oil-painted coastal environment"
+      }
+    ],
+    "independent_ground_structures": {
+      "quay_plinth_01": "Stepped octagonal dark basalt marine breakwater caisson (R=35 m, y=-5.0..0.0 m) + inland causeway pier extending toward -X/-Z cliff",
+      "anchor_pylons_01": "4 symmetric 45-deg flared graphite steel A-frame buttress legs clad in angled bone-white ceramic weather-shields (R=25 m @ y=0 -> R=10.5 m @ y=30 m)",
+      "anchor_vault_01": "Reinforced concrete/basalt octagonal base tension vault (y=0..9 m) with open +Z maintenance portal",
+      "maint_deck_01": {
+        "role": "Cantilevered ochre-gold steel maintenance platform with diagonal struts, twin deck jib cranes, railings, and warm amber beacons",
+        "default_y_m": 18.5,
+        "local_edit_variant_y_m": 26.5,
+        "local_edit_shift_delta_y_m": 8.0,
+        "cantilever_x_range_m": [9.0, 34.0]
+      },
+      "service_kiosk_01": {
+        "role": "Human/engineering scale reference on sunlit basalt pier",
+        "kiosk_pos_sf_m": [-22.0, 0.0, 20.5],
+        "kiosk_dims_m": [7.5, 3.8, 5.0],
+        "utility_truck_pos_sf_m": [-11.5, 0.0, 23.0],
+        "utility_truck_dims_m": [5.2, 2.35, 2.1],
+        "pier_jib_crane_pos_sf_m": [21.5, 0.0, 20.5]
+      }
+    }
+  },
+  "cameras": {
+    "shot1_coast_establish": {
+      "id": "Cam_H6_Shot1_CoastEstablish",
+      "concept_choice": "Option A (Coastal High Vantage)",
+      "role": "Establishing equatorial coastal view connecting directly after H5 Global L0; shows headland (-X/-Z), turquoise bay (+Z/+X), basalt caisson, 4 buttress legs, ochre maintenance deck, scale-reference kiosk/truck, and vertical +Y tether piercing clouds into zenith sky.",
+      "pos_sf_m": [-82.0, 46.0, 178.0],
+      "tgt_sf_m": [-14.0, 46.5, 0.0],
+      "up_sf": [0.0, 1.0, 0.0],
+      "fov_v_deg": 42.0,
+      "distance_to_anchor_m": 201.3,
+      "horizon_y_frac_720p": 0.501,
+      "true_tether_1p3m_px_at_anchor_720p": 6.16,
+      "true_tether_1p3m_px_at_top_edge_720p": 6.25,
+      "resolutions_rendered": ["1280x720 (unmarked gate + passes)", "1920x1080 (hero establishing only after 2-shot gate passes)"]
+    },
+    "shot2_local_upward": {
+      "id": "Cam_H6_Shot2_LocalUpward",
+      "concept_choice": "Option B (Low Waterfront Upward Oblique)",
+      "role": "Close waterfront seawall upward angle clearly revealing how the 1.30 m central carbon tether rises out of the base vault through the open graphite truss and octagonal H4 tension collar (y=+38 m) into clean open sky above, with ochre maintenance deck on right and scale-reference truck/kiosk on pier below.",
+      "pos_sf_m": [-28.0, 9.0, 104.0],
+      "tgt_sf_m": [2.0, 26.0, 0.0],
+      "up_sf": [0.0, 1.0, 0.0],
+      "fov_v_deg": 45.0,
+      "distance_to_anchor_m": 108.1,
+      "horizon_y_frac_720p": 0.690,
+      "true_tether_1p3m_px_at_anchor_720p": 10.67,
+      "true_tether_1p3m_px_at_top_edge_720p": 10.05,
+      "resolutions_rendered": ["1280x720 (unmarked gate + shadow/edit/proxy passes)"]
+    }
+  },
+  "upstream_pinning": {
+    "parent_h5_commit": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+    "pinned_h4_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+    "pinned_h4b_commit": "cf17f76a196b02902dd302636d5f070f745d43f7",
+    "reference_h4d_commit": "e248d8eeb1046095da2cfc28f8657a604e52fd97"
+  }
+}

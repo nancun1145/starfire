@@ -1,0 +1,437 @@
+{
+  "schema_version": "1.0.0",
+  "errata_id": "H5_ERRATA_ON_EXISTING_FRAMES",
+  "upstream_h5_commit_read_only": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+  "h5_files_modified": [],
+  "preserved_old_h5_values": {
+    "overall_3shot_gate_pass": true,
+    "all_horizons_convex_downward_no_flip": false,
+    "shot1_end_approach": {
+      "y_left_px": null,
+      "y_center_apex_px": 505.0,
+      "y_right_px": 675.0,
+      "convex_downward_no_flip": false
+    },
+    "shot2_end_841m": {
+      "y_left_px": 602.0,
+      "y_center_apex_px": 541.0,
+      "y_right_px": 602.0,
+      "convex_downward_no_flip": true
+    },
+    "shot3_h4b_t1p0": {
+      "y_left_px": 617.0,
+      "y_center_apex_px": 542.5,
+      "y_right_px": 583.0,
+      "convex_downward_no_flip": true
+    },
+    "old_report_prose_typo": "H5 REPORT.md wrote '544.0 vs 542.5' (+1.5 px) instead of JSON's actual '541.0 vs 542.5' (-1.5 px).",
+    "old_spec_prose_draft_residual": "h5_orbit_spec.json::geo_placement_mismatch_advice retained v1 draft eye_y=440.5 m (-16.40 deg), whereas actual v2 renders & shots_and_timeline used eye=[351.0, 455.0, 764.0] (-17.31 deg)."
+  },
+  "errata_1_shot1_end_arc_diagnosis": {
+    "three_hypotheses_tested": {
+      "hypothesis_1_dark_side_under_threshold": "CONFIRMED (100% cause): At x=30% (px=384), sphere disk exists at y=678..719 px with colMax(B=50, L=37, BD=40), just below H5 fixed thresholds B>55 & L>38 due to right-hand upper sun.",
+      "hypothesis_2_frame_crop_off_disk": "RULED OUT at x=30% (analytical limb y=678 < 720); CONFIRMED only outside x<=28% and x>=72% (reported explicitly as UNKNOWN_OFF_DISK, never 0).",
+      "hypothesis_3_true_arc_reversal": "RULED OUT: All 8 visible multi-point samples (x=34%,38%,42% on left; x=58%,62%,66%,70% on right) lie strictly below center apex 505 px (+13..+170 px downward) and agree within 0-3 px of the analytical float64 sphere projection."
+    },
+    "invalid_sample_policy": "Invalid samples are explicitly typed as UNKNOWN_DARK_SIDE_UNDER_THRESHOLD, UNKNOWN_OFF_DISK, or INVALID_TETHER_OCCLUDED (never zero-filled).",
+    "multipoint_cross_check": {
+      "y_center_45_55_px": 505.0,
+      "y_center_45_px": 505.0,
+      "y_center_55_px": 505.0,
+      "valid_left_wing_count": 3,
+      "valid_right_wing_count": 4,
+      "multipoint_verdict": "PASS_CONVEX_DOWNWARD_MULTIPOINT",
+      "convex_downward_pass": true,
+      "samples": [
+        {
+          "x_frac": 0.25,
+          "x_px": 320,
+          "status": "UNKNOWN_OFF_DISK",
+          "y_detected_px": null,
+          "y_analytical_limb_px": null,
+          "detected_minus_analytical_px": null,
+          "y_minus_center_px": null,
+          "wing_direction_vs_center": "UNKNOWN",
+          "col_max_B_L_BD": [
+            31.6,
+            28.3,
+            18.2
+          ]
+        },
+        {
+          "x_frac": 0.3,
+          "x_px": 384,
+          "status": "UNKNOWN_DARK_SIDE_UNDER_THRESHOLD",
+          "y_detected_px": null,
+          "y_analytical_limb_px": 677.37,
+          "detected_minus_analytical_px": null,
+          "y_minus_center_px": null,
+          "wing_direction_vs_center": "UNKNOWN",
+          "col_max_B_L_BD": [
+            50.4,
+            36.5,
+            39.8
+          ]
+        },
+        {
+          "x_frac": 0.34,
+          "x_px": 435,
+          "status": "VALID_VISIBLE",
+          "y_detected_px": 596.0,
+          "y_analytical_limb_px": 593.61,
+          "detected_minus_analytical_px": 2.39,
+          "y_minus_center_px": 91.0,
+          "wing_direction_vs_center": "DOWNWARD_CONVEX",
+          "col_max_B_L_BD": [
+            91.0,
+            61.8,
+            76.7
+          ]
+        },
+        {
+          "x_frac": 0.38,
+          "x_px": 486,
+          "status": "VALID_VISIBLE",
+          "y_detected_px": 548.0,
+          "y_analytical_limb_px": 546.61,
+          "detected_minus_analytical_px": 1.39,
+          "y_minus_center_px": 43.0,
+          "wing_direction_vs_center": "DOWNWARD_CONVEX",
+          "col_max_B_L_BD": [
+            114.4,
+            104.6,
+            94.2
+          ]
+        },
+        {
+          "x_frac": 0.42,
+          "x_px": 537,
+          "status": "VALID_VISIBLE",
+          "y_detected_px": 518.0,
+          "y_analytical_limb_px": 517.68,
+          "detected_minus_analytical_px": 0.32,
+          "y_minus_center_px": 13.0,
+          "wing_direction_vs_center": "DOWNWARD_CONVEX",
+          "col_max_B_L_BD": [
+            144.0,
+            122.3,
+            110.3
+          ]
+        },
+        {
+          "x_frac": 0.45,
+          "x_px": 576,
+          "status": "VALID_VISIBLE",
+          "y_detected_px": 505.0,
+          "y_analytical_limb_px": 504.37,
+          "detected_minus_analytical_px": 0.63,
+          "y_minus_center_px": 0.0,
+          "wing_direction_vs_center": "FLAT_OR_CENTER",
+          "col_max_B_L_BD": [
+            167.2,
+            155.7,
+            130.8
+          ]
+        },
+        {
+          "x_frac": 0.5,
+          "x_px": 640,
+          "status": "INVALID_TETHER_OCCLUDED",
+          "y_detected_px": null,
+          "y_analytical_limb_px": 496.37,
+          "detected_minus_analytical_px": null,
+          "y_minus_center_px": null,
+          "wing_direction_vs_center": "UNKNOWN",
+          "col_max_B_L_BD": [
+            253.0,
+            251.7,
+            166.9
+          ]
+        },
+        {
+          "x_frac": 0.55,
+          "x_px": 703,
+          "status": "VALID_VISIBLE",
+          "y_detected_px": 505.0,
+          "y_analytical_limb_px": 504.37,
+          "detected_minus_analytical_px": 0.63,
+          "y_minus_center_px": 0.0,
+          "wing_direction_vs_center": "FLAT_OR_CENTER",
+          "col_max_B_L_BD": [
+            234.2,
+            198.2,
+            193.1
+          ]
+        },
+        {
+          "x_frac": 0.58,
+          "x_px": 742,
+          "status": "VALID_VISIBLE",
+          "y_detected_px": 518.0,
+          "y_analytical_limb_px": 517.68,
+          "detected_minus_analytical_px": 0.32,
+          "y_minus_center_px": 13.0,
+          "wing_direction_vs_center": "DOWNWARD_CONVEX",
+          "col_max_B_L_BD": [
+            252.4,
+            201.2,
+            210.1
+          ]
+        },
+        {
+          "x_frac": 0.62,
+          "x_px": 793,
+          "status": "VALID_VISIBLE",
+          "y_detected_px": 546.0,
+          "y_analytical_limb_px": 546.61,
+          "detected_minus_analytical_px": -0.61,
+          "y_minus_center_px": 41.0,
+          "wing_direction_vs_center": "DOWNWARD_CONVEX",
+          "col_max_B_L_BD": [
+            226.6,
+            190.1,
+            172.3
+          ]
+        },
+        {
+          "x_frac": 0.66,
+          "x_px": 844,
+          "status": "VALID_VISIBLE",
+          "y_detected_px": 593.0,
+          "y_analytical_limb_px": 593.61,
+          "detected_minus_analytical_px": -0.61,
+          "y_minus_center_px": 88.0,
+          "wing_direction_vs_center": "DOWNWARD_CONVEX",
+          "col_max_B_L_BD": [
+            221.8,
+            169.9,
+            179.3
+          ]
+        },
+        {
+          "x_frac": 0.7,
+          "x_px": 895,
+          "status": "VALID_VISIBLE",
+          "y_detected_px": 675.0,
+          "y_analytical_limb_px": 677.37,
+          "detected_minus_analytical_px": -2.37,
+          "y_minus_center_px": 170.0,
+          "wing_direction_vs_center": "DOWNWARD_CONVEX",
+          "col_max_B_L_BD": [
+            255.0,
+            195.0,
+            208.0
+          ]
+        },
+        {
+          "x_frac": 0.75,
+          "x_px": 959,
+          "status": "UNKNOWN_OFF_DISK",
+          "y_detected_px": null,
+          "y_analytical_limb_px": null,
+          "detected_minus_analytical_px": null,
+          "y_minus_center_px": null,
+          "wing_direction_vs_center": "UNKNOWN",
+          "col_max_B_L_BD": [
+            10.6,
+            5.2,
+            9.2
+          ]
+        }
+      ]
+    },
+    "reversed_arc_counterexample": {
+      "file": "errata_h5/ce_h5_reversed_arc_720p.png",
+      "audit": {
+        "y_center_45_55_px": 612.5,
+        "y_center_45_px": 614.0,
+        "y_center_55_px": 611.0,
+        "valid_left_wing_count": 3,
+        "valid_right_wing_count": 3,
+        "multipoint_verdict": "FAIL_REVERSED_ARC_CONCAVE_UPWARD",
+        "convex_downward_pass": false,
+        "samples": [
+          {
+            "x_frac": 0.12,
+            "x_px": 153,
+            "status": "VALID_VISIBLE",
+            "y_detected_px": 553.0,
+            "y_analytical_limb_px": null,
+            "detected_minus_analytical_px": null,
+            "y_minus_center_px": -59.5,
+            "wing_direction_vs_center": "UPWARD_CONCAVE_FLIP",
+            "col_max_B_L_BD": [
+              63.0,
+              47.9,
+              53.2
+            ]
+          },
+          {
+            "x_frac": 0.25,
+            "x_px": 320,
+            "status": "VALID_VISIBLE",
+            "y_detected_px": 591.0,
+            "y_analytical_limb_px": null,
+            "detected_minus_analytical_px": null,
+            "y_minus_center_px": -21.5,
+            "wing_direction_vs_center": "UPWARD_CONCAVE_FLIP",
+            "col_max_B_L_BD": [
+              81.0,
+              62.8,
+              66.7
+            ]
+          },
+          {
+            "x_frac": 0.35,
+            "x_px": 448,
+            "status": "VALID_VISIBLE",
+            "y_detected_px": 607.0,
+            "y_analytical_limb_px": null,
+            "detected_minus_analytical_px": null,
+            "y_minus_center_px": -5.5,
+            "wing_direction_vs_center": "UPWARD_CONCAVE_FLIP",
+            "col_max_B_L_BD": [
+              103.6,
+              80.7,
+              86.5
+            ]
+          },
+          {
+            "x_frac": 0.45,
+            "x_px": 576,
+            "status": "VALID_VISIBLE",
+            "y_detected_px": 614.0,
+            "y_analytical_limb_px": null,
+            "detected_minus_analytical_px": null,
+            "y_minus_center_px": 1.5,
+            "wing_direction_vs_center": "FLAT_OR_CENTER",
+            "col_max_B_L_BD": [
+              127.2,
+              99.3,
+              98.0
+            ]
+          },
+          {
+            "x_frac": 0.55,
+            "x_px": 703,
+            "status": "VALID_VISIBLE",
+            "y_detected_px": 611.0,
+            "y_analytical_limb_px": null,
+            "detected_minus_analytical_px": null,
+            "y_minus_center_px": -1.5,
+            "wing_direction_vs_center": "FLAT_OR_CENTER",
+            "col_max_B_L_BD": [
+              149.4,
+              117.0,
+              114.0
+            ]
+          },
+          {
+            "x_frac": 0.65,
+            "x_px": 831,
+            "status": "VALID_VISIBLE",
+            "y_detected_px": 600.0,
+            "y_analytical_limb_px": null,
+            "detected_minus_analytical_px": null,
+            "y_minus_center_px": -12.5,
+            "wing_direction_vs_center": "UPWARD_CONCAVE_FLIP",
+            "col_max_B_L_BD": [
+              171.0,
+              132.8,
+              134.3
+            ]
+          },
+          {
+            "x_frac": 0.75,
+            "x_px": 959,
+            "status": "VALID_VISIBLE",
+            "y_detected_px": 579.0,
+            "y_analytical_limb_px": null,
+            "detected_minus_analytical_px": null,
+            "y_minus_center_px": -33.5,
+            "wing_direction_vs_center": "UPWARD_CONCAVE_FLIP",
+            "col_max_B_L_BD": [
+              192.8,
+              149.9,
+              146.5
+            ]
+          },
+          {
+            "x_frac": 0.88,
+            "x_px": 1126,
+            "status": "VALID_VISIBLE",
+            "y_detected_px": 538.0,
+            "y_analytical_limb_px": null,
+            "detected_minus_analytical_px": null,
+            "y_minus_center_px": -74.5,
+            "wing_direction_vs_center": "UPWARD_CONCAVE_FLIP",
+            "col_max_B_L_BD": [
+              220.6,
+              170.9,
+              166.0
+            ]
+          }
+        ]
+      },
+      "caught": true
+    }
+  },
+  "errata_2_apex_and_eye_y_reconciliation": {
+    "frames_verified": {
+      "shot2_end_static": "exp_elevator_h5/deliverables/frames/shot2_mid_end_841m_720p.png",
+      "shot2_end_video_frame": "exp_elevator_h5/deliverables/frames/cut_boundaries/cut2_before_s2_f155.png (reel frame 155, t=5.17 s)",
+      "shot3_h4b_static_and_video": "exp_elevator_h5/deliverables/frames/shot3_h4b_reused_t1p0_720p.png & cut2_after_s3_h4b_f156.png (H4b original frame 30, t_h4b=1.00 s)"
+    },
+    "method_A_visible_halo_threshold_45_55_mean": {
+      "formula": "mean(old_measure(x=45%), old_measure(x=55%)) using 5-px column average & B>55, L>38, BD>12",
+      "shot2_end_eye455_y45_y55_mean": [
+        541.0,
+        541.0,
+        541.0
+      ],
+      "shot3_h4b_f30_y45_y55_mean": [
+        544.0,
+        541.0,
+        542.5
+      ],
+      "signed_delta_shot2_minus_h4b_px": -1.5,
+      "abs_delta_px": 1.5
+    },
+    "method_B_analytical_solid_sphere_limb_x50": {
+      "formula": "Exact float64 solid-sphere horizon ray intersection at x=50% (excludes atmospheric halo bloom above solid edge)",
+      "shot2_actual_v2_eye455_solid_y_px": 538.95,
+      "shot2_draft_v1_eye440p5_solid_y_px": 554.61,
+      "shot3_h4b_r3600_solid_y_px": 553.15,
+      "signed_delta_eye455_minus_h4b_solid_px": -14.2,
+      "signed_delta_eye440p5_minus_h4b_solid_px": 1.46,
+      "explanation_for_04": "440.5 m (-16.40 deg) was the v1 solid-limb draft (+1.46 px solid match: 554.61 vs 553.15 px); v2 moved eye_y to 455.0 m (-17.31 deg) to match visible atmospheric-halo onset (-1.5 px: 541.0 vs 542.5 px), while placing the solid geometric limb -14.20 px relative to H4b's solid limb (538.95 vs 553.15 px). 04 should pick eye_y=455.0 m when matching bright halo transition, or eye_y=440.5 m when matching solid sphere occlusion geometry."
+    }
+  },
+  "revised_global_and_per_shot_alignment": {
+    "per_shot": {
+      "shot1_end_approach": {
+        "old_h5_status": "FAIL_OR_NULL (y_left_px=null @ x=30%, convex_downward_no_flip=false)",
+        "root_cause_of_old_null": "DARK_SIDE_UNDER_THRESHOLD_MISS: At x=30% (px=384), true analytical sphere limb is inside frame at y=678 px (< 720), symmetric with x=70% (678 px), NOT cropped and NOT reversed. Night-side terminator luminance peaks at colMax(B=50, L=37, BD=40), missing old fixed threshold (B>55 & L>38).",
+        "revised_multipoint_status": "PASS_CONVEX_DOWNWARD_MULTIPOINT",
+        "revised_pass": true
+      },
+      "shot2_mid_1800m": {
+        "old_h5_status": "PASS (convex_downward_no_flip=true)",
+        "revised_multipoint_status": "PASS_CONVEX_DOWNWARD_MULTIPOINT",
+        "revised_pass": true
+      },
+      "shot2_end_841m": {
+        "old_h5_status": "PASS (convex_downward_no_flip=true)",
+        "revised_multipoint_status": "PASS_CONVEX_DOWNWARD_MULTIPOINT",
+        "revised_pass": true
+      },
+      "shot3_h4b_t1p0": {
+        "old_h5_status": "PASS (convex_downward_no_flip=true)",
+        "revised_multipoint_status": "PASS_CONVEX_DOWNWARD_MULTIPOINT",
+        "revised_pass": true
+      }
+    },
+    "revised_all_horizons_convex_downward_pass": true,
+    "revised_overall_3shot_gate_pass": true
+  }
+}

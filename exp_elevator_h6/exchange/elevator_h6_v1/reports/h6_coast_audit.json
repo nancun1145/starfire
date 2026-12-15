@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H6_EQUATORIAL_COAST_ANCHOR",
+  "overall_2shot_gate_pass": true,
+  "ground_visibility_of_842km_10seg_proof": {
+    "altitude_m": 842000.0,
+    "fov_v_deg": 42.0,
+    "h4b_480m_total_tower_px_720p": 0.5346,
+    "single_48m_segment_px_720p": 0.0535,
+    "single_24p8m_ring_px_720p": 0.0276,
+    "conclusion": "Strictly sub-pixel (< 0.6 px total, < 0.06 px per segment); NEVER falsely drawn in the coastal sky."
+  },
+  "shots": {
+    "shot1": {
+      "tether_geometry_720p": {
+        "mean_width_px": 6.0,
+        "center_x_px": 702.5,
+        "vertical_tilt_deg": 0.0
+      },
+      "sun_side_3d_facility": {
+        "shadow_catcher_centroid_x_px": 671.3,
+        "tether_axis_x_px": 702.5,
+        "shadow_offset_from_axis_px": -31.2,
+        "shadow_cast_direction": "LEFT (-X)",
+        "sunlit_side": "RIGHT (+X)",
+        "structure_left_mean_lum": 85.6,
+        "structure_right_mean_lum": 98.41
+      },
+      "contact_shadow_off_vs_on": {
+        "changed_px_gt8": 19332,
+        "shadow_catcher_zone_mean_diff_rgb": 19.97,
+        "max_rgb_diff": 144,
+        "contact_shadow_verified": true
+      },
+      "local_edit_deck_up_8m_isolation": {
+        "total_3d_and_reflection_changed_px": 12592,
+        "pure_oil_sky_cliff_bg_px_count": 560339,
+        "pure_oil_bg_changed_px": 0,
+        "pure_oil_bg_max_rgb_diff": 0,
+        "zero_oil_matte_regeneration_verified": true
+      }
+    },
+    "shot2": {
+      "tether_geometry_720p": {
+        "mean_width_px": 9.82,
+        "center_x_px": 624.84,
+        "vertical_tilt_deg": -0.44
+      },
+      "sun_side_3d_facility": {
+        "shadow_catcher_centroid_x_px": 564.8,
+        "tether_axis_x_px": 624.8,
+        "shadow_offset_from_axis_px": -60.0,
+        "shadow_cast_direction": "LEFT (-X)",
+        "sunlit_side": "RIGHT (+X)",
+        "structure_left_mean_lum": 98.73,
+        "structure_right_mean_lum": 96.01
+      },
+      "contact_shadow_off_vs_on": {
+        "changed_px_gt8": 36360,
+        "shadow_catcher_zone_mean_diff_rgb": 20.05,
+        "max_rgb_diff": 156,
+        "contact_shadow_verified": true
+      },
+      "local_edit_deck_up_8m_isolation": {
+        "total_3d_and_reflection_changed_px": 19453,
+        "pure_oil_sky_cliff_bg_px_count": 568449,
+        "pure_oil_bg_changed_px": 0,
+        "pure_oil_bg_max_rgb_diff": 0,
+        "zero_oil_matte_regeneration_verified": true
+      }
+    }
+  }
+}

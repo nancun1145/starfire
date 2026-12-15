@@ -1,0 +1,476 @@
+{
+  "version": "elevator_h6_v1",
+  "status": "frozen_verified_pass_offline_cpu_human_review_pending",
+  "generated_at_utc": "2026-12-15T13:32:41Z",
+  "manifest_self_excluded": true,
+  "inputs": {
+    "upstream_repository": "nancun1145/starfire",
+    "parent_commit_h5": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+    "pinned_h4_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+    "pinned_h4b_commit": "cf17f76a196b02902dd302636d5f070f745d43f7",
+    "reference_h4d_commit_read_only_not_merged": "e248d8eeb1046095da2cfc28f8657a604e52fd97",
+    "dependency_recovery_commands": [
+      "git checkout f2287c4c03595564b7e9e4a31e2e83c40dddcf3d -- exp_elevator_h5/ exp_elevator_h4b/ exp_elevator_h4/",
+      "python3 exp_elevator_h6/tools/run_errata_h5.py",
+      "python3 exp_elevator_h6/tools/audit_anchor_uv_h6.py",
+      "blender --background --python-exit-code 1 --python exp_elevator_h6/tools/build_and_render_h6.py -- --mode build_and_guides",
+      "blender --background --python-exit-code 1 --python exp_elevator_h6/tools/build_and_render_h6.py -- --mode render_passes",
+      "blender --background --python-exit-code 1 --python exp_elevator_h6/tools/build_and_render_h6.py -- --mode composite",
+      "python3 exp_elevator_h6/tools/audit_and_boards_h6.py",
+      "blender --background --python-exit-code 1 --python exp_elevator_h6/tools/build_and_render_h6.py -- --mode hero_1080p",
+      "python3 exp_elevator_h6/tools/package_h6_v1.py"
+    ],
+    "zero_upstream_binary_duplication_policy": true,
+    "external_read_only_dependencies_count": 15,
+    "external_read_only_dependencies": [
+      {
+        "path": "exp_elevator_h5/h5_orbit_spec.json",
+        "pinned_commit": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+        "bytes": 15376,
+        "sha256": "a697b52ceb77a814bf49670bfd487f6415b432504c3ee76c888e59d64a8cad6c",
+        "role": "H5 orbital continuity spec & camera endpoints"
+      },
+      {
+        "path": "exp_elevator_h5/deliverables/reports/h5_continuity_audit.json",
+        "pinned_commit": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+        "bytes": 6221,
+        "sha256": "259122013a196f239c79095cac229068e9aa0628fcca1763c48ec807918ec323",
+        "role": "Untouched H5 audit JSON verified by errata_h5"
+      },
+      {
+        "path": "exp_elevator_h5/deliverables/frames/shot1_global_display_720p.png",
+        "pinned_commit": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+        "bytes": 160278,
+        "sha256": "2a546080364c15487aad8b969d5efeb80df46ca39c3ebbe226fe5ca430815f85",
+        "role": "Untouched H5 Global L0 panorama reference"
+      },
+      {
+        "path": "exp_elevator_h5/deliverables/frames/shot1_global_end_approach_720p.png",
+        "pinned_commit": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+        "bytes": 237046,
+        "sha256": "e138b755da8b630ad0521f54a3f56a436e489c90ac26fc20beffc6dcf1f44efe",
+        "role": "Untouched H5 Global push-in end frame audited in errata_h5"
+      },
+      {
+        "path": "exp_elevator_h5/deliverables/frames/shot2_mid_end_841m_720p.png",
+        "pinned_commit": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+        "bytes": 216012,
+        "sha256": "740b832506a600c990ab8f1701be4d8f12b8ff987343d7d044eff47eda072c9d",
+        "role": "Untouched H5 Shot 2 end frame (eye_y=455 m)"
+      },
+      {
+        "path": "exp_elevator_h5/deliverables/frames/shot3_h4b_reused_t1p0_720p.png",
+        "pinned_commit": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+        "bytes": 359658,
+        "sha256": "38f0924d8e43aa8b94578073d251281ff45b6504c1a98c7f28c23558cc3f4d8b",
+        "role": "Untouched H4b reused t=1.00 s frame (f=30)"
+      },
+      {
+        "path": "exp_elevator_h5/deliverables/frames/cut_boundaries/cut2_before_s2_f155.png",
+        "pinned_commit": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+        "bytes": 217139,
+        "sha256": "fafa4411368a5bebc51d737dcc7c90993532d26d4342f9482bea015d4c76e07d",
+        "role": "Untouched H5 video cut frame 155"
+      },
+      {
+        "path": "exp_elevator_h5/deliverables/frames/cut_boundaries/cut2_after_s3_h4b_f156.png",
+        "pinned_commit": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+        "bytes": 369370,
+        "sha256": "d4ce6f9431bd20864e8e2405504230d66b5ae371ad3936e61ed71bc56b0c0838",
+        "role": "Untouched H5 video cut frame 156"
+      },
+      {
+        "path": "exp_elevator_h5/tools/planet_ray_sphere_f64.py",
+        "pinned_commit": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+        "bytes": 24100,
+        "sha256": "815d604898b5885c9e7dc474d62ef493f4139b0637196442a5112d7d05cb0512",
+        "role": "H5 float64 equatorial basis & ray-sphere projection module"
+      },
+      {
+        "path": "exp_elevator_h4/assets/textures/planet_albedo_land.webp",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 141356,
+        "sha256": "853558a5a23e9205862c66d1acd9cd68d2772dbdc81f42492dc427d93e6a3d51",
+        "role": "Canonical 1024x512 homeworld albedo audited at UV (0.50, 0.50)"
+      },
+      {
+        "path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 519576,
+        "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+        "role": "Canonical H4 impasto oil brushstroke texture unifying 3D materials"
+      },
+      {
+        "path": "exp_elevator_h4/assets/meshes/tether_core.glb",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 1073572,
+        "sha256": "795685b70361fce6fc770c99925b84d78b6e6d586e0c0d594d186b2371ed3eff",
+        "role": "Canonical 1.30 m continuous carbon tether geometry"
+      },
+      {
+        "path": "exp_elevator_h4/assets/meshes/coupling_ring.glb",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 796040,
+        "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+        "role": "Canonical 24.8 m octagonal tension collar reused at y=+38 m"
+      },
+      {
+        "path": "exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 1501288,
+        "sha256": "52565bf6056e2a9823a7424d24bd127f706c44c661ab5db42b468acb95ce1aa4",
+        "role": "Canonical open dark-graphite central guide truss"
+      },
+      {
+        "path": "exp_elevator_h4b/elevator_h4b_spec.json",
+        "pinned_commit": "cf17f76a196b02902dd302636d5f070f745d43f7",
+        "bytes": 37017,
+        "sha256": "5de5c3cb1f38514cab094827d214dadd5535bb796f2196a54f2ba834e121a381",
+        "role": "H4b lighting, palette & 10-seg scale contract"
+      }
+    ]
+  },
+  "clean_directory_boundary": {
+    "standalone_from_exchange_dir": [
+      "review_page.html (all embedded QA boards, 720p/1080p stills, Shadow OFF/ON, +8.0 m Local Edit, 3D Clay Proxies, Oil Mattes, H5 Errata proof, and Equatorial UV map load cleanly from an isolated copy of exchange/elevator_h6_v1/ with 0 external requests)",
+      "REPORT.md, HANDOFF.md, errata_h5/ERRATA_H5.md, errata_h5/errata_h5_audit.json, spec/h6_coast_spec.json, reports/h6_coast_audit.json, reports/h6_anchor_uv_audit.json, concept/CONCEPT_DECISIONS.md"
+    ],
+    "requires_experiment_root_or_upstream_repo": [
+      "exp_elevator_h6/assets/scenes/h6_coast_anchor_station.blend & deliverables/passes/ (editable Blender scene & raw separated passes kept at experiment root, not duplicated into exchange/)",
+      "Re-running tools/run_errata_h5.py, audit_anchor_uv_h6.py, or build_and_render_h6.py requires repo root containing read-only exp_elevator_h5/, exp_elevator_h4b/, and exp_elevator_h4/assets/"
+    ],
+    "experiment_root_editable_sources": [
+      {
+        "path": "exp_elevator_h6/assets/scenes/h6_coast_anchor_station.blend",
+        "bytes": 5900295,
+        "sha256": "806d4748e46d104a9b5d10b06ef9ef85f51836cb006adb5b4c0ef5b732ce134a",
+        "role": "Editable Blender 4.0.2 parametric coastal anchor scene (6 clean collections, 2 locked cameras, movable Root_maint_deck_01)"
+      },
+      {
+        "path": "exp_elevator_h6/assets/mattes/h6_shot1_oil_coast_matte.png",
+        "bytes": 1822109,
+        "sha256": "565a82c9350c5ee88547f5a7f209e4f545d689cf6d00eb0dcb4c9b7d0222a6d7",
+        "role": "Shot 1 pure elevator-free oil-painting coastal environment matte (1344x756)"
+      },
+      {
+        "path": "exp_elevator_h6/assets/mattes/h6_shot2_oil_coast_matte.png",
+        "bytes": 1770531,
+        "sha256": "2d9a2d3057ba488a1267839ec2060ec59419e8c500903f8f6ece4023819984c9",
+        "role": "Shot 2 pure elevator-free oil-painting coastal environment matte (1344x756)"
+      },
+      {
+        "path": "exp_elevator_h6/index.html",
+        "bytes": 18679,
+        "sha256": "52bae8f504a3350c8f5595f8d73a6305dc0972a4d47322d313835cf6e85a7df2",
+        "role": "Experiment-root interactive reviewer"
+      }
+    ]
+  },
+  "conventions": {
+    "coordinate_system": {
+      "handedness": "right-handed",
+      "units": "meters",
+      "starfire_axes": {
+        "+X": "Starboard / coastal seaward-right (ochre maintenance platform cantilevered toward +X)",
+        "+Y": "Zenith vertical (carbon tether axis strictly along x=0, z=0, y >= 0)",
+        "+Z": "Seaward bay front facing primary cameras"
+      },
+      "blender_axis_conversion": "Starfire (X, Y, Z) -> Blender Z-up (X_bl = X_sf, Y_bl = -Z_sf, Z_bl = Y_sf); determinant = +1"
+    },
+    "facility_and_site": {
+      "facility_id": "sf_orbital_elevator_eq01",
+      "anchor_id": "anchor_eq_coast_01",
+      "ground_datum_y_m": 0.0,
+      "sea_level_y_m": -4.2,
+      "vertical_axis": "+Y (exact radial zenith away from planet center)",
+      "altitude_milestones_km": {
+        "surface_anchor": 0.0,
+        "leo_transfer_h4b_10seg": 842.0,
+        "geo_synchronous_hub": 35786.0,
+        "outer_counterweight_schematic": 62000.0
+      },
+      "ground_visibility_truth": "At 842 km altitude, the 480 m H4b 10-segment terminal subtends 0.0327 deg (0.5346 px total at 720p, FOV 42 deg; 0.0535 px per 48 m segment; 0.0276 px per 24.8 m coupling ring) — strictly invisible as structural detail from the coastal ground anchor.",
+      "verified_uv_and_compass": {
+        "albedo_texture": "exp_elevator_h4/assets/textures/planet_albedo_land.webp",
+        "verified_uv": [
+          0.5,
+          0.5
+        ],
+        "verified_pixel": [
+          512,
+          256
+        ],
+        "km_per_texel_equator": 39.13,
+        "inland_direction_sf": "-X and -Z (continental headland cliffs & causeway approach)",
+        "seaward_direction_sf": "+Z and +X (turquoise equatorial bay & open ocean)",
+        "local_coastline_status": "Supplemental Local Design (补充设计) consistent with macro UV sea/land vectors; NOT claimed as meter-accurate global-texture coastline."
+      }
+    },
+    "lighting_and_color_space": {
+      "sun_dir_world_sf": [
+        0.780146,
+        0.340064,
+        0.525098
+      ],
+      "solar_elevation_deg": 19.88,
+      "color_management": "Blender 4.0.2 Cycles AgX (exposure 0.10) for 3D parametric facility/shadow/reflection passes composited in sRGB over elevator-free impasto oil-painting coastal environment mattes; PNG 8-bit lossless sRGB",
+      "frame_resolutions": {
+        "gate_and_comparisons": "1280x720 (16:9 unmarked)",
+        "hero_establishing_only": "1920x1080 (16:9 unmarked, Shot 1 only after 2-shot 720p gate pass)"
+      }
+    }
+  },
+  "summary_gates": {
+    "h5_errata_revised_4shot_aligned_pass": true,
+    "h5_errata_reversed_arc_ce_caught": true,
+    "h6_uv_050_050_verified": true,
+    "h6_two_shot_720p_gate_pass": true,
+    "h6_shot1_tether_px_720p": 6.0,
+    "h6_shot2_tether_px_720p": 9.82,
+    "h6_contact_shadow_verified_both_shots": true,
+    "h6_local_edit_zero_oil_bg_leak_both_shots": true,
+    "h6_842km_10seg_ground_px_720p": 0.5346,
+    "clean_directory_chromium_verify": {
+      "isolated_temp_dir_tested": true,
+      "interactive_buttons_exercised": 11,
+      "http_404_count": 0,
+      "failed_requests": [],
+      "console_errors": [],
+      "page_errors": [],
+      "images_checked": 9,
+      "broken_images": [],
+      "pass": true
+    },
+    "frozen_file_count": 37,
+    "frozen_total_bytes": 27907301
+  },
+  "untested_or_pending": {
+    "human_visual_review": "待真人观影审片反馈（油画底板与参数化 3D 锚站笔触融合主观认可度）",
+    "realtime_engine_hw_gpu_perf": "未测（本轮为离线 Cycles + 分层油画合成实验，未接实时引擎或物理 GPU 性能测试）",
+    "structural_and_canon": "未测（海岸港湾/沉箱/检修平台属亚公里级补充设计，非力学平衡仿真、海洋工程施工或世界观正史定稿）"
+  },
+  "files": [
+    {
+      "path": "HANDOFF.md",
+      "role": "Handoff index distinguishing standalone review vs repo-root reproduction",
+      "bytes": 6875,
+      "sha256": "9ee9692cef50191a97f1a5605436b08329dff3d98697e823595819f228ebeee7"
+    },
+    {
+      "path": "REPORT.md",
+      "role": "Main Chinese engineering & visual review report",
+      "bytes": 17285,
+      "sha256": "ad13ccbb2b0dae8ab0db9cf4602a3e8a12fd2bb6fe56706a63fd5ade50d59e1f"
+    },
+    {
+      "path": "concept/CONCEPT_DECISIONS.md",
+      "role": "Concept-First Option A vs B selection & honest art/tech grading",
+      "bytes": 4266,
+      "sha256": "22f1ab5cc2f5c4b90826f1e056cb14f3105e5de9337885b53f901e512cb49d2a"
+    },
+    {
+      "path": "concept/h6_concept_optA_high_coast.jpg",
+      "role": "Concept-First Option A coastal high vantage thumbnail",
+      "bytes": 1018968,
+      "sha256": "d89b2d2ae695a9bada6bc246b2a4d14a14ac9cdf50d9e017846ca861ad10f400"
+    },
+    {
+      "path": "concept/h6_concept_optB_low_waterfront.jpg",
+      "role": "Concept-First Option B waterfront low upward thumbnail",
+      "bytes": 847334,
+      "sha256": "0e67e4178137d6dcdd37ceecfc633041edd344831aea89f1da4c65b6d096d82d"
+    },
+    {
+      "path": "errata_h5/ERRATA_H5.md",
+      "role": "H5 audit errata report and technical note for track 04",
+      "bytes": 6188,
+      "sha256": "18fc1f983ced0e7439cec23a35245410800550db088cc4cfedd21b0e881f1083"
+    },
+    {
+      "path": "errata_h5/board_errata_h5_arc_and_apex.png",
+      "role": "H5 errata 3-panel visual proof board",
+      "bytes": 452254,
+      "sha256": "7cc362c649548b0001f56f8e4bfcb706a92019ea7296c89ed2c9b70bbb47cdbd"
+    },
+    {
+      "path": "errata_h5/ce_h5_reversed_arc_720p.png",
+      "role": "Concave-upward reversed-arc counterexample caught by revised detector",
+      "bytes": 223288,
+      "sha256": "9c3086d2e8df50b880f9964cecfa3b6eaa3127f247ee432f10d796be2ea57aa4"
+    },
+    {
+      "path": "errata_h5/errata_h5_audit.json",
+      "role": "Structured H5 errata measurements preserving old H5 values verbatim",
+      "bytes": 15131,
+      "sha256": "c28bb888f2dc2d97519753badd24e1bba62098d727a0aa554894ed87fab3ff11"
+    },
+    {
+      "path": "maps/h6_equatorial_anchor_location_map.png",
+      "role": "Equatorial anchor UV (0.50, 0.50) local positioning & compass map",
+      "bytes": 654906,
+      "sha256": "2d71f65ccd4ebdecf60809f8de8d92a3b0d227bc812084105511b66657f980d7"
+    },
+    {
+      "path": "media/boards/board_01_h5_to_h6_3shot_unmarked_720p.png",
+      "role": "Board 1: H5 Global + H6 Shot 1/2 unmarked 720p & 3D clay proxies",
+      "bytes": 1523514,
+      "sha256": "a44ecc8bdf857a6719525a556b408d6e0bb9c421d13ed81e542bc4013ad35626"
+    },
+    {
+      "path": "media/boards/board_02_concept_AB_and_oil_mattes.png",
+      "role": "Board 2: Concept A/B thumbnails + elevator-free oil-painting mattes",
+      "bytes": 1756814,
+      "sha256": "b1677c7c3781fee48cba365becbb995351330dbfd6da2cd4c9c8c2c2b3ab9d61"
+    },
+    {
+      "path": "media/boards/board_03_shadow_off_vs_on_and_reflection.png",
+      "role": "Board 3: Same-camera Contact Shadow OFF vs ON + isolated shadow/reflection",
+      "bytes": 1078003,
+      "sha256": "200e1c100c95b6754ee2cfb76e2a1e14ec90586b874792944788d395825501e9"
+    },
+    {
+      "path": "media/boards/board_04_local_edit_deck_shift_8m.png",
+      "role": "Board 4: Local edit test (+8.0 m deck shift, 0 px oil matte leak)",
+      "bytes": 1046585,
+      "sha256": "13e8e403ea14930d1b06e5400f94a8435e90c0f510abd71d65ec503c7e209ec2"
+    },
+    {
+      "path": "media/boards/board_05_camera_coords_masks_sheet.png",
+      "role": "Board 5: One-page cameras, coordinates, masks & reusable pipeline sheet",
+      "bytes": 151086,
+      "sha256": "7e0a56c0cc27fad783e9bf8544e325289723b8e01049ea420085ebf2dbac39f0"
+    },
+    {
+      "path": "media/frames/h6_shot1_final_unmarked_1080p.png",
+      "role": "Shot 1 Coastal Establishing 1080p hero frame (rendered after 2-shot gate pass)",
+      "bytes": 3302490,
+      "sha256": "6951e72e2a0d0bd718331649b45a67ee92736674b03158dd854f87f50b689c0e"
+    },
+    {
+      "path": "media/frames/h6_shot1_final_unmarked_720p.png",
+      "role": "Shot 1 Coastal Establishing unmarked 720p gate frame",
+      "bytes": 1683140,
+      "sha256": "659b0c4e838efb629a7cbc3499a337697e455152fe4f37896daecabea6f00298"
+    },
+    {
+      "path": "media/frames/h6_shot1_localEdit_deckUp8m_720p.png",
+      "role": "Shot 1 local edit comparison (maint_deck_01 shifted +8.0 m)",
+      "bytes": 1684652,
+      "sha256": "e20673ae1c4f18742d5c45a7d66432e8b0ffee9d61d6444e6cd55f5e8ef48e8a"
+    },
+    {
+      "path": "media/frames/h6_shot1_oil_coast_matte.png",
+      "role": "Shot 1 pure elevator-free impasto oil coastal matte plate",
+      "bytes": 1822109,
+      "sha256": "565a82c9350c5ee88547f5a7f209e4f545d689cf6d00eb0dcb4c9b7d0222a6d7"
+    },
+    {
+      "path": "media/frames/h6_shot1_shadowOFF_720p.png",
+      "role": "Shot 1 same-camera Contact Shadows OFF comparison",
+      "bytes": 1681348,
+      "sha256": "9a78776e791a39757b031a14368e168aa80c52772b9fecd97dee374fe794b527"
+    },
+    {
+      "path": "media/frames/h6_shot2_final_unmarked_720p.png",
+      "role": "Shot 2 Waterfront Upward unmarked 720p gate frame",
+      "bytes": 1627766,
+      "sha256": "b0d9853786255fbd07855b77b5a5a7c50efe30fdb072da1366bcb21167813e78"
+    },
+    {
+      "path": "media/frames/h6_shot2_localEdit_deckUp8m_720p.png",
+      "role": "Shot 2 local edit comparison (maint_deck_01 shifted +8.0 m)",
+      "bytes": 1628848,
+      "sha256": "f177431fa142cc4211604b7fbe55b584d80029215a326d5fb84c761d4a9e9ebc"
+    },
+    {
+      "path": "media/frames/h6_shot2_oil_coast_matte.png",
+      "role": "Shot 2 pure elevator-free impasto oil coastal matte plate",
+      "bytes": 1770531,
+      "sha256": "2d9a2d3057ba488a1267839ec2060ec59419e8c500903f8f6ece4023819984c9"
+    },
+    {
+      "path": "media/frames/h6_shot2_shadowOFF_720p.png",
+      "role": "Shot 2 same-camera Contact Shadows OFF comparison",
+      "bytes": 1623990,
+      "sha256": "ab3dbea55300e79c80fb8c0eaf88ce8a1a51675770bef097e0f2df38f76d82d3"
+    },
+    {
+      "path": "media/frames/shot1_proxy_clay_720p.png",
+      "role": "Shot 1 true 3D parametric clay proxy",
+      "bytes": 1008337,
+      "sha256": "5d584d8d49c52ca185f1d880cb75f1f15275cd24c3d3cbb101b7a16b3274bb45"
+    },
+    {
+      "path": "media/frames/shot2_proxy_clay_720p.png",
+      "role": "Shot 2 true 3D parametric clay proxy",
+      "bytes": 1058954,
+      "sha256": "011922aa4d4ad67292082e1982d7923e0a82855df6851b91bab7e94f0808c888"
+    },
+    {
+      "path": "reports/h6_anchor_uv_audit.json",
+      "role": "Equatorial UV (0.50, 0.50) verification and 8-sector sea/land compass JSON",
+      "bytes": 9444,
+      "sha256": "52239824abb9e46e5a93856521ba7c22179106187070c28800c9feade75b9339"
+    },
+    {
+      "path": "reports/h6_coast_audit.json",
+      "role": "Quantitative 2-shot coastal continuity, shadow, and +8m edit isolation audit",
+      "bytes": 2431,
+      "sha256": "f4883276473a1e67f8b6d48c2b5282defa7dfc535b4f1de7c0fd91d054d01140"
+    },
+    {
+      "path": "reports/render_hero_1080p_timing.json",
+      "role": "Measured CPU wall time for Shot 1 1080p hero pass",
+      "bytes": 81,
+      "sha256": "b7bfe6285f0cc3240e9c0a28b8fadeb739d3f03c0902fd572c32a04a7bb8cf14"
+    },
+    {
+      "path": "reports/render_passes_720p_timing.json",
+      "role": "Measured CPU wall times for 720p multi-pass Cycles renders",
+      "bytes": 206,
+      "sha256": "344131d2794cc9eac841b7ddb486719315afe4e80fd089d05fc9a05fe25c5ab5"
+    },
+    {
+      "path": "review_page.html",
+      "role": "Standalone offline HTML interactive reviewer (verified from isolated clean directory)",
+      "bytes": 18520,
+      "sha256": "0e574944e68b64cb65618d8e3f66230552b6703f5226ba0d89a4a360697a00f9"
+    },
+    {
+      "path": "spec/h6_coast_spec.json",
+      "role": "Canonical H6 coastal site, camera, coordinate, and asset specification",
+      "bytes": 7112,
+      "sha256": "653faa79259d98f1f92c43d65904f20aa32540a7fcd1a0afa95eb3a3bbdf8101"
+    },
+    {
+      "path": "tools/audit_anchor_uv_h6.py",
+      "role": "Reproducible equatorial anchor UV & compass audit script",
+      "bytes": 14994,
+      "sha256": "bd15ba0b10c3b7b4cab2bc156a5bf2fcfa4eb8aac858f5d62f9c89b442a5cdee"
+    },
+    {
+      "path": "tools/audit_and_boards_h6.py",
+      "role": "Reproducible H6 continuity audit & 5 QA boards script",
+      "bytes": 26434,
+      "sha256": "f152c08b69a459ca68a71e769daf0108530878fdfbe5ae0a6b0307efe96a4da1"
+    },
+    {
+      "path": "tools/build_and_render_h6.py",
+      "role": "Reproducible Blender 4.0.2 parametric coastal anchor & hybrid compositor script",
+      "bytes": 53854,
+      "sha256": "466df5503bd05a4b9a1c6736c07bc5dae84946844ecee37c950e134710c4c09c"
+    },
+    {
+      "path": "tools/package_h6_v1.py",
+      "role": "Reproducible exchange packager, clean-dir verifier & freeze.json writer",
+      "bytes": 47869,
+      "sha256": "38eea8fe5d1320f65c7ca6b146516daabb06f04719b6e9d9c3adec43908a27f1"
+    },
+    {
+      "path": "tools/run_errata_h5.py",
+      "role": "Reproducible H5 errata verification script",
+      "bytes": 31694,
+      "sha256": "31d63bd82b2fb361c16b56eafb7cff06744a54d84d8427fe989d60e29d40e7b0"
+    }
+  ]
+}

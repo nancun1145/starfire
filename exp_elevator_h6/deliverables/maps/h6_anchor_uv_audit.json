@@ -1,0 +1,450 @@
+{
+  "schema_version": "1.0.0",
+  "facility_id": "sf_orbital_elevator_eq01",
+  "anchor_id": "anchor_eq_coast_01",
+  "albedo_source": "exp_elevator_h4/assets/textures/planet_albedo_land.webp",
+  "albedo_resolution_px": [
+    1024,
+    512
+  ],
+  "equatorial_ground_sampling_km_per_px": 39.13,
+  "h5_uv_verification": {
+    "claimed_uv": [
+      0.5,
+      0.5
+    ],
+    "actual_uv_from_build_equatorial_planet_basis": [
+      0.5,
+      0.5
+    ],
+    "uv_exact_match": true,
+    "actual_pixel": [
+      512,
+      256
+    ],
+    "actual_terrain_at_center": "LAND",
+    "equator_orthogonality_dot_spin_vs_plusY": 0.0
+  },
+  "starfire_to_planet_compass": {
+    "R_world_to_planet": [
+      [
+        0.422618,
+        0.0,
+        -0.906308
+      ],
+      [
+        -0.906308,
+        0.0,
+        -0.422618
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ]
+    ],
+    "world_+Y_zenith": "Exact Equator Normal (lat=0.0 deg, lon=0.0 deg), tether rises straight to +Y -> LEO 842 km -> GEO 35,786 km",
+    "world_+Z_primary_camera_side": "SEAWARD (shallow turquoise equatorial sea, roughly Geographic South-West: sn=(-0.906, -0.423, 0))",
+    "world_+X_starboard": "COASTAL / SEAWARD-SOUTH (transitions to shallow turquoise bay, sn=(+0.423, -0.906, 0))",
+    "world_-X_and_-Z": "INLAND CONTINENT (warm ochre/green equatorial headland & uplands)",
+    "blender_axis_mapping": "(X_bl, Y_bl, Z_bl) = (X_sf, -Z_sf, Y_sf); so Blender -Y is SEAWARD, +Y/-X is INLAND, +Z is ZENITH"
+  },
+  "sun_alignment_at_anchor": {
+    "sun_dir_world_sf": [
+      0.780146,
+      0.340064,
+      0.525098
+    ],
+    "local_solar_elevation_deg": 19.88,
+    "local_solar_azimuth_deg_from_plusZ_toward_plusX": 56.06,
+    "visual_lighting_implication": "Warm golden morning/afternoon sun at +19.88 deg elevation shining from the RIGHT-FRONT SEAWARD quadrant (+X/+Z), casting long crisp shadows toward BACK-LEFT INLAND (-X/-Z) — 100% locked with H5 Global L0 & H4b Orbital Terminal!"
+  },
+  "honest_resolution_boundary": {
+    "macro_facts_from_albedo": "Equatorial peninsula tip at UV (0.50, 0.50), inland continent toward -X/-Z, open turquoise sea toward +Z/+X.",
+    "supplemental_local_design": "Because planet_albedo_land.webp resolves ~39.13 km per pixel at the equator, all sub-kilometer coastal features (harbor cove, headland cliffs, tidal flats, basalt breakwater quay, anchor caisson, ochre maintenance deck, service gantry) are explicitly marked as Supplemental Design (补充设计), NOT claimed as meter-by-meter global-map reconstruction."
+  },
+  "sector_samples": {
+    "radius_134km": {
+      "center_anchor": {
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "lat_lon_deg": [
+          0.0,
+          0.0
+        ],
+        "pixel_xy": [
+          512,
+          256
+        ],
+        "rgb_01": [
+          0.643,
+          0.573,
+          0.176
+        ],
+        "land_signal": 0.4914,
+        "classification": "LAND"
+      },
+      "+X_starboard": {
+        "uv": [
+          0.50141,
+          0.50604
+        ],
+        "lat_lon_deg": [
+          -1.088,
+          0.507
+        ],
+        "pixel_xy": [
+          513,
+          259
+        ],
+        "rgb_01": [
+          0.216,
+          0.773,
+          0.706
+        ],
+        "land_signal": 0.1231,
+        "classification": "LAND"
+      },
+      "-X_port": {
+        "uv": [
+          0.49859,
+          0.49396
+        ],
+        "lat_lon_deg": [
+          1.088,
+          -0.507
+        ],
+        "pixel_xy": [
+          510,
+          252
+        ],
+        "rgb_01": [
+          0.333,
+          0.388,
+          0.157
+        ],
+        "land_signal": 0.2439,
+        "classification": "LAND"
+      },
+      "+Z_camera_front": {
+        "uv": [
+          0.49698,
+          0.50282
+        ],
+        "lat_lon_deg": [
+          -0.507,
+          -1.088
+        ],
+        "pixel_xy": [
+          508,
+          257
+        ],
+        "rgb_01": [
+          0.208,
+          0.718,
+          0.831
+        ],
+        "land_signal": -0.0472,
+        "classification": "SHALLOW_TURQUOISE_SEA"
+      },
+      "-Z_back": {
+        "uv": [
+          0.50302,
+          0.49718
+        ],
+        "lat_lon_deg": [
+          0.507,
+          1.088
+        ],
+        "pixel_xy": [
+          515,
+          254
+        ],
+        "rgb_01": [
+          0.78,
+          0.596,
+          0.153
+        ],
+        "land_signal": 0.6489,
+        "classification": "LAND"
+      },
+      "+X+Z_front_right": {
+        "uv": [
+          0.49886,
+          0.50626
+        ],
+        "lat_lon_deg": [
+          -1.128,
+          -0.41
+        ],
+        "pixel_xy": [
+          510,
+          259
+        ],
+        "rgb_01": [
+          0.157,
+          0.702,
+          0.792
+        ],
+        "land_signal": -0.0268,
+        "classification": "SHALLOW_TURQUOISE_SEA"
+      },
+      "-X+Z_front_left": {
+        "uv": [
+          0.49687,
+          0.49772
+        ],
+        "lat_lon_deg": [
+          0.41,
+          -1.128
+        ],
+        "pixel_xy": [
+          508,
+          254
+        ],
+        "rgb_01": [
+          0.125,
+          0.388,
+          0.361
+        ],
+        "land_signal": 0.0563,
+        "classification": "LAND"
+      },
+      "+X-Z_back_right": {
+        "uv": [
+          0.50313,
+          0.50228
+        ],
+        "lat_lon_deg": [
+          -0.41,
+          1.128
+        ],
+        "pixel_xy": [
+          515,
+          257
+        ],
+        "rgb_01": [
+          0.643,
+          0.573,
+          0.176
+        ],
+        "land_signal": 0.4914,
+        "classification": "LAND"
+      },
+      "-X-Z_back_left": {
+        "uv": [
+          0.50114,
+          0.49374
+        ],
+        "lat_lon_deg": [
+          1.128,
+          0.41
+        ],
+        "pixel_xy": [
+          513,
+          252
+        ],
+        "rgb_01": [
+          0.847,
+          0.616,
+          0.192
+        ],
+        "land_signal": 0.6818,
+        "classification": "LAND"
+      }
+    },
+    "radius_334km": {
+      "center_anchor": {
+        "uv": [
+          0.5,
+          0.5
+        ],
+        "lat_lon_deg": [
+          0.0,
+          0.0
+        ],
+        "pixel_xy": [
+          512,
+          256
+        ],
+        "rgb_01": [
+          0.643,
+          0.573,
+          0.176
+        ],
+        "land_signal": 0.4914,
+        "classification": "LAND"
+      },
+      "+X_starboard": {
+        "uv": [
+          0.50352,
+          0.5151
+        ],
+        "lat_lon_deg": [
+          -2.719,
+          1.269
+        ],
+        "pixel_xy": [
+          515,
+          263
+        ],
+        "rgb_01": [
+          0.157,
+          0.655,
+          0.776
+        ],
+        "land_signal": -0.0595,
+        "classification": "SHALLOW_TURQUOISE_SEA"
+      },
+      "-X_port": {
+        "uv": [
+          0.49648,
+          0.4849
+        ],
+        "lat_lon_deg": [
+          2.719,
+          -1.269
+        ],
+        "pixel_xy": [
+          508,
+          248
+        ],
+        "rgb_01": [
+          0.643,
+          0.573,
+          0.176
+        ],
+        "land_signal": 0.4914,
+        "classification": "LAND"
+      },
+      "+Z_camera_front": {
+        "uv": [
+          0.49245,
+          0.50704
+        ],
+        "lat_lon_deg": [
+          -1.267,
+          -2.719
+        ],
+        "pixel_xy": [
+          504,
+          259
+        ],
+        "rgb_01": [
+          0.157,
+          0.655,
+          0.776
+        ],
+        "land_signal": -0.0595,
+        "classification": "SHALLOW_TURQUOISE_SEA"
+      },
+      "-Z_back": {
+        "uv": [
+          0.50755,
+          0.49296
+        ],
+        "lat_lon_deg": [
+          1.267,
+          2.719
+        ],
+        "pixel_xy": [
+          519,
+          252
+        ],
+        "rgb_01": [
+          0.333,
+          0.388,
+          0.157
+        ],
+        "land_signal": 0.2439,
+        "classification": "LAND"
+      },
+      "+X+Z_front_right": {
+        "uv": [
+          0.49715,
+          0.51566
+        ],
+        "lat_lon_deg": [
+          -2.819,
+          -1.027
+        ],
+        "pixel_xy": [
+          509,
+          264
+        ],
+        "rgb_01": [
+          0.094,
+          0.592,
+          0.714
+        ],
+        "land_signal": -0.0645,
+        "classification": "SHALLOW_TURQUOISE_SEA"
+      },
+      "-X+Z_front_left": {
+        "uv": [
+          0.49217,
+          0.4943
+        ],
+        "lat_lon_deg": [
+          1.026,
+          -2.819
+        ],
+        "pixel_xy": [
+          503,
+          253
+        ],
+        "rgb_01": [
+          0.176,
+          0.714,
+          0.827
+        ],
+        "land_signal": -0.0475,
+        "classification": "SHALLOW_TURQUOISE_SEA"
+      },
+      "+X-Z_back_right": {
+        "uv": [
+          0.50783,
+          0.5057
+        ],
+        "lat_lon_deg": [
+          -1.026,
+          2.819
+        ],
+        "pixel_xy": [
+          520,
+          258
+        ],
+        "rgb_01": [
+          0.149,
+          0.353,
+          0.133
+        ],
+        "land_signal": 0.2303,
+        "classification": "LAND"
+      },
+      "-X-Z_back_left": {
+        "uv": [
+          0.50285,
+          0.48434
+        ],
+        "lat_lon_deg": [
+          2.819,
+          1.027
+        ],
+        "pixel_xy": [
+          514,
+          247
+        ],
+        "rgb_01": [
+          0.643,
+          0.573,
+          0.176
+        ],
+        "land_signal": 0.4914,
+        "classification": "LAND"
+      }
+    }
+  }
+}
