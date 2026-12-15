@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Starfire H4d — Offline Visual Review &amp; Frozen Exchange (elevator_h4d_v1)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-sub: #1c222c;
+    --border: #30363d;
+    --txt: #f0f6fc;
+    --muted: #9eacbd;
+    --gold: #e3b341;
+    --blue: #58a6ff;
+    --ok: #3fb950;
+    --fail: #f85149;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--txt);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1520px; margin: 0 auto; padding: 24px 28px 64px; }
+  .hero {
+    background: linear-gradient(180deg, #131924 0%, #0d1117 100%);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .hero h1 { margin: 0 0 8px 0; font-size: 23px; color: var(--gold); }
+  .hero .lead { margin: 0 0 12px 0; color: var(--muted); font-size: 14px; }
+  .verdict-banner {
+    background: #141d2a;
+    border: 1px solid #354c6b;
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    margin-bottom: 12px;
+  }
+  .verdict-banner p { margin: 4px 0; }
+  .doc-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .doc-link {
+    display: inline-block;
+    padding: 4px 10px;
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--blue);
+    text-decoration: none;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .doc-link:hover { border-color: var(--gold); color: var(--gold); }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: var(--mono);
+    vertical-align: middle;
+  }
+  .pill-ok { background: rgba(63, 185, 80, 0.16); color: #56d364; border: 1px solid rgba(63, 185, 80, 0.45); }
+  .pill-fail { background: rgba(248, 81, 73, 0.16); color: #ff7b72; border: 1px solid rgba(248, 81, 73, 0.45); }
+  .pill-warn { background: rgba(227, 179, 65, 0.16); color: #e3b341; border: 1px solid rgba(227, 179, 65, 0.45); }
+  .pill-blue { background: rgba(88, 166, 255, 0.16); color: #79c0ff; border: 1px solid rgba(88, 166, 255, 0.45); }
+  .pill-muted { background: rgba(139, 148, 158, 0.16); color: #9eacbd; border: 1px solid rgba(139, 148, 158, 0.35); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .k-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .k-val { font-size: 20px; font-weight: 700; margin: 5px 0; }
+  .k-sub { font-size: 12px; color: var(--muted); }
+
+  h2 {
+    font-size: 18px;
+    color: var(--txt);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 { font-size: 14.5px; color: var(--gold); margin: 0 0 8px 0; }
+  .mono { font-family: var(--mono); }
+  .small { font-size: 12px; }
+  .muted { color: var(--muted); }
+
+  /* Interactive A/B Curtain Slider */
+  .slider-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .slider-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tab-btn {
+    background: var(--bg-sub);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(227, 179, 65, 0.10);
+  }
+  .curtain-stage {
+    position: relative;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #05080f;
+    user-select: none;
+    cursor: ew-resize;
+  }
+  .curtain-stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+  }
+  .curtain-off-wrap {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 50% 0 0);
+    pointer-events: none;
+  }
+  .curtain-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: var(--gold);
+    box-shadow: 0 0 8px rgba(227, 179, 65, 0.8);
+    pointer-events: none;
+  }
+  .curtain-tag {
+    position: absolute;
+    bottom: 10px;
+    padding: 4px 10px;
+    background: rgba(13, 17, 23, 0.86);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: var(--mono);
+    font-weight: 700;
+    pointer-events: none;
+  }
+  .tag-left { left: 12px; color: var(--muted); }
+  .tag-right { right: 12px; color: var(--gold); border-color: var(--gold); }
+  .slider-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 1280px;
+    margin: 10px auto 0;
+  }
+  .slider-ctrl input[type="range"] { flex: 1; accent-color: var(--gold); }
+
+  /* Boards & Clips */
+  .board-fig {
+    margin: 0 0 18px 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .board-fig img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    cursor: zoom-in;
+  }
+  .board-fig figcaption { margin-top: 8px; font-size: 13.5px; color: var(--txt); font-weight: 600; }
+
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .video-card video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #05080f;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid rgba(48, 54, 61, 0.7); text-align: left; }
+  th { background: var(--bg-sub); color: var(--gold); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+
+  .thumb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .thumb-fig {
+    margin: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .thumb-fig img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    border-radius: 5px;
+    cursor: zoom-in;
+    background: #05080f;
+  }
+  .thumb-fig figcaption { margin-top: 6px; font-size: 11.5px; color: var(--muted); word-break: break-all; }
+
+  pre.cmd {
+    background: #080c12;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #d7e6ff;
+    overflow-x: auto;
+    margin: 8px 0;
+  }
+
+  #lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 8, 14, 0.95);
+    padding: 20px;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img {
+    max-width: 96vw;
+    max-height: 85vh;
+    border-radius: 8px;
+    border: 1px solid var(--gold);
+  }
+  .lb-bar { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; }
+  .lb-btn {
+    background: var(--bg-sub);
+    color: var(--txt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: pointer;
+  }
+  .lb-btn:hover { border-color: var(--gold); color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Starfire Experiment H4d — 10-Segment Scale + Per-Ring Tier-B Structure Integration (elevator_h4d_v1)</h1>
+    <p class="lead">
+      Standalone Offline Review Bundle (Zero CDN / Relative Paths Only / Zero Copied Upstream GLB or Texture Binaries) ·
+      Orthogonal H4b Mode C Dual-Cascade Shadow &times; H4c Per-Ring Tier-B Local Structure Atlas (Texture Unit 8).
+    </p>
+    <div class="verdict-banner">
+      <p><strong>Executive Verdict &amp; Normal-Viewport Trade-off:</strong>
+        <span class="pill pill-ok">PASS</span> Automated Stage 1 (9/9) + Stage 2 (11/11) + 3 Clips (PASS).
+        In close-ups (<code>cam_scale_tracking_10s t=4.6-5.6s</code>, <code>cam_diag_closeup t=4.8s</code>, <code>cam_multiring_oblique ring_0</code>),
+        Tier-B lifts inner octagonal bore p05 (4 &rarr; 14) and cuts equatorial waist crush (&lt;8) by -94.1% with <strong>0 px</strong> beacon/protected bleed and <strong>+0 draw calls</strong>.
+        At far overview (<code>t=0.5s</code>), Tier-B stays lazy-unloaded (<strong>0 B</strong>, bit-exact with H4b); at <code>t=2.9s</code>, RingAuto stays <code>w=0</code> while local shadow is already <code>0.922</code>.
+      </p>
+      <p>
+        <strong>Real Hardware GPU:</strong> <span class="pill pill-warn">Untested</span> (All WebGL2 captures &amp; serial benchmarks ran strictly on <code>ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)</code>) &nbsp;|&nbsp;
+        <strong>Human Visual Sign-off:</strong> <span class="pill pill-warn">Pending Human Review</span> &nbsp;|&nbsp;
+        <strong>Upstream Pinning:</strong> <span class="mono">H4 d9bd17ee · H4b cf17f76a · H4c c73b071f</span> (27/27 verified, 0 copied binaries)
+      </p>
+    </div>
+    <div class="doc-bar"><a class="doc-link" href="./REPORT.md">REPORT.md</a>
+<a class="doc-link" href="./HANDOFF.md">HANDOFF.md</a>
+<a class="doc-link" href="./spec/elevator_h4d_spec.json">elevator_h4d_spec.json</a>
+<a class="doc-link" href="./reports/h4d_inputs_audit.json">h4d_inputs_audit.json</a>
+<a class="doc-link" href="./reports/h4d_stage1_report.json">h4d_stage1_report.json</a>
+<a class="doc-link" href="./reports/h4d_eval_report.json">h4d_eval_report.json</a>
+<a class="doc-link" href="./media/clips/clip_manifest.json">clip_manifest.json</a></div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="k-lbl">Pinned Inputs &amp; Policy Audit</div>
+      <div class="k-val"><span class="pill pill-ok">PASS</span> 27 / 27</div>
+      <div class="k-sub">0 duplicated binaries · fault map HTTP 403 blocked · Node H4b math parity &lt; 1e-6</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">Lazy-Load &amp; Multi-Ring Reuse</div>
+      <div class="k-val">0 B &rarr; 315 KB <span class="pill pill-ok">1 Handle</span></div>
+      <div class="k-sub">t=0.5s far boot = 0 B / 0 HTTP req · all 9 rings share 1 WebGLTexture (+0 draws, +0 VBO bytes)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">diag48 Local On vs Off Audit</div>
+      <div class="k-val">MAE 5.19 <span class="pill pill-ok">0 px Bleed</span></div>
+      <div class="k-sub">bore p05 4&rarr;14 · mid-seam crush -94.1% · 8 beacons = 0 px</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">Stage 2 Stability &amp; Zero-Leak</div>
+      <div class="k-val">11 / 11 <span class="pill pill-ok">PASS</span></div>
+      <div class="k-sub">H4b RingOff parity=0 · seg_5 swap x2=0 leak · CE-D1 caught · dispose remaining=0</div>
+    </div>
+  </section>
+
+  <h2>1. Interactive A/B Curtain Slider — RingOff (H4b Baseline) vs RingAuto (Tier-B 1.0x)</h2>
+  
+    <div class="slider-card">
+      <div class="slider-tabs"><button type="button" class="tab-btn active" data-pair="0">1080p Track t=4.8s</button>
+<button type="button" class="tab-btn" data-pair="1">1080p Diag t=4.8s</button>
+<button type="button" class="tab-btn" data-pair="2">MultiRing Oblique t=4.8s</button></div>
+      <div class="curtain-stage" id="curtainStage">
+        <img id="curtainAuto" src="./media/frames/stage1_1080p_track_t48_auto.png" alt="RingAuto" />
+        <div class="curtain-off-wrap" id="curtainOffWrap">
+          <img id="curtainOff" src="./media/frames/stage1_1080p_track_t48_off.png" alt="RingOff" />
+        </div>
+        <div class="curtain-line" id="curtainLine"></div>
+        <span class="curtain-tag tag-left">RingOff (H4b Baseline)</span>
+        <span class="curtain-tag tag-right">RingAuto (Tier-B 1.0x)</span>
+      </div>
+      <div class="slider-ctrl">
+        <label for="curtainRange" class="mono small">Split Position: <strong id="curtainPct">50%</strong></label>
+        <input id="curtainRange" type="range" min="0" max="100" value="50" />
+      </div>
+      <p id="curtainMeta" class="mono small muted" style="margin:6px 0 0 0;">cam_scale_tracking_10s @ t=4.8s (1920x1080, Mode C, F3) · ring MAE=6.109 · crushDelta=-13,693 · protected max=0 · beacon max=0</p>
+    </div>
+
+  <h2>2. Four Visual Review Boards (Click Any Board to Zoom Fullscreen)</h2>
+  <section><figure class="board-fig"><img class="lightbox-img" src="./media/boards/board_01_tracking_6moments_off_vs_auto.png" alt="Board 01 — Main Tracking Rail (6 Moments: RingOff vs RingAuto 1.0x)" data-caption="Board 01 — Main Tracking Rail (6 Moments: RingOff vs RingAuto 1.0x)" /><figcaption>Board 01 — Main Tracking Rail (6 Moments: RingOff vs RingAuto 1.0x) <span class="muted small">(点击全屏放大)</span></figcaption></figure>
+<figure class="board-fig"><img class="lightbox-img" src="./media/boards/board_02_diag48_2x2_shadow_x_struct_and_crops.png" alt="Board 02 — Diagnostic cam_diag_closeup @ t=4.8s 2x2 Matrix &amp; 2x NEAREST Crops" data-caption="Board 02 — Diagnostic cam_diag_closeup @ t=4.8s 2x2 Matrix &amp; 2x NEAREST Crops" /><figcaption>Board 02 — Diagnostic cam_diag_closeup @ t=4.8s 2x2 Matrix &amp; 2x NEAREST Crops <span class="muted small">(点击全屏放大)</span></figcaption></figure>
+<figure class="board-fig"><img class="lightbox-img" src="./media/boards/board_03_multiring_per_ring_weight_and_ced1.png" alt="Board 03 — Multi-Ring Same-Frame 3 Regimes, CE-D1 Catch &amp; Fallback Guards" data-caption="Board 03 — Multi-Ring Same-Frame 3 Regimes, CE-D1 Catch &amp; Fallback Guards" /><figcaption>Board 03 — Multi-Ring Same-Frame 3 Regimes, CE-D1 Catch &amp; Fallback Guards <span class="muted small">(点击全屏放大)</span></figcaption></figure>
+<figure class="board-fig"><img class="lightbox-img" src="./media/boards/board_04_stability_relight_seg5_f1_and_bench.png" alt="Board 04 — Stage 2 Stability (Relight / Empty Ring / F1 / seg_5) &amp; Matched Serial Benchmark" data-caption="Board 04 — Stage 2 Stability (Relight / Empty Ring / F1 / seg_5) &amp; Matched Serial Benchmark" /><figcaption>Board 04 — Stage 2 Stability (Relight / Empty Ring / F1 / seg_5) &amp; Matched Serial Benchmark <span class="muted small">(点击全屏放大)</span></figcaption></figure></section>
+
+  <h2>3. Verification Clips — 720p @ 30fps H.264 MP4 (PyAV Decode FPS Strictly Separated from WebGL2 Render)</h2>
+  <section class="grid3"><div class="card video-card">
+      <h3>Clip 1A — Ring-Crossing Clean Unlabeled RingAuto (3.600..5.800 s, 67f @ 30fps)</h3>
+      <video controls preload="metadata" playsinline src="./media/clips/h4d_ring_crossing_3p6_5p8_auto_720p30.mp4"></video>
+      <p class="small muted" style="margin:8px 0 4px 0;">Mode C + Frustum Cull, F3, 10 segs. Shows real 3D open-bore occlusion-then-reveal with Tier-B active on ring_0.</p>
+      <div class="mono small muted">
+        1,280x720 · 67f (2.233 s) ·
+        1.49 MB · PyAV CPU Decode: <strong>200.3 fps</strong> ·
+        faststart=True
+      </div>
+    </div>
+<div class="card video-card">
+      <h3>Clip 1B — Ring-Crossing 50/50 Vertical Split RingOff | RingAuto (3.600..5.800 s)</h3>
+      <video controls preload="metadata" playsinline src="./media/clips/h4d_ring_crossing_3p6_5p8_split_720p30.mp4"></video>
+      <p class="small muted" style="margin:8px 0 4px 0;">Direct motion A/B comparison across the exact same 67 frames; zero jitter, zero double-darkening, zero protected-zone bleed.</p>
+      <div class="mono small muted">
+        1,280x720 · 67f (2.233 s) ·
+        1.53 MB · PyAV CPU Decode: <strong>227.9 fps</strong> ·
+        faststart=True
+      </div>
+    </div>
+<div class="card video-card">
+      <h3>Clip 2 — RingAuto Smooth Threshold Transition (2.600..3.800 s, 37f @ 30fps)</h3>
+      <video controls preload="metadata" playsinline src="./media/clips/h4d_ring_threshold_2p6_3p8_auto_720p30.mp4"></video>
+      <p class="small muted" style="margin:8px 0 4px 0;">Smooth quintic ring_0 weight ramp (0.000 -&gt; 1.000) strictly decoupled from localShadowWeight (already 0.922 at t=2.9s).</p>
+      <div class="mono small muted">
+        1,280x720 · 37f (1.233 s) ·
+        704.9 KB · PyAV CPU Decode: <strong>230.7 fps</strong> ·
+        faststart=True
+      </div>
+    </div></section>
+
+  <h2>4. Per-Ring Weight Table — cam_multiring_oblique @ t=4.8s (3 Regimes in 1 Frame + CE-D1 Catch)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ring ID</th>
+          <th style="text-align:right;">World Y</th>
+          <th style="text-align:right;">Dist (m)</th>
+          <th style="text-align:right;">diamFracH</th>
+          <th style="text-align:right;">720p Outer Dia</th>
+          <th style="text-align:right;">RingAuto w</th>
+          <th style="text-align:right;">CE-D1 Fault w</th>
+          <th>RingAuto Regime</th>
+          <th>Shared Tex Handle</th>
+        </tr>
+      </thead>
+      <tbody><tr><td class="mono"><strong>ring_0</strong></td><td class="num">+0.0 m</td><td class="num">39.57 m</td><td class="num">0.8381</td><td class="num">603.4 px</td><td class="num"><strong>1.0000</strong></td><td class="num">1.000</td><td><span class="pill pill-ok">CLOSE FULL (1.0)</span></td><td class="mono">Auto #1 / On #1</td></tr>
+<tr><td class="mono"><strong>ring_1</strong></td><td class="num">+48.0 m</td><td class="num">82.16 m</td><td class="num">0.4037</td><td class="num">290.6 px</td><td class="num"><strong>0.2569</strong></td><td class="num">1.000</td><td><span class="pill pill-blue">MID BLEND</span></td><td class="mono">Auto #1 / On #1</td></tr>
+<tr><td class="mono"><strong>ring_2</strong></td><td class="num">+96.0 m</td><td class="num">128.62 m</td><td class="num">0.2579</td><td class="num">185.7 px</td><td class="num"><strong>0.0000</strong></td><td class="num" style="color:#ff7b72;font-weight:700;">1.000</td><td><span class="pill pill-muted">FAR OFF (0.0)</span></td><td class="mono">Auto #0 / On #1</td></tr>
+<tr><td class="mono"><strong>ring_3</strong></td><td class="num">+144.0 m</td><td class="num">175.90 m</td><td class="num">0.1885</td><td class="num">135.8 px</td><td class="num"><strong>0.0000</strong></td><td class="num" style="color:#ff7b72;font-weight:700;">1.000</td><td><span class="pill pill-muted">FAR OFF (0.0)</span></td><td class="mono">Auto #0 / On #1</td></tr>
+<tr><td class="mono"><strong>ring_4</strong></td><td class="num">+192.0 m</td><td class="num">223.50 m</td><td class="num">0.1484</td><td class="num">106.8 px</td><td class="num"><strong>0.0000</strong></td><td class="num" style="color:#ff7b72;font-weight:700;">1.000</td><td><span class="pill pill-muted">FAR OFF (0.0)</span></td><td class="mono">Auto #0 / On #1</td></tr>
+<tr><td class="mono"><strong>ring_5</strong></td><td class="num">+240.0 m</td><td class="num">271.23 m</td><td class="num">0.1223</td><td class="num">88.0 px</td><td class="num"><strong>0.0000</strong></td><td class="num" style="color:#ff7b72;font-weight:700;">1.000</td><td><span class="pill pill-muted">FAR OFF (0.0)</span></td><td class="mono">Auto #0 / On #1</td></tr>
+<tr><td class="mono"><strong>ring_6</strong></td><td class="num">+288.0 m</td><td class="num">319.05 m</td><td class="num">0.1040</td><td class="num">74.8 px</td><td class="num"><strong>0.0000</strong></td><td class="num" style="color:#ff7b72;font-weight:700;">1.000</td><td><span class="pill pill-muted">FAR OFF (0.0)</span></td><td class="mono">Auto #0 / On #1</td></tr>
+<tr><td class="mono"><strong>ring_7</strong></td><td class="num">+336.0 m</td><td class="num">366.91 m</td><td class="num">0.0904</td><td class="num">65.1 px</td><td class="num"><strong>0.0000</strong></td><td class="num" style="color:#ff7b72;font-weight:700;">1.000</td><td><span class="pill pill-muted">FAR OFF (0.0)</span></td><td class="mono">Auto #0 / On #1</td></tr>
+<tr><td class="mono"><strong>ring_8</strong></td><td class="num">+384.0 m</td><td class="num">414.80 m</td><td class="num">0.0800</td><td class="num">57.6 px</td><td class="num"><strong>0.0000</strong></td><td class="num" style="color:#ff7b72;font-weight:700;">1.000</td><td><span class="pill pill-muted">FAR OFF (0.0)</span></td><td class="mono">Auto #0 / On #1</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2>5. Matched Serial Timing Benchmark Table (SwiftShader CPU WebGL2 Only; Real GPU = Untested)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Matched Row (Mode C + Cull, F3, 10 Segs)</th>
+          <th style="text-align:right;">Vis / Tot Inst</th>
+          <th style="text-align:right;">Main / GSh / LSh Draws</th>
+          <th style="text-align:right;">Triangles</th>
+          <th style="text-align:right;">RingOff P50 / P95</th>
+          <th style="text-align:right;">RingAuto P50 / P95</th>
+          <th style="text-align:right;">Delta (Auto &minus; Off)</th>
+          <th>Real GPU</th>
+        </tr>
+      </thead>
+      <tbody><tr><td><strong>1. Fixed t=4.8 Track (cam_scale_tracking_10s, 720p)</strong></td><td class="num">19 / 43</td><td class="num">20 / 20 / 20</td><td class="num">23,256</td><td class="num">3121.1 / 3354.7 ms</td><td class="num">3076.8 / 3137.2 ms</td><td class="num">-44.2 ms (-1.4%)</td><td><span class="pill pill-warn">Untested</span></td></tr>
+<tr><td><strong>2. Fixed t=4.8 Diag (cam_diag_closeup, 720p)</strong></td><td class="num">19 / 43</td><td class="num">20 / 20 / 20</td><td class="num">23,256</td><td class="num">3043.5 / 3179.6 ms</td><td class="num">3023.9 / 3059.8 ms</td><td class="num">-19.6 ms (-0.6%)</td><td><span class="pill pill-warn">Untested</span></td></tr>
+<tr><td><strong>3. Motion 3.6–5.8s Track (Ring Crossing, 720p)</strong></td><td class="num">19 / 43</td><td class="num">20 / 20 / 20</td><td class="num">23,256</td><td class="num">3698.6 / 4407.8 ms</td><td class="num">3657.6 / 4485.6 ms</td><td class="num">-41.0 ms (-1.1%)</td><td><span class="pill pill-warn">Untested</span></td></tr>
+<tr><td><strong>4. Far t=0.5 Track (Overview, w=0, 720p)</strong></td><td class="num">43 / 43</td><td class="num">20 / 20 / 0</td><td class="num">81,496</td><td class="num">634.0 / 654.1 ms</td><td class="num">637.1 / 671.8 ms</td><td class="num">+3.1 ms (+0.5%)</td><td><span class="pill pill-warn">Untested</span></td></tr>
+<tr><td><strong>5. Fixed t=4.8 Track (1080p Crisp)</strong></td><td class="num">19 / 43</td><td class="num">20 / 20 / 20</td><td class="num">23,256</td><td class="num">6075.6 / 6099.8 ms</td><td class="num">6166.8 / 6269.5 ms</td><td class="num">+91.2 ms (+1.5%)</td><td><span class="pill pill-warn">Untested</span></td></tr></tbody>
+    </table>
+  </div>
+  <p class="small muted">
+    <strong>Methodological Note:</strong> All timings use strict serial execution with <code>1x1 gl.readPixels</code> barrier and <code>forceShadowRedraw=true</code> on Chromium ANGLE SwiftShader (CPU).
+    Real Hardware GPU performance is <strong>Untested</strong>. H4b's earlier <code>0.5-9.0s</code> sweep is <strong>not directly comparable</strong> to fixed <code>t=4.8s</code> close-up rows; compare only matched RingOff vs RingAuto pairs within each row.
+  </p>
+
+  <h2>6. Curated Frozen Keyframes (Click to Inspect Full Resolution)</h2>
+  <section class="thumb-grid"><figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_1080p_track_t48_off.png" alt="stage1_1080p_track_t48_off.png" data-caption="stage1_1080p_track_t48_off.png" /><figcaption class="mono">stage1_1080p_track_t48_off.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_1080p_track_t48_auto.png" alt="stage1_1080p_track_t48_auto.png" data-caption="stage1_1080p_track_t48_auto.png" /><figcaption class="mono">stage1_1080p_track_t48_auto.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_1080p_diag_t48_off.png" alt="stage1_1080p_diag_t48_off.png" data-caption="stage1_1080p_diag_t48_off.png" /><figcaption class="mono">stage1_1080p_diag_t48_off.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_1080p_diag_t48_auto.png" alt="stage1_1080p_diag_t48_auto.png" data-caption="stage1_1080p_diag_t48_auto.png" /><figcaption class="mono">stage1_1080p_diag_t48_auto.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_diag48_2x2_global_off.png" alt="stage1_diag48_2x2_global_off.png" data-caption="stage1_diag48_2x2_global_off.png" /><figcaption class="mono">stage1_diag48_2x2_global_off.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_diag48_2x2_global_on.png" alt="stage1_diag48_2x2_global_on.png" data-caption="stage1_diag48_2x2_global_on.png" /><figcaption class="mono">stage1_diag48_2x2_global_on.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_diag48_2x2_local_off.png" alt="stage1_diag48_2x2_local_off.png" data-caption="stage1_diag48_2x2_local_off.png" /><figcaption class="mono">stage1_diag48_2x2_local_off.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_diag48_2x2_local_on.png" alt="stage1_diag48_2x2_local_on.png" data-caption="stage1_diag48_2x2_local_on.png" /><figcaption class="mono">stage1_diag48_2x2_local_on.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_diag48_local_soft055.png" alt="stage1_diag48_local_soft055.png" data-caption="stage1_diag48_local_soft055.png" /><figcaption class="mono">stage1_diag48_local_soft055.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_diff4x_diag_t48.png" alt="stage1_diff4x_diag_t48.png" data-caption="stage1_diff4x_diag_t48.png" /><figcaption class="mono">stage1_diff4x_diag_t48.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_multiring48_off.png" alt="stage1_multiring48_off.png" data-caption="stage1_multiring48_off.png" /><figcaption class="mono">stage1_multiring48_off.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_multiring48_auto.png" alt="stage1_multiring48_auto.png" data-caption="stage1_multiring48_auto.png" /><figcaption class="mono">stage1_multiring48_auto.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_multiring48_on.png" alt="stage1_multiring48_on.png" data-caption="stage1_multiring48_on.png" /><figcaption class="mono">stage1_multiring48_on.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_multiring48_ced1_global.png" alt="stage1_multiring48_ced1_global.png" data-caption="stage1_multiring48_ced1_global.png" /><figcaption class="mono">stage1_multiring48_ced1_global.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage1_diff4x_multiring48_ced1_vs_auto.png" alt="stage1_diff4x_multiring48_ced1_vs_auto.png" data-caption="stage1_diff4x_multiring48_ced1_vs_auto.png" /><figcaption class="mono">stage1_diff4x_multiring48_ced1_vs_auto.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage2_diag48_relight_off.png" alt="stage2_diag48_relight_off.png" data-caption="stage2_diag48_relight_off.png" /><figcaption class="mono">stage2_diag48_relight_off.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage2_diag48_relight_auto.png" alt="stage2_diag48_relight_auto.png" data-caption="stage2_diag48_relight_auto.png" /><figcaption class="mono">stage2_diag48_relight_auto.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage2_diag96_relight_auto.png" alt="stage2_diag96_relight_auto.png" data-caption="stage2_diag96_relight_auto.png" /><figcaption class="mono">stage2_diag96_relight_auto.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage2_diag48_f1_off.png" alt="stage2_diag48_f1_off.png" data-caption="stage2_diag48_f1_off.png" /><figcaption class="mono">stage2_diag48_f1_off.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage2_diag48_f1_auto.png" alt="stage2_diag48_f1_auto.png" data-caption="stage2_diag48_f1_auto.png" /><figcaption class="mono">stage2_diag48_f1_auto.png</figcaption></figure>
+<figure class="thumb-fig"><img class="lightbox-img" src="./media/frames/stage2_ui_hud_h4d.png" alt="stage2_ui_hud_h4d.png" data-caption="stage2_ui_hud_h4d.png" /><figcaption class="mono">stage2_ui_hud_h4d.png</figcaption></figure></section>
+
+  <h2>7. Upstream Restore &amp; Clean-Dir Path Scope Guide</h2>
+  <div class="card">
+    <p style="margin-top:0;"><strong>Path Scope Boundary:</strong></p>
+    <ul class="small" style="margin-top:4px;">
+      <li><strong>Self-Contained Offline Review Bundle (<code>exchange/elevator_h4d_v1/</code>):</strong> <code>review_page.html</code>, all 4 boards, curated keyframes, 3 H.264 MP4 clips, JSON reports, spec, and Python tools run completely offline from any copied clean directory (e.g., <code>file:///tmp/h4d_clean_review_check/elevator_h4d_v1/review_page.html</code>) with ZERO upstream dependencies.</li>
+      <li><strong>Live WebGL2 App (<code>exp_elevator_h4d/web/</code>):</strong> Requires read-only mounts of pinned upstream H4 (<code>d9bd17ee</code>), H4b (<code>cf17f76a</code>), and H4c (<code>c73b071f</code>) via <code>exp_elevator_h4d/web/serve.py</code>. Zero upstream binaries are duplicated inside H4d.</li>
+    </ul>
+    <pre class="cmd"># 1. Verify all 27 pinned upstream SHA-256 inputs &amp; per-ring math:
+python3 exp_elevator_h4d/tools/verify_h4d_inputs.py --h4c-dir /path/to/exp_elevator_h4c
+
+# 2. Launch live WebGL2 server (default port 8150, auto-mounts H4/H4b/H4c read-only; blocks fault map with HTTP 403):
+python3 exp_elevator_h4d/web/serve.py --port 8150 --h4-dir /path/to/exp_elevator_h4 --h4b-dir /path/to/exp_elevator_h4b --h4c-dir /path/to/exp_elevator_h4c
+# Open: http://127.0.0.1:8150/exp_elevator_h4d/web/index.html</pre>
+  </div>
+
+</div>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image Lightbox">
+  <img id="lbImg" src="" alt="" />
+  <div class="lb-bar">
+    <button type="button" class="lb-btn" id="lbPrev">&larr; Prev</button>
+    <span id="lbCap"></span>
+    <button type="button" class="lb-btn" id="lbNext">Next &rarr;</button>
+    <button type="button" class="lb-btn" id="lbClose">Close (Esc)</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  // 1. Interactive A/B Curtain Slider
+  const pairs = [{"id": "track48_1080p", "label": "1080p Track t=4.8s", "off": "./media/frames/stage1_1080p_track_t48_off.png", "auto": "./media/frames/stage1_1080p_track_t48_auto.png", "meta": "cam_scale_tracking_10s @ t=4.8s (1920x1080, Mode C, F3) · ring MAE=6.109 · crushDelta=-13,693 · protected max=0 · beacon max=0"}, {"id": "diag48_1080p", "label": "1080p Diag t=4.8s", "off": "./media/frames/stage1_1080p_diag_t48_off.png", "auto": "./media/frames/stage1_1080p_diag_t48_auto.png", "meta": "cam_diag_closeup @ t=4.8s (1920x1080, Mode C, F3, exposure=1.08) · ring MAE=5.206 · p05=20->25 · crushDelta=-13,266 · beacon max=0"}, {"id": "multiring48", "label": "MultiRing Oblique t=4.8s", "off": "./media/frames/stage1_multiring48_off.png", "auto": "./media/frames/stage1_multiring48_auto.png", "meta": "cam_multiring_oblique @ t=4.8s (1280x720, 3 Regimes in 1 Frame: r0=1.000 / r1=0.257 / r2..8=0.000) · ring MAE=3.427 · far(r2..8) erMax=0"}];
+  const stage = document.getElementById('curtainStage');
+  const offWrap = document.getElementById('curtainOffWrap');
+  const offImg = document.getElementById('curtainOff');
+  const autoImg = document.getElementById('curtainAuto');
+  const line = document.getElementById('curtainLine');
+  const range = document.getElementById('curtainRange');
+  const pctEl = document.getElementById('curtainPct');
+  const metaEl = document.getElementById('curtainMeta');
+  const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+
+  function setSplit(pct) {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (offWrap) offWrap.style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)';
+    if (line) line.style.left = p + '%';
+    if (range) range.value = String(Math.round(p));
+    if (pctEl) pctEl.textContent = Math.round(p) + '%';
+  }
+
+  if (range) {
+    range.addEventListener('input', () => setSplit(range.value));
+  }
+  if (stage) {
+    let dragging = false;
+    const updateFromClientX = (clientX) => {
+      const rect = stage.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      setSplit(((clientX - rect.left) / rect.width) * 100);
+    };
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      stage.setPointerCapture(e.pointerId);
+      updateFromClientX(e.clientX);
+    });
+    stage.addEventListener('pointermove', (e) => { if (dragging) updateFromClientX(e.clientX); });
+    stage.addEventListener('pointerup', () => { dragging = false; });
+    stage.addEventListener('pointercancel', () => { dragging = false; });
+  }
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-pair'));
+      const p = pairs[idx];
+      if (!p) return;
+      tabBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (offImg) offImg.src = p.off;
+      if (autoImg) autoImg.src = p.auto;
+      if (metaEl) metaEl.textContent = p.meta;
+    });
+  });
+  setSplit(50);
+
+  // 2. Fullscreen Image Lightbox
+  const imgs = Array.from(document.querySelectorAll('img.lightbox-img'));
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCap = document.getElementById('lbCap');
+  let cur = -1;
+
+  function show(idx) {
+    if (!imgs.length) return;
+    cur = (idx + imgs.length) % imgs.length;
+    const el = imgs[cur];
+    lbImg.src = el.getAttribute('src');
+    lbImg.alt = el.getAttribute('alt') || '';
+    lbCap.textContent = (el.getAttribute('data-caption') || el.alt || '') + ' (' + (cur + 1) + '/' + imgs.length + ')';
+    lb.classList.add('open');
+  }
+  function close() {
+    lb.classList.remove('open');
+    lbImg.src = '';
+  }
+  imgs.forEach((el, idx) => el.addEventListener('click', () => show(idx)));
+  document.getElementById('lbPrev').addEventListener('click', (e) => { e.stopPropagation(); show(cur - 1); });
+  document.getElementById('lbNext').addEventListener('click', (e) => { e.stopPropagation(); show(cur + 1); });
+  document.getElementById('lbClose').addEventListener('click', (e) => { e.stopPropagation(); close(); });
+  lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>

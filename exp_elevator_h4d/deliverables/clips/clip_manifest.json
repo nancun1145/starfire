@@ -1,0 +1,1304 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H4D_ELEVATOR_RING_SCALE_INTEGRATION",
+  "generated_utc": "2026-12-15T10:51:08Z",
+  "generator_script": "tools/capture_h4d_clips.py",
+  "video_spec": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "codec": "libx264",
+    "crf": 18,
+    "preset": "medium",
+    "pix_fmt": "yuv420p",
+    "movflags": "+faststart",
+    "canvas_readback_format": "image/png (lossless)",
+    "clips": {
+      "crossing_auto": "h4d_ring_crossing_3p6_5p8_auto_720p30.mp4: 67 frames (2.233 s, t=3.600..5.800 s) clean unlabeled RingAuto canvas",
+      "crossing_split": "h4d_ring_crossing_3p6_5p8_split_720p30.mp4: 67 frames (2.233 s, t=3.600..5.800 s) 50/50 vertical split RingOff|RingAuto",
+      "threshold_auto": "h4d_ring_threshold_2p6_3p8_auto_720p30.mp4: 37 frames (1.233 s, t=2.600..3.800 s) RingAuto smooth ramp with top telemetry pill"
+    }
+  },
+  "environment": {
+    "python_version": "3.12.16",
+    "pyav_version": "19.0.2",
+    "pillow_version": "13.0.0",
+    "chromium_args": [
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-webgl",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--no-sandbox",
+      "--disable-dev-shm-usage"
+    ],
+    "h4c_dir_override": null,
+    "strength": 1.0,
+    "frame_cache_dir": "/tmp/h4d_clip_cache",
+    "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "webgl_vendor": "Google Inc. (Google)",
+    "webgl_version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "canvas_width": 1280,
+    "canvas_height": 720,
+    "render_backend_class": "software_webgl2_swiftshader_only"
+  },
+  "runtime_checks": {
+    "page_errors": [],
+    "console_errors": [],
+    "failed_requests": [],
+    "http_errors": [],
+    "gl_errors": [],
+    "zero_unexpected_errors": true,
+    "dispose_verification": {
+      "before": {
+        "vaos": 41,
+        "baseVaos": 21,
+        "instancedVaos": 20,
+        "buffers": 141,
+        "rendererBuffers": 1,
+        "meshBuffers": 140,
+        "textures": 100,
+        "programs": 7,
+        "framebuffers": 3,
+        "renderbuffers": 0,
+        "totalHandles": 292,
+        "livePrototypes": 7,
+        "livePrototypeIds": [
+          "cladding_bone_ceramic_v1",
+          "climber_body",
+          "climber_brake_pad",
+          "climber_roller_wheel",
+          "coupling_ring",
+          "standard_segment_core",
+          "tether_core"
+        ],
+        "totalGpuBytes": 90644564,
+        "prototypeGpuBytes": 75240072,
+        "sharedTextureVramBytes": 15384012,
+        "instanceVboBytes": 20480,
+        "liveInstanceCount": 43,
+        "activeRafCount": 0,
+        "disposed": false,
+        "ringStructLoaded": true,
+        "ringStructVramBytes": 5592405,
+        "ringStructTexHandleId": 1
+      },
+      "after": {
+        "vaos": 0,
+        "baseVaos": 0,
+        "instancedVaos": 0,
+        "buffers": 0,
+        "rendererBuffers": 0,
+        "meshBuffers": 0,
+        "textures": 0,
+        "programs": 0,
+        "framebuffers": 0,
+        "renderbuffers": 0,
+        "totalHandles": 0,
+        "livePrototypes": 0,
+        "livePrototypeIds": [],
+        "totalGpuBytes": 0,
+        "prototypeGpuBytes": 0,
+        "sharedTextureVramBytes": 0,
+        "instanceVboBytes": 0,
+        "liveInstanceCount": 0,
+        "activeRafCount": 0,
+        "disposed": true,
+        "ringStructLoaded": false,
+        "ringStructVramBytes": 0,
+        "ringStructTexHandleId": 0
+      },
+      "remainingHandles": {
+        "vaos": 0,
+        "buffers": 0,
+        "textures": 0,
+        "programs": 0,
+        "framebuffers": 0,
+        "renderbuffers": 0
+      },
+      "totalRemainingHandles": 0,
+      "activeRafCount": 0,
+      "zeroLeak": true
+    },
+    "dispose_zero_leak": true
+  },
+  "summary": {
+    "expected_clip_groups": 2,
+    "recorded_clip_groups": 2,
+    "expected_mp4_files": 3,
+    "recorded_mp4_files": 3,
+    "all_clips_recorded": true,
+    "clips_order": [
+      "crossing",
+      "threshold"
+    ],
+    "all_clip_verifications_passed": true,
+    "all_decode_integrity_passed": true,
+    "crossing_verification_passed": true,
+    "threshold_verification_passed": true,
+    "total_swiftshader_render_s": 569.116,
+    "total_cpu_x264_encode_s": 23.292,
+    "per_mp4": {
+      "crossing_auto_clean": {
+        "file": "h4d_ring_crossing_3p6_5p8_auto_720p30.mp4",
+        "bytes": 1558065,
+        "sha256": "0c5ca7f540f9c22e8e73563b7f9ee24701fe5d10dbace8dabf4dcbc6d4e4de4e",
+        "width": 1280,
+        "height": 720,
+        "frames": 67,
+        "duration_s": 2.2333,
+        "decode_fps": 200.28,
+        "faststart_moov_before_mdat": true,
+        "decoded_integrity_ok": true
+      },
+      "crossing_split_off_vs_auto": {
+        "file": "h4d_ring_crossing_3p6_5p8_split_720p30.mp4",
+        "bytes": 1605218,
+        "sha256": "5309b705a5afa1ac254b50f6caa4bbda87d5695023ebb7b3a257d2e9b0b77c50",
+        "width": 1280,
+        "height": 720,
+        "frames": 67,
+        "duration_s": 2.2333,
+        "decode_fps": 227.9,
+        "faststart_moov_before_mdat": true,
+        "decoded_integrity_ok": true
+      },
+      "threshold_auto": {
+        "file": "h4d_ring_threshold_2p6_3p8_auto_720p30.mp4",
+        "bytes": 721797,
+        "sha256": "e6aaaeb245d185da5b957f823b7363dc3ec729fd8468c2a8f5504bc4a4f843bc",
+        "width": 1280,
+        "height": 720,
+        "frames": 37,
+        "duration_s": 1.2333,
+        "decode_fps": 230.66,
+        "faststart_moov_before_mdat": true,
+        "decoded_integrity_ok": true
+      }
+    },
+    "zero_runtime_errors": true,
+    "dispose_zero_leak": true,
+    "all_gates_passed": true
+  },
+  "clips": {
+    "crossing": {
+      "clip_id": "crossing",
+      "kind": "ring_crossing_dual_output",
+      "description": "67-frame (2.233 s @ 30 fps, t=3.600..5.800 s inclusive) 1280x720 ring_0 open-bore crossing showcase in cam_scale_tracking_10s (Mode C + frustumCulling=true, F3, 10 segments). Emits both a clean unlabeled RingAuto clip and a 50/50 vertical split RingOff|RingAuto clip.",
+      "config": {
+        "numSegments": 10,
+        "renderMode": "C_instanced_local_shadow",
+        "frustumCulling": true,
+        "claddingOverrides": {},
+        "startY": -28.0,
+        "targetStopY": 28.0,
+        "playing": false,
+        "camera": "cam_scale_tracking_10s",
+        "shadingMode": "f3",
+        "sunPreset": "sun_default",
+        "diagMode": 0,
+        "ceRingGlobalCoupling": false,
+        "simulateProtoHashMismatch": false,
+        "simulateMissingRingTex": false,
+        "ceInstancingBleed": false,
+        "ceShrunkRingBore": false,
+        "ceMisalignedRail": false,
+        "ringStructStrength": 1.0,
+        "modes_rendered": [
+          "RingOff",
+          "RingAuto"
+        ]
+      },
+      "assembly_metrics_snapshot": {
+        "numSegments": 10,
+        "renderMode": "C_instanced_local_shadow",
+        "frustumCulling": true,
+        "camera": "cam_scale_tracking_10s",
+        "shadingMode": "f3",
+        "sunPreset": "sun_default",
+        "ringStructMode": "RingAuto",
+        "ringStructStrength": 1,
+        "startY": -28,
+        "targetStopY": 28,
+        "liveInstances": 43,
+        "livePrototypes": 7,
+        "railBoundsY": [
+          -48,
+          432
+        ],
+        "isStartLegal": true,
+        "isTargetLegal": true,
+        "allJointsWithinTolerance": true
+      },
+      "frames": 67,
+      "fps": 30,
+      "duration_s": 2.2333,
+      "time_range_s": [
+        3.6,
+        5.8
+      ],
+      "outputs": {
+        "auto_clean": {
+          "file": "h4d_ring_crossing_3p6_5p8_auto_720p30.mp4",
+          "rel_path": "deliverables/clips/h4d_ring_crossing_3p6_5p8_auto_720p30.mp4",
+          "labeled": false,
+          "x264_encode_s": 7.799,
+          "decode_benchmark": {
+            "file": "h4d_ring_crossing_3p6_5p8_auto_720p30.mp4",
+            "rel_path": "deliverables/clips/h4d_ring_crossing_3p6_5p8_auto_720p30.mp4",
+            "bytes": 1558065,
+            "sha256": "0c5ca7f540f9c22e8e73563b7f9ee24701fe5d10dbace8dabf4dcbc6d4e4de4e",
+            "width": 1280,
+            "height": 720,
+            "frames": 67,
+            "expected_frames": 67,
+            "codec": "h264",
+            "pix_fmt": "yuv420p",
+            "average_fps": 30.0,
+            "duration_s": 2.233,
+            "faststart_moov_before_mdat": true,
+            "total_decode_ms": 334.52,
+            "mean_ms_per_frame": 4.993,
+            "p50_rgb_conv_ms": 0.489,
+            "p95_rgb_conv_ms": 1.553,
+            "decode_fps": 200.28,
+            "decoded_integrity_ok": true
+          }
+        },
+        "split_off_vs_auto": {
+          "file": "h4d_ring_crossing_3p6_5p8_split_720p30.mp4",
+          "rel_path": "deliverables/clips/h4d_ring_crossing_3p6_5p8_split_720p30.mp4",
+          "labeled": true,
+          "layout": "1280x720 50/50 split (left 639px RingOff | 2px gold divider | right 639px RingAuto + top pills)",
+          "compose_and_x264_encode_s": 10.887,
+          "decode_benchmark": {
+            "file": "h4d_ring_crossing_3p6_5p8_split_720p30.mp4",
+            "rel_path": "deliverables/clips/h4d_ring_crossing_3p6_5p8_split_720p30.mp4",
+            "bytes": 1605218,
+            "sha256": "5309b705a5afa1ac254b50f6caa4bbda87d5695023ebb7b3a257d2e9b0b77c50",
+            "width": 1280,
+            "height": 720,
+            "frames": 67,
+            "expected_frames": 67,
+            "codec": "h264",
+            "pix_fmt": "yuv420p",
+            "average_fps": 30.0,
+            "duration_s": 2.233,
+            "faststart_moov_before_mdat": true,
+            "total_decode_ms": 293.99,
+            "mean_ms_per_frame": 4.388,
+            "p50_rgb_conv_ms": 0.485,
+            "p95_rgb_conv_ms": 0.621,
+            "decode_fps": 227.9,
+            "decoded_integrity_ok": true
+          }
+        }
+      },
+      "timing_breakdown": {
+        "swiftshader_render_and_readback_total_s": 468.527,
+        "swiftshader_ring_off_render_s": 285.473,
+        "swiftshader_ring_auto_render_s": 183.054,
+        "mean_swiftshader_ms_per_frame_pair": 6992.95,
+        "x264_encode_auto_clean_s": 7.799,
+        "compose_and_x264_encode_split_s": 10.887,
+        "total_encode_s": 18.686,
+        "note": "Offline headless SwiftShader WebGL2 render + lossless PNG readback time is strictly separated from CPU Pillow/libx264 encode time and from independent pure-CPU PyAV decode_fps."
+      },
+      "h4b_reference_alignment": {
+        "t_s": 4.8,
+        "rationale_fresh_lossless_ringoff": "Fresh lossless WebGL2 RingOff frames are rendered from the same live canvas as RingAuto (instead of decoding H.264 CRF=18 frames from exp_elevator_h4b/deliverables/videos/elevator_h4b_scale_10s_720p.mp4) to avoid H.264 compression artifacts in the split comparison while guaranteeing 100% matched camera, timestamp, Mode C + frustumCulling, shading='f3', and exposure.",
+        "h4d_t48_ringoff_snapshot": {
+          "camera": "cam_scale_tracking_10s",
+          "renderMode": "C_instanced_local_shadow",
+          "frustumCulling": true,
+          "shadingMode": "f3",
+          "sunPreset": "sun_default",
+          "numSegments": 10,
+          "y_m": 0.0,
+          "v_m_s": 9.032258,
+          "cam_dist_to_climber_m": 30.27,
+          "local_shadow_weight": 1.0,
+          "main_draws": 20,
+          "triangles": 23256
+        },
+        "checks": {
+          "h4b_video_manifest_frame_144_mid": {
+            "ref_file": "exp_elevator_h4b/deliverables/videos/video_manifest.json",
+            "h4b_ref": {
+              "camera": "cam_scale_tracking_10s",
+              "renderMode": "C_instanced_local_shadow",
+              "frustumCulling": true,
+              "shadingMode": "f3",
+              "numSegments": 10,
+              "t_s": 4.8,
+              "y_m": 0.0,
+              "v_m_s": 9.032258,
+              "cam_dist_to_climber_m": 30.27,
+              "local_shadow_weight": 1.0,
+              "main_draws": 20,
+              "triangles": 23256
+            },
+            "aligned": true
+          },
+          "h4b_qa_rep_1080p_close_t48": {
+            "ref_file": "exp_elevator_h4b/deliverables/h4b_qa_report.json",
+            "ref_image": "rep_1080p_close_t48.png",
+            "h4b_ref": {
+              "t_s": 4.8,
+              "climber_y_m": 0,
+              "climber_v_m_s": 9.0323,
+              "cam_dist_to_climber_m": 30.27,
+              "local_shadow_weight": 1
+            },
+            "aligned": true
+          }
+        },
+        "aligned": true
+      },
+      "verification": {
+        "frame_count": 67,
+        "expected_frame_count": 67,
+        "ring0_auto_weight_min": 1.0,
+        "ring0_auto_weight_max": 1.0,
+        "ring0_auto_weight_all_1_0": true,
+        "ring0_off_weight_all_0_0": true,
+        "main_draws_identical_off_vs_auto": true,
+        "triangles_identical_off_vs_auto": true,
+        "main_draws_range": [
+          20,
+          20
+        ],
+        "off_vs_auto_max_rgb_diff_min": 84,
+        "off_vs_auto_max_rgb_diff_median": 97,
+        "off_vs_auto_max_rgb_diff_max": 110,
+        "off_vs_auto_mae_min": 0.431107,
+        "off_vs_auto_mae_median": 1.79626,
+        "off_vs_auto_mae_max": 2.503916,
+        "ring_detail_visible_all_frames": true,
+        "single_shared_tex_handle_verified": true,
+        "pinned_hashes_verified": true,
+        "zero_gl_errors": true,
+        "start_vs_end_auto_max_rgb_diff": 251,
+        "start_vs_mid_auto_max_rgb_diff": 246,
+        "motion_verified": true,
+        "h4b_t48_alignment_ok": true,
+        "key_frames": {
+          "first_t3p6": {
+            "cache_schema_version": "h4d_clip_cache_v1",
+            "frame_index": 0,
+            "t_target_s": 3.6,
+            "t_s": 3.6,
+            "ring_struct_strength": 1.0,
+            "y_m": -10.83871,
+            "v_m_s": 9.032258,
+            "phase": "cruise",
+            "camera_stage": "glide_to_mid",
+            "cam_dist_to_climber_m": 44.213,
+            "local_shadow_weight": 1.0,
+            "local_shadow_active": true,
+            "ring0_off_weight": 0.0,
+            "ring0_auto_weight": 1.0,
+            "ring0_dist_m": 44.478,
+            "ring0_diam_frac_h": 0.798339,
+            "ring0_projected_px": 574.8,
+            "ring0_visible": true,
+            "main_draws_off": 20,
+            "main_draws_auto": 20,
+            "triangles_off": 23256,
+            "triangles_auto": 23256,
+            "global_shadow_draws_off": 0,
+            "local_shadow_draws_off": 0,
+            "ring_struct_loaded": true,
+            "ring_struct_ready": true,
+            "ring_struct_status": "ready",
+            "ring_struct_tex_handle_id": 1,
+            "active_ring_count": 3,
+            "unique_ring_tex_handles": 1,
+            "all_active_rings_share_single_tex": true,
+            "proto_hash_effective_match": true,
+            "tex_hash_match": true,
+            "off_vs_auto_max_rgb_diff": 100,
+            "off_vs_auto_mae": 0.9683,
+            "gl_error_off": 0,
+            "gl_error_auto": 0
+          },
+          "crossing_t4p8": {
+            "cache_schema_version": "h4d_clip_cache_v1",
+            "frame_index": 36,
+            "t_target_s": 4.8,
+            "t_s": 4.8,
+            "ring_struct_strength": 1.0,
+            "y_m": 0.0,
+            "v_m_s": 9.032258,
+            "phase": "cruise",
+            "camera_stage": "ring_crossing_closeup",
+            "cam_dist_to_climber_m": 30.27,
+            "local_shadow_weight": 1.0,
+            "local_shadow_active": true,
+            "ring0_off_weight": 0.0,
+            "ring0_auto_weight": 1.0,
+            "ring0_dist_m": 30.27,
+            "ring0_diam_frac_h": 1.18971,
+            "ring0_projected_px": 856.59,
+            "ring0_visible": true,
+            "main_draws_off": 20,
+            "main_draws_auto": 20,
+            "triangles_off": 23256,
+            "triangles_auto": 23256,
+            "global_shadow_draws_off": 20,
+            "local_shadow_draws_off": 20,
+            "ring_struct_loaded": true,
+            "ring_struct_ready": true,
+            "ring_struct_status": "ready",
+            "ring_struct_tex_handle_id": 1,
+            "active_ring_count": 3,
+            "unique_ring_tex_handles": 1,
+            "all_active_rings_share_single_tex": true,
+            "proto_hash_effective_match": true,
+            "tex_hash_match": true,
+            "off_vs_auto_max_rgb_diff": 100,
+            "off_vs_auto_mae": 2.483512,
+            "gl_error_off": 0,
+            "gl_error_auto": 0
+          },
+          "last_t5p8": {
+            "cache_schema_version": "h4d_clip_cache_v1",
+            "frame_index": 66,
+            "t_target_s": 5.8,
+            "t_s": 5.8,
+            "ring_struct_strength": 1.0,
+            "y_m": 9.032258,
+            "v_m_s": 9.032258,
+            "phase": "cruise",
+            "camera_stage": "arrival_tracking",
+            "cam_dist_to_climber_m": 35.147,
+            "local_shadow_weight": 1.0,
+            "local_shadow_active": true,
+            "ring0_off_weight": 0.0,
+            "ring0_auto_weight": 1.0,
+            "ring0_dist_m": 38.35,
+            "ring0_diam_frac_h": 0.939045,
+            "ring0_projected_px": 676.11,
+            "ring0_visible": true,
+            "main_draws_off": 20,
+            "main_draws_auto": 20,
+            "triangles_off": 23256,
+            "triangles_auto": 23256,
+            "global_shadow_draws_off": 20,
+            "local_shadow_draws_off": 20,
+            "ring_struct_loaded": true,
+            "ring_struct_ready": true,
+            "ring_struct_status": "ready",
+            "ring_struct_tex_handle_id": 1,
+            "active_ring_count": 3,
+            "unique_ring_tex_handles": 1,
+            "all_active_rings_share_single_tex": true,
+            "proto_hash_effective_match": true,
+            "tex_hash_match": true,
+            "off_vs_auto_max_rgb_diff": 97,
+            "off_vs_auto_mae": 0.431107,
+            "gl_error_off": 0,
+            "gl_error_auto": 0
+          }
+        },
+        "passed": true
+      },
+      "clip_verification_passed": true,
+      "decode_integrity_passed": true
+    },
+    "threshold": {
+      "clip_id": "threshold",
+      "kind": "ring_auto_threshold_ramp",
+      "file": "h4d_ring_threshold_2p6_3p8_auto_720p30.mp4",
+      "rel_path": "deliverables/clips/h4d_ring_threshold_2p6_3p8_auto_720p30.mp4",
+      "description": "37-frame (1.233 s @ 30 fps, t=2.600..3.800 s inclusive) 1280x720 RingAuto smooth threshold transition clip in cam_scale_tracking_10s (Mode C + frustumCulling=true, F3, 10 segments). Demonstrates smooth quintic ring_0 weight ramp (0.000 -> 1.000 over t~2.9..3.4 s) strictly decoupled from climber localShadowWeight (already ~0.922 at t=2.900 s).",
+      "config": {
+        "numSegments": 10,
+        "renderMode": "C_instanced_local_shadow",
+        "frustumCulling": true,
+        "claddingOverrides": {},
+        "startY": -28.0,
+        "targetStopY": 28.0,
+        "playing": false,
+        "camera": "cam_scale_tracking_10s",
+        "shadingMode": "f3",
+        "sunPreset": "sun_default",
+        "diagMode": 0,
+        "ceRingGlobalCoupling": false,
+        "simulateProtoHashMismatch": false,
+        "simulateMissingRingTex": false,
+        "ceInstancingBleed": false,
+        "ceShrunkRingBore": false,
+        "ceMisalignedRail": false,
+        "ringStructMode": "RingAuto",
+        "ringStructStrength": 1.0
+      },
+      "frames": 37,
+      "fps": 30,
+      "duration_s": 1.2333,
+      "time_range_s": [
+        2.6,
+        3.8
+      ],
+      "timing_breakdown": {
+        "swiftshader_render_and_readback_s": 100.589,
+        "mean_swiftshader_ms_per_frame": 2718.61,
+        "compose_and_x264_encode_s": 4.606,
+        "consec_diff_analysis_s": 0.263,
+        "note": "Offline headless SwiftShader WebGL2 render + lossless PNG readback time is strictly separated from CPU Pillow/libx264 encode time and from independent pure-CPU PyAV decode_fps."
+      },
+      "h4b_reference_alignment": {
+        "h4d_t29_snapshot": {
+          "t_s": 2.9,
+          "y_m": -17.1612,
+          "v_m_s": 9.0274,
+          "cam_dist_to_climber_m": 125.691,
+          "local_shadow_weight": 0.921845
+        },
+        "aligned": true,
+        "h4b_qa_rep_1080p_mid_t29": {
+          "ref_file": "exp_elevator_h4b/deliverables/h4b_qa_report.json",
+          "ref_image": "rep_1080p_mid_t29.png",
+          "h4b_ref": {
+            "t_s": 2.9,
+            "climber_y_m": -17.1612,
+            "cam_dist_to_climber_m": 125.691,
+            "local_shadow_weight": 0.921845
+          },
+          "aligned": true
+        }
+      },
+      "threshold_verification": {
+        "frame_count": 37,
+        "expected_frame_count": 37,
+        "w_start": 0.0,
+        "w_end": 1.0,
+        "w_start_is_0": true,
+        "w_end_is_1": true,
+        "monotonic_ring0_weight": true,
+        "max_backward_drop": 0.0,
+        "intermediate_ramp_frame_count": 12,
+        "ramp_active_time_window_s": [
+          2.966667,
+          3.333333
+        ],
+        "max_single_step_dw": 0.143918,
+        "smooth_multi_frame_ramp": true,
+        "prefetched_before_ramp_start": true,
+        "t29_decoupling_check": {
+          "t_s": 2.9,
+          "cam_dist_to_climber_m": 125.691,
+          "local_shadow_weight": 0.921845,
+          "ring0_dist_m": 125.064,
+          "ring0_diam_frac_h": 0.279989,
+          "ring0_effective_weight": 0.0,
+          "max_all_rings_effective_weight": 0.0,
+          "decoupled_pass": true
+        },
+        "local_shadow_weight_range": [
+          0.0,
+          1.0
+        ],
+        "consec_frame_diff_stats": {
+          "pre_ramp_max_mae": 5.215931,
+          "ramp_peak_mae": 9.969792,
+          "post_ramp_max_mae": 11.28644,
+          "ramp_mae_spike_ratio": 0.8833,
+          "no_ramp_mae_pop_spike": true,
+          "pre_ramp_max_rgb_diff": 249,
+          "ramp_peak_max_rgb_diff": 250,
+          "post_ramp_max_rgb_diff": 250,
+          "steps": [
+            {
+              "from_frame": 0,
+              "to_frame": 1,
+              "t_to_s": 2.633333,
+              "w_prev": 0.0,
+              "w_curr": 0.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 248,
+              "consec_mae": 4.994495
+            },
+            {
+              "from_frame": 1,
+              "to_frame": 2,
+              "t_to_s": 2.666667,
+              "w_prev": 0.0,
+              "w_curr": 0.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 249,
+              "consec_mae": 5.215931
+            },
+            {
+              "from_frame": 2,
+              "to_frame": 3,
+              "t_to_s": 2.7,
+              "w_prev": 0.0,
+              "w_curr": 0.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 4.805493
+            },
+            {
+              "from_frame": 3,
+              "to_frame": 4,
+              "t_to_s": 2.733333,
+              "w_prev": 0.0,
+              "w_curr": 0.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 4.543392
+            },
+            {
+              "from_frame": 4,
+              "to_frame": 5,
+              "t_to_s": 2.766667,
+              "w_prev": 0.0,
+              "w_curr": 0.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 4.217713
+            },
+            {
+              "from_frame": 5,
+              "to_frame": 6,
+              "t_to_s": 2.8,
+              "w_prev": 0.0,
+              "w_curr": 0.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 4.222794
+            },
+            {
+              "from_frame": 6,
+              "to_frame": 7,
+              "t_to_s": 2.833333,
+              "w_prev": 0.0,
+              "w_curr": 0.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 4.324061
+            },
+            {
+              "from_frame": 7,
+              "to_frame": 8,
+              "t_to_s": 2.866667,
+              "w_prev": 0.0,
+              "w_curr": 0.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 4.4333
+            },
+            {
+              "from_frame": 8,
+              "to_frame": 9,
+              "t_to_s": 2.9,
+              "w_prev": 0.0,
+              "w_curr": 0.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 4.49985
+            },
+            {
+              "from_frame": 9,
+              "to_frame": 10,
+              "t_to_s": 2.933333,
+              "w_prev": 0.0,
+              "w_curr": 0.000662,
+              "dw": 0.000662,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 4.630561
+            },
+            {
+              "from_frame": 10,
+              "to_frame": 11,
+              "t_to_s": 2.966667,
+              "w_prev": 0.000662,
+              "w_curr": 0.005752,
+              "dw": 0.00509,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 4.994576
+            },
+            {
+              "from_frame": 11,
+              "to_frame": 12,
+              "t_to_s": 3.0,
+              "w_prev": 0.005752,
+              "w_curr": 0.020744,
+              "dw": 0.014992,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 5.400116
+            },
+            {
+              "from_frame": 12,
+              "to_frame": 13,
+              "t_to_s": 3.033333,
+              "w_prev": 0.020744,
+              "w_curr": 0.051695,
+              "dw": 0.030951,
+              "consec_max_rgb_diff": 244,
+              "consec_mae": 5.861014
+            },
+            {
+              "from_frame": 13,
+              "to_frame": 14,
+              "t_to_s": 3.066667,
+              "w_prev": 0.051695,
+              "w_curr": 0.104296,
+              "dw": 0.052601,
+              "consec_max_rgb_diff": 244,
+              "consec_mae": 6.20309
+            },
+            {
+              "from_frame": 14,
+              "to_frame": 15,
+              "t_to_s": 3.1,
+              "w_prev": 0.104296,
+              "w_curr": 0.182608,
+              "dw": 0.078312,
+              "consec_max_rgb_diff": 244,
+              "consec_mae": 6.534696
+            },
+            {
+              "from_frame": 15,
+              "to_frame": 16,
+              "t_to_s": 3.133333,
+              "w_prev": 0.182608,
+              "w_curr": 0.287623,
+              "dw": 0.105015,
+              "consec_max_rgb_diff": 247,
+              "consec_mae": 6.919933
+            },
+            {
+              "from_frame": 16,
+              "to_frame": 17,
+              "t_to_s": 3.166667,
+              "w_prev": 0.287623,
+              "w_curr": 0.415922,
+              "dw": 0.128299,
+              "consec_max_rgb_diff": 244,
+              "consec_mae": 7.228478
+            },
+            {
+              "from_frame": 17,
+              "to_frame": 18,
+              "t_to_s": 3.2,
+              "w_prev": 0.415922,
+              "w_curr": 0.558844,
+              "dw": 0.142922,
+              "consec_max_rgb_diff": 245,
+              "consec_mae": 7.547587
+            },
+            {
+              "from_frame": 18,
+              "to_frame": 19,
+              "t_to_s": 3.233333,
+              "w_prev": 0.558844,
+              "w_curr": 0.702762,
+              "dw": 0.143918,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 7.912471
+            },
+            {
+              "from_frame": 19,
+              "to_frame": 20,
+              "t_to_s": 3.266667,
+              "w_prev": 0.702762,
+              "w_curr": 0.830939,
+              "dw": 0.128177,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 8.365191
+            },
+            {
+              "from_frame": 20,
+              "to_frame": 21,
+              "t_to_s": 3.3,
+              "w_prev": 0.830939,
+              "w_curr": 0.927337,
+              "dw": 0.096398,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 8.812624
+            },
+            {
+              "from_frame": 21,
+              "to_frame": 22,
+              "t_to_s": 3.333333,
+              "w_prev": 0.927337,
+              "w_curr": 0.982326,
+              "dw": 0.054989,
+              "consec_max_rgb_diff": 249,
+              "consec_mae": 9.188956
+            },
+            {
+              "from_frame": 22,
+              "to_frame": 23,
+              "t_to_s": 3.366667,
+              "w_prev": 0.982326,
+              "w_curr": 0.999418,
+              "dw": 0.017092,
+              "consec_max_rgb_diff": 250,
+              "consec_mae": 9.540851
+            },
+            {
+              "from_frame": 23,
+              "to_frame": 24,
+              "t_to_s": 3.4,
+              "w_prev": 0.999418,
+              "w_curr": 1.0,
+              "dw": 0.000582,
+              "consec_max_rgb_diff": 250,
+              "consec_mae": 9.969792
+            },
+            {
+              "from_frame": 24,
+              "to_frame": 25,
+              "t_to_s": 3.433333,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 250,
+              "consec_mae": 10.460038
+            },
+            {
+              "from_frame": 25,
+              "to_frame": 26,
+              "t_to_s": 3.466667,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 248,
+              "consec_mae": 10.767576
+            },
+            {
+              "from_frame": 26,
+              "to_frame": 27,
+              "t_to_s": 3.5,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 243,
+              "consec_mae": 10.91858
+            },
+            {
+              "from_frame": 27,
+              "to_frame": 28,
+              "t_to_s": 3.533333,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 241,
+              "consec_mae": 10.879941
+            },
+            {
+              "from_frame": 28,
+              "to_frame": 29,
+              "t_to_s": 3.566667,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 241,
+              "consec_mae": 10.697769
+            },
+            {
+              "from_frame": 29,
+              "to_frame": 30,
+              "t_to_s": 3.6,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 241,
+              "consec_mae": 10.201638
+            },
+            {
+              "from_frame": 30,
+              "to_frame": 31,
+              "t_to_s": 3.633333,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 241,
+              "consec_mae": 10.06218
+            },
+            {
+              "from_frame": 31,
+              "to_frame": 32,
+              "t_to_s": 3.666667,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 240,
+              "consec_mae": 10.330082
+            },
+            {
+              "from_frame": 32,
+              "to_frame": 33,
+              "t_to_s": 3.7,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 240,
+              "consec_mae": 10.619553
+            },
+            {
+              "from_frame": 33,
+              "to_frame": 34,
+              "t_to_s": 3.733333,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 241,
+              "consec_mae": 10.851746
+            },
+            {
+              "from_frame": 34,
+              "to_frame": 35,
+              "t_to_s": 3.766667,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 242,
+              "consec_mae": 11.057773
+            },
+            {
+              "from_frame": 35,
+              "to_frame": 36,
+              "t_to_s": 3.8,
+              "w_prev": 1.0,
+              "w_curr": 1.0,
+              "dw": 0.0,
+              "consec_max_rgb_diff": 241,
+              "consec_mae": 11.28644
+            }
+          ]
+        },
+        "pinned_hashes_verified": true,
+        "single_shared_tex_handle_verified": true,
+        "zero_gl_errors": true,
+        "start_vs_end_raw_max_rgb_diff": 248,
+        "h4b_t29_alignment_ok": true,
+        "per_frame_curve": [
+          {
+            "frame_index": 0,
+            "t_s": 2.6,
+            "ring0_dist_m": 189.322,
+            "ring0_diam_frac_h": 0.182448,
+            "ring0_effective_weight": 0.0,
+            "local_shadow_weight": 0.0
+          },
+          {
+            "frame_index": 1,
+            "t_s": 2.633333,
+            "ring0_dist_m": 180.817,
+            "ring0_diam_frac_h": 0.19139,
+            "ring0_effective_weight": 0.0,
+            "local_shadow_weight": 0.0
+          },
+          {
+            "frame_index": 2,
+            "t_s": 2.666667,
+            "ring0_dist_m": 172.696,
+            "ring0_diam_frac_h": 0.200756,
+            "ring0_effective_weight": 0.0,
+            "local_shadow_weight": 0.00398
+          },
+          {
+            "frame_index": 3,
+            "t_s": 2.7,
+            "ring0_dist_m": 164.943,
+            "ring0_diam_frac_h": 0.210561,
+            "ring0_effective_weight": 0.0,
+            "local_shadow_weight": 0.05142
+          },
+          {
+            "frame_index": 4,
+            "t_s": 2.733333,
+            "ring0_dist_m": 157.539,
+            "ring0_diam_frac_h": 0.220823,
+            "ring0_effective_weight": 0.0,
+            "local_shadow_weight": 0.164038
+          },
+          {
+            "frame_index": 5,
+            "t_s": 2.766667,
+            "ring0_dist_m": 150.466,
+            "ring0_diam_frac_h": 0.231566,
+            "ring0_effective_weight": 0.0,
+            "local_shadow_weight": 0.326331
+          },
+          {
+            "frame_index": 6,
+            "t_s": 2.8,
+            "ring0_dist_m": 143.702,
+            "ring0_diam_frac_h": 0.242816,
+            "ring0_effective_weight": 0.0,
+            "local_shadow_weight": 0.508707
+          },
+          {
+            "frame_index": 7,
+            "t_s": 2.833333,
+            "ring0_dist_m": 137.228,
+            "ring0_diam_frac_h": 0.254608,
+            "ring0_effective_weight": 0.0,
+            "local_shadow_weight": 0.681669
+          },
+          {
+            "frame_index": 8,
+            "t_s": 2.866667,
+            "ring0_dist_m": 131.021,
+            "ring0_diam_frac_h": 0.266984,
+            "ring0_effective_weight": 0.0,
+            "local_shadow_weight": 0.823213
+          },
+          {
+            "frame_index": 9,
+            "t_s": 2.9,
+            "ring0_dist_m": 125.064,
+            "ring0_diam_frac_h": 0.279989,
+            "ring0_effective_weight": 0.0,
+            "local_shadow_weight": 0.921845
+          },
+          {
+            "frame_index": 10,
+            "t_s": 2.933333,
+            "ring0_dist_m": 119.195,
+            "ring0_diam_frac_h": 0.294047,
+            "ring0_effective_weight": 0.000662,
+            "local_shadow_weight": 0.978072
+          },
+          {
+            "frame_index": 11,
+            "t_s": 2.966667,
+            "ring0_dist_m": 113.315,
+            "ring0_diam_frac_h": 0.309573,
+            "ring0_effective_weight": 0.005752,
+            "local_shadow_weight": 0.998441
+          },
+          {
+            "frame_index": 12,
+            "t_s": 3.0,
+            "ring0_dist_m": 107.496,
+            "ring0_diam_frac_h": 0.326601,
+            "ring0_effective_weight": 0.020744,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 13,
+            "t_s": 3.033333,
+            "ring0_dist_m": 101.797,
+            "ring0_diam_frac_h": 0.345155,
+            "ring0_effective_weight": 0.051695,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 14,
+            "t_s": 3.066667,
+            "ring0_dist_m": 96.267,
+            "ring0_diam_frac_h": 0.365251,
+            "ring0_effective_weight": 0.104296,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 15,
+            "t_s": 3.1,
+            "ring0_dist_m": 90.948,
+            "ring0_diam_frac_h": 0.386887,
+            "ring0_effective_weight": 0.182608,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 16,
+            "t_s": 3.133333,
+            "ring0_dist_m": 85.871,
+            "ring0_diam_frac_h": 0.410042,
+            "ring0_effective_weight": 0.287623,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 17,
+            "t_s": 3.166667,
+            "ring0_dist_m": 81.058,
+            "ring0_diam_frac_h": 0.434671,
+            "ring0_effective_weight": 0.415922,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 18,
+            "t_s": 3.2,
+            "ring0_dist_m": 76.526,
+            "ring0_diam_frac_h": 0.460699,
+            "ring0_effective_weight": 0.558844,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 19,
+            "t_s": 3.233333,
+            "ring0_dist_m": 72.287,
+            "ring0_diam_frac_h": 0.488016,
+            "ring0_effective_weight": 0.702762,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 20,
+            "t_s": 3.266667,
+            "ring0_dist_m": 68.344,
+            "ring0_diam_frac_h": 0.516476,
+            "ring0_effective_weight": 0.830939,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 21,
+            "t_s": 3.3,
+            "ring0_dist_m": 64.699,
+            "ring0_diam_frac_h": 0.545886,
+            "ring0_effective_weight": 0.927337,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 22,
+            "t_s": 3.333333,
+            "ring0_dist_m": 61.351,
+            "ring0_diam_frac_h": 0.576009,
+            "ring0_effective_weight": 0.982326,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 23,
+            "t_s": 3.366667,
+            "ring0_dist_m": 58.294,
+            "ring0_diam_frac_h": 0.60656,
+            "ring0_effective_weight": 0.999418,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 24,
+            "t_s": 3.4,
+            "ring0_dist_m": 55.523,
+            "ring0_diam_frac_h": 0.637199,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 25,
+            "t_s": 3.433333,
+            "ring0_dist_m": 53.029,
+            "ring0_diam_frac_h": 0.667543,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 26,
+            "t_s": 3.466667,
+            "ring0_dist_m": 50.806,
+            "ring0_diam_frac_h": 0.697158,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 27,
+            "t_s": 3.5,
+            "ring0_dist_m": 48.846,
+            "ring0_diam_frac_h": 0.725568,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 28,
+            "t_s": 3.533333,
+            "ring0_dist_m": 47.141,
+            "ring0_diam_frac_h": 0.752263,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 29,
+            "t_s": 3.566667,
+            "ring0_dist_m": 45.687,
+            "ring0_diam_frac_h": 0.776704,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 30,
+            "t_s": 3.6,
+            "ring0_dist_m": 44.478,
+            "ring0_diam_frac_h": 0.798339,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 31,
+            "t_s": 3.633333,
+            "ring0_dist_m": 43.41,
+            "ring0_diam_frac_h": 0.818535,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 32,
+            "t_s": 3.666667,
+            "ring0_dist_m": 42.384,
+            "ring0_diam_frac_h": 0.838996,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 33,
+            "t_s": 3.7,
+            "ring0_dist_m": 41.398,
+            "ring0_diam_frac_h": 0.859663,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 34,
+            "t_s": 3.733333,
+            "ring0_dist_m": 40.453,
+            "ring0_diam_frac_h": 0.880473,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 35,
+            "t_s": 3.766667,
+            "ring0_dist_m": 39.55,
+            "ring0_diam_frac_h": 0.901355,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          },
+          {
+            "frame_index": 36,
+            "t_s": 3.8,
+            "ring0_dist_m": 38.689,
+            "ring0_diam_frac_h": 0.92223,
+            "ring0_effective_weight": 1.0,
+            "local_shadow_weight": 1.0
+          }
+        ],
+        "passed": true
+      },
+      "clip_verification_passed": true,
+      "decode_integrity_passed": true,
+      "decode_benchmark": {
+        "file": "h4d_ring_threshold_2p6_3p8_auto_720p30.mp4",
+        "rel_path": "deliverables/clips/h4d_ring_threshold_2p6_3p8_auto_720p30.mp4",
+        "bytes": 721797,
+        "sha256": "e6aaaeb245d185da5b957f823b7363dc3ec729fd8468c2a8f5504bc4a4f843bc",
+        "width": 1280,
+        "height": 720,
+        "frames": 37,
+        "expected_frames": 37,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "average_fps": 30.0,
+        "duration_s": 1.2333,
+        "faststart_moov_before_mdat": true,
+        "total_decode_ms": 160.41,
+        "mean_ms_per_frame": 4.335,
+        "p50_rgb_conv_ms": 0.484,
+        "p95_rgb_conv_ms": 1.123,
+        "decode_fps": 230.66,
+        "decoded_integrity_ok": true
+      }
+    }
+  }
+}

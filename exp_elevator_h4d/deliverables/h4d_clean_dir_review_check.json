@@ -1,0 +1,238 @@
+{
+  "schema_version": "1.0.0",
+  "checked_utc": "2026-12-15T10:57:12Z",
+  "clean_dir": "/tmp/h4d_clean_review_check/elevator_h4d_v1",
+  "review_url": "file:///tmp/h4d_clean_review_check/elevator_h4d_v1/review_page.html",
+  "review_page_screenshot": "/tmp/h4d_clean_review_page.png",
+  "overall_pass": true,
+  "freeze_sha256_match": true,
+  "freeze_excludes_self": true,
+  "frozen_file_hash_mismatches": [],
+  "images_checked": 27,
+  "all_images_loaded": true,
+  "images": [
+    {
+      "src": "./media/frames/stage1_1080p_track_t48_auto.png",
+      "complete": true,
+      "naturalWidth": 1920,
+      "naturalHeight": 1080
+    },
+    {
+      "src": "./media/frames/stage1_1080p_track_t48_off.png",
+      "complete": true,
+      "naturalWidth": 1920,
+      "naturalHeight": 1080
+    },
+    {
+      "src": "./media/boards/board_01_tracking_6moments_off_vs_auto.png",
+      "complete": true,
+      "naturalWidth": 2560,
+      "naturalHeight": 1582
+    },
+    {
+      "src": "./media/boards/board_02_diag48_2x2_shadow_x_struct_and_crops.png",
+      "complete": true,
+      "naturalWidth": 2560,
+      "naturalHeight": 1757
+    },
+    {
+      "src": "./media/boards/board_03_multiring_per_ring_weight_and_ced1.png",
+      "complete": true,
+      "naturalWidth": 2560,
+      "naturalHeight": 1128
+    },
+    {
+      "src": "./media/boards/board_04_stability_relight_seg5_f1_and_bench.png",
+      "complete": true,
+      "naturalWidth": 2560,
+      "naturalHeight": 1902
+    },
+    {
+      "src": "./media/frames/stage1_1080p_track_t48_off.png",
+      "complete": true,
+      "naturalWidth": 1920,
+      "naturalHeight": 1080
+    },
+    {
+      "src": "./media/frames/stage1_1080p_track_t48_auto.png",
+      "complete": true,
+      "naturalWidth": 1920,
+      "naturalHeight": 1080
+    },
+    {
+      "src": "./media/frames/stage1_1080p_diag_t48_off.png",
+      "complete": true,
+      "naturalWidth": 1920,
+      "naturalHeight": 1080
+    },
+    {
+      "src": "./media/frames/stage1_1080p_diag_t48_auto.png",
+      "complete": true,
+      "naturalWidth": 1920,
+      "naturalHeight": 1080
+    },
+    {
+      "src": "./media/frames/stage1_diag48_2x2_global_off.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage1_diag48_2x2_global_on.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage1_diag48_2x2_local_off.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage1_diag48_2x2_local_on.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage1_diag48_local_soft055.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage1_diff4x_diag_t48.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage1_multiring48_off.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage1_multiring48_auto.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage1_multiring48_on.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage1_multiring48_ced1_global.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage1_diff4x_multiring48_ced1_vs_auto.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage2_diag48_relight_off.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage2_diag48_relight_auto.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage2_diag96_relight_auto.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage2_diag48_f1_off.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage2_diag48_f1_auto.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    },
+    {
+      "src": "./media/frames/stage2_ui_hud_h4d.png",
+      "complete": true,
+      "naturalWidth": 1280,
+      "naturalHeight": 720
+    }
+  ],
+  "slider_tabs_verified": [
+    {
+      "autoSrc": "./media/frames/stage1_1080p_track_t48_auto.png",
+      "autoW": 1920,
+      "offSrc": "./media/frames/stage1_1080p_track_t48_off.png",
+      "offW": 1920
+    },
+    {
+      "autoSrc": "./media/frames/stage1_1080p_diag_t48_auto.png",
+      "autoW": 1920,
+      "offSrc": "./media/frames/stage1_1080p_diag_t48_off.png",
+      "offW": 1920
+    },
+    {
+      "autoSrc": "./media/frames/stage1_multiring48_auto.png",
+      "autoW": 1280,
+      "offSrc": "./media/frames/stage1_multiring48_off.png",
+      "offW": 1280
+    }
+  ],
+  "videos_checked": 3,
+  "all_videos_ready_state_ge_3": true,
+  "videos": [
+    {
+      "src": "./media/clips/h4d_ring_crossing_3p6_5p8_auto_720p30.mp4",
+      "currentSrc": "file:///tmp/h4d_clean_review_check/elevator_h4d_v1/media/clips/h4d_ring_crossing_3p6_5p8_auto_720p30.mp4",
+      "readyState": 4,
+      "videoWidth": 1280,
+      "videoHeight": 720,
+      "duration": 2.233,
+      "errorCode": 0
+    },
+    {
+      "src": "./media/clips/h4d_ring_crossing_3p6_5p8_split_720p30.mp4",
+      "currentSrc": "file:///tmp/h4d_clean_review_check/elevator_h4d_v1/media/clips/h4d_ring_crossing_3p6_5p8_split_720p30.mp4",
+      "readyState": 4,
+      "videoWidth": 1280,
+      "videoHeight": 720,
+      "duration": 2.233,
+      "errorCode": 0
+    },
+    {
+      "src": "./media/clips/h4d_ring_threshold_2p6_3p8_auto_720p30.mp4",
+      "currentSrc": "file:///tmp/h4d_clean_review_check/elevator_h4d_v1/media/clips/h4d_ring_threshold_2p6_3p8_auto_720p30.mp4",
+      "readyState": 4,
+      "videoWidth": 1280,
+      "videoHeight": 720,
+      "duration": 1.233,
+      "errorCode": 0
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "benign_media_range_aborts": [
+    "GET file:///tmp/h4d_clean_review_check/elevator_h4d_v1/media/clips/h4d_ring_crossing_3p6_5p8_auto_720p30.mp4 (net::ERR_ABORTED)",
+    "GET file:///tmp/h4d_clean_review_check/elevator_h4d_v1/media/clips/h4d_ring_threshold_2p6_3p8_auto_720p30.mp4 (net::ERR_ABORTED)",
+    "GET file:///tmp/h4d_clean_review_check/elevator_h4d_v1/media/clips/h4d_ring_crossing_3p6_5p8_split_720p30.mp4 (net::ERR_ABORTED)"
+  ],
+  "external_requests": [],
+  "zero_errors_and_offline": true
+}

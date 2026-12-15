@@ -1,0 +1,417 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H4D_ELEVATOR_RING_SCALE_INTEGRATION",
+  "task_id": "H4d",
+  "facility_id": "sf_orbital_elevator_10seg_ring_tier_b",
+  "facility_name": "星火·天梯规模化与连接环结构层集成验证 (Starfire Orbital Space Elevator — 10-Segment Scale + Per-Ring Tier B Structure Integration)",
+  "units": "meters",
+  "base_spec_rel_path": "../exp_elevator_h4b/elevator_h4b_spec.json",
+  "d_principle_adopted": "同一状态同一画面、查看不触发建设 (Deterministic state-to-image; inspection never mutates build state)",
+  "upstream_pinning": {
+    "repository": "nancun1145/starfire",
+    "zero_binary_duplication_policy": true,
+    "read_only_upstream_dirs": [
+      "exp_elevator_h4",
+      "exp_elevator_h4b",
+      "exp_elevator_h4c"
+    ],
+    "forbidden_fault_maps": [
+      "exp_elevator_h4c/assets/baked/coupling_ring_fail_climber_shadow_1024.png"
+    ],
+    "exp_elevator_h4": {
+      "pinned_commit_sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+      "upstream_root_rel": "../exp_elevator_h4",
+      "files": [
+        {
+          "id": "h4_spec",
+          "repo_rel_path": "exp_elevator_h4/elevator_spec.json",
+          "bytes": 23353,
+          "sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+          "role": "Pinned upstream H4 coordinate, material, geometry, and kinematics specification"
+        },
+        {
+          "id": "h4_freeze",
+          "repo_rel_path": "exp_elevator_h4/exchange/elevator_h4_v1/freeze.json",
+          "bytes": 16205,
+          "sha256": "25080a2e858eb47beb043a739647cf8c17bbffa306637485225b5bea2c61918a",
+          "role": "Pinned upstream H4 frozen verification manifest (elevator_h4_v1)"
+        },
+        {
+          "id": "tether_core",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/tether_core.glb",
+          "bytes": 1073572,
+          "sha256": "795685b70361fce6fc770c99925b84d78b6e6d586e0c0d594d186b2371ed3eff",
+          "role": "Continuous carbon-nanotube tether ribbon y in [-900, +900] m"
+        },
+        {
+          "id": "standard_segment_core",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+          "bytes": 1501288,
+          "sha256": "52565bf6056e2a9823a7424d24bd127f706c44c661ab5db42b468acb95ce1aa4",
+          "role": "Reusable 48.0 m open X-truss standard segment with integrated dual guide rails"
+        },
+        {
+          "id": "cladding_bone_ceramic_v1",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+          "bytes": 765408,
+          "sha256": "6256a0822494bcd6141dc1f85dcaabd6128c1f6175d1f921788a8438beb3f7f3",
+          "role": "Default bone-white ceramic side cladding prototype"
+        },
+        {
+          "id": "cladding_ochre_service_v1",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/cladding_ochre_service_v1.glb",
+          "bytes": 1176552,
+          "sha256": "3a73add6a6fb2fd00df53d037597ea38fab4a395949cd43ae2299ad2db6ec836",
+          "role": "Swappable ochre-gold service cladding prototype (middle-segment swap seg_5)"
+        },
+        {
+          "id": "coupling_ring",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/coupling_ring.glb",
+          "bytes": 796040,
+          "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+          "role": "Pinned mother prototype for Tier B ring structure map; octagonal coupling ring R_outer=12.40 m, R_bore=6.20 m"
+        },
+        {
+          "id": "ce_coupling_ring_shrunk_bore",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/ce_coupling_ring_shrunk_bore.glb",
+          "bytes": 715460,
+          "sha256": "ecd1833c3d216faddd750bc87abdc575902dba5b0af637bca825b0f4f9309313",
+          "role": "Counterexample CE1 shrunk-bore coupling ring R_bore=3.60 m (strictly excluded from Tier B structure map)"
+        },
+        {
+          "id": "climber_body",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_body.glb",
+          "bytes": 1400288,
+          "sha256": "d755405a8a0579d319eb3d482411aac5795fc9c202946521fd702806b6a4c560",
+          "role": "14.0 m rail climber chassis, front/aft bridge pods, and bogie yokes"
+        },
+        {
+          "id": "climber_roller_wheel",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+          "bytes": 1063532,
+          "sha256": "7eb87a52e1eda938ffedc6f494558647664c57e4971acfa79408159c3e9c0504",
+          "role": "6-spoked guide roller wheel R_wheel=0.70 m (4 instances)"
+        },
+        {
+          "id": "climber_brake_pad",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_brake_pad.glb",
+          "bytes": 654000,
+          "sha256": "e520346acb125812fbc04f9aeb01e98bce9adae73ec0f0450c88b2072b3efaf8",
+          "role": "Opposing friction brake caliper pad (8 instances)"
+        },
+        {
+          "id": "planet_albedo_land",
+          "repo_rel_path": "exp_elevator_h4/assets/textures/planet_albedo_land.webp",
+          "bytes": 141356,
+          "sha256": "853558a5a23e9205862c66d1acd9cd68d2772dbdc81f42492dc427d93e6a3d51",
+          "role": "L0 homeworld planet ray-sphere equirectangular land albedo texture"
+        },
+        {
+          "id": "f3_impasto_brush_512",
+          "repo_rel_path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+          "bytes": 519576,
+          "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+          "role": "F3 object-space painterly impasto brushstroke texture"
+        },
+        {
+          "id": "diag_uv_checker_1024",
+          "repo_rel_path": "exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+          "bytes": 82593,
+          "sha256": "fdb73b071547039f5e3a9febfa39f1ad3f23b13a3cc4e02a37063839889c8eaf",
+          "role": "Diagnostic UV checker texture for shader inspection mode"
+        }
+      ]
+    },
+    "exp_elevator_h4b": {
+      "pinned_commit_sha": "cf17f76a196b02902dd302636d5f070f745d43f7",
+      "upstream_root_rel": "../exp_elevator_h4b",
+      "files": [
+        {
+          "id": "h4b_spec",
+          "repo_rel_path": "exp_elevator_h4b/elevator_h4b_spec.json",
+          "bytes": 37017,
+          "sha256": "5de5c3cb1f38514cab094827d214dadd5535bb796f2196a54f2ba834e121a381",
+          "role": "Pinned H4b 10-segment scale, instancing A/B/C shadow & continuous tracking specification"
+        },
+        {
+          "id": "h4b_instance_table_10seg",
+          "repo_rel_path": "exp_elevator_h4b/assets/instance_table_10seg.json",
+          "bytes": 29033,
+          "sha256": "716e301257f08a72c1743a89122e6f723c5b7e95986c6c1008022ad1f7848b62",
+          "role": "Canonical 10-segment (43 instances, 9 coupling rings) deterministic instance table"
+        },
+        {
+          "id": "h4b_math_js",
+          "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_math.js",
+          "bytes": 84289,
+          "sha256": "2962ed0a00a7dd59b2499ce53889f6475626a6b1711c2030a1d22c4650d4394a",
+          "role": "H4b math, Gribb-Hartmann frustum culling, Mode C local shadow cascade, PCHIP 10s camera rail, and kinematics"
+        },
+        {
+          "id": "h4b_loader_js",
+          "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_loader.js",
+          "bytes": 33839,
+          "sha256": "0ab395038ba7534feea9cdb75412d772c49f32b04004502a34152655b42779d0",
+          "role": "H4b read-only GLB and texture asset loader"
+        },
+        {
+          "id": "h4b_renderer_js",
+          "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_renderer.js",
+          "bytes": 104306,
+          "sha256": "30d7e97873c3e8eb54b55d933de5e47ff17e0a771fe860f01d509df1b401b822",
+          "role": "H4b WebGL2 instanced renderer baseline (texture units 0..7, unit 7 = uLocalShadowMap)"
+        },
+        {
+          "id": "h4b_f1_frag",
+          "repo_rel_path": "exp_elevator_h4b/web/shaders/f1_elevator_painterly.frag.glsl",
+          "bytes": 11173,
+          "sha256": "4aac4cde9f26699223edb98c5f3450eb172d4edd8a14bbd1ed33fdc5f23139e3",
+          "role": "H4b F1 painterly fragment shader with dual-cascade global + local shadow sampling"
+        },
+        {
+          "id": "h4b_f3_frag",
+          "repo_rel_path": "exp_elevator_h4b/web/shaders/f3_elevator_brushstroke.frag.glsl",
+          "bytes": 15151,
+          "sha256": "7a79c9cec1821d6ae1e150673dca101eedffa72cbfc716676389075bd1b953fc",
+          "role": "H4b F3 brushstroke fragment shader with dual-cascade global + local shadow sampling"
+        },
+        {
+          "id": "h4b_qa_report",
+          "repo_rel_path": "exp_elevator_h4b/deliverables/h4b_qa_report.json",
+          "bytes": 73761,
+          "sha256": "d576a5a658ca1463ee13776798f3bf5fe8f2f8849e5b1ee578ff7eff0e27385c",
+          "role": "Pinned H4b QA baseline metrics report for regression verification"
+        }
+      ]
+    },
+    "exp_elevator_h4c": {
+      "pinned_commit_sha": "c73b071fcded3661580b9f635198a4b949b66d66",
+      "upstream_root_rel": "../exp_elevator_h4c",
+      "fallback_ref_rel": "../../upstream_refs/h4c_c73b071/exp_elevator_h4c",
+      "files": [
+        {
+          "id": "h4c_ring_struct_spec",
+          "repo_rel_path": "exp_elevator_h4c/RING_STRUCT_SPEC.md",
+          "bytes": 6170,
+          "sha256": "92cd33c0b5879a45f5f1a263ebd21c8526e98c993c2099f0279a636d65e37c94",
+          "role": "H4c Tier B coupling_ring local structure integration contract & 8-band atlas specification"
+        },
+        {
+          "id": "h4c_coupling_ring_struct_B_1024",
+          "repo_rel_path": "exp_elevator_h4c/assets/baked/coupling_ring_struct_B_1024.png",
+          "bytes": 322516,
+          "sha256": "112873dd1d7ab0f0a3846ed50958971b631d6a077c147757871857b75d0a6d99",
+          "role": "Single shared 1024x1024 RGBA8 linear local structure atlas (R=96-spp BVH AO, G=convex bevel, B=concave crease, A=valid mask)"
+        },
+        {
+          "id": "h4c_bake_manifest",
+          "repo_rel_path": "exp_elevator_h4c/assets/baked/bake_manifest.json",
+          "bytes": 4917,
+          "sha256": "dede9e8e2e08c9f2ce448be05415ab671a3b75bac0df3a08215accce0e7e58b8",
+          "role": "H4c offline BVH bake provenance manifest (v2_full_bore_span_16m, 8-band statistics)"
+        },
+        {
+          "id": "h4c_f1_ring_frag",
+          "repo_rel_path": "exp_elevator_h4c/web/shaders/f1_h4c_ring.frag.glsl",
+          "bytes": 16040,
+          "sha256": "a3daea9032350e574c323ae3edc16651877d81678b1742835ca94b2f1d005b89",
+          "role": "H4c reference F1 fragment shader with evalRingStructUv(vObjPos, No) and Tier B modulation"
+        },
+        {
+          "id": "h4c_f3_ring_frag",
+          "repo_rel_path": "exp_elevator_h4c/web/shaders/f3_h4c_ring.frag.glsl",
+          "bytes": 19988,
+          "sha256": "ec15455290a3118b7e8cd339286ba11c306b14b1c4af002cb69e6f430c4c7faf",
+          "role": "H4c reference F3 brushstroke fragment shader with evalRingStructUv(vObjPos, No) and Tier B modulation"
+        }
+      ]
+    }
+  },
+  "control_groups_independence_contract": {
+    "strictly_independent": true,
+    "summary": "Geometry/shadow cascade control (H4b Mode C vs diagnostic Mode B) and per-ring Tier B local structure control (RingOff / RingOn / RingAuto) are strictly orthogonal axes. RingAuto MUST NEVER depend on climber position, climber-to-camera distance, or localShadowWeight.",
+    "two_by_two_diagnostic_matrix_t_s": 4.8,
+    "two_by_two_cells": [
+      { "id": "B_RingOff", "geometry_shadow_mode": "B_instanced", "ring_material_mode": "RingOff" },
+      { "id": "B_RingOn", "geometry_shadow_mode": "B_instanced", "ring_material_mode": "RingOn" },
+      { "id": "C_RingOff", "geometry_shadow_mode": "C_instanced_local_shadow", "ring_material_mode": "RingOff" },
+      { "id": "C_RingOn", "geometry_shadow_mode": "C_instanced_local_shadow", "ring_material_mode": "RingOn" }
+    ]
+  },
+  "geometry_shadow_group": {
+    "default_mode": "C_instanced_local_shadow",
+    "supported_modes": [
+      "C_instanced_local_shadow",
+      "B_instanced"
+    ],
+    "optional_diagnostic_toggle": {
+      "mode": "B_instanced",
+      "scope": "ONLY for the t=4.8 s 2x2 shadow x structure diagnostic check (global shadow only)",
+      "production_default": false
+    },
+    "C_instanced_local_shadow": {
+      "id": "C_instanced_local_shadow",
+      "label": "H4b Mode C — Hardware Instancing + Main Frustum Culling + Texel-Snapped 2048² Near-Climber Local Shadow Cascade",
+      "instancing_enabled": true,
+      "frustum_culling_enabled": true,
+      "shadow_mode": "dual_cascade_global_plus_local",
+      "global_shadow_resolution": 2048,
+      "local_shadow_cascade": {
+        "resolution": 2048,
+        "half_extent_m": 28.0,
+        "depth_half_m": 140.0,
+        "texel_size_cm": 2.734375,
+        "texel_snapped": true,
+        "distance_activation_fade_start_m": 180.0,
+        "distance_activation_fade_full_m": 110.0,
+        "distance_ramp_curve": "quintic_c2",
+        "spatial_edge_fade_fraction": 0.15,
+        "texture_unit": 7,
+        "uniform_name": "uLocalShadowMap"
+      }
+    },
+    "B_instanced": {
+      "id": "B_instanced",
+      "label": "H4b Mode B (Diagnostic Only) — Hardware Instancing + Main Frustum Culling + Global Shadow Only",
+      "instancing_enabled": true,
+      "frustum_culling_enabled": true,
+      "shadow_mode": "global_only",
+      "global_shadow_resolution": 2048
+    }
+  },
+  "ring_material_group": {
+    "modes": [
+      "RingOff",
+      "RingOn",
+      "RingAuto"
+    ],
+    "default_mode": "RingAuto",
+    "tier_b_strength_default": 1.0,
+    "tier_b_soft_strength": 0.55,
+    "texture_url": "/exp_elevator_h4c/assets/baked/coupling_ring_struct_B_1024.png",
+    "texture_unit": 8,
+    "texture_unit_conflict_note": "H4b already occupies texture units 0..7 (unit 5 = uShadowMap, unit 6 = uBrushTex, unit 7 = uLocalShadowMap). H4d binds uRingStructMap exclusively to texture unit 8.",
+    "uniform_name": "uRingStructMap",
+    "atlas_dimensions_px": [1024, 1024],
+    "atlas_format": "RGBA8_LINEAR",
+    "vram_bytes_rgba8_base": 4194304,
+    "vram_bytes_rgba8_with_mips": 5592405,
+    "sampler_params": {
+      "flip_y": false,
+      "wrap_s": "REPEAT",
+      "wrap_t": "CLAMP_TO_EDGE",
+      "min_filter": "LINEAR_MIPMAP_LINEAR",
+      "mag_filter": "LINEAR",
+      "generate_mipmap": true,
+      "lod_clamp_max": 2.2
+    },
+    "pinned_prototype_id": "coupling_ring",
+    "pinned_prototype_sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+    "pinned_texture_sha256": "112873dd1d7ab0f0a3846ed50958971b631d6a077c147757871857b75d0a6d99",
+    "beacon_emissive_protection": {
+      "shader_guard": "uHasEmissive < 0.5 && length(emissive) < 0.05 && uDiagMode == 0",
+      "zero_pixel_perturbation_required": true,
+      "beacons_per_ring": 8
+    },
+    "auto_weight_policy": {
+      "metric": "per_ring_projected_outer_diam_fraction_of_viewport_height",
+      "formula": "diamFracH = R_outer_m / (dist_cam_to_ring_center_m * tan(vfov_rad * 0.5))",
+      "ring_outer_radius_m": 12.4,
+      "curve": "quintic_c2",
+      "fade_start_frac": 0.28,
+      "fade_full_frac": 0.62,
+      "prefetch_trigger_frac": 0.14,
+      "independent_of_climber_shadow_threshold": true,
+      "deterministic_on_jump_and_reverse_scrub": true,
+      "instanced_batch_packing": "aInstMeta.w = float(partGroup) + clamp(ringStructWeight, 0.0, 1.0) * 0.5 (0 extra VBO bytes, 0 extra draw calls)",
+      "unpacking_rule": "partGroup = floor(aInstMeta.w + 1e-4); ringStructWeight = clamp((aInstMeta.w - partGroup) * 2.0, 0.0, 1.0)"
+    }
+  },
+  "ten_segment_rings_reference": {
+    "default_num_segments": 10,
+    "num_rings": 9,
+    "ring_ids": [
+      "ring_0",
+      "ring_1",
+      "ring_2",
+      "ring_3",
+      "ring_4",
+      "ring_5",
+      "ring_6",
+      "ring_7",
+      "ring_8"
+    ],
+    "ring_y_world_m": [0.0, 48.0, 96.0, 144.0, 192.0, 240.0, 288.0, 336.0, 384.0],
+    "ring_local_aabb_min_m": [-12.4, -3.4, -12.4],
+    "ring_local_aabb_max_m": [12.4, 3.4, 12.4]
+  },
+  "cameras_extra": {
+    "cam_multiring_oblique": {
+      "id": "cam_multiring_oblique",
+      "role": "Single-frame multi-ring oblique upward verification camera framing ALL 9 rings simultaneously in 16:9 with 3 distinct RingAuto regimes in one shot: ring_0 close (w=1.0), ring_1 mid-transition (0 < w < 1, w=0.2569), and ring_2..ring_8 far (w=0.0) with 47 px non-overlapping vertical separation between ring_0 and ring_1",
+      "position_world_m": [15.0, -30.0, 21.0],
+      "target_world_m": [0.0, 29.0, 0.0],
+      "up_world": [0.0, 1.0, 0.0],
+      "vertical_fov_deg": 41.0,
+      "near_m": 1.0,
+      "far_m": 20000.0,
+      "follow_climber": false,
+      "tuning_note": "Tuned from initial exploratory [22.0, -8.0, 26.0] -> [0.0, 48.0, 0.0] @ 50 deg (where ring_0 center clipped off-screen at ndcY=-2.18) to [15.0, -30.0, 21.0] -> [0.0, 29.0, 0.0] @ 41 deg (R_xz=25.81 m, >12 m clear of all elevator geometry) so ring_0, ring_1, and ring_2..ring_8 are all simultaneously center-visible inside the 16:9 viewport with distinct w=1.0 / intermediate / w=0.0 regimes.",
+      "expected_ring_regimes": {
+        "close_full_w1": ["ring_0"],
+        "mid_blend_0_to_1": ["ring_1"],
+        "far_off_w0_visible": ["ring_2", "ring_3", "ring_4", "ring_5", "ring_6", "ring_7", "ring_8"]
+      }
+    }
+  },
+  "evaluation_keyframes": {
+    "cam_scale_tracking_10s": [0.5, 2.9, 4.6, 4.8, 5.6, 9.6],
+    "cam_diag_closeup": [4.8],
+    "cam_multiring_oblique": [4.8],
+    "audit_sample_times_s": [0.5, 2.5, 2.9, 3.2, 3.6, 4.6, 4.8, 5.6, 7.6, 9.2, 9.6]
+  },
+  "counterexample": {
+    "id": "ce_d1_global_climber_coupling",
+    "category": "per_ring_weight_decoupling_violation",
+    "fault": "Wrongly drives all 9 coupling rings by climber-to-camera localShadowWeight instead of each ring's independent projected outer diameter fraction (diamFracH), causing far rings to falsely activate Tier B structure modulation.",
+    "manifestation_targets": [
+      {
+        "camera": "cam_scale_tracking_10s",
+        "t_s": 2.9,
+        "healthy_behavior": "localShadowWeight=0.9218 (active for climber), while ALL 9 rings have diamFracH <= 0.2800 and RingAuto weight = 0.0000.",
+        "buggy_behavior": "All 9 rings wrongly receive w=0.9218 coupled to climber local shadow cascade."
+      },
+      {
+        "camera": "cam_multiring_oblique",
+        "t_s": 4.8,
+        "healthy_behavior": "ring_0 w=1.0000, ring_1 w=0.2569, ring_2..ring_8 w=0.0000 in the same frame.",
+        "buggy_behavior": "localShadowWeight=1.0000 forces ALL 9 visible rings (including far ring_2..ring_8) to wrongly activate w=1.0000."
+      }
+    ],
+    "expected_qa_detection": "FAIL — far-ring false activation and shadow-threshold coupling violation caught automatically by per-ring weight audit and pixel diff against RingOff on far rings."
+  },
+  "fallback_guards": [
+    "proto_hash_mismatch",
+    "tex_hash_mismatch",
+    "tex_missing_404",
+    "shrunk_bore_fault_ring"
+  ],
+  "fallback_guard_policies": {
+    "proto_hash_mismatch": {
+      "trigger": "Loaded coupling_ring.glb SHA-256 != 6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+      "action": "Disable Tier B globally (effective ringStructWeight = 0.0) and fall back bit-exact to H4/H4b baseline A; emit non-fatal warning status."
+    },
+    "tex_hash_mismatch": {
+      "trigger": "Loaded coupling_ring_struct_B_1024.png SHA-256 != 112873dd1d7ab0f0a3846ed50958971b631d6a077c147757871857b75d0a6d99",
+      "action": "Reject texture upload, disable Tier B globally (effective ringStructWeight = 0.0), fall back bit-exact to H4/H4b baseline A; emit non-fatal warning status."
+    },
+    "tex_missing_404": {
+      "trigger": "HTTP 404 or fetch/decode failure on /exp_elevator_h4c/assets/baked/coupling_ring_struct_B_1024.png",
+      "action": "Gracefully fall back to RingOff (effective ringStructWeight = 0.0, zero uncaught exceptions, zero broken WebGL sampler state)."
+    },
+    "shrunk_bore_fault_ring": {
+      "trigger": "Ring instance uses prototype ce_coupling_ring_shrunk_bore or has faultInjected == true",
+      "action": "Force ringStructWeight = 0.0 strictly on the faulted ring instance while clean coupling_ring instances remain unaffected."
+    }
+  }
+}

@@ -1,0 +1,6372 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H4D_ELEVATOR_RING_SCALE_INTEGRATION",
+  "phase": "stage1",
+  "strength": 1.0,
+  "port": 8154,
+  "h4c_dir": null,
+  "elapsed_s": 204.3,
+  "stage1_pass": true,
+  "gates": {
+    "initial_far_overview_lazy_load_0B": true,
+    "t05_auto_bit_exact_vs_off": true,
+    "t29_decoupled_from_local_shadow_w0": true,
+    "t48_track_and_diag_ring_detail_active": true,
+    "multiring_3_regimes_same_frame": true,
+    "single_shared_tex_handle_9_rings": true,
+    "zero_protected_zone_interior_bleed": true,
+    "zero_extra_mesh_draws_2x2": true,
+    "zero_errors_and_clean_dispose": true
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-15T09:57:07.623008+00:00",
+    "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "cpu_arch": "x86_64",
+    "cpu_count": 2,
+    "python_version": "3.12.16",
+    "playwright_version": "1.65.2",
+    "pillow_version": "13.0.0",
+    "chromium_user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "webgl2_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "webgl2_vendor": "Google Inc. (Google)",
+    "webgl2_version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "hardware_gpu_tested": false,
+    "render_backend_class": "software_webgl2_swiftshader_only",
+    "cold_page_load_ms": 2215.34,
+    "init_timing_ms": {
+      "shaders": 164,
+      "sharedTextures": 143,
+      "baselinePrototypes": 1424.9,
+      "total": 1756.5
+    },
+    "initial_live_prototypes": 7,
+    "initial_live_prototype_ids": [
+      "cladding_bone_ceramic_v1",
+      "climber_body",
+      "climber_brake_pad",
+      "climber_roller_wheel",
+      "coupling_ring",
+      "standard_segment_core",
+      "tether_core"
+    ]
+  },
+  "initial_lazy_load_gate": {
+    "t": 0.5,
+    "camera": "cam_scale_tracking_10s",
+    "ringStructMode": "RingAuto",
+    "ringStructStatus": "idle_not_loaded",
+    "ringStructLoaded": false,
+    "ringStructDownloadBytes": 0,
+    "ringStructVramBytes": 0,
+    "maxHealthyRingDiamFrac": 0.039265,
+    "ring_tex_http_requests_at_boot": 0,
+    "protoHashAudit": {
+      "prototypeId": "coupling_ring",
+      "url": "http://127.0.0.1:8154/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+      "expected": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+      "actual": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+      "match": true,
+      "bytes": 796040,
+      "simulatedMismatch": false,
+      "effectiveMatch": true
+    },
+    "pass": true
+  },
+  "tracking_keyframes_720p": {
+    "t05": {
+      "t": 0.5,
+      "tag": "t05",
+      "resolution": "1280x720",
+      "climber_y_m": -27.999877379250872,
+      "climber_v_mps": 0.004847054534706653,
+      "phase": "accel",
+      "camDistToClimber": 871.749,
+      "localShadowWeight": 0,
+      "localShadowActive": false,
+      "draws_off": {
+        "mainDraws": 20,
+        "globalShadowDraws": 0,
+        "localShadowDraws": 0,
+        "triangles": 81496
+      },
+      "draws_auto": {
+        "mainDraws": 20,
+        "globalShadowDraws": 20,
+        "localShadowDraws": 0,
+        "triangles": 81496
+      },
+      "ringStructStatus": "idle_not_loaded",
+      "ringStructLoaded": false,
+      "ringStructDownloadBytes": 0,
+      "ringStructVramBytes": 0,
+      "activeRingCount": 0,
+      "maxHealthyRingDiamFrac": 0.039265,
+      "uniqueRingTexHandlesAcrossActiveRings": 0,
+      "perRingWeights": {
+        "ring_0": {
+          "visibleInFrustum": true,
+          "distM": 864.416,
+          "diamFracH": 0.038063,
+          "projectedOuterPx": 27.41,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "visibleInFrustum": true,
+          "distM": 853.839,
+          "diamFracH": 0.038535,
+          "projectedOuterPx": 27.75,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "visibleInFrustum": true,
+          "distM": 845.856,
+          "diamFracH": 0.038898,
+          "projectedOuterPx": 28.01,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "visibleInFrustum": true,
+          "distM": 840.544,
+          "diamFracH": 0.039144,
+          "projectedOuterPx": 28.18,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "visibleInFrustum": true,
+          "distM": 837.951,
+          "diamFracH": 0.039265,
+          "projectedOuterPx": 28.27,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "visibleInFrustum": true,
+          "distM": 838.105,
+          "diamFracH": 0.039258,
+          "projectedOuterPx": 28.27,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "visibleInFrustum": true,
+          "distM": 841.002,
+          "diamFracH": 0.039123,
+          "projectedOuterPx": 28.17,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "visibleInFrustum": true,
+          "distM": 846.615,
+          "diamFracH": 0.038864,
+          "projectedOuterPx": 27.98,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "visibleInFrustum": true,
+          "distM": 854.89,
+          "diamFracH": 0.038487,
+          "projectedOuterPx": 27.71,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        }
+      },
+      "masked_audit_auto_vs_off": {
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 0.0,
+          "max_rgb_diff": 0,
+          "diff_px_gt0": 0,
+          "diff_px_gt2": 0,
+          "diff_px_gt8": 0
+        },
+        "protected_zones": {
+          "beacon": {
+            "full": {
+              "px_count": 0,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 0,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "climber": {
+            "full": {
+              "px_count": 108,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 65,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "guide_rails": {
+            "full": {
+              "px_count": 0,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 0,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "truss_core": {
+            "full": {
+              "px_count": 1823,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 26,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "cladding": {
+            "full": {
+              "px_count": 2886,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 1314,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "tether": {
+            "full": {
+              "px_count": 0,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 0,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "background": {
+            "full": {
+              "px_count": 908250,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 904987,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          }
+        },
+        "ring_zones": {
+          "ring_mid_seam": {
+            "px_count": 266,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 116.2444,
+            "mean_luma_auto": 116.2444,
+            "p05_luma_off": 33.0,
+            "p05_luma_auto": 33.0,
+            "p99_luma_off": 212.0,
+            "p99_luma_auto": 212.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": -7.6391,
+            "mean_rb_auto": -7.6391,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.10512,
+            "mean_hsv_sat_auto": 0.10512,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 9.3684,
+            "mean_rgb_chroma_auto": 9.3684,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_bore_saddle": {
+            "px_count": 70,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 42.5286,
+            "mean_luma_auto": 42.5286,
+            "p05_luma_off": 20.0,
+            "p05_luma_auto": 20.0,
+            "p99_luma_off": 130.0,
+            "p99_luma_auto": 130.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": -31.2429,
+            "mean_rb_auto": -31.2429,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.56588,
+            "mean_hsv_sat_auto": 0.56588,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 31.3714,
+            "mean_rgb_chroma_auto": 31.3714,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_dark_deck": {
+            "px_count": 0,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 0.0,
+            "mean_luma_auto": 0.0,
+            "p05_luma_off": 0.0,
+            "p05_luma_auto": 0.0,
+            "p99_luma_off": 0.0,
+            "p99_luma_auto": 0.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": 0.0,
+            "mean_rb_auto": 0.0,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.0,
+            "mean_hsv_sat_auto": 0.0,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 0.0,
+            "mean_rgb_chroma_auto": 0.0,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_ceramic": {
+            "px_count": 1640,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 212.1591,
+            "mean_luma_auto": 212.1591,
+            "p05_luma_off": 100.0,
+            "p05_luma_auto": 100.0,
+            "p99_luma_off": 241.0,
+            "p99_luma_auto": 241.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": 2.5634,
+            "mean_rb_auto": 2.5634,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.09353,
+            "mean_hsv_sat_auto": 0.09353,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 17.1707,
+            "mean_rgb_chroma_auto": 17.1707,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_all_nonbeacon": {
+            "px_count": 1976,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 193.2384,
+            "mean_luma_auto": 193.2384,
+            "p05_luma_off": 49.0,
+            "p05_luma_auto": 49.0,
+            "p99_luma_off": 241.0,
+            "p99_luma_auto": 241.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": -0.0076,
+            "mean_rb_auto": -0.0076,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.11182,
+            "mean_hsv_sat_auto": 0.11182,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 16.6235,
+            "mean_rgb_chroma_auto": 16.6235,
+            "rgb_chroma_shift": 0.0
+          }
+        },
+        "summary": {
+          "protected_eroded_max_abs": 0,
+          "protected_eroded_diff_px_gt0": 0,
+          "protected_eroded_diff_px_gt2": 0,
+          "protected_full_max_abs": 0,
+          "beacon_full_max_abs": 0,
+          "beacon_full_diff_px_gt0": 0,
+          "beacon_eroded_max_abs": 0,
+          "beacon_eroded_diff_px_gt0": 0,
+          "ring_all_px_count": 1976,
+          "ring_all_mae": 0.0,
+          "ring_all_max_abs": 0,
+          "ring_all_mean_luma_off": 193.2384,
+          "ring_all_mean_luma_auto": 193.2384,
+          "ring_all_p05_luma_off": 49.0,
+          "ring_all_p05_luma_auto": 49.0,
+          "ring_all_p99_luma_off": 241.0,
+          "ring_all_p99_luma_auto": 241.0,
+          "ring_all_crush_delta": 0,
+          "ring_all_rb_shift": 0.0,
+          "ring_all_chroma_shift": 0.0
+        }
+      }
+    },
+    "t29": {
+      "t": 2.9,
+      "tag": "t29",
+      "resolution": "1280x720",
+      "climber_y_m": -17.16116770183151,
+      "climber_v_mps": 9.02741100998142,
+      "phase": "accel",
+      "camDistToClimber": 125.691,
+      "localShadowWeight": 0.921845,
+      "localShadowActive": true,
+      "draws_off": {
+        "mainDraws": 20,
+        "globalShadowDraws": 20,
+        "localShadowDraws": 20,
+        "triangles": 23256
+      },
+      "draws_auto": {
+        "mainDraws": 20,
+        "globalShadowDraws": 0,
+        "localShadowDraws": 0,
+        "triangles": 23256
+      },
+      "ringStructStatus": "ready",
+      "ringStructLoaded": true,
+      "ringStructDownloadBytes": 322516,
+      "ringStructVramBytes": 5592405,
+      "activeRingCount": 0,
+      "maxHealthyRingDiamFrac": 0.279989,
+      "uniqueRingTexHandlesAcrossActiveRings": 0,
+      "perRingWeights": {
+        "ring_0": {
+          "visibleInFrustum": true,
+          "distM": 125.064,
+          "diamFracH": 0.279989,
+          "projectedOuterPx": 201.59,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "visibleInFrustum": false,
+          "distM": 135.385,
+          "diamFracH": 0.258645,
+          "projectedOuterPx": 186.22,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "visibleInFrustum": false,
+          "distM": 160.078,
+          "diamFracH": 0.218746,
+          "projectedOuterPx": 157.5,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "visibleInFrustum": false,
+          "distM": 193.724,
+          "diamFracH": 0.180755,
+          "projectedOuterPx": 130.14,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "visibleInFrustum": false,
+          "distM": 232.467,
+          "diamFracH": 0.15063,
+          "projectedOuterPx": 108.45,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "visibleInFrustum": false,
+          "distM": 274.155,
+          "diamFracH": 0.127725,
+          "projectedOuterPx": 91.96,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "visibleInFrustum": false,
+          "distM": 317.63,
+          "diamFracH": 0.110243,
+          "projectedOuterPx": 79.37,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "visibleInFrustum": false,
+          "distM": 362.25,
+          "diamFracH": 0.096664,
+          "projectedOuterPx": 69.6,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "visibleInFrustum": false,
+          "distM": 407.638,
+          "diamFracH": 0.085901,
+          "projectedOuterPx": 61.85,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        }
+      },
+      "masked_audit_auto_vs_off": {
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 0.0,
+          "max_rgb_diff": 0,
+          "diff_px_gt0": 0,
+          "diff_px_gt2": 0,
+          "diff_px_gt8": 0
+        },
+        "protected_zones": {
+          "beacon": {
+            "full": {
+              "px_count": 97,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 31,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "climber": {
+            "full": {
+              "px_count": 6709,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 6247,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "guide_rails": {
+            "full": {
+              "px_count": 9053,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 5683,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "truss_core": {
+            "full": {
+              "px_count": 27954,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 21719,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "cladding": {
+            "full": {
+              "px_count": 23301,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 19410,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "tether": {
+            "full": {
+              "px_count": 5270,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 4166,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "background": {
+            "full": {
+              "px_count": 828020,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 822545,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          }
+        },
+        "ring_zones": {
+          "ring_mid_seam": {
+            "px_count": 2217,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 69.8561,
+            "mean_luma_auto": 69.8561,
+            "p05_luma_off": 19.0,
+            "p05_luma_auto": 19.0,
+            "p99_luma_off": 238.0,
+            "p99_luma_auto": 238.0,
+            "crush_px_lt8_off": 48,
+            "crush_px_lt8_auto": 48,
+            "mean_rb_off": -19.6364,
+            "mean_rb_auto": -19.6364,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.41371,
+            "mean_hsv_sat_auto": 0.41371,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 25.281,
+            "mean_rgb_chroma_auto": 25.281,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_bore_saddle": {
+            "px_count": 0,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 0.0,
+            "mean_luma_auto": 0.0,
+            "p05_luma_off": 0.0,
+            "p05_luma_auto": 0.0,
+            "p99_luma_off": 0.0,
+            "p99_luma_auto": 0.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": 0.0,
+            "mean_rb_auto": 0.0,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.0,
+            "mean_hsv_sat_auto": 0.0,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 0.0,
+            "mean_rgb_chroma_auto": 0.0,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_dark_deck": {
+            "px_count": 0,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 0.0,
+            "mean_luma_auto": 0.0,
+            "p05_luma_off": 0.0,
+            "p05_luma_auto": 0.0,
+            "p99_luma_off": 0.0,
+            "p99_luma_auto": 0.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": 0.0,
+            "mean_rb_auto": 0.0,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.0,
+            "mean_hsv_sat_auto": 0.0,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 0.0,
+            "mean_rgb_chroma_auto": 0.0,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_ceramic": {
+            "px_count": 10511,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 175.503,
+            "mean_luma_auto": 175.503,
+            "p05_luma_off": 89.0,
+            "p05_luma_auto": 89.0,
+            "p99_luma_off": 241.0,
+            "p99_luma_auto": 241.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": -13.0678,
+            "mean_rb_auto": -13.0678,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.19234,
+            "mean_hsv_sat_auto": 0.19234,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 29.0029,
+            "mean_rgb_chroma_auto": 29.0029,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_all_nonbeacon": {
+            "px_count": 12728,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 157.1011,
+            "mean_luma_auto": 157.1011,
+            "p05_luma_off": 30.0,
+            "p05_luma_auto": 30.0,
+            "p99_luma_off": 241.0,
+            "p99_luma_auto": 241.0,
+            "crush_px_lt8_off": 48,
+            "crush_px_lt8_auto": 48,
+            "mean_rb_off": -14.212,
+            "mean_rb_auto": -14.212,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.2309,
+            "mean_hsv_sat_auto": 0.2309,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 28.3546,
+            "mean_rgb_chroma_auto": 28.3546,
+            "rgb_chroma_shift": 0.0
+          }
+        },
+        "summary": {
+          "protected_eroded_max_abs": 0,
+          "protected_eroded_diff_px_gt0": 0,
+          "protected_eroded_diff_px_gt2": 0,
+          "protected_full_max_abs": 0,
+          "beacon_full_max_abs": 0,
+          "beacon_full_diff_px_gt0": 0,
+          "beacon_eroded_max_abs": 0,
+          "beacon_eroded_diff_px_gt0": 0,
+          "ring_all_px_count": 12728,
+          "ring_all_mae": 0.0,
+          "ring_all_max_abs": 0,
+          "ring_all_mean_luma_off": 157.1011,
+          "ring_all_mean_luma_auto": 157.1011,
+          "ring_all_p05_luma_off": 30.0,
+          "ring_all_p05_luma_auto": 30.0,
+          "ring_all_p99_luma_off": 241.0,
+          "ring_all_p99_luma_auto": 241.0,
+          "ring_all_crush_delta": 0,
+          "ring_all_rb_shift": 0.0,
+          "ring_all_chroma_shift": 0.0
+        }
+      },
+      "ringOn_activeRingCount": 9,
+      "masked_audit_on_vs_off": {
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 0.074171,
+          "max_rgb_diff": 58,
+          "diff_px_gt0": 10470,
+          "diff_px_gt2": 7502,
+          "diff_px_gt8": 4056
+        },
+        "protected_zones": {
+          "beacon": {
+            "full": {
+              "px_count": 97,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 31,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "climber": {
+            "full": {
+              "px_count": 6709,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 6247,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "guide_rails": {
+            "full": {
+              "px_count": 9053,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 5683,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "truss_core": {
+            "full": {
+              "px_count": 27954,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 21719,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "cladding": {
+            "full": {
+              "px_count": 23301,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 19410,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "tether": {
+            "full": {
+              "px_count": 5270,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 4166,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "background": {
+            "full": {
+              "px_count": 828020,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 822545,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          }
+        },
+        "ring_zones": {
+          "ring_mid_seam": {
+            "px_count": 2217,
+            "diff_px_gt0": 2208,
+            "diff_px_gt2": 1997,
+            "mae": 10.296497,
+            "max_abs": 58,
+            "mean_luma_off": 69.8561,
+            "mean_luma_auto": 71.5043,
+            "p05_luma_off": 19.0,
+            "p05_luma_auto": 20.0,
+            "p99_luma_off": 238.0,
+            "p99_luma_auto": 235.0,
+            "crush_px_lt8_off": 48,
+            "crush_px_lt8_auto": 3,
+            "mean_rb_off": -19.6364,
+            "mean_rb_auto": -23.5097,
+            "rb_shift": -3.8733,
+            "mean_hsv_sat_off": 0.41371,
+            "mean_hsv_sat_auto": 0.4363,
+            "chroma_shift": 0.02259,
+            "mean_rgb_chroma_off": 25.281,
+            "mean_rgb_chroma_auto": 30.0235,
+            "rgb_chroma_shift": 4.7424
+          },
+          "ring_bore_saddle": {
+            "px_count": 0,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 0.0,
+            "mean_luma_auto": 0.0,
+            "p05_luma_off": 0.0,
+            "p05_luma_auto": 0.0,
+            "p99_luma_off": 0.0,
+            "p99_luma_auto": 0.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": 0.0,
+            "mean_rb_auto": 0.0,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.0,
+            "mean_hsv_sat_auto": 0.0,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 0.0,
+            "mean_rgb_chroma_auto": 0.0,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_dark_deck": {
+            "px_count": 0,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 0.0,
+            "mean_luma_auto": 0.0,
+            "p05_luma_off": 0.0,
+            "p05_luma_auto": 0.0,
+            "p99_luma_off": 0.0,
+            "p99_luma_auto": 0.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": 0.0,
+            "mean_rb_auto": 0.0,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.0,
+            "mean_hsv_sat_auto": 0.0,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 0.0,
+            "mean_rgb_chroma_auto": 0.0,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_ceramic": {
+            "px_count": 10511,
+            "diff_px_gt0": 7782,
+            "diff_px_gt2": 5205,
+            "mae": 4.083151,
+            "max_abs": 49,
+            "mean_luma_off": 175.503,
+            "mean_luma_auto": 172.4843,
+            "p05_luma_off": 89.0,
+            "p05_luma_auto": 80.0,
+            "p99_luma_off": 241.0,
+            "p99_luma_auto": 241.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": -13.0678,
+            "mean_rb_auto": -10.3403,
+            "rb_shift": 2.7275,
+            "mean_hsv_sat_off": 0.19234,
+            "mean_hsv_sat_auto": 0.18612,
+            "chroma_shift": -0.00622,
+            "mean_rgb_chroma_off": 29.0029,
+            "mean_rgb_chroma_auto": 27.3859,
+            "rgb_chroma_shift": -1.617
+          },
+          "ring_all_nonbeacon": {
+            "px_count": 12728,
+            "diff_px_gt0": 9990,
+            "diff_px_gt2": 7202,
+            "mae": 5.16541,
+            "max_abs": 58,
+            "mean_luma_off": 157.1011,
+            "mean_luma_auto": 154.8953,
+            "p05_luma_off": 30.0,
+            "p05_luma_auto": 37.0,
+            "p99_luma_off": 241.0,
+            "p99_luma_auto": 241.0,
+            "crush_px_lt8_off": 48,
+            "crush_px_lt8_auto": 3,
+            "mean_rb_off": -14.212,
+            "mean_rb_auto": -12.6342,
+            "rb_shift": 1.5778,
+            "mean_hsv_sat_off": 0.2309,
+            "mean_hsv_sat_auto": 0.2297,
+            "chroma_shift": -0.0012,
+            "mean_rgb_chroma_off": 28.3546,
+            "mean_rgb_chroma_auto": 27.8453,
+            "rgb_chroma_shift": -0.5093
+          }
+        },
+        "summary": {
+          "protected_eroded_max_abs": 0,
+          "protected_eroded_diff_px_gt0": 0,
+          "protected_eroded_diff_px_gt2": 0,
+          "protected_full_max_abs": 0,
+          "beacon_full_max_abs": 0,
+          "beacon_full_diff_px_gt0": 0,
+          "beacon_eroded_max_abs": 0,
+          "beacon_eroded_diff_px_gt0": 0,
+          "ring_all_px_count": 12728,
+          "ring_all_mae": 5.16541,
+          "ring_all_max_abs": 58,
+          "ring_all_mean_luma_off": 157.1011,
+          "ring_all_mean_luma_auto": 154.8953,
+          "ring_all_p05_luma_off": 30.0,
+          "ring_all_p05_luma_auto": 37.0,
+          "ring_all_p99_luma_off": 241.0,
+          "ring_all_p99_luma_auto": 241.0,
+          "ring_all_crush_delta": -45,
+          "ring_all_rb_shift": 1.5778,
+          "ring_all_chroma_shift": -0.0012
+        }
+      }
+    },
+    "t46": {
+      "t": 4.6,
+      "tag": "t46",
+      "resolution": "1280x720",
+      "climber_y_m": -1.8064516129032242,
+      "climber_v_mps": 9.03225806451613,
+      "phase": "cruise",
+      "camDistToClimber": 30.304,
+      "localShadowWeight": 1,
+      "localShadowActive": true,
+      "draws_off": {
+        "mainDraws": 20,
+        "globalShadowDraws": 20,
+        "localShadowDraws": 20,
+        "triangles": 23256
+      },
+      "draws_auto": {
+        "mainDraws": 20,
+        "globalShadowDraws": 0,
+        "localShadowDraws": 0,
+        "triangles": 23256
+      },
+      "ringStructStatus": "ready",
+      "ringStructLoaded": true,
+      "ringStructDownloadBytes": 322516,
+      "ringStructVramBytes": 5592405,
+      "activeRingCount": 3,
+      "maxHealthyRingDiamFrac": 1.195241,
+      "uniqueRingTexHandlesAcrossActiveRings": 1,
+      "perRingWeights": {
+        "ring_0": {
+          "visibleInFrustum": true,
+          "distM": 30.13,
+          "diamFracH": 1.195241,
+          "projectedOuterPx": 860.57,
+          "naturalAutoWeight": 1,
+          "effectiveWeight": 1,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "visibleInFrustum": false,
+          "distM": 54.941,
+          "diamFracH": 0.655472,
+          "projectedOuterPx": 471.94,
+          "naturalAutoWeight": 1,
+          "effectiveWeight": 1,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "visibleInFrustum": false,
+          "distM": 98.677,
+          "diamFracH": 0.364949,
+          "projectedOuterPx": 262.76,
+          "naturalAutoWeight": 0.103359,
+          "effectiveWeight": 0.103359,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "visibleInFrustum": false,
+          "distM": 145.134,
+          "diamFracH": 0.248131,
+          "projectedOuterPx": 178.65,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "visibleInFrustum": false,
+          "distM": 192.35,
+          "diamFracH": 0.187222,
+          "projectedOuterPx": 134.8,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "visibleInFrustum": false,
+          "distM": 239.878,
+          "diamFracH": 0.150127,
+          "projectedOuterPx": 108.09,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "visibleInFrustum": false,
+          "distM": 287.562,
+          "diamFracH": 0.125233,
+          "projectedOuterPx": 90.17,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "visibleInFrustum": false,
+          "distM": 335.337,
+          "diamFracH": 0.107391,
+          "projectedOuterPx": 77.32,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "visibleInFrustum": false,
+          "distM": 383.168,
+          "diamFracH": 0.093986,
+          "projectedOuterPx": 67.67,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        }
+      },
+      "masked_audit_auto_vs_off": {
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 2.499047,
+          "max_rgb_diff": 97,
+          "diff_px_gt0": 283929,
+          "diff_px_gt2": 218804,
+          "diff_px_gt8": 130887
+        },
+        "protected_zones": {
+          "beacon": {
+            "full": {
+              "px_count": 3368,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 2952,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "climber": {
+            "full": {
+              "px_count": 18589,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 17635,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "guide_rails": {
+            "full": {
+              "px_count": 19679,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 18418,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "truss_core": {
+            "full": {
+              "px_count": 90387,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 84933,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "cladding": {
+            "full": {
+              "px_count": 122239,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 118493,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "tether": {
+            "full": {
+              "px_count": 8280,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 7791,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "background": {
+            "full": {
+              "px_count": 295595,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 291308,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          }
+        },
+        "ring_zones": {
+          "ring_mid_seam": {
+            "px_count": 64768,
+            "diff_px_gt0": 64536,
+            "diff_px_gt2": 60098,
+            "mae": 12.471519,
+            "max_abs": 97,
+            "mean_luma_off": 54.3136,
+            "mean_luma_auto": 56.1427,
+            "p05_luma_off": 3.0,
+            "p05_luma_auto": 15.0,
+            "p99_luma_off": 229.0,
+            "p99_luma_auto": 224.0,
+            "crush_px_lt8_off": 5496,
+            "crush_px_lt8_auto": 656,
+            "mean_rb_off": -24.888,
+            "mean_rb_auto": -28.2706,
+            "rb_shift": -3.3826,
+            "mean_hsv_sat_off": 0.53099,
+            "mean_hsv_sat_auto": 0.52574,
+            "chroma_shift": -0.00525,
+            "mean_rgb_chroma_off": 29.6749,
+            "mean_rgb_chroma_auto": 33.5548,
+            "rgb_chroma_shift": 3.8799
+          },
+          "ring_bore_saddle": {
+            "px_count": 0,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 0.0,
+            "mean_luma_auto": 0.0,
+            "p05_luma_off": 0.0,
+            "p05_luma_auto": 0.0,
+            "p99_luma_off": 0.0,
+            "p99_luma_auto": 0.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": 0.0,
+            "mean_rb_auto": 0.0,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.0,
+            "mean_hsv_sat_auto": 0.0,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 0.0,
+            "mean_rgb_chroma_auto": 0.0,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_dark_deck": {
+            "px_count": 0,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0,
+            "mean_luma_off": 0.0,
+            "mean_luma_auto": 0.0,
+            "p05_luma_off": 0.0,
+            "p05_luma_auto": 0.0,
+            "p99_luma_off": 0.0,
+            "p99_luma_auto": 0.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": 0.0,
+            "mean_rb_auto": 0.0,
+            "rb_shift": 0.0,
+            "mean_hsv_sat_off": 0.0,
+            "mean_hsv_sat_auto": 0.0,
+            "chroma_shift": 0.0,
+            "mean_rgb_chroma_off": 0.0,
+            "mean_rgb_chroma_auto": 0.0,
+            "rgb_chroma_shift": 0.0
+          },
+          "ring_ceramic": {
+            "px_count": 292018,
+            "diff_px_gt0": 217156,
+            "diff_px_gt2": 157131,
+            "mae": 5.085345,
+            "max_abs": 55,
+            "mean_luma_off": 142.873,
+            "mean_luma_auto": 139.1512,
+            "p05_luma_off": 84.0,
+            "p05_luma_auto": 69.0,
+            "p99_luma_off": 234.0,
+            "p99_luma_auto": 234.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": -28.1203,
+            "mean_rb_auto": -24.6789,
+            "rb_shift": 3.4414,
+            "mean_hsv_sat_off": 0.27861,
+            "mean_hsv_sat_auto": 0.26648,
+            "chroma_shift": -0.01213,
+            "mean_rgb_chroma_off": 39.1867,
+            "mean_rgb_chroma_auto": 36.2793,
+            "rgb_chroma_shift": -2.9074
+          },
+          "ring_all_nonbeacon": {
+            "px_count": 356786,
+            "diff_px_gt0": 281692,
+            "diff_px_gt2": 217229,
+            "mae": 6.42617,
+            "max_abs": 97,
+            "mean_luma_off": 126.7967,
+            "mean_luma_auto": 124.0825,
+            "p05_luma_off": 25.0,
+            "p05_luma_auto": 24.0,
+            "p99_luma_off": 233.0,
+            "p99_luma_auto": 233.0,
+            "crush_px_lt8_off": 5496,
+            "crush_px_lt8_auto": 656,
+            "mean_rb_off": -27.5335,
+            "mean_rb_auto": -25.3309,
+            "rb_shift": 2.2026,
+            "mean_hsv_sat_off": 0.32443,
+            "mean_hsv_sat_auto": 0.31354,
+            "chroma_shift": -0.01088,
+            "mean_rgb_chroma_off": 37.46,
+            "mean_rgb_chroma_auto": 35.7847,
+            "rgb_chroma_shift": -1.6753
+          }
+        },
+        "summary": {
+          "protected_eroded_max_abs": 0,
+          "protected_eroded_diff_px_gt0": 0,
+          "protected_eroded_diff_px_gt2": 0,
+          "protected_full_max_abs": 0,
+          "beacon_full_max_abs": 0,
+          "beacon_full_diff_px_gt0": 0,
+          "beacon_eroded_max_abs": 0,
+          "beacon_eroded_diff_px_gt0": 0,
+          "ring_all_px_count": 356786,
+          "ring_all_mae": 6.42617,
+          "ring_all_max_abs": 97,
+          "ring_all_mean_luma_off": 126.7967,
+          "ring_all_mean_luma_auto": 124.0825,
+          "ring_all_p05_luma_off": 25.0,
+          "ring_all_p05_luma_auto": 24.0,
+          "ring_all_p99_luma_off": 233.0,
+          "ring_all_p99_luma_auto": 233.0,
+          "ring_all_crush_delta": -4840,
+          "ring_all_rb_shift": 2.2026,
+          "ring_all_chroma_shift": -0.01088
+        }
+      }
+    },
+    "t48": {
+      "t": 4.8,
+      "tag": "t48",
+      "resolution": "1280x720",
+      "climber_y_m": 0,
+      "climber_v_mps": 9.03225806451613,
+      "phase": "cruise",
+      "camDistToClimber": 30.27,
+      "localShadowWeight": 1,
+      "localShadowActive": true,
+      "draws_off": {
+        "mainDraws": 20,
+        "globalShadowDraws": 20,
+        "localShadowDraws": 20,
+        "triangles": 23256
+      },
+      "draws_auto": {
+        "mainDraws": 20,
+        "globalShadowDraws": 0,
+        "localShadowDraws": 0,
+        "triangles": 23256
+      },
+      "ringStructStatus": "ready",
+      "ringStructLoaded": true,
+      "ringStructDownloadBytes": 322516,
+      "ringStructVramBytes": 5592405,
+      "activeRingCount": 3,
+      "maxHealthyRingDiamFrac": 1.18971,
+      "uniqueRingTexHandlesAcrossActiveRings": 1,
+      "perRingWeights": {
+        "ring_0": {
+          "visibleInFrustum": true,
+          "distM": 30.27,
+          "diamFracH": 1.18971,
+          "projectedOuterPx": 856.59,
+          "naturalAutoWeight": 1,
+          "effectiveWeight": 1,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "visibleInFrustum": false,
+          "distM": 51.325,
+          "diamFracH": 0.701645,
+          "projectedOuterPx": 505.18,
+          "naturalAutoWeight": 1,
+          "effectiveWeight": 1,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "visibleInFrustum": false,
+          "distM": 94.659,
+          "diamFracH": 0.380441,
+          "projectedOuterPx": 273.92,
+          "naturalAutoWeight": 0.157067,
+          "effectiveWeight": 0.157067,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "visibleInFrustum": false,
+          "distM": 141.047,
+          "diamFracH": 0.25532,
+          "projectedOuterPx": 183.83,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "visibleInFrustum": false,
+          "distM": 188.246,
+          "diamFracH": 0.191304,
+          "projectedOuterPx": 137.74,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "visibleInFrustum": false,
+          "distM": 235.768,
+          "diamFracH": 0.152744,
+          "projectedOuterPx": 109.98,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "visibleInFrustum": false,
+          "distM": 283.451,
+          "diamFracH": 0.127049,
+          "projectedOuterPx": 91.48,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "visibleInFrustum": false,
+          "distM": 331.226,
+          "diamFracH": 0.108724,
+          "projectedOuterPx": 78.28,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "visibleInFrustum": false,
+          "distM": 379.058,
+          "diamFracH": 0.095005,
+          "projectedOuterPx": 68.4,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        }
+      },
+      "masked_audit_auto_vs_off": {
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 2.483512,
+          "max_rgb_diff": 100,
+          "diff_px_gt0": 278777,
+          "diff_px_gt2": 213768,
+          "diff_px_gt8": 127337
+        },
+        "protected_zones": {
+          "beacon": {
+            "full": {
+              "px_count": 3281,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 2828,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "climber": {
+            "full": {
+              "px_count": 29381,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 28675,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "guide_rails": {
+            "full": {
+              "px_count": 15696,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 14465,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "truss_core": {
+            "full": {
+              "px_count": 86919,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 81929,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "cladding": {
+            "full": {
+              "px_count": 108064,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 104776,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "tether": {
+            "full": {
+              "px_count": 6703,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 6310,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "background": {
+            "full": {
+              "px_count": 291884,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 287848,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          }
+        },
+        "ring_zones": {
+          "ring_mid_seam": {
+            "px_count": 60136,
+            "diff_px_gt0": 59973,
+            "diff_px_gt2": 56568,
+            "mae": 13.089032,
+            "max_abs": 100,
+            "mean_luma_off": 53.6367,
+            "mean_luma_auto": 56.1809,
+            "p05_luma_off": 3.0,
+            "p05_luma_auto": 15.0,
+            "p99_luma_off": 229.0,
+            "p99_luma_auto": 225.0,
+            "crush_px_lt8_off": 5567,
+            "crush_px_lt8_auto": 476,
+            "mean_rb_off": -22.7969,
+            "mean_rb_auto": -27.1357,
+            "rb_shift": -4.3388,
+            "mean_hsv_sat_off": 0.51872,
+            "mean_hsv_sat_auto": 0.51992,
+            "chroma_shift": 0.0012,
+            "mean_rgb_chroma_off": 27.667,
+            "mean_rgb_chroma_auto": 32.6039,
+            "rgb_chroma_shift": 4.9369
+          },
+          "ring_bore_saddle": {
+            "px_count": 3048,
+            "diff_px_gt0": 2325,
+            "diff_px_gt2": 2288,
+            "mae": 21.374672,
+            "max_abs": 84,
+            "mean_luma_off": 18.2621,
+            "mean_luma_auto": 37.2605,
+            "p05_luma_off": 3.0,
+            "p05_luma_auto": 4.0,
+            "p99_luma_off": 39.0,
+            "p99_luma_auto": 70.0,
+            "crush_px_lt8_off": 484,
+            "crush_px_lt8_auto": 174,
+            "mean_rb_off": -26.1978,
+            "mean_rb_auto": -44.6125,
+            "rb_shift": -18.4147,
+            "mean_hsv_sat_off": 0.74513,
+            "mean_hsv_sat_auto": 0.68518,
+            "chroma_shift": -0.05994,
+            "mean_rgb_chroma_off": 26.1978,
+            "mean_rgb_chroma_auto": 44.6125,
+            "rgb_chroma_shift": 18.4147
+          },
+          "ring_dark_deck": {
+            "px_count": 298,
+            "diff_px_gt0": 298,
+            "diff_px_gt2": 298,
+            "mae": 33.894855,
+            "max_abs": 78,
+            "mean_luma_off": 1.8322,
+            "mean_luma_auto": 31.5369,
+            "p05_luma_off": 1.0,
+            "p05_luma_auto": 21.0,
+            "p99_luma_off": 2.0,
+            "p99_luma_auto": 47.0,
+            "crush_px_lt8_off": 298,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": -2.1477,
+            "mean_rb_auto": -39.6879,
+            "rb_shift": -37.5403,
+            "mean_hsv_sat_off": 0.67872,
+            "mean_hsv_sat_auto": 0.70288,
+            "chroma_shift": 0.02416,
+            "mean_rgb_chroma_off": 2.1477,
+            "mean_rgb_chroma_auto": 39.6879,
+            "rgb_chroma_shift": 37.5403
+          },
+          "ring_ceramic": {
+            "px_count": 309812,
+            "diff_px_gt0": 214041,
+            "diff_px_gt2": 152861,
+            "mae": 4.555282,
+            "max_abs": 55,
+            "mean_luma_off": 145.9445,
+            "mean_luma_auto": 142.8823,
+            "p05_luma_off": 46.0,
+            "p05_luma_auto": 47.0,
+            "p99_luma_off": 234.0,
+            "p99_luma_auto": 234.0,
+            "crush_px_lt8_off": 173,
+            "crush_px_lt8_auto": 50,
+            "mean_rb_off": -22.9935,
+            "mean_rb_auto": -19.9748,
+            "rb_shift": 3.0187,
+            "mean_hsv_sat_off": 0.2681,
+            "mean_hsv_sat_auto": 0.25606,
+            "chroma_shift": -0.01204,
+            "mean_rgb_chroma_off": 36.7944,
+            "mean_rgb_chroma_auto": 34.2701,
+            "rgb_chroma_shift": -2.5243
+          },
+          "ring_all_nonbeacon": {
+            "px_count": 373294,
+            "diff_px_gt0": 276637,
+            "diff_px_gt2": 212015,
+            "mae": 6.090785,
+            "max_abs": 100,
+            "mean_luma_off": 129.9165,
+            "mean_luma_auto": 127.9637,
+            "p05_luma_off": 22.0,
+            "p05_luma_auto": 25.0,
+            "p99_luma_off": 233.0,
+            "p99_luma_auto": 233.0,
+            "crush_px_lt8_off": 6522,
+            "crush_px_lt8_auto": 700,
+            "mean_rb_off": -22.9714,
+            "mean_rb_auto": -21.3453,
+            "rb_shift": 1.626,
+            "mean_hsv_sat_off": 0.31269,
+            "mean_hsv_sat_auto": 0.30243,
+            "chroma_shift": -0.01027,
+            "mean_rgb_chroma_off": 35.2099,
+            "mean_rgb_chroma_auto": 34.0905,
+            "rgb_chroma_shift": -1.1194
+          }
+        },
+        "summary": {
+          "protected_eroded_max_abs": 0,
+          "protected_eroded_diff_px_gt0": 0,
+          "protected_eroded_diff_px_gt2": 0,
+          "protected_full_max_abs": 0,
+          "beacon_full_max_abs": 0,
+          "beacon_full_diff_px_gt0": 0,
+          "beacon_eroded_max_abs": 0,
+          "beacon_eroded_diff_px_gt0": 0,
+          "ring_all_px_count": 373294,
+          "ring_all_mae": 6.090785,
+          "ring_all_max_abs": 100,
+          "ring_all_mean_luma_off": 129.9165,
+          "ring_all_mean_luma_auto": 127.9637,
+          "ring_all_p05_luma_off": 22.0,
+          "ring_all_p05_luma_auto": 25.0,
+          "ring_all_p99_luma_off": 233.0,
+          "ring_all_p99_luma_auto": 233.0,
+          "ring_all_crush_delta": -5822,
+          "ring_all_rb_shift": 1.626,
+          "ring_all_chroma_shift": -0.01027
+        }
+      }
+    },
+    "t56": {
+      "t": 5.6,
+      "tag": "t56",
+      "resolution": "1280x720",
+      "climber_y_m": 7.225806451612904,
+      "climber_v_mps": 9.03225806451613,
+      "phase": "cruise",
+      "camDistToClimber": 33.308,
+      "localShadowWeight": 1,
+      "localShadowActive": true,
+      "draws_off": {
+        "mainDraws": 20,
+        "globalShadowDraws": 20,
+        "localShadowDraws": 20,
+        "triangles": 23256
+      },
+      "draws_auto": {
+        "mainDraws": 20,
+        "globalShadowDraws": 0,
+        "localShadowDraws": 0,
+        "triangles": 23256
+      },
+      "ringStructStatus": "ready",
+      "ringStructLoaded": true,
+      "ringStructDownloadBytes": 322516,
+      "ringStructVramBytes": 5592405,
+      "activeRingCount": 3,
+      "maxHealthyRingDiamFrac": 1.003231,
+      "uniqueRingTexHandlesAcrossActiveRings": 1,
+      "perRingWeights": {
+        "ring_0": {
+          "visibleInFrustum": true,
+          "distM": 35.896,
+          "diamFracH": 1.003231,
+          "projectedOuterPx": 722.33,
+          "naturalAutoWeight": 1,
+          "effectiveWeight": 1,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "visibleInFrustum": false,
+          "distM": 45.343,
+          "diamFracH": 0.794221,
+          "projectedOuterPx": 571.84,
+          "naturalAutoWeight": 1,
+          "effectiveWeight": 1,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "visibleInFrustum": false,
+          "distM": 86.206,
+          "diamFracH": 0.417748,
+          "projectedOuterPx": 300.78,
+          "naturalAutoWeight": 0.326361,
+          "effectiveWeight": 0.326361,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "visibleInFrustum": false,
+          "distM": 131.965,
+          "diamFracH": 0.272892,
+          "projectedOuterPx": 196.48,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "visibleInFrustum": false,
+          "distM": 178.903,
+          "diamFracH": 0.201295,
+          "projectedOuterPx": 144.93,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "visibleInFrustum": false,
+          "distM": 226.287,
+          "diamFracH": 0.159144,
+          "projectedOuterPx": 114.58,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "visibleInFrustum": false,
+          "distM": 273.885,
+          "diamFracH": 0.131487,
+          "projectedOuterPx": 94.67,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "visibleInFrustum": false,
+          "distM": 321.603,
+          "diamFracH": 0.111977,
+          "projectedOuterPx": 80.62,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "visibleInFrustum": false,
+          "distM": 369.394,
+          "diamFracH": 0.09749,
+          "projectedOuterPx": 70.19,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        }
+      },
+      "masked_audit_auto_vs_off": {
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 0.600995,
+          "max_rgb_diff": 84,
+          "diff_px_gt0": 86589,
+          "diff_px_gt2": 60636,
+          "diff_px_gt8": 29980
+        },
+        "protected_zones": {
+          "beacon": {
+            "full": {
+              "px_count": 0,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 0,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "climber": {
+            "full": {
+              "px_count": 100417,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 98786,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "guide_rails": {
+            "full": {
+              "px_count": 24901,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 22483,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "truss_core": {
+            "full": {
+              "px_count": 118304,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 112120,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "cladding": {
+            "full": {
+              "px_count": 107756,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 103650,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "tether": {
+            "full": {
+              "px_count": 5473,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 5175,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "background": {
+            "full": {
+              "px_count": 397180,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 393986,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          }
+        },
+        "ring_zones": {
+          "ring_mid_seam": {
+            "px_count": 1781,
+            "diff_px_gt0": 1772,
+            "diff_px_gt2": 1703,
+            "mae": 11.883212,
+            "max_abs": 73,
+            "mean_luma_off": 63.936,
+            "mean_luma_auto": 62.2897,
+            "p05_luma_off": 14.0,
+            "p05_luma_auto": 19.0,
+            "p99_luma_off": 232.0,
+            "p99_luma_auto": 230.0,
+            "crush_px_lt8_off": 28,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": -19.32,
+            "mean_rb_auto": -18.0505,
+            "rb_shift": 1.2695,
+            "mean_hsv_sat_off": 0.46875,
+            "mean_hsv_sat_auto": 0.46118,
+            "chroma_shift": -0.00757,
+            "mean_rgb_chroma_off": 29.8355,
+            "mean_rgb_chroma_auto": 29.151,
+            "rgb_chroma_shift": -0.6844
+          },
+          "ring_bore_saddle": {
+            "px_count": 5983,
+            "diff_px_gt0": 5127,
+            "diff_px_gt2": 4911,
+            "mae": 15.268984,
+            "max_abs": 84,
+            "mean_luma_off": 22.0204,
+            "mean_luma_auto": 34.009,
+            "p05_luma_off": 4.0,
+            "p05_luma_auto": 14.0,
+            "p99_luma_off": 38.0,
+            "p99_luma_auto": 72.0,
+            "crush_px_lt8_off": 458,
+            "crush_px_lt8_auto": 154,
+            "mean_rb_off": -30.5185,
+            "mean_rb_auto": -41.8151,
+            "rb_shift": -11.2967,
+            "mean_hsv_sat_off": 0.73219,
+            "mean_hsv_sat_auto": 0.69689,
+            "chroma_shift": -0.0353,
+            "mean_rgb_chroma_off": 30.5185,
+            "mean_rgb_chroma_auto": 41.8151,
+            "rgb_chroma_shift": 11.2967
+          },
+          "ring_dark_deck": {
+            "px_count": 253,
+            "diff_px_gt0": 253,
+            "diff_px_gt2": 253,
+            "mae": 32.927536,
+            "max_abs": 79,
+            "mean_luma_off": 1.9684,
+            "mean_luma_auto": 30.7549,
+            "p05_luma_off": 1.0,
+            "p05_luma_auto": 22.0,
+            "p99_luma_off": 3.0,
+            "p99_luma_auto": 47.0,
+            "crush_px_lt8_off": 253,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": -2.2727,
+            "mean_rb_auto": -38.9368,
+            "rb_shift": -36.664,
+            "mean_hsv_sat_off": 0.68595,
+            "mean_hsv_sat_auto": 0.70571,
+            "chroma_shift": 0.01976,
+            "mean_rgb_chroma_off": 2.2727,
+            "mean_rgb_chroma_auto": 38.9368,
+            "rgb_chroma_shift": 36.664
+          },
+          "ring_ceramic": {
+            "px_count": 152651,
+            "diff_px_gt0": 78257,
+            "diff_px_gt2": 52830,
+            "mae": 2.77996,
+            "max_abs": 52,
+            "mean_luma_off": 170.861,
+            "mean_luma_auto": 170.0126,
+            "p05_luma_off": 43.0,
+            "p05_luma_auto": 43.0,
+            "p99_luma_off": 237.0,
+            "p99_luma_auto": 238.0,
+            "crush_px_lt8_off": 728,
+            "crush_px_lt8_auto": 243,
+            "mean_rb_off": 1.8247,
+            "mean_rb_auto": 3.1369,
+            "rb_shift": 1.3122,
+            "mean_hsv_sat_off": 0.19593,
+            "mean_hsv_sat_auto": 0.18713,
+            "chroma_shift": -0.0088,
+            "mean_rgb_chroma_off": 25.8495,
+            "mean_rgb_chroma_auto": 25.0111,
+            "rgb_chroma_shift": -0.8384
+          },
+          "ring_all_nonbeacon": {
+            "px_count": 160668,
+            "diff_px_gt0": 85409,
+            "diff_px_gt2": 59697,
+            "mae": 3.393412,
+            "max_abs": 84,
+            "mean_luma_off": 163.8672,
+            "mean_luma_auto": 163.5347,
+            "p05_luma_off": 30.0,
+            "p05_luma_auto": 39.0,
+            "p99_luma_off": 237.0,
+            "p99_luma_auto": 238.0,
+            "crush_px_lt8_off": 1467,
+            "crush_px_lt8_auto": 397,
+            "mean_rb_off": 0.3794,
+            "mean_rb_auto": 1.1619,
+            "rb_shift": 0.7824,
+            "mean_hsv_sat_off": 0.21969,
+            "mean_hsv_sat_auto": 0.20997,
+            "chroma_shift": -0.00973,
+            "mean_rgb_chroma_off": 26.0304,
+            "mean_rgb_chroma_auto": 25.7047,
+            "rgb_chroma_shift": -0.3257
+          }
+        },
+        "summary": {
+          "protected_eroded_max_abs": 0,
+          "protected_eroded_diff_px_gt0": 0,
+          "protected_eroded_diff_px_gt2": 0,
+          "protected_full_max_abs": 0,
+          "beacon_full_max_abs": 0,
+          "beacon_full_diff_px_gt0": 0,
+          "beacon_eroded_max_abs": 0,
+          "beacon_eroded_diff_px_gt0": 0,
+          "ring_all_px_count": 160668,
+          "ring_all_mae": 3.393412,
+          "ring_all_max_abs": 84,
+          "ring_all_mean_luma_off": 163.8672,
+          "ring_all_mean_luma_auto": 163.5347,
+          "ring_all_p05_luma_off": 30.0,
+          "ring_all_p05_luma_auto": 39.0,
+          "ring_all_p99_luma_off": 237.0,
+          "ring_all_p99_luma_auto": 238.0,
+          "ring_all_crush_delta": -1070,
+          "ring_all_rb_shift": 0.7824,
+          "ring_all_chroma_shift": -0.00973
+        }
+      }
+    },
+    "t96": {
+      "t": 9.6,
+      "tag": "t96",
+      "resolution": "1280x720",
+      "climber_y_m": 28,
+      "climber_v_mps": 0,
+      "phase": "arrived_hold",
+      "camDistToClimber": 78.901,
+      "localShadowWeight": 1,
+      "localShadowActive": true,
+      "draws_off": {
+        "mainDraws": 20,
+        "globalShadowDraws": 20,
+        "localShadowDraws": 20,
+        "triangles": 30536
+      },
+      "draws_auto": {
+        "mainDraws": 20,
+        "globalShadowDraws": 0,
+        "localShadowDraws": 0,
+        "triangles": 30536
+      },
+      "ringStructStatus": "ready",
+      "ringStructLoaded": true,
+      "ringStructDownloadBytes": 322516,
+      "ringStructVramBytes": 5592405,
+      "activeRingCount": 3,
+      "maxHealthyRingDiamFrac": 0.40174,
+      "uniqueRingTexHandlesAcrossActiveRings": 1,
+      "perRingWeights": {
+        "ring_0": {
+          "visibleInFrustum": true,
+          "distM": 85.05,
+          "diamFracH": 0.379815,
+          "projectedOuterPx": 273.47,
+          "naturalAutoWeight": 0.154682,
+          "effectiveWeight": 0.154682,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "visibleInFrustum": true,
+          "distM": 80.408,
+          "diamFracH": 0.40174,
+          "projectedOuterPx": 289.25,
+          "naturalAutoWeight": 0.247814,
+          "effectiveWeight": 0.247814,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "visibleInFrustum": false,
+          "distM": 101.516,
+          "diamFracH": 0.318208,
+          "projectedOuterPx": 229.11,
+          "naturalAutoWeight": 0.011907,
+          "effectiveWeight": 0.011907,
+          "texHandleId": 1,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "visibleInFrustum": false,
+          "distM": 136.943,
+          "diamFracH": 0.235887,
+          "projectedOuterPx": 169.84,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "visibleInFrustum": false,
+          "distM": 178.352,
+          "diamFracH": 0.18112,
+          "projectedOuterPx": 130.41,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "visibleInFrustum": false,
+          "distM": 222.426,
+          "diamFracH": 0.145231,
+          "projectedOuterPx": 104.57,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "visibleInFrustum": false,
+          "distM": 267.853,
+          "diamFracH": 0.1206,
+          "projectedOuterPx": 86.83,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "visibleInFrustum": false,
+          "distM": 314.047,
+          "diamFracH": 0.102861,
+          "projectedOuterPx": 74.06,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "visibleInFrustum": false,
+          "distM": 360.712,
+          "diamFracH": 0.089554,
+          "projectedOuterPx": 64.48,
+          "naturalAutoWeight": 0,
+          "effectiveWeight": 0,
+          "texHandleId": 0,
+          "isHealthyRing": true
+        }
+      },
+      "masked_audit_auto_vs_off": {
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 0.07166,
+          "max_rgb_diff": 25,
+          "diff_px_gt0": 37666,
+          "diff_px_gt2": 10674,
+          "diff_px_gt8": 2140
+        },
+        "protected_zones": {
+          "beacon": {
+            "full": {
+              "px_count": 493,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 233,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "climber": {
+            "full": {
+              "px_count": 14171,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 13605,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "guide_rails": {
+            "full": {
+              "px_count": 7918,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 5745,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "truss_core": {
+            "full": {
+              "px_count": 34991,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 29028,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "cladding": {
+            "full": {
+              "px_count": 43545,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 39014,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "tether": {
+            "full": {
+              "px_count": 5127,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 4355,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "background": {
+            "full": {
+              "px_count": 737779,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 733517,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          }
+        },
+        "ring_zones": {
+          "ring_mid_seam": {
+            "px_count": 10683,
+            "diff_px_gt0": 9958,
+            "diff_px_gt2": 5113,
+            "mae": 2.559799,
+            "max_abs": 21,
+            "mean_luma_off": 92.9476,
+            "mean_luma_auto": 94.0026,
+            "p05_luma_off": 18.0,
+            "p05_luma_auto": 21.0,
+            "p99_luma_off": 239.0,
+            "p99_luma_auto": 239.0,
+            "crush_px_lt8_off": 103,
+            "crush_px_lt8_auto": 64,
+            "mean_rb_off": -9.907,
+            "mean_rb_auto": -11.4748,
+            "rb_shift": -1.5677,
+            "mean_hsv_sat_off": 0.27468,
+            "mean_hsv_sat_auto": 0.29601,
+            "chroma_shift": 0.02132,
+            "mean_rgb_chroma_off": 18.7424,
+            "mean_rgb_chroma_auto": 20.4546,
+            "rgb_chroma_shift": 1.7122
+          },
+          "ring_bore_saddle": {
+            "px_count": 4663,
+            "diff_px_gt0": 4152,
+            "diff_px_gt2": 2360,
+            "mae": 2.975624,
+            "max_abs": 25,
+            "mean_luma_off": 26.522,
+            "mean_luma_auto": 28.8816,
+            "p05_luma_off": 7.0,
+            "p05_luma_auto": 9.0,
+            "p99_luma_off": 50.0,
+            "p99_luma_auto": 56.0,
+            "crush_px_lt8_off": 279,
+            "crush_px_lt8_auto": 153,
+            "mean_rb_off": -30.5578,
+            "mean_rb_auto": -32.9998,
+            "rb_shift": -2.442,
+            "mean_hsv_sat_off": 0.65993,
+            "mean_hsv_sat_auto": 0.66044,
+            "chroma_shift": 0.00052,
+            "mean_rgb_chroma_off": 30.5582,
+            "mean_rgb_chroma_auto": 32.9998,
+            "rgb_chroma_shift": 2.4416
+          },
+          "ring_dark_deck": {
+            "px_count": 92,
+            "diff_px_gt0": 92,
+            "diff_px_gt2": 92,
+            "mae": 6.833333,
+            "max_abs": 25,
+            "mean_luma_off": 20.5435,
+            "mean_luma_auto": 26.6304,
+            "p05_luma_off": 2.0,
+            "p05_luma_auto": 4.0,
+            "p99_luma_off": 42.0,
+            "p99_luma_auto": 52.0,
+            "crush_px_lt8_off": 35,
+            "crush_px_lt8_auto": 31,
+            "mean_rb_off": -23.0978,
+            "mean_rb_auto": -30.0652,
+            "rb_shift": -6.9674,
+            "mean_hsv_sat_off": 0.62191,
+            "mean_hsv_sat_auto": 0.66765,
+            "chroma_shift": 0.04574,
+            "mean_rgb_chroma_off": 23.0978,
+            "mean_rgb_chroma_auto": 30.0652,
+            "rgb_chroma_shift": 6.9674
+          },
+          "ring_ceramic": {
+            "px_count": 54140,
+            "diff_px_gt0": 22218,
+            "diff_px_gt2": 2628,
+            "mae": 0.402561,
+            "max_abs": 12,
+            "mean_luma_off": 204.7473,
+            "mean_luma_auto": 204.5758,
+            "p05_luma_off": 100.0,
+            "p05_luma_auto": 100.0,
+            "p99_luma_off": 242.0,
+            "p99_luma_auto": 242.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": 1.5934,
+            "mean_rb_auto": 1.8216,
+            "rb_shift": 0.2281,
+            "mean_hsv_sat_off": 0.11805,
+            "mean_hsv_sat_auto": 0.11764,
+            "chroma_shift": -0.00041,
+            "mean_rgb_chroma_off": 20.2879,
+            "mean_rgb_chroma_auto": 20.2465,
+            "rgb_chroma_shift": -0.0414
+          },
+          "ring_all_nonbeacon": {
+            "px_count": 69578,
+            "diff_px_gt0": 36420,
+            "diff_px_gt2": 10193,
+            "mae": 0.914729,
+            "max_abs": 25,
+            "mean_luma_off": 175.3937,
+            "mean_luma_auto": 175.5884,
+            "p05_luma_off": 27.0,
+            "p05_luma_auto": 27.0,
+            "p99_luma_off": 242.0,
+            "p99_luma_auto": 242.0,
+            "crush_px_lt8_off": 417,
+            "crush_px_lt8_auto": 248,
+            "mean_rb_off": -2.3597,
+            "mean_rb_auto": -2.5958,
+            "rb_shift": -0.2361,
+            "mean_hsv_sat_off": 0.17908,
+            "mean_hsv_sat_auto": 0.18213,
+            "chroma_shift": 0.00305,
+            "mean_rgb_chroma_off": 20.7426,
+            "mean_rgb_chroma_auto": 21.1461,
+            "rgb_chroma_shift": 0.4035
+          }
+        },
+        "summary": {
+          "protected_eroded_max_abs": 0,
+          "protected_eroded_diff_px_gt0": 0,
+          "protected_eroded_diff_px_gt2": 0,
+          "protected_full_max_abs": 0,
+          "beacon_full_max_abs": 0,
+          "beacon_full_diff_px_gt0": 0,
+          "beacon_eroded_max_abs": 0,
+          "beacon_eroded_diff_px_gt0": 0,
+          "ring_all_px_count": 69578,
+          "ring_all_mae": 0.914729,
+          "ring_all_max_abs": 25,
+          "ring_all_mean_luma_off": 175.3937,
+          "ring_all_mean_luma_auto": 175.5884,
+          "ring_all_p05_luma_off": 27.0,
+          "ring_all_p05_luma_auto": 27.0,
+          "ring_all_p99_luma_off": 242.0,
+          "ring_all_p99_luma_auto": 242.0,
+          "ring_all_crush_delta": -169,
+          "ring_all_rb_shift": -0.2361,
+          "ring_all_chroma_shift": 0.00305
+        }
+      },
+      "ringOn_activeRingCount": 9,
+      "masked_audit_on_vs_off": {
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 0.329783,
+          "max_rgb_diff": 80,
+          "diff_px_gt0": 47565,
+          "diff_px_gt2": 31866,
+          "diff_px_gt8": 15542
+        },
+        "protected_zones": {
+          "beacon": {
+            "full": {
+              "px_count": 493,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 233,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "climber": {
+            "full": {
+              "px_count": 14171,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 13605,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "guide_rails": {
+            "full": {
+              "px_count": 7918,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 5745,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "truss_core": {
+            "full": {
+              "px_count": 34991,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 29028,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "cladding": {
+            "full": {
+              "px_count": 43545,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 39014,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "tether": {
+            "full": {
+              "px_count": 5127,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 4355,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          },
+          "background": {
+            "full": {
+              "px_count": 737779,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            },
+            "eroded": {
+              "px_count": 733517,
+              "diff_px_gt0": 0,
+              "diff_px_gt2": 0,
+              "mae": 0.0,
+              "max_abs": 0
+            }
+          }
+        },
+        "ring_zones": {
+          "ring_mid_seam": {
+            "px_count": 10683,
+            "diff_px_gt0": 10645,
+            "diff_px_gt2": 9514,
+            "mae": 10.772317,
+            "max_abs": 75,
+            "mean_luma_off": 92.9476,
+            "mean_luma_auto": 95.9564,
+            "p05_luma_off": 18.0,
+            "p05_luma_auto": 22.0,
+            "p99_luma_off": 239.0,
+            "p99_luma_auto": 236.0,
+            "crush_px_lt8_off": 103,
+            "crush_px_lt8_auto": 31,
+            "mean_rb_off": -9.907,
+            "mean_rb_auto": -15.379,
+            "rb_shift": -5.472,
+            "mean_hsv_sat_off": 0.27468,
+            "mean_hsv_sat_auto": 0.33655,
+            "chroma_shift": 0.06187,
+            "mean_rgb_chroma_off": 18.7424,
+            "mean_rgb_chroma_auto": 25.7014,
+            "rgb_chroma_shift": 6.959
+          },
+          "ring_bore_saddle": {
+            "px_count": 4663,
+            "diff_px_gt0": 4406,
+            "diff_px_gt2": 4036,
+            "mae": 13.080635,
+            "max_abs": 80,
+            "mean_luma_off": 26.522,
+            "mean_luma_auto": 36.6444,
+            "p05_luma_off": 7.0,
+            "p05_luma_auto": 19.0,
+            "p99_luma_off": 50.0,
+            "p99_luma_auto": 82.0,
+            "crush_px_lt8_off": 279,
+            "crush_px_lt8_auto": 69,
+            "mean_rb_off": -30.5578,
+            "mean_rb_auto": -40.1092,
+            "rb_shift": -9.5514,
+            "mean_hsv_sat_off": 0.65993,
+            "mean_hsv_sat_auto": 0.6566,
+            "chroma_shift": -0.00333,
+            "mean_rgb_chroma_off": 30.5582,
+            "mean_rgb_chroma_auto": 40.1092,
+            "rgb_chroma_shift": 9.5509
+          },
+          "ring_dark_deck": {
+            "px_count": 92,
+            "diff_px_gt0": 92,
+            "diff_px_gt2": 92,
+            "mae": 30.32971,
+            "max_abs": 78,
+            "mean_luma_off": 20.5435,
+            "mean_luma_auto": 48.1196,
+            "p05_luma_off": 2.0,
+            "p05_luma_auto": 22.0,
+            "p99_luma_off": 42.0,
+            "p99_luma_auto": 80.0,
+            "crush_px_lt8_off": 35,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": -23.0978,
+            "mean_rb_auto": -50.6522,
+            "rb_shift": -27.5543,
+            "mean_hsv_sat_off": 0.62191,
+            "mean_hsv_sat_auto": 0.64454,
+            "chroma_shift": 0.02263,
+            "mean_rgb_chroma_off": 23.0978,
+            "mean_rgb_chroma_auto": 50.6522,
+            "rgb_chroma_shift": 27.5543
+          },
+          "ring_ceramic": {
+            "px_count": 54140,
+            "diff_px_gt0": 30935,
+            "diff_px_gt2": 17045,
+            "mae": 2.114961,
+            "max_abs": 50,
+            "mean_luma_off": 204.7473,
+            "mean_luma_auto": 203.701,
+            "p05_luma_off": 100.0,
+            "p05_luma_auto": 96.0,
+            "p99_luma_off": 242.0,
+            "p99_luma_auto": 242.0,
+            "crush_px_lt8_off": 0,
+            "crush_px_lt8_auto": 0,
+            "mean_rb_off": 1.5934,
+            "mean_rb_auto": 2.7721,
+            "rb_shift": 1.1786,
+            "mean_hsv_sat_off": 0.11805,
+            "mean_hsv_sat_auto": 0.11665,
+            "chroma_shift": -0.0014,
+            "mean_rgb_chroma_off": 20.2879,
+            "mean_rgb_chroma_auto": 20.2236,
+            "rgb_chroma_shift": -0.0643
+          },
+          "ring_all_nonbeacon": {
+            "px_count": 69578,
+            "diff_px_gt0": 46078,
+            "diff_px_gt2": 30687,
+            "mae": 4.216419,
+            "max_abs": 80,
+            "mean_luma_off": 175.3937,
+            "mean_luma_auto": 175.7563,
+            "p05_luma_off": 27.0,
+            "p05_luma_auto": 28.0,
+            "p99_luma_off": 242.0,
+            "p99_luma_auto": 241.0,
+            "crush_px_lt8_off": 417,
+            "crush_px_lt8_auto": 100,
+            "mean_rb_off": -2.3597,
+            "mean_rb_auto": -2.9593,
+            "rb_shift": -0.5996,
+            "mean_hsv_sat_off": 0.17908,
+            "mean_hsv_sat_auto": 0.1873,
+            "chroma_shift": 0.00822,
+            "mean_rgb_chroma_off": 20.7426,
+            "mean_rgb_chroma_auto": 22.4376,
+            "rgb_chroma_shift": 1.695
+          }
+        },
+        "summary": {
+          "protected_eroded_max_abs": 0,
+          "protected_eroded_diff_px_gt0": 0,
+          "protected_eroded_diff_px_gt2": 0,
+          "protected_full_max_abs": 0,
+          "beacon_full_max_abs": 0,
+          "beacon_full_diff_px_gt0": 0,
+          "beacon_eroded_max_abs": 0,
+          "beacon_eroded_diff_px_gt0": 0,
+          "ring_all_px_count": 69578,
+          "ring_all_mae": 4.216419,
+          "ring_all_max_abs": 80,
+          "ring_all_mean_luma_off": 175.3937,
+          "ring_all_mean_luma_auto": 175.7563,
+          "ring_all_p05_luma_off": 27.0,
+          "ring_all_p05_luma_auto": 28.0,
+          "ring_all_p99_luma_off": 242.0,
+          "ring_all_p99_luma_auto": 241.0,
+          "ring_all_crush_delta": -317,
+          "ring_all_rb_shift": -0.5996,
+          "ring_all_chroma_shift": 0.00822
+        }
+      }
+    }
+  },
+  "diag48_2x2_matrix_720p": {
+    "camera": "cam_diag_closeup",
+    "t": 4.8,
+    "resolution": "1280x720",
+    "exposure": 1.08,
+    "strength": 1.0,
+    "local_auto_vs_on_diff": {
+      "width": 1280,
+      "height": 720,
+      "total_pixels": 921600,
+      "mae": 0.0,
+      "max_rgb_diff": 0,
+      "diff_px_gt0": 0,
+      "diff_px_gt2": 0,
+      "diff_px_gt8": 0
+    },
+    "perRingWeights_auto": {
+      "ring_0": {
+        "visibleInFrustum": true,
+        "distM": 31.59,
+        "diamFracH": 1.139981,
+        "projectedOuterPx": 820.79,
+        "naturalAutoWeight": 1,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_1": {
+        "visibleInFrustum": false,
+        "distM": 47.188,
+        "diamFracH": 0.763159,
+        "projectedOuterPx": 549.47,
+        "naturalAutoWeight": 1,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_2": {
+        "visibleInFrustum": false,
+        "distM": 89.797,
+        "diamFracH": 0.401039,
+        "projectedOuterPx": 288.75,
+        "naturalAutoWeight": 0.244555,
+        "effectiveWeight": 0.244555,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_3": {
+        "visibleInFrustum": false,
+        "distM": 136.045,
+        "diamFracH": 0.264707,
+        "projectedOuterPx": 190.59,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      },
+      "ring_4": {
+        "visibleInFrustum": false,
+        "distM": 183.197,
+        "diamFracH": 0.196576,
+        "projectedOuterPx": 141.54,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      },
+      "ring_5": {
+        "visibleInFrustum": false,
+        "distM": 230.699,
+        "diamFracH": 0.156101,
+        "projectedOuterPx": 112.39,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      },
+      "ring_6": {
+        "visibleInFrustum": false,
+        "distM": 278.372,
+        "diamFracH": 0.129367,
+        "projectedOuterPx": 93.14,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      },
+      "ring_7": {
+        "visibleInFrustum": false,
+        "distM": 326.14,
+        "diamFracH": 0.110419,
+        "projectedOuterPx": 79.5,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      },
+      "ring_8": {
+        "visibleInFrustum": false,
+        "distM": 373.968,
+        "diamFracH": 0.096297,
+        "projectedOuterPx": 69.33,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      }
+    },
+    "cells": {
+      "global_off": {
+        "renderMode": "B_instanced",
+        "ringStructMode": "RingOff",
+        "mainDraws": 20,
+        "localShadowActive": false
+      },
+      "global_on": {
+        "renderMode": "B_instanced",
+        "ringStructMode": "RingOn",
+        "mainDraws": 20,
+        "localShadowActive": false,
+        "texHandleId": 1
+      },
+      "local_off": {
+        "renderMode": "C_instanced_local_shadow",
+        "ringStructMode": "RingOff",
+        "mainDraws": 20,
+        "localShadowActive": true,
+        "localShadowTexelCm": 2.734375
+      },
+      "local_on": {
+        "renderMode": "C_instanced_local_shadow",
+        "ringStructMode": "RingOn",
+        "mainDraws": 20,
+        "localShadowActive": true,
+        "localShadowTexelCm": 2.734375,
+        "texHandleId": 1
+      }
+    },
+    "masked_audit_global_on_vs_off": {
+      "full_frame_diff": {
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 1.948081,
+        "max_rgb_diff": 99,
+        "diff_px_gt0": 227176,
+        "diff_px_gt2": 169829,
+        "diff_px_gt8": 99267
+      },
+      "protected_zones": {
+        "beacon": {
+          "full": {
+            "px_count": 2583,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 2135,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "climber": {
+          "full": {
+            "px_count": 39501,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 38572,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "guide_rails": {
+          "full": {
+            "px_count": 15345,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 14191,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "truss_core": {
+          "full": {
+            "px_count": 88118,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 83582,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "cladding": {
+          "full": {
+            "px_count": 102891,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 100153,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "tether": {
+          "full": {
+            "px_count": 6883,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 6525,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "background": {
+          "full": {
+            "px_count": 317129,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 313693,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        }
+      },
+      "ring_zones": {
+        "ring_mid_seam": {
+          "px_count": 45257,
+          "diff_px_gt0": 45122,
+          "diff_px_gt2": 43179,
+          "mae": 13.416252,
+          "max_abs": 99,
+          "mean_luma_off": 56.5193,
+          "mean_luma_auto": 58.9192,
+          "p05_luma_off": 3.0,
+          "p05_luma_auto": 14.0,
+          "p99_luma_off": 229.0,
+          "p99_luma_auto": 225.0,
+          "crush_px_lt8_off": 4314,
+          "crush_px_lt8_auto": 276,
+          "mean_rb_off": -18.8244,
+          "mean_rb_auto": -23.5915,
+          "rb_shift": -4.767,
+          "mean_hsv_sat_off": 0.47339,
+          "mean_hsv_sat_auto": 0.49157,
+          "chroma_shift": 0.01819,
+          "mean_rgb_chroma_off": 24.8416,
+          "mean_rgb_chroma_auto": 30.3857,
+          "rgb_chroma_shift": 5.5441
+        },
+        "ring_bore_saddle": {
+          "px_count": 6936,
+          "diff_px_gt0": 5834,
+          "diff_px_gt2": 5569,
+          "mae": 15.207324,
+          "max_abs": 83,
+          "mean_luma_off": 22.8142,
+          "mean_luma_auto": 33.9358,
+          "p05_luma_off": 4.0,
+          "p05_luma_auto": 14.0,
+          "p99_luma_off": 39.0,
+          "p99_luma_auto": 69.0,
+          "crush_px_lt8_off": 541,
+          "crush_px_lt8_auto": 204,
+          "mean_rb_off": -31.3619,
+          "mean_rb_auto": -41.8002,
+          "rb_shift": -10.4383,
+          "mean_hsv_sat_off": 0.72897,
+          "mean_hsv_sat_auto": 0.69666,
+          "chroma_shift": -0.03231,
+          "mean_rgb_chroma_off": 31.3619,
+          "mean_rgb_chroma_auto": 41.8002,
+          "rgb_chroma_shift": 10.4383
+        },
+        "ring_dark_deck": {
+          "px_count": 289,
+          "diff_px_gt0": 289,
+          "diff_px_gt2": 289,
+          "mae": 33.4406,
+          "max_abs": 76,
+          "mean_luma_off": 2.0,
+          "mean_luma_auto": 31.1972,
+          "p05_luma_off": 2.0,
+          "p05_luma_auto": 22.0,
+          "p99_luma_off": 2.0,
+          "p99_luma_auto": 44.0,
+          "crush_px_lt8_off": 289,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -2.2215,
+          "mean_rb_auto": -39.4118,
+          "rb_shift": -37.1903,
+          "mean_hsv_sat_off": 0.68469,
+          "mean_hsv_sat_auto": 0.70419,
+          "chroma_shift": 0.0195,
+          "mean_rgb_chroma_off": 2.2215,
+          "mean_rgb_chroma_auto": 39.4118,
+          "rgb_chroma_shift": 37.1903
+        },
+        "ring_ceramic": {
+          "px_count": 290974,
+          "diff_px_gt0": 174079,
+          "diff_px_gt2": 119386,
+          "mae": 3.64982,
+          "max_abs": 55,
+          "mean_luma_off": 156.0257,
+          "mean_luma_auto": 153.8703,
+          "p05_luma_off": 45.0,
+          "p05_luma_auto": 45.0,
+          "p99_luma_off": 233.0,
+          "p99_luma_auto": 234.0,
+          "crush_px_lt8_off": 785,
+          "crush_px_lt8_auto": 235,
+          "mean_rb_off": -13.6014,
+          "mean_rb_auto": -11.3536,
+          "rb_shift": 2.2478,
+          "mean_hsv_sat_off": 0.23886,
+          "mean_hsv_sat_auto": 0.22898,
+          "chroma_shift": -0.00988,
+          "mean_rgb_chroma_off": 32.786,
+          "mean_rgb_chroma_auto": 31.0141,
+          "rgb_chroma_shift": -1.7719
+        },
+        "ring_all_nonbeacon": {
+          "px_count": 343456,
+          "diff_px_gt0": 225324,
+          "diff_px_gt2": 168423,
+          "mae": 5.195205,
+          "max_abs": 99,
+          "mean_luma_off": 140.094,
+          "mean_luma_auto": 138.8334,
+          "p05_luma_off": 21.0,
+          "p05_luma_auto": 25.0,
+          "p99_luma_off": 233.0,
+          "p99_luma_auto": 234.0,
+          "crush_px_lt8_off": 5929,
+          "crush_px_lt8_auto": 715,
+          "mean_rb_off": -14.6387,
+          "mean_rb_auto": -13.6047,
+          "rb_shift": 1.034,
+          "mean_hsv_sat_off": 0.28004,
+          "mean_hsv_sat_auto": 0.27343,
+          "chroma_shift": -0.00661,
+          "mean_rgb_chroma_off": 31.6847,
+          "mean_rgb_chroma_auto": 31.1562,
+          "rgb_chroma_shift": -0.5285
+        }
+      },
+      "summary": {
+        "protected_eroded_max_abs": 0,
+        "protected_eroded_diff_px_gt0": 0,
+        "protected_eroded_diff_px_gt2": 0,
+        "protected_full_max_abs": 0,
+        "beacon_full_max_abs": 0,
+        "beacon_full_diff_px_gt0": 0,
+        "beacon_eroded_max_abs": 0,
+        "beacon_eroded_diff_px_gt0": 0,
+        "ring_all_px_count": 343456,
+        "ring_all_mae": 5.195205,
+        "ring_all_max_abs": 99,
+        "ring_all_mean_luma_off": 140.094,
+        "ring_all_mean_luma_auto": 138.8334,
+        "ring_all_p05_luma_off": 21.0,
+        "ring_all_p05_luma_auto": 25.0,
+        "ring_all_p99_luma_off": 233.0,
+        "ring_all_p99_luma_auto": 234.0,
+        "ring_all_crush_delta": -5214,
+        "ring_all_rb_shift": 1.034,
+        "ring_all_chroma_shift": -0.00661
+      }
+    },
+    "masked_audit_local_on_vs_off": {
+      "full_frame_diff": {
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 1.94675,
+        "max_rgb_diff": 96,
+        "diff_px_gt0": 227284,
+        "diff_px_gt2": 169780,
+        "diff_px_gt8": 99046
+      },
+      "protected_zones": {
+        "beacon": {
+          "full": {
+            "px_count": 2583,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 2135,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "climber": {
+          "full": {
+            "px_count": 39501,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 38572,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "guide_rails": {
+          "full": {
+            "px_count": 15345,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 14191,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "truss_core": {
+          "full": {
+            "px_count": 88118,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 83582,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "cladding": {
+          "full": {
+            "px_count": 102891,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 100153,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "tether": {
+          "full": {
+            "px_count": 6883,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 6525,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "background": {
+          "full": {
+            "px_count": 317129,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 313693,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        }
+      },
+      "ring_zones": {
+        "ring_mid_seam": {
+          "px_count": 45257,
+          "diff_px_gt0": 45105,
+          "diff_px_gt2": 42954,
+          "mae": 13.368319,
+          "max_abs": 96,
+          "mean_luma_off": 55.014,
+          "mean_luma_auto": 57.3532,
+          "p05_luma_off": 3.0,
+          "p05_luma_auto": 14.0,
+          "p99_luma_off": 229.0,
+          "p99_luma_auto": 225.0,
+          "crush_px_lt8_off": 4742,
+          "crush_px_lt8_auto": 280,
+          "mean_rb_off": -19.8734,
+          "mean_rb_auto": -24.3143,
+          "rb_shift": -4.4409,
+          "mean_hsv_sat_off": 0.49874,
+          "mean_hsv_sat_auto": 0.50582,
+          "chroma_shift": 0.00709,
+          "mean_rgb_chroma_off": 25.7099,
+          "mean_rgb_chroma_auto": 30.8722,
+          "rgb_chroma_shift": 5.1623
+        },
+        "ring_bore_saddle": {
+          "px_count": 6936,
+          "diff_px_gt0": 5834,
+          "diff_px_gt2": 5569,
+          "mae": 15.20742,
+          "max_abs": 83,
+          "mean_luma_off": 22.814,
+          "mean_luma_auto": 33.9356,
+          "p05_luma_off": 4.0,
+          "p05_luma_auto": 14.0,
+          "p99_luma_off": 39.0,
+          "p99_luma_auto": 69.0,
+          "crush_px_lt8_off": 541,
+          "crush_px_lt8_auto": 204,
+          "mean_rb_off": -31.362,
+          "mean_rb_auto": -41.7999,
+          "rb_shift": -10.4379,
+          "mean_hsv_sat_off": 0.72898,
+          "mean_hsv_sat_auto": 0.69665,
+          "chroma_shift": -0.03233,
+          "mean_rgb_chroma_off": 31.362,
+          "mean_rgb_chroma_auto": 41.7999,
+          "rgb_chroma_shift": 10.4379
+        },
+        "ring_dark_deck": {
+          "px_count": 289,
+          "diff_px_gt0": 289,
+          "diff_px_gt2": 289,
+          "mae": 33.4406,
+          "max_abs": 76,
+          "mean_luma_off": 2.0,
+          "mean_luma_auto": 31.1972,
+          "p05_luma_off": 2.0,
+          "p05_luma_auto": 22.0,
+          "p99_luma_off": 2.0,
+          "p99_luma_auto": 44.0,
+          "crush_px_lt8_off": 289,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -2.2215,
+          "mean_rb_auto": -39.4118,
+          "rb_shift": -37.1903,
+          "mean_hsv_sat_off": 0.68469,
+          "mean_hsv_sat_auto": 0.70419,
+          "chroma_shift": 0.0195,
+          "mean_rgb_chroma_off": 2.2215,
+          "mean_rgb_chroma_auto": 39.4118,
+          "rgb_chroma_shift": 37.1903
+        },
+        "ring_ceramic": {
+          "px_count": 290974,
+          "diff_px_gt0": 174203,
+          "diff_px_gt2": 119549,
+          "mae": 3.652921,
+          "max_abs": 55,
+          "mean_luma_off": 154.0885,
+          "mean_luma_auto": 151.9349,
+          "p05_luma_off": 44.0,
+          "p05_luma_auto": 44.0,
+          "p99_luma_off": 233.0,
+          "p99_luma_auto": 234.0,
+          "crush_px_lt8_off": 827,
+          "crush_px_lt8_auto": 269,
+          "mean_rb_off": -14.517,
+          "mean_rb_auto": -12.2594,
+          "rb_shift": 2.2576,
+          "mean_hsv_sat_off": 0.245,
+          "mean_hsv_sat_auto": 0.23494,
+          "chroma_shift": -0.01007,
+          "mean_rgb_chroma_off": 32.9796,
+          "mean_rgb_chroma_auto": 31.1907,
+          "rgb_chroma_shift": -1.7888
+        },
+        "ring_all_nonbeacon": {
+          "px_count": 343456,
+          "diff_px_gt0": 225431,
+          "diff_px_gt2": 168361,
+          "mae": 5.191518,
+          "max_abs": 96,
+          "mean_luma_off": 138.2545,
+          "mean_luma_auto": 136.9873,
+          "p05_luma_off": 20.0,
+          "p05_luma_auto": 25.0,
+          "p99_luma_off": 233.0,
+          "p99_luma_auto": 234.0,
+          "crush_px_lt8_off": 6399,
+          "crush_px_lt8_auto": 753,
+          "mean_rb_off": -15.5526,
+          "mean_rb_auto": -14.4673,
+          "rb_shift": 1.0853,
+          "mean_hsv_sat_off": 0.28858,
+          "mean_hsv_sat_auto": 0.28035,
+          "chroma_shift": -0.00823,
+          "mean_rgb_chroma_off": 31.9631,
+          "mean_rgb_chroma_auto": 31.3699,
+          "rgb_chroma_shift": -0.5932
+        }
+      },
+      "summary": {
+        "protected_eroded_max_abs": 0,
+        "protected_eroded_diff_px_gt0": 0,
+        "protected_eroded_diff_px_gt2": 0,
+        "protected_full_max_abs": 0,
+        "beacon_full_max_abs": 0,
+        "beacon_full_diff_px_gt0": 0,
+        "beacon_eroded_max_abs": 0,
+        "beacon_eroded_diff_px_gt0": 0,
+        "ring_all_px_count": 343456,
+        "ring_all_mae": 5.191518,
+        "ring_all_max_abs": 96,
+        "ring_all_mean_luma_off": 138.2545,
+        "ring_all_mean_luma_auto": 136.9873,
+        "ring_all_p05_luma_off": 20.0,
+        "ring_all_p05_luma_auto": 25.0,
+        "ring_all_p99_luma_off": 233.0,
+        "ring_all_p99_luma_auto": 234.0,
+        "ring_all_crush_delta": -5646,
+        "ring_all_rb_shift": 1.0853,
+        "ring_all_chroma_shift": -0.00823
+      }
+    },
+    "masked_audit_local_soft055_vs_off": {
+      "full_frame_diff": {
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 1.081536,
+        "max_rgb_diff": 64,
+        "diff_px_gt0": 217149,
+        "diff_px_gt2": 138161,
+        "diff_px_gt8": 54990
+      },
+      "protected_zones": {
+        "beacon": {
+          "full": {
+            "px_count": 2583,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 2135,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "climber": {
+          "full": {
+            "px_count": 39501,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 38572,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "guide_rails": {
+          "full": {
+            "px_count": 15345,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 14191,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "truss_core": {
+          "full": {
+            "px_count": 88118,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 83582,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "cladding": {
+          "full": {
+            "px_count": 102891,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 100153,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "tether": {
+          "full": {
+            "px_count": 6883,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 6525,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "background": {
+          "full": {
+            "px_count": 317129,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 313693,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        }
+      },
+      "ring_zones": {
+        "ring_mid_seam": {
+          "px_count": 45257,
+          "diff_px_gt0": 44907,
+          "diff_px_gt2": 40954,
+          "mae": 7.833617,
+          "max_abs": 64,
+          "mean_luma_off": 55.014,
+          "mean_luma_auto": 56.7495,
+          "p05_luma_off": 3.0,
+          "p05_luma_auto": 9.0,
+          "p99_luma_off": 229.0,
+          "p99_luma_auto": 227.0,
+          "crush_px_lt8_off": 4742,
+          "crush_px_lt8_auto": 515,
+          "mean_rb_off": -19.8734,
+          "mean_rb_auto": -23.1436,
+          "rb_shift": -3.2702,
+          "mean_hsv_sat_off": 0.49874,
+          "mean_hsv_sat_auto": 0.51387,
+          "chroma_shift": 0.01514,
+          "mean_rgb_chroma_off": 25.7099,
+          "mean_rgb_chroma_auto": 29.3208,
+          "rgb_chroma_shift": 3.6109
+        },
+        "ring_bore_saddle": {
+          "px_count": 6936,
+          "diff_px_gt0": 5796,
+          "diff_px_gt2": 5365,
+          "mae": 9.204152,
+          "max_abs": 54,
+          "mean_luma_off": 22.814,
+          "mean_luma_auto": 29.5904,
+          "p05_luma_off": 4.0,
+          "p05_luma_auto": 13.0,
+          "p99_luma_off": 39.0,
+          "p99_luma_auto": 52.0,
+          "crush_px_lt8_off": 541,
+          "crush_px_lt8_auto": 220,
+          "mean_rb_off": -31.362,
+          "mean_rb_auto": -38.1076,
+          "rb_shift": -6.7455,
+          "mean_hsv_sat_off": 0.72898,
+          "mean_hsv_sat_auto": 0.70625,
+          "chroma_shift": -0.02273,
+          "mean_rgb_chroma_off": 31.362,
+          "mean_rgb_chroma_auto": 38.1076,
+          "rgb_chroma_shift": 6.7455
+        },
+        "ring_dark_deck": {
+          "px_count": 289,
+          "diff_px_gt0": 289,
+          "diff_px_gt2": 289,
+          "mae": 19.424452,
+          "max_abs": 48,
+          "mean_luma_off": 2.0,
+          "mean_luma_auto": 18.5017,
+          "p05_luma_off": 2.0,
+          "p05_luma_auto": 13.0,
+          "p99_luma_off": 2.0,
+          "p99_luma_auto": 27.0,
+          "crush_px_lt8_off": 289,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -2.2215,
+          "mean_rb_auto": -26.7301,
+          "rb_shift": -24.5087,
+          "mean_hsv_sat_off": 0.68469,
+          "mean_hsv_sat_auto": 0.75301,
+          "chroma_shift": 0.06832,
+          "mean_rgb_chroma_off": 2.2215,
+          "mean_rgb_chroma_auto": 26.7301,
+          "rgb_chroma_shift": 24.5087
+        },
+        "ring_ceramic": {
+          "px_count": 290974,
+          "diff_px_gt0": 164361,
+          "diff_px_gt2": 90477,
+          "mae": 1.946393,
+          "max_abs": 28,
+          "mean_luma_off": 154.0885,
+          "mean_luma_auto": 152.9792,
+          "p05_luma_off": 44.0,
+          "p05_luma_auto": 44.0,
+          "p99_luma_off": 233.0,
+          "p99_luma_auto": 234.0,
+          "crush_px_lt8_off": 827,
+          "crush_px_lt8_auto": 289,
+          "mean_rb_off": -14.517,
+          "mean_rb_auto": -13.3433,
+          "rb_shift": 1.1736,
+          "mean_hsv_sat_off": 0.245,
+          "mean_hsv_sat_auto": 0.23924,
+          "chroma_shift": -0.00577,
+          "mean_rgb_chroma_off": 32.9796,
+          "mean_rgb_chroma_auto": 32.0395,
+          "rgb_chroma_shift": -0.94
+        },
+        "ring_all_nonbeacon": {
+          "px_count": 343456,
+          "diff_px_gt0": 215353,
+          "diff_px_gt2": 137085,
+          "mae": 2.883424,
+          "max_abs": 64,
+          "mean_luma_off": 138.2545,
+          "mean_luma_auto": 137.6941,
+          "p05_luma_off": 20.0,
+          "p05_luma_auto": 24.0,
+          "p99_luma_off": 233.0,
+          "p99_luma_auto": 233.0,
+          "crush_px_lt8_off": 6399,
+          "crush_px_lt8_auto": 1024,
+          "mean_rb_off": -15.5526,
+          "mean_rb_auto": -15.1461,
+          "rb_shift": 0.4065,
+          "mean_hsv_sat_off": 0.28858,
+          "mean_hsv_sat_auto": 0.28529,
+          "chroma_shift": -0.00329,
+          "mean_rgb_chroma_off": 31.9631,
+          "mean_rgb_chroma_auto": 31.7994,
+          "rgb_chroma_shift": -0.1637
+        }
+      },
+      "summary": {
+        "protected_eroded_max_abs": 0,
+        "protected_eroded_diff_px_gt0": 0,
+        "protected_eroded_diff_px_gt2": 0,
+        "protected_full_max_abs": 0,
+        "beacon_full_max_abs": 0,
+        "beacon_full_diff_px_gt0": 0,
+        "beacon_eroded_max_abs": 0,
+        "beacon_eroded_diff_px_gt0": 0,
+        "ring_all_px_count": 343456,
+        "ring_all_mae": 2.883424,
+        "ring_all_max_abs": 64,
+        "ring_all_mean_luma_off": 138.2545,
+        "ring_all_mean_luma_auto": 137.6941,
+        "ring_all_p05_luma_off": 20.0,
+        "ring_all_p05_luma_auto": 24.0,
+        "ring_all_p99_luma_off": 233.0,
+        "ring_all_p99_luma_auto": 233.0,
+        "ring_all_crush_delta": -5375,
+        "ring_all_rb_shift": 0.4065,
+        "ring_all_chroma_shift": -0.00329
+      }
+    },
+    "masked_audit_local_vs_global_off": {
+      "full_frame_diff": {
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 0.970018,
+        "max_rgb_diff": 204,
+        "diff_px_gt0": 16349,
+        "diff_px_gt2": 15850,
+        "diff_px_gt8": 13736
+      },
+      "protected_zones": {
+        "beacon": {
+          "full": {
+            "px_count": 2583,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 2135,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "climber": {
+          "full": {
+            "px_count": 39501,
+            "diff_px_gt0": 1834,
+            "diff_px_gt2": 1728,
+            "mae": 1.420124,
+            "max_abs": 202
+          },
+          "eroded": {
+            "px_count": 38572,
+            "diff_px_gt0": 1792,
+            "diff_px_gt2": 1687,
+            "mae": 1.421696,
+            "max_abs": 202
+          }
+        },
+        "guide_rails": {
+          "full": {
+            "px_count": 15345,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 14191,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "truss_core": {
+          "full": {
+            "px_count": 88118,
+            "diff_px_gt0": 502,
+            "diff_px_gt2": 451,
+            "mae": 0.072588,
+            "max_abs": 96
+          },
+          "eroded": {
+            "px_count": 83582,
+            "diff_px_gt0": 422,
+            "diff_px_gt2": 379,
+            "mae": 0.067028,
+            "max_abs": 96
+          }
+        },
+        "cladding": {
+          "full": {
+            "px_count": 102891,
+            "diff_px_gt0": 772,
+            "diff_px_gt2": 753,
+            "mae": 0.144234,
+            "max_abs": 162
+          },
+          "eroded": {
+            "px_count": 100153,
+            "diff_px_gt0": 430,
+            "diff_px_gt2": 413,
+            "mae": 0.101784,
+            "max_abs": 162
+          }
+        },
+        "tether": {
+          "full": {
+            "px_count": 6883,
+            "diff_px_gt0": 554,
+            "diff_px_gt2": 537,
+            "mae": 0.809676,
+            "max_abs": 35
+          },
+          "eroded": {
+            "px_count": 6525,
+            "diff_px_gt0": 522,
+            "diff_px_gt2": 506,
+            "mae": 0.829579,
+            "max_abs": 35
+          }
+        },
+        "background": {
+          "full": {
+            "px_count": 317129,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 313693,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        }
+      },
+      "ring_zones": {
+        "ring_mid_seam": {
+          "px_count": 45257,
+          "diff_px_gt0": 3071,
+          "diff_px_gt2": 2882,
+          "mae": 1.531225,
+          "max_abs": 204,
+          "mean_luma_off": 56.5193,
+          "mean_luma_auto": 55.014,
+          "p05_luma_off": 3.0,
+          "p05_luma_auto": 3.0,
+          "p99_luma_off": 229.0,
+          "p99_luma_auto": 229.0,
+          "crush_px_lt8_off": 4314,
+          "crush_px_lt8_auto": 4742,
+          "mean_rb_off": -18.8244,
+          "mean_rb_auto": -19.8734,
+          "rb_shift": -1.0489,
+          "mean_hsv_sat_off": 0.47339,
+          "mean_hsv_sat_auto": 0.49874,
+          "chroma_shift": 0.02535,
+          "mean_rgb_chroma_off": 24.8416,
+          "mean_rgb_chroma_auto": 25.7099,
+          "rgb_chroma_shift": 0.8684
+        },
+        "ring_bore_saddle": {
+          "px_count": 6936,
+          "diff_px_gt0": 2,
+          "diff_px_gt2": 0,
+          "mae": 0.000192,
+          "max_abs": 1,
+          "mean_luma_off": 22.8142,
+          "mean_luma_auto": 22.814,
+          "p05_luma_off": 4.0,
+          "p05_luma_auto": 4.0,
+          "p99_luma_off": 39.0,
+          "p99_luma_auto": 39.0,
+          "crush_px_lt8_off": 541,
+          "crush_px_lt8_auto": 541,
+          "mean_rb_off": -31.3619,
+          "mean_rb_auto": -31.362,
+          "rb_shift": -0.0001,
+          "mean_hsv_sat_off": 0.72897,
+          "mean_hsv_sat_auto": 0.72898,
+          "chroma_shift": 1e-05,
+          "mean_rgb_chroma_off": 31.3619,
+          "mean_rgb_chroma_auto": 31.362,
+          "rgb_chroma_shift": 0.0001
+        },
+        "ring_dark_deck": {
+          "px_count": 289,
+          "diff_px_gt0": 0,
+          "diff_px_gt2": 0,
+          "mae": 0.0,
+          "max_abs": 0,
+          "mean_luma_off": 2.0,
+          "mean_luma_auto": 2.0,
+          "p05_luma_off": 2.0,
+          "p05_luma_auto": 2.0,
+          "p99_luma_off": 2.0,
+          "p99_luma_auto": 2.0,
+          "crush_px_lt8_off": 289,
+          "crush_px_lt8_auto": 289,
+          "mean_rb_off": -2.2215,
+          "mean_rb_auto": -2.2215,
+          "rb_shift": 0.0,
+          "mean_hsv_sat_off": 0.68469,
+          "mean_hsv_sat_auto": 0.68469,
+          "chroma_shift": 0.0,
+          "mean_rgb_chroma_off": 2.2215,
+          "mean_rgb_chroma_auto": 2.2215,
+          "rgb_chroma_shift": 0.0
+        },
+        "ring_ceramic": {
+          "px_count": 290974,
+          "diff_px_gt0": 9113,
+          "diff_px_gt2": 9025,
+          "mae": 2.490431,
+          "max_abs": 197,
+          "mean_luma_off": 156.0257,
+          "mean_luma_auto": 154.0885,
+          "p05_luma_off": 45.0,
+          "p05_luma_auto": 44.0,
+          "p99_luma_off": 233.0,
+          "p99_luma_auto": 233.0,
+          "crush_px_lt8_off": 785,
+          "crush_px_lt8_auto": 827,
+          "mean_rb_off": -13.6014,
+          "mean_rb_auto": -14.517,
+          "rb_shift": -0.9156,
+          "mean_hsv_sat_off": 0.23886,
+          "mean_hsv_sat_auto": 0.245,
+          "chroma_shift": 0.00614,
+          "mean_rgb_chroma_off": 32.786,
+          "mean_rgb_chroma_auto": 32.9796,
+          "rgb_chroma_shift": 0.1936
+        },
+        "ring_all_nonbeacon": {
+          "px_count": 343456,
+          "diff_px_gt0": 12186,
+          "diff_px_gt2": 11907,
+          "mae": 2.311652,
+          "max_abs": 204,
+          "mean_luma_off": 140.094,
+          "mean_luma_auto": 138.2545,
+          "p05_luma_off": 21.0,
+          "p05_luma_auto": 20.0,
+          "p99_luma_off": 233.0,
+          "p99_luma_auto": 233.0,
+          "crush_px_lt8_off": 5929,
+          "crush_px_lt8_auto": 6399,
+          "mean_rb_off": -14.6387,
+          "mean_rb_auto": -15.5526,
+          "rb_shift": -0.9139,
+          "mean_hsv_sat_off": 0.28004,
+          "mean_hsv_sat_auto": 0.28858,
+          "chroma_shift": 0.00855,
+          "mean_rgb_chroma_off": 31.6847,
+          "mean_rgb_chroma_auto": 31.9631,
+          "rgb_chroma_shift": 0.2784
+        }
+      },
+      "summary": {
+        "protected_eroded_max_abs": 202,
+        "protected_eroded_diff_px_gt0": 3166,
+        "protected_eroded_diff_px_gt2": 2985,
+        "protected_full_max_abs": 202,
+        "beacon_full_max_abs": 0,
+        "beacon_full_diff_px_gt0": 0,
+        "beacon_eroded_max_abs": 0,
+        "beacon_eroded_diff_px_gt0": 0,
+        "ring_all_px_count": 343456,
+        "ring_all_mae": 2.311652,
+        "ring_all_max_abs": 204,
+        "ring_all_mean_luma_off": 140.094,
+        "ring_all_mean_luma_auto": 138.2545,
+        "ring_all_p05_luma_off": 21.0,
+        "ring_all_p05_luma_auto": 20.0,
+        "ring_all_p99_luma_off": 233.0,
+        "ring_all_p99_luma_auto": 233.0,
+        "ring_all_crush_delta": 470,
+        "ring_all_rb_shift": -0.9139,
+        "ring_all_chroma_shift": 0.00855
+      }
+    },
+    "masked_audit_local_vs_global_on": {
+      "full_frame_diff": {
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 0.967938,
+        "max_rgb_diff": 206,
+        "diff_px_gt0": 16329,
+        "diff_px_gt2": 15797,
+        "diff_px_gt8": 13671
+      },
+      "protected_zones": {
+        "beacon": {
+          "full": {
+            "px_count": 2583,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 2135,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "climber": {
+          "full": {
+            "px_count": 39501,
+            "diff_px_gt0": 1834,
+            "diff_px_gt2": 1728,
+            "mae": 1.420124,
+            "max_abs": 202
+          },
+          "eroded": {
+            "px_count": 38572,
+            "diff_px_gt0": 1792,
+            "diff_px_gt2": 1687,
+            "mae": 1.421696,
+            "max_abs": 202
+          }
+        },
+        "guide_rails": {
+          "full": {
+            "px_count": 15345,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 14191,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "truss_core": {
+          "full": {
+            "px_count": 88118,
+            "diff_px_gt0": 502,
+            "diff_px_gt2": 451,
+            "mae": 0.072588,
+            "max_abs": 96
+          },
+          "eroded": {
+            "px_count": 83582,
+            "diff_px_gt0": 422,
+            "diff_px_gt2": 379,
+            "mae": 0.067028,
+            "max_abs": 96
+          }
+        },
+        "cladding": {
+          "full": {
+            "px_count": 102891,
+            "diff_px_gt0": 772,
+            "diff_px_gt2": 753,
+            "mae": 0.144234,
+            "max_abs": 162
+          },
+          "eroded": {
+            "px_count": 100153,
+            "diff_px_gt0": 430,
+            "diff_px_gt2": 413,
+            "mae": 0.101784,
+            "max_abs": 162
+          }
+        },
+        "tether": {
+          "full": {
+            "px_count": 6883,
+            "diff_px_gt0": 554,
+            "diff_px_gt2": 537,
+            "mae": 0.809676,
+            "max_abs": 35
+          },
+          "eroded": {
+            "px_count": 6525,
+            "diff_px_gt0": 522,
+            "diff_px_gt2": 506,
+            "mae": 0.829579,
+            "max_abs": 35
+          }
+        },
+        "background": {
+          "full": {
+            "px_count": 317129,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 313693,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        }
+      },
+      "ring_zones": {
+        "ring_mid_seam": {
+          "px_count": 45257,
+          "diff_px_gt0": 3068,
+          "diff_px_gt2": 2827,
+          "mae": 1.534702,
+          "max_abs": 206,
+          "mean_luma_off": 58.9192,
+          "mean_luma_auto": 57.3532,
+          "p05_luma_off": 14.0,
+          "p05_luma_auto": 14.0,
+          "p99_luma_off": 225.0,
+          "p99_luma_auto": 225.0,
+          "crush_px_lt8_off": 276,
+          "crush_px_lt8_auto": 280,
+          "mean_rb_off": -23.5915,
+          "mean_rb_auto": -24.3143,
+          "rb_shift": -0.7228,
+          "mean_hsv_sat_off": 0.49157,
+          "mean_hsv_sat_auto": 0.50582,
+          "chroma_shift": 0.01425,
+          "mean_rgb_chroma_off": 30.3857,
+          "mean_rgb_chroma_auto": 30.8722,
+          "rgb_chroma_shift": 0.4865
+        },
+        "ring_bore_saddle": {
+          "px_count": 6936,
+          "diff_px_gt0": 2,
+          "diff_px_gt2": 0,
+          "mae": 9.6e-05,
+          "max_abs": 1,
+          "mean_luma_off": 33.9358,
+          "mean_luma_auto": 33.9356,
+          "p05_luma_off": 14.0,
+          "p05_luma_auto": 14.0,
+          "p99_luma_off": 69.0,
+          "p99_luma_auto": 69.0,
+          "crush_px_lt8_off": 204,
+          "crush_px_lt8_auto": 204,
+          "mean_rb_off": -41.8002,
+          "mean_rb_auto": -41.7999,
+          "rb_shift": 0.0003,
+          "mean_hsv_sat_off": 0.69666,
+          "mean_hsv_sat_auto": 0.69665,
+          "chroma_shift": -0.0,
+          "mean_rgb_chroma_off": 41.8002,
+          "mean_rgb_chroma_auto": 41.7999,
+          "rgb_chroma_shift": -0.0003
+        },
+        "ring_dark_deck": {
+          "px_count": 289,
+          "diff_px_gt0": 0,
+          "diff_px_gt2": 0,
+          "mae": 0.0,
+          "max_abs": 0,
+          "mean_luma_off": 31.1972,
+          "mean_luma_auto": 31.1972,
+          "p05_luma_off": 22.0,
+          "p05_luma_auto": 22.0,
+          "p99_luma_off": 44.0,
+          "p99_luma_auto": 44.0,
+          "crush_px_lt8_off": 0,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -39.4118,
+          "mean_rb_auto": -39.4118,
+          "rb_shift": 0.0,
+          "mean_hsv_sat_off": 0.70419,
+          "mean_hsv_sat_auto": 0.70419,
+          "chroma_shift": 0.0,
+          "mean_rgb_chroma_off": 39.4118,
+          "mean_rgb_chroma_auto": 39.4118,
+          "rgb_chroma_shift": 0.0
+        },
+        "ring_ceramic": {
+          "px_count": 290974,
+          "diff_px_gt0": 9096,
+          "diff_px_gt2": 9028,
+          "mae": 2.483467,
+          "max_abs": 197,
+          "mean_luma_off": 153.8703,
+          "mean_luma_auto": 151.9349,
+          "p05_luma_off": 45.0,
+          "p05_luma_auto": 44.0,
+          "p99_luma_off": 234.0,
+          "p99_luma_auto": 234.0,
+          "crush_px_lt8_off": 235,
+          "crush_px_lt8_auto": 269,
+          "mean_rb_off": -11.3536,
+          "mean_rb_auto": -12.2594,
+          "rb_shift": -0.9058,
+          "mean_hsv_sat_off": 0.22898,
+          "mean_hsv_sat_auto": 0.23494,
+          "chroma_shift": 0.00595,
+          "mean_rgb_chroma_off": 31.0141,
+          "mean_rgb_chroma_auto": 31.1907,
+          "rgb_chroma_shift": 0.1767
+        },
+        "ring_all_nonbeacon": {
+          "px_count": 343456,
+          "diff_px_gt0": 12166,
+          "diff_px_gt2": 11855,
+          "mae": 2.306208,
+          "max_abs": 206,
+          "mean_luma_off": 138.8334,
+          "mean_luma_auto": 136.9873,
+          "p05_luma_off": 25.0,
+          "p05_luma_auto": 25.0,
+          "p99_luma_off": 234.0,
+          "p99_luma_auto": 234.0,
+          "crush_px_lt8_off": 715,
+          "crush_px_lt8_auto": 753,
+          "mean_rb_off": -13.6047,
+          "mean_rb_auto": -14.4673,
+          "rb_shift": -0.8626,
+          "mean_hsv_sat_off": 0.27343,
+          "mean_hsv_sat_auto": 0.28035,
+          "chroma_shift": 0.00692,
+          "mean_rgb_chroma_off": 31.1562,
+          "mean_rgb_chroma_auto": 31.3699,
+          "rgb_chroma_shift": 0.2138
+        }
+      },
+      "summary": {
+        "protected_eroded_max_abs": 202,
+        "protected_eroded_diff_px_gt0": 3166,
+        "protected_eroded_diff_px_gt2": 2985,
+        "protected_full_max_abs": 202,
+        "beacon_full_max_abs": 0,
+        "beacon_full_diff_px_gt0": 0,
+        "beacon_eroded_max_abs": 0,
+        "beacon_eroded_diff_px_gt0": 0,
+        "ring_all_px_count": 343456,
+        "ring_all_mae": 2.306208,
+        "ring_all_max_abs": 206,
+        "ring_all_mean_luma_off": 138.8334,
+        "ring_all_mean_luma_auto": 136.9873,
+        "ring_all_p05_luma_off": 25.0,
+        "ring_all_p05_luma_auto": 25.0,
+        "ring_all_p99_luma_off": 234.0,
+        "ring_all_p99_luma_auto": 234.0,
+        "ring_all_crush_delta": 38,
+        "ring_all_rb_shift": -0.8626,
+        "ring_all_chroma_shift": 0.00692
+      }
+    }
+  },
+  "multiring48_oblique_720p": {
+    "camera": "cam_multiring_oblique",
+    "t": 4.8,
+    "resolution": "1280x720",
+    "auto_activeRingCount": 2,
+    "on_activeRingCount": 9,
+    "on_uniqueRingTexHandlesAcrossActiveRings": 1,
+    "ced1_activeRingCount": 9,
+    "perRingWeights_auto": {
+      "ring_0": {
+        "visibleInFrustum": true,
+        "distM": 39.573,
+        "diamFracH": 0.838085,
+        "projectedOuterPx": 603.42,
+        "naturalAutoWeight": 1,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_1": {
+        "visibleInFrustum": true,
+        "distM": 82.158,
+        "diamFracH": 0.403675,
+        "projectedOuterPx": 290.65,
+        "naturalAutoWeight": 0.256897,
+        "effectiveWeight": 0.256897,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_2": {
+        "visibleInFrustum": true,
+        "distM": 128.616,
+        "diamFracH": 0.257864,
+        "projectedOuterPx": 185.66,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      },
+      "ring_3": {
+        "visibleInFrustum": true,
+        "distM": 175.903,
+        "diamFracH": 0.188543,
+        "projectedOuterPx": 135.75,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      },
+      "ring_4": {
+        "visibleInFrustum": true,
+        "distM": 223.495,
+        "diamFracH": 0.148394,
+        "projectedOuterPx": 106.84,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      },
+      "ring_5": {
+        "visibleInFrustum": true,
+        "distM": 271.231,
+        "diamFracH": 0.122277,
+        "projectedOuterPx": 88.04,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      },
+      "ring_6": {
+        "visibleInFrustum": true,
+        "distM": 319.045,
+        "diamFracH": 0.103952,
+        "projectedOuterPx": 74.85,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      },
+      "ring_7": {
+        "visibleInFrustum": true,
+        "distM": 366.909,
+        "diamFracH": 0.090391,
+        "projectedOuterPx": 65.08,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      },
+      "ring_8": {
+        "visibleInFrustum": true,
+        "distM": 414.804,
+        "diamFracH": 0.079954,
+        "projectedOuterPx": 57.57,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 0,
+        "texHandleId": 0,
+        "isHealthyRing": true
+      }
+    },
+    "perRingWeights_on": {
+      "ring_0": {
+        "visibleInFrustum": true,
+        "distM": 39.573,
+        "diamFracH": 0.838085,
+        "projectedOuterPx": 603.42,
+        "naturalAutoWeight": 1,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_1": {
+        "visibleInFrustum": true,
+        "distM": 82.158,
+        "diamFracH": 0.403675,
+        "projectedOuterPx": 290.65,
+        "naturalAutoWeight": 0.256897,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_2": {
+        "visibleInFrustum": true,
+        "distM": 128.616,
+        "diamFracH": 0.257864,
+        "projectedOuterPx": 185.66,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_3": {
+        "visibleInFrustum": true,
+        "distM": 175.903,
+        "diamFracH": 0.188543,
+        "projectedOuterPx": 135.75,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_4": {
+        "visibleInFrustum": true,
+        "distM": 223.495,
+        "diamFracH": 0.148394,
+        "projectedOuterPx": 106.84,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_5": {
+        "visibleInFrustum": true,
+        "distM": 271.231,
+        "diamFracH": 0.122277,
+        "projectedOuterPx": 88.04,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_6": {
+        "visibleInFrustum": true,
+        "distM": 319.045,
+        "diamFracH": 0.103952,
+        "projectedOuterPx": 74.85,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_7": {
+        "visibleInFrustum": true,
+        "distM": 366.909,
+        "diamFracH": 0.090391,
+        "projectedOuterPx": 65.08,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_8": {
+        "visibleInFrustum": true,
+        "distM": 414.804,
+        "diamFracH": 0.079954,
+        "projectedOuterPx": 57.57,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      }
+    },
+    "perRingWeights_ced1": {
+      "ring_0": {
+        "visibleInFrustum": true,
+        "distM": 39.573,
+        "diamFracH": 0.838085,
+        "projectedOuterPx": 603.42,
+        "naturalAutoWeight": 1,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_1": {
+        "visibleInFrustum": true,
+        "distM": 82.158,
+        "diamFracH": 0.403675,
+        "projectedOuterPx": 290.65,
+        "naturalAutoWeight": 0.256897,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_2": {
+        "visibleInFrustum": true,
+        "distM": 128.616,
+        "diamFracH": 0.257864,
+        "projectedOuterPx": 185.66,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_3": {
+        "visibleInFrustum": true,
+        "distM": 175.903,
+        "diamFracH": 0.188543,
+        "projectedOuterPx": 135.75,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_4": {
+        "visibleInFrustum": true,
+        "distM": 223.495,
+        "diamFracH": 0.148394,
+        "projectedOuterPx": 106.84,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_5": {
+        "visibleInFrustum": true,
+        "distM": 271.231,
+        "diamFracH": 0.122277,
+        "projectedOuterPx": 88.04,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_6": {
+        "visibleInFrustum": true,
+        "distM": 319.045,
+        "diamFracH": 0.103952,
+        "projectedOuterPx": 74.85,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_7": {
+        "visibleInFrustum": true,
+        "distM": 366.909,
+        "diamFracH": 0.090391,
+        "projectedOuterPx": 65.08,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      },
+      "ring_8": {
+        "visibleInFrustum": true,
+        "distM": 414.804,
+        "diamFracH": 0.079954,
+        "projectedOuterPx": 57.57,
+        "naturalAutoWeight": 0,
+        "effectiveWeight": 1,
+        "texHandleId": 1,
+        "isHealthyRing": true
+      }
+    },
+    "per_ring_regime_pixel_diff": {
+      "auto_vs_off": {
+        "ring_0_close_w1": {
+          "px_count": 147282,
+          "diff_px_gt0": 73494,
+          "diff_px_gt2": 50021,
+          "mae": 4.139897,
+          "max_abs": 98,
+          "mean_rb_a": -31.541,
+          "mean_rb_b": -30.8658,
+          "rb_shift": 0.6753,
+          "lit_warm_shift_rb": 1.4384
+        },
+        "ring_1_mid_w0257": {
+          "px_count": 25779,
+          "diff_px_gt0": 10387,
+          "diff_px_gt2": 3907,
+          "mae": 1.153963,
+          "max_abs": 24,
+          "mean_rb_a": -40.2073,
+          "mean_rb_b": -40.2444,
+          "rb_shift": -0.0371,
+          "lit_warm_shift_rb": 0.3264
+        },
+        "ring_2_to_8_far_w0_full": {
+          "px_count": 13591,
+          "diff_px_gt0": 49,
+          "diff_px_gt2": 11,
+          "mae": 0.004832,
+          "max_abs": 12,
+          "mean_rb_a": -40.0315,
+          "mean_rb_b": -40.0344,
+          "rb_shift": -0.0029,
+          "lit_warm_shift_rb": 0.0007
+        },
+        "ring_2_to_8_far_w0_eroded": {
+          "px_count": 10904,
+          "diff_px_gt0": 0,
+          "diff_px_gt2": 0,
+          "mae": 0.0,
+          "max_abs": 0,
+          "mean_rb_a": -43.2186,
+          "mean_rb_b": -43.2186,
+          "rb_shift": 0.0,
+          "lit_warm_shift_rb": 0.0
+        }
+      },
+      "on_vs_off": {
+        "ring_0": {
+          "px_count": 147282,
+          "diff_px_gt0": 73494,
+          "diff_px_gt2": 50019,
+          "mae": 4.139809,
+          "max_abs": 98,
+          "mean_rb_a": -31.541,
+          "mean_rb_b": -30.8658,
+          "rb_shift": 0.6752,
+          "lit_warm_shift_rb": 1.4384
+        },
+        "ring_1": {
+          "px_count": 25779,
+          "diff_px_gt0": 12082,
+          "diff_px_gt2": 8632,
+          "mae": 4.405808,
+          "max_abs": 82,
+          "mean_rb_a": -40.2073,
+          "mean_rb_b": -39.7519,
+          "rb_shift": 0.4554,
+          "lit_warm_shift_rb": 1.5631
+        },
+        "ring_2_to_8_far_full": {
+          "px_count": 13591,
+          "diff_px_gt0": 6490,
+          "diff_px_gt2": 4646,
+          "mae": 3.529051,
+          "max_abs": 67,
+          "mean_rb_a": -40.0315,
+          "mean_rb_b": -38.7044,
+          "rb_shift": 1.3271,
+          "lit_warm_shift_rb": 1.6371
+        },
+        "ring_2_to_8_far_eroded": {
+          "px_count": 10904,
+          "diff_px_gt0": 4705,
+          "diff_px_gt2": 3227,
+          "mae": 2.211971,
+          "max_abs": 55,
+          "mean_rb_a": -43.2186,
+          "mean_rb_b": -42.101,
+          "rb_shift": 1.1177,
+          "lit_warm_shift_rb": 1.2032
+        }
+      },
+      "ced1_vs_auto": {
+        "ring_0_full": {
+          "px_count": 147282,
+          "diff_px_gt0": 17,
+          "diff_px_gt2": 3,
+          "mae": 0.000138,
+          "max_abs": 8,
+          "mean_rb_a": -30.8658,
+          "mean_rb_b": -30.8658,
+          "rb_shift": -0.0001,
+          "lit_warm_shift_rb": -0.0001
+        },
+        "ring_0_eroded": {
+          "px_count": 142671,
+          "diff_px_gt0": 0,
+          "diff_px_gt2": 0,
+          "mae": 0.0,
+          "max_abs": 0,
+          "mean_rb_a": -30.9725,
+          "mean_rb_b": -30.9725,
+          "rb_shift": 0.0,
+          "lit_warm_shift_rb": 0.0
+        },
+        "ring_1": {
+          "px_count": 25779,
+          "diff_px_gt0": 11789,
+          "diff_px_gt2": 7853,
+          "mae": 3.254122,
+          "max_abs": 65,
+          "mean_rb_a": -40.2444,
+          "mean_rb_b": -39.7519,
+          "rb_shift": 0.4925,
+          "lit_warm_shift_rb": 1.2339
+        },
+        "ring_2_to_8_far_false_activation_full": {
+          "px_count": 13591,
+          "diff_px_gt0": 6491,
+          "diff_px_gt2": 4636,
+          "mae": 3.524416,
+          "max_abs": 67,
+          "mean_rb_a": -40.0344,
+          "mean_rb_b": -38.7044,
+          "rb_shift": 1.33,
+          "lit_warm_shift_rb": 1.6364
+        },
+        "ring_2_to_8_far_false_activation_eroded": {
+          "px_count": 10904,
+          "diff_px_gt0": 4705,
+          "diff_px_gt2": 3227,
+          "mae": 2.211971,
+          "max_abs": 55,
+          "mean_rb_a": -43.2186,
+          "mean_rb_b": -42.101,
+          "rb_shift": 1.1177,
+          "lit_warm_shift_rb": 1.2032
+        }
+      }
+    },
+    "masked_audit_auto_vs_off": {
+      "full_frame_diff": {
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 0.715555,
+        "max_rgb_diff": 98,
+        "diff_px_gt0": 86441,
+        "diff_px_gt2": 55736,
+        "diff_px_gt8": 27253
+      },
+      "protected_zones": {
+        "beacon": {
+          "full": {
+            "px_count": 355,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 163,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "climber": {
+          "full": {
+            "px_count": 21325,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 20770,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "guide_rails": {
+          "full": {
+            "px_count": 2695,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 1765,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "truss_core": {
+          "full": {
+            "px_count": 42237,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 37951,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "cladding": {
+          "full": {
+            "px_count": 37012,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 34821,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "tether": {
+          "full": {
+            "px_count": 1703,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 1406,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "background": {
+          "full": {
+            "px_count": 623554,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 621011,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        }
+      },
+      "ring_zones": {
+        "ring_mid_seam": {
+          "px_count": 9365,
+          "diff_px_gt0": 9078,
+          "diff_px_gt2": 8508,
+          "mae": 17.7454,
+          "max_abs": 97,
+          "mean_luma_off": 97.8938,
+          "mean_luma_auto": 87.667,
+          "p05_luma_off": 9.0,
+          "p05_luma_auto": 19.0,
+          "p99_luma_off": 239.0,
+          "p99_luma_auto": 237.0,
+          "crush_px_lt8_off": 413,
+          "crush_px_lt8_auto": 43,
+          "mean_rb_off": -24.5524,
+          "mean_rb_auto": -22.8894,
+          "rb_shift": 1.663,
+          "mean_hsv_sat_off": 0.3582,
+          "mean_hsv_sat_auto": 0.38751,
+          "chroma_shift": 0.02931,
+          "mean_rgb_chroma_off": 30.384,
+          "mean_rgb_chroma_auto": 30.1561,
+          "rgb_chroma_shift": -0.2279
+        },
+        "ring_bore_saddle": {
+          "px_count": 6362,
+          "diff_px_gt0": 5850,
+          "diff_px_gt2": 5456,
+          "mae": 18.298648,
+          "max_abs": 98,
+          "mean_luma_off": 33.9277,
+          "mean_luma_auto": 50.0538,
+          "p05_luma_off": 6.0,
+          "p05_luma_auto": 21.0,
+          "p99_luma_off": 60.0,
+          "p99_luma_auto": 92.0,
+          "crush_px_lt8_off": 371,
+          "crush_px_lt8_auto": 25,
+          "mean_rb_off": -31.9879,
+          "mean_rb_auto": -46.169,
+          "rb_shift": -14.1811,
+          "mean_hsv_sat_off": 0.56507,
+          "mean_hsv_sat_auto": 0.56983,
+          "chroma_shift": 0.00475,
+          "mean_rgb_chroma_off": 31.9879,
+          "mean_rgb_chroma_auto": 46.169,
+          "rgb_chroma_shift": 14.1811
+        },
+        "ring_dark_deck": {
+          "px_count": 252,
+          "diff_px_gt0": 245,
+          "diff_px_gt2": 245,
+          "mae": 31.548942,
+          "max_abs": 83,
+          "mean_luma_off": 40.3849,
+          "mean_luma_auto": 70.3968,
+          "p05_luma_off": 31.0,
+          "p05_luma_auto": 46.0,
+          "p99_luma_off": 44.0,
+          "p99_luma_auto": 94.0,
+          "crush_px_lt8_off": 1,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -48.6786,
+          "mean_rb_auto": -69.9841,
+          "rb_shift": -21.3056,
+          "mean_hsv_sat_off": 0.67655,
+          "mean_hsv_sat_auto": 0.61804,
+          "chroma_shift": -0.05851,
+          "mean_rgb_chroma_off": 48.6786,
+          "mean_rgb_chroma_auto": 69.9841,
+          "rgb_chroma_shift": 21.3056
+        },
+        "ring_ceramic": {
+          "px_count": 170618,
+          "diff_px_gt0": 68720,
+          "diff_px_gt2": 39727,
+          "mae": 2.045253,
+          "max_abs": 48,
+          "mean_luma_off": 161.4281,
+          "mean_luma_auto": 160.7631,
+          "p05_luma_off": 115.0,
+          "p05_luma_auto": 102.0,
+          "p99_luma_off": 241.0,
+          "p99_luma_auto": 241.0,
+          "crush_px_lt8_off": 0,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -33.8718,
+          "mean_rb_auto": -32.8257,
+          "rb_shift": 1.0461,
+          "mean_hsv_sat_off": 0.24678,
+          "mean_hsv_sat_auto": 0.24371,
+          "chroma_shift": -0.00307,
+          "mean_rgb_chroma_off": 41.5829,
+          "mean_rgb_chroma_auto": 41.0016,
+          "rgb_chroma_shift": -0.5813
+        },
+        "ring_all_nonbeacon": {
+          "px_count": 186597,
+          "diff_px_gt0": 83893,
+          "diff_px_gt2": 53936,
+          "mae": 3.42722,
+          "max_abs": 98,
+          "mean_luma_off": 153.7289,
+          "mean_luma_auto": 153.1978,
+          "p05_luma_off": 44.0,
+          "p05_luma_auto": 52.0,
+          "p99_luma_off": 241.0,
+          "p99_luma_auto": 241.0,
+          "crush_px_lt8_off": 785,
+          "crush_px_lt8_auto": 68,
+          "mean_rb_off": -33.3598,
+          "mean_rb_auto": -32.8321,
+          "rb_shift": 0.5277,
+          "mean_hsv_sat_off": 0.26381,
+          "mean_hsv_sat_auto": 0.26255,
+          "chroma_shift": -0.00125,
+          "mean_rgb_chroma_off": 40.7033,
+          "mean_rgb_chroma_auto": 40.6726,
+          "rgb_chroma_shift": -0.0307
+        }
+      },
+      "summary": {
+        "protected_eroded_max_abs": 0,
+        "protected_eroded_diff_px_gt0": 0,
+        "protected_eroded_diff_px_gt2": 0,
+        "protected_full_max_abs": 0,
+        "beacon_full_max_abs": 0,
+        "beacon_full_diff_px_gt0": 0,
+        "beacon_eroded_max_abs": 0,
+        "beacon_eroded_diff_px_gt0": 0,
+        "ring_all_px_count": 186597,
+        "ring_all_mae": 3.42722,
+        "ring_all_max_abs": 98,
+        "ring_all_mean_luma_off": 153.7289,
+        "ring_all_mean_luma_auto": 153.1978,
+        "ring_all_p05_luma_off": 44.0,
+        "ring_all_p05_luma_auto": 52.0,
+        "ring_all_p99_luma_off": 241.0,
+        "ring_all_p99_luma_auto": 241.0,
+        "ring_all_crush_delta": -717,
+        "ring_all_rb_shift": 0.5277,
+        "ring_all_chroma_shift": -0.00125
+      }
+    },
+    "masked_audit_on_vs_off": {
+      "full_frame_diff": {
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 0.877943,
+        "max_rgb_diff": 98,
+        "diff_px_gt0": 95437,
+        "diff_px_gt2": 65897,
+        "diff_px_gt8": 32748
+      },
+      "protected_zones": {
+        "beacon": {
+          "full": {
+            "px_count": 355,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 163,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "climber": {
+          "full": {
+            "px_count": 21325,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 20770,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "guide_rails": {
+          "full": {
+            "px_count": 2695,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 1765,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "truss_core": {
+          "full": {
+            "px_count": 42237,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 37951,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "cladding": {
+          "full": {
+            "px_count": 37012,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 34821,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "tether": {
+          "full": {
+            "px_count": 1703,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 1406,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "background": {
+          "full": {
+            "px_count": 623554,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 621011,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        }
+      },
+      "ring_zones": {
+        "ring_mid_seam": {
+          "px_count": 9365,
+          "diff_px_gt0": 9321,
+          "diff_px_gt2": 8805,
+          "mae": 19.693825,
+          "max_abs": 97,
+          "mean_luma_off": 97.8938,
+          "mean_luma_auto": 86.0785,
+          "p05_luma_off": 9.0,
+          "p05_luma_auto": 19.0,
+          "p99_luma_off": 239.0,
+          "p99_luma_auto": 237.0,
+          "crush_px_lt8_off": 413,
+          "crush_px_lt8_auto": 43,
+          "mean_rb_off": -24.5524,
+          "mean_rb_auto": -22.2952,
+          "rb_shift": 2.2571,
+          "mean_hsv_sat_off": 0.3582,
+          "mean_hsv_sat_auto": 0.3869,
+          "chroma_shift": 0.0287,
+          "mean_rgb_chroma_off": 30.384,
+          "mean_rgb_chroma_auto": 29.6536,
+          "rgb_chroma_shift": -0.7304
+        },
+        "ring_bore_saddle": {
+          "px_count": 6362,
+          "diff_px_gt0": 6019,
+          "diff_px_gt2": 5776,
+          "mae": 22.54836,
+          "max_abs": 98,
+          "mean_luma_off": 33.9277,
+          "mean_luma_auto": 53.8273,
+          "p05_luma_off": 6.0,
+          "p05_luma_auto": 23.0,
+          "p99_luma_off": 60.0,
+          "p99_luma_auto": 92.0,
+          "crush_px_lt8_off": 371,
+          "crush_px_lt8_auto": 22,
+          "mean_rb_off": -31.9879,
+          "mean_rb_auto": -49.2572,
+          "rb_shift": -17.2693,
+          "mean_hsv_sat_off": 0.56507,
+          "mean_hsv_sat_auto": 0.56535,
+          "chroma_shift": 0.00028,
+          "mean_rgb_chroma_off": 31.9879,
+          "mean_rgb_chroma_auto": 49.2572,
+          "rgb_chroma_shift": 17.2693
+        },
+        "ring_dark_deck": {
+          "px_count": 252,
+          "diff_px_gt0": 252,
+          "diff_px_gt2": 252,
+          "mae": 37.492063,
+          "max_abs": 83,
+          "mean_luma_off": 40.3849,
+          "mean_luma_auto": 76.0079,
+          "p05_luma_off": 31.0,
+          "p05_luma_auto": 62.0,
+          "p99_luma_off": 44.0,
+          "p99_luma_auto": 94.0,
+          "crush_px_lt8_off": 1,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -48.6786,
+          "mean_rb_auto": -74.0476,
+          "rb_shift": -25.369,
+          "mean_hsv_sat_off": 0.67655,
+          "mean_hsv_sat_auto": 0.60703,
+          "chroma_shift": -0.06951,
+          "mean_rgb_chroma_off": 48.6786,
+          "mean_rgb_chroma_auto": 74.0476,
+          "rgb_chroma_shift": 25.369
+        },
+        "ring_ceramic": {
+          "px_count": 170618,
+          "diff_px_gt0": 76421,
+          "diff_px_gt2": 48433,
+          "mae": 2.542024,
+          "max_abs": 48,
+          "mean_luma_off": 161.4281,
+          "mean_luma_auto": 160.5929,
+          "p05_luma_off": 115.0,
+          "p05_luma_auto": 100.0,
+          "p99_luma_off": 241.0,
+          "p99_luma_auto": 241.0,
+          "crush_px_lt8_off": 0,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -33.8718,
+          "mean_rb_auto": -32.5568,
+          "rb_shift": 1.315,
+          "mean_hsv_sat_off": 0.24678,
+          "mean_hsv_sat_auto": 0.24271,
+          "chroma_shift": -0.00407,
+          "mean_rgb_chroma_off": 41.5829,
+          "mean_rgb_chroma_auto": 40.798,
+          "rgb_chroma_shift": -0.785
+        },
+        "ring_all_nonbeacon": {
+          "px_count": 186597,
+          "diff_px_gt0": 92013,
+          "diff_px_gt2": 63266,
+          "mae": 4.132158,
+          "max_abs": 98,
+          "mean_luma_off": 153.7289,
+          "mean_luma_auto": 153.0987,
+          "p05_luma_off": 44.0,
+          "p05_luma_auto": 55.0,
+          "p99_luma_off": 241.0,
+          "p99_luma_auto": 241.0,
+          "crush_px_lt8_off": 785,
+          "crush_px_lt8_auto": 65,
+          "mean_rb_off": -33.3598,
+          "mean_rb_auto": -32.6672,
+          "rb_shift": 0.6926,
+          "mean_hsv_sat_off": 0.26381,
+          "mean_hsv_sat_auto": 0.26144,
+          "chroma_shift": -0.00237,
+          "mean_rgb_chroma_off": 40.7033,
+          "mean_rgb_chroma_auto": 40.572,
+          "rgb_chroma_shift": -0.1313
+        }
+      },
+      "summary": {
+        "protected_eroded_max_abs": 0,
+        "protected_eroded_diff_px_gt0": 0,
+        "protected_eroded_diff_px_gt2": 0,
+        "protected_full_max_abs": 0,
+        "beacon_full_max_abs": 0,
+        "beacon_full_diff_px_gt0": 0,
+        "beacon_eroded_max_abs": 0,
+        "beacon_eroded_diff_px_gt0": 0,
+        "ring_all_px_count": 186597,
+        "ring_all_mae": 4.132158,
+        "ring_all_max_abs": 98,
+        "ring_all_mean_luma_off": 153.7289,
+        "ring_all_mean_luma_auto": 153.0987,
+        "ring_all_p05_luma_off": 44.0,
+        "ring_all_p05_luma_auto": 55.0,
+        "ring_all_p99_luma_off": 241.0,
+        "ring_all_p99_luma_auto": 241.0,
+        "ring_all_crush_delta": -720,
+        "ring_all_rb_shift": 0.6926,
+        "ring_all_chroma_shift": -0.00237
+      }
+    },
+    "masked_audit_ced1_vs_auto": {
+      "full_frame_diff": {
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 0.1625,
+        "max_rgb_diff": 67,
+        "diff_px_gt0": 19984,
+        "diff_px_gt2": 13806,
+        "diff_px_gt8": 6336
+      },
+      "protected_zones": {
+        "beacon": {
+          "full": {
+            "px_count": 355,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 163,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "climber": {
+          "full": {
+            "px_count": 21325,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 20770,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "guide_rails": {
+          "full": {
+            "px_count": 2695,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 1765,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "truss_core": {
+          "full": {
+            "px_count": 42237,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 37951,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "cladding": {
+          "full": {
+            "px_count": 37012,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 34821,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "tether": {
+          "full": {
+            "px_count": 1703,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 1406,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "background": {
+          "full": {
+            "px_count": 623554,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 621011,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        }
+      },
+      "ring_zones": {
+        "ring_mid_seam": {
+          "px_count": 9365,
+          "diff_px_gt0": 916,
+          "diff_px_gt2": 861,
+          "mae": 1.949066,
+          "max_abs": 65,
+          "mean_luma_off": 87.667,
+          "mean_luma_auto": 86.0785,
+          "p05_luma_off": 19.0,
+          "p05_luma_auto": 19.0,
+          "p99_luma_off": 237.0,
+          "p99_luma_auto": 237.0,
+          "crush_px_lt8_off": 43,
+          "crush_px_lt8_auto": 43,
+          "mean_rb_off": -22.8894,
+          "mean_rb_auto": -22.2952,
+          "rb_shift": 0.5941,
+          "mean_hsv_sat_off": 0.38751,
+          "mean_hsv_sat_auto": 0.3869,
+          "chroma_shift": -0.00061,
+          "mean_rgb_chroma_off": 30.1561,
+          "mean_rgb_chroma_auto": 29.6536,
+          "rgb_chroma_shift": -0.5025
+        },
+        "ring_bore_saddle": {
+          "px_count": 6362,
+          "diff_px_gt0": 1545,
+          "diff_px_gt2": 1473,
+          "mae": 4.257571,
+          "max_abs": 67,
+          "mean_luma_off": 50.0538,
+          "mean_luma_auto": 53.8273,
+          "p05_luma_off": 21.0,
+          "p05_luma_auto": 23.0,
+          "p99_luma_off": 92.0,
+          "p99_luma_auto": 92.0,
+          "crush_px_lt8_off": 25,
+          "crush_px_lt8_auto": 22,
+          "mean_rb_off": -46.169,
+          "mean_rb_auto": -49.2572,
+          "rb_shift": -3.0882,
+          "mean_hsv_sat_off": 0.56983,
+          "mean_hsv_sat_auto": 0.56535,
+          "chroma_shift": -0.00448,
+          "mean_rgb_chroma_off": 46.169,
+          "mean_rgb_chroma_auto": 49.2572,
+          "rgb_chroma_shift": 3.0882
+        },
+        "ring_dark_deck": {
+          "px_count": 252,
+          "diff_px_gt0": 63,
+          "diff_px_gt2": 63,
+          "mae": 5.943122,
+          "max_abs": 53,
+          "mean_luma_off": 70.3968,
+          "mean_luma_auto": 76.0079,
+          "p05_luma_off": 46.0,
+          "p05_luma_auto": 62.0,
+          "p99_luma_off": 94.0,
+          "p99_luma_auto": 94.0,
+          "crush_px_lt8_off": 0,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -69.9841,
+          "mean_rb_auto": -74.0476,
+          "rb_shift": -4.0635,
+          "mean_hsv_sat_off": 0.61804,
+          "mean_hsv_sat_auto": 0.60703,
+          "chroma_shift": -0.011,
+          "mean_rgb_chroma_off": 69.9841,
+          "mean_rgb_chroma_auto": 74.0476,
+          "rgb_chroma_shift": 4.0635
+        },
+        "ring_ceramic": {
+          "px_count": 170618,
+          "diff_px_gt0": 15723,
+          "diff_px_gt2": 10075,
+          "mae": 0.496993,
+          "max_abs": 47,
+          "mean_luma_off": 160.7631,
+          "mean_luma_auto": 160.5929,
+          "p05_luma_off": 102.0,
+          "p05_luma_auto": 100.0,
+          "p99_luma_off": 241.0,
+          "p99_luma_auto": 241.0,
+          "crush_px_lt8_off": 0,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -32.8257,
+          "mean_rb_auto": -32.5568,
+          "rb_shift": 0.2689,
+          "mean_hsv_sat_off": 0.24371,
+          "mean_hsv_sat_auto": 0.24271,
+          "chroma_shift": -0.001,
+          "mean_rgb_chroma_off": 41.0016,
+          "mean_rgb_chroma_auto": 40.798,
+          "rgb_chroma_shift": -0.2037
+        },
+        "ring_all_nonbeacon": {
+          "px_count": 186597,
+          "diff_px_gt0": 18247,
+          "diff_px_gt2": 12472,
+          "mae": 0.705442,
+          "max_abs": 67,
+          "mean_luma_off": 153.1978,
+          "mean_luma_auto": 153.0987,
+          "p05_luma_off": 52.0,
+          "p05_luma_auto": 55.0,
+          "p99_luma_off": 241.0,
+          "p99_luma_auto": 241.0,
+          "crush_px_lt8_off": 68,
+          "crush_px_lt8_auto": 65,
+          "mean_rb_off": -32.8321,
+          "mean_rb_auto": -32.6672,
+          "rb_shift": 0.1649,
+          "mean_hsv_sat_off": 0.26255,
+          "mean_hsv_sat_auto": 0.26144,
+          "chroma_shift": -0.00111,
+          "mean_rgb_chroma_off": 40.6726,
+          "mean_rgb_chroma_auto": 40.572,
+          "rgb_chroma_shift": -0.1007
+        }
+      },
+      "summary": {
+        "protected_eroded_max_abs": 0,
+        "protected_eroded_diff_px_gt0": 0,
+        "protected_eroded_diff_px_gt2": 0,
+        "protected_full_max_abs": 0,
+        "beacon_full_max_abs": 0,
+        "beacon_full_diff_px_gt0": 0,
+        "beacon_eroded_max_abs": 0,
+        "beacon_eroded_diff_px_gt0": 0,
+        "ring_all_px_count": 186597,
+        "ring_all_mae": 0.705442,
+        "ring_all_max_abs": 67,
+        "ring_all_mean_luma_off": 153.1978,
+        "ring_all_mean_luma_auto": 153.0987,
+        "ring_all_p05_luma_off": 52.0,
+        "ring_all_p05_luma_auto": 55.0,
+        "ring_all_p99_luma_off": 241.0,
+        "ring_all_p99_luma_auto": 241.0,
+        "ring_all_crush_delta": -3,
+        "ring_all_rb_shift": 0.1649,
+        "ring_all_chroma_shift": -0.00111
+      }
+    }
+  },
+  "crisp_1080p_pairs": {
+    "resolution": "1920x1080",
+    "track_t48_auto_vs_off": {
+      "full_frame_diff": {
+        "width": 1920,
+        "height": 1080,
+        "total_pixels": 2073600,
+        "mae": 2.488379,
+        "max_rgb_diff": 106,
+        "diff_px_gt0": 625699,
+        "diff_px_gt2": 480255,
+        "diff_px_gt8": 286583
+      },
+      "protected_zones": {
+        "beacon": {
+          "full": {
+            "px_count": 7505,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 6816,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "climber": {
+          "full": {
+            "px_count": 66309,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 65241,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "guide_rails": {
+          "full": {
+            "px_count": 35593,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 33731,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "truss_core": {
+          "full": {
+            "px_count": 196761,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 189237,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "cladding": {
+          "full": {
+            "px_count": 243939,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 238985,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "tether": {
+          "full": {
+            "px_count": 15172,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 14578,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "background": {
+          "full": {
+            "px_count": 657796,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 651695,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        }
+      },
+      "ring_zones": {
+        "ring_mid_seam": {
+          "px_count": 135399,
+          "diff_px_gt0": 134954,
+          "diff_px_gt2": 127255,
+          "mae": 13.152808,
+          "max_abs": 106,
+          "mean_luma_off": 53.5898,
+          "mean_luma_auto": 56.1391,
+          "p05_luma_off": 3.0,
+          "p05_luma_auto": 15.0,
+          "p99_luma_off": 229.0,
+          "p99_luma_auto": 225.0,
+          "crush_px_lt8_off": 12956,
+          "crush_px_lt8_auto": 1117,
+          "mean_rb_off": -22.8217,
+          "mean_rb_auto": -27.1474,
+          "rb_shift": -4.3257,
+          "mean_hsv_sat_off": 0.52054,
+          "mean_hsv_sat_auto": 0.52098,
+          "chroma_shift": 0.00044,
+          "mean_rgb_chroma_off": 27.7617,
+          "mean_rgb_chroma_auto": 32.7018,
+          "rgb_chroma_shift": 4.9401
+        },
+        "ring_bore_saddle": {
+          "px_count": 6910,
+          "diff_px_gt0": 5263,
+          "diff_px_gt2": 5182,
+          "mae": 21.384708,
+          "max_abs": 88,
+          "mean_luma_off": 18.3939,
+          "mean_luma_auto": 37.3845,
+          "p05_luma_off": 3.0,
+          "p05_luma_auto": 3.0,
+          "p99_luma_off": 40.0,
+          "p99_luma_auto": 72.0,
+          "crush_px_lt8_off": 1143,
+          "crush_px_lt8_auto": 408,
+          "mean_rb_off": -26.3265,
+          "mean_rb_auto": -44.7082,
+          "rb_shift": -18.3818,
+          "mean_hsv_sat_off": 0.74384,
+          "mean_hsv_sat_auto": 0.68515,
+          "chroma_shift": -0.05869,
+          "mean_rgb_chroma_off": 26.3265,
+          "mean_rgb_chroma_auto": 44.7082,
+          "rgb_chroma_shift": 18.3818
+        },
+        "ring_dark_deck": {
+          "px_count": 719,
+          "diff_px_gt0": 719,
+          "diff_px_gt2": 719,
+          "mae": 33.488642,
+          "max_abs": 78,
+          "mean_luma_off": 1.7858,
+          "mean_luma_auto": 31.1224,
+          "p05_luma_off": 1.0,
+          "p05_luma_auto": 21.0,
+          "p99_luma_off": 2.0,
+          "p99_luma_auto": 47.0,
+          "crush_px_lt8_off": 719,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -2.0876,
+          "mean_rb_auto": -39.3797,
+          "rb_shift": -37.2921,
+          "mean_hsv_sat_off": 0.67388,
+          "mean_hsv_sat_auto": 0.70476,
+          "chroma_shift": 0.03088,
+          "mean_rgb_chroma_off": 2.0876,
+          "mean_rgb_chroma_auto": 39.3797,
+          "rgb_chroma_shift": 37.2921
+        },
+        "ring_ceramic": {
+          "px_count": 697871,
+          "diff_px_gt0": 481580,
+          "diff_px_gt2": 344499,
+          "mae": 4.563083,
+          "max_abs": 55,
+          "mean_luma_off": 145.8027,
+          "mean_luma_auto": 142.753,
+          "p05_luma_off": 46.0,
+          "p05_luma_auto": 47.0,
+          "p99_luma_off": 234.0,
+          "p99_luma_auto": 234.0,
+          "crush_px_lt8_off": 575,
+          "crush_px_lt8_auto": 175,
+          "mean_rb_off": -22.9995,
+          "mean_rb_auto": -19.9772,
+          "rb_shift": 3.0223,
+          "mean_hsv_sat_off": 0.26849,
+          "mean_hsv_sat_auto": 0.25629,
+          "chroma_shift": -0.0122,
+          "mean_rgb_chroma_off": 36.8199,
+          "mean_rgb_chroma_auto": 34.2914,
+          "rgb_chroma_shift": -2.5285
+        },
+        "ring_all_nonbeacon": {
+          "px_count": 840899,
+          "diff_px_gt0": 622516,
+          "diff_px_gt2": 477655,
+          "mae": 6.109136,
+          "max_abs": 106,
+          "mean_luma_off": 129.7848,
+          "mean_luma_auto": 127.8454,
+          "p05_luma_off": 22.0,
+          "p05_luma_auto": 24.0,
+          "p99_luma_off": 234.0,
+          "p99_luma_auto": 234.0,
+          "crush_px_lt8_off": 15393,
+          "crush_px_lt8_auto": 1700,
+          "mean_rb_off": -22.9803,
+          "mean_rb_auto": -21.3515,
+          "rb_shift": 1.6288,
+          "mean_hsv_sat_off": 0.31332,
+          "mean_hsv_sat_auto": 0.30281,
+          "chroma_shift": -0.01051,
+          "mean_rgb_chroma_off": 35.2455,
+          "mean_rgb_chroma_auto": 34.1254,
+          "rgb_chroma_shift": -1.1201
+        }
+      },
+      "summary": {
+        "protected_eroded_max_abs": 0,
+        "protected_eroded_diff_px_gt0": 0,
+        "protected_eroded_diff_px_gt2": 0,
+        "protected_full_max_abs": 0,
+        "beacon_full_max_abs": 0,
+        "beacon_full_diff_px_gt0": 0,
+        "beacon_eroded_max_abs": 0,
+        "beacon_eroded_diff_px_gt0": 0,
+        "ring_all_px_count": 840899,
+        "ring_all_mae": 6.109136,
+        "ring_all_max_abs": 106,
+        "ring_all_mean_luma_off": 129.7848,
+        "ring_all_mean_luma_auto": 127.8454,
+        "ring_all_p05_luma_off": 22.0,
+        "ring_all_p05_luma_auto": 24.0,
+        "ring_all_p99_luma_off": 234.0,
+        "ring_all_p99_luma_auto": 234.0,
+        "ring_all_crush_delta": -13693,
+        "ring_all_rb_shift": 1.6288,
+        "ring_all_chroma_shift": -0.01051
+      }
+    },
+    "diag_t48_auto_vs_off": {
+      "full_frame_diff": {
+        "width": 1920,
+        "height": 1080,
+        "total_pixels": 2073600,
+        "mae": 1.951201,
+        "max_rgb_diff": 109,
+        "diff_px_gt0": 510089,
+        "diff_px_gt2": 381594,
+        "diff_px_gt8": 222915
+      },
+      "protected_zones": {
+        "beacon": {
+          "full": {
+            "px_count": 5928,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 5240,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "climber": {
+          "full": {
+            "px_count": 89095,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 87692,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "guide_rails": {
+          "full": {
+            "px_count": 34825,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 33089,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "truss_core": {
+          "full": {
+            "px_count": 199223,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 192388,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "cladding": {
+          "full": {
+            "px_count": 232141,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 228010,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "tether": {
+          "full": {
+            "px_count": 15582,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 15043,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        },
+        "background": {
+          "full": {
+            "px_count": 714316,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          },
+          "eroded": {
+            "px_count": 709151,
+            "diff_px_gt0": 0,
+            "diff_px_gt2": 0,
+            "mae": 0.0,
+            "max_abs": 0
+          }
+        }
+      },
+      "ring_zones": {
+        "ring_mid_seam": {
+          "px_count": 101945,
+          "diff_px_gt0": 101659,
+          "diff_px_gt2": 96633,
+          "mae": 13.444599,
+          "max_abs": 109,
+          "mean_luma_off": 54.948,
+          "mean_luma_auto": 57.2905,
+          "p05_luma_off": 3.0,
+          "p05_luma_auto": 13.0,
+          "p99_luma_off": 230.0,
+          "p99_luma_auto": 225.0,
+          "crush_px_lt8_off": 11213,
+          "crush_px_lt8_auto": 898,
+          "mean_rb_off": -19.8873,
+          "mean_rb_auto": -24.3262,
+          "rb_shift": -4.4389,
+          "mean_hsv_sat_off": 0.50022,
+          "mean_hsv_sat_auto": 0.50697,
+          "chroma_shift": 0.00675,
+          "mean_rgb_chroma_off": 25.7941,
+          "mean_rgb_chroma_auto": 30.9906,
+          "rgb_chroma_shift": 5.1965
+        },
+        "ring_bore_saddle": {
+          "px_count": 15717,
+          "diff_px_gt0": 13214,
+          "diff_px_gt2": 12650,
+          "mae": 15.217281,
+          "max_abs": 89,
+          "mean_luma_off": 22.9069,
+          "mean_luma_auto": 33.9859,
+          "p05_luma_off": 3.0,
+          "p05_luma_auto": 14.0,
+          "p99_luma_off": 40.0,
+          "p99_luma_auto": 70.0,
+          "crush_px_lt8_off": 1269,
+          "crush_px_lt8_auto": 498,
+          "mean_rb_off": -31.4216,
+          "mean_rb_auto": -41.8484,
+          "rb_shift": -10.4267,
+          "mean_hsv_sat_off": 0.72767,
+          "mean_hsv_sat_auto": 0.69683,
+          "chroma_shift": -0.03084,
+          "mean_rgb_chroma_off": 31.4216,
+          "mean_rgb_chroma_auto": 41.8484,
+          "rgb_chroma_shift": 10.4267
+        },
+        "ring_dark_deck": {
+          "px_count": 693,
+          "diff_px_gt0": 693,
+          "diff_px_gt2": 693,
+          "mae": 33.275613,
+          "max_abs": 73,
+          "mean_luma_off": 1.987,
+          "mean_luma_auto": 31.0289,
+          "p05_luma_off": 2.0,
+          "p05_luma_auto": 22.0,
+          "p99_luma_off": 2.0,
+          "p99_luma_auto": 43.0,
+          "crush_px_lt8_off": 693,
+          "crush_px_lt8_auto": 0,
+          "mean_rb_off": -2.1573,
+          "mean_rb_auto": -39.2583,
+          "rb_shift": -37.101,
+          "mean_hsv_sat_off": 0.67962,
+          "mean_hsv_sat_auto": 0.70483,
+          "chroma_shift": 0.02521,
+          "mean_rgb_chroma_off": 2.1573,
+          "mean_rgb_chroma_auto": 39.2583,
+          "rgb_chroma_shift": 37.101
+        },
+        "ring_ceramic": {
+          "px_count": 655509,
+          "diff_px_gt0": 391743,
+          "diff_px_gt2": 269448,
+          "mae": 3.655399,
+          "max_abs": 55,
+          "mean_luma_off": 153.9426,
+          "mean_luma_auto": 151.7986,
+          "p05_luma_off": 44.0,
+          "p05_luma_auto": 44.0,
+          "p99_luma_off": 234.0,
+          "p99_luma_auto": 234.0,
+          "crush_px_lt8_off": 2137,
+          "crush_px_lt8_auto": 650,
+          "mean_rb_off": -14.5055,
+          "mean_rb_auto": -12.2493,
+          "rb_shift": 2.2562,
+          "mean_hsv_sat_off": 0.2454,
+          "mean_hsv_sat_auto": 0.23527,
+          "chroma_shift": -0.01013,
+          "mean_rgb_chroma_off": 33.015,
+          "mean_rgb_chroma_auto": 31.2218,
+          "rgb_chroma_shift": -1.7932
+        },
+        "ring_all_nonbeacon": {
+          "px_count": 773864,
+          "diff_px_gt0": 507309,
+          "diff_px_gt2": 379424,
+          "mae": 5.206324,
+          "max_abs": 109,
+          "mean_luma_off": 138.1042,
+          "mean_luma_auto": 136.8476,
+          "p05_luma_off": 20.0,
+          "p05_luma_auto": 25.0,
+          "p99_luma_off": 233.0,
+          "p99_luma_auto": 234.0,
+          "crush_px_lt8_off": 15312,
+          "crush_px_lt8_auto": 2046,
+          "mean_rb_off": -15.547,
+          "mean_rb_auto": -14.4656,
+          "rb_shift": 1.0814,
+          "mean_hsv_sat_off": 0.28915,
+          "mean_hsv_sat_auto": 0.28086,
+          "chroma_shift": -0.00829,
+          "mean_rgb_chroma_off": 32.0037,
+          "mean_rgb_chroma_auto": 31.4143,
+          "rgb_chroma_shift": -0.5894
+        }
+      },
+      "summary": {
+        "protected_eroded_max_abs": 0,
+        "protected_eroded_diff_px_gt0": 0,
+        "protected_eroded_diff_px_gt2": 0,
+        "protected_full_max_abs": 0,
+        "beacon_full_max_abs": 0,
+        "beacon_full_diff_px_gt0": 0,
+        "beacon_eroded_max_abs": 0,
+        "beacon_eroded_diff_px_gt0": 0,
+        "ring_all_px_count": 773864,
+        "ring_all_mae": 5.206324,
+        "ring_all_max_abs": 109,
+        "ring_all_mean_luma_off": 138.1042,
+        "ring_all_mean_luma_auto": 136.8476,
+        "ring_all_p05_luma_off": 20.0,
+        "ring_all_p05_luma_auto": 25.0,
+        "ring_all_p99_luma_off": 233.0,
+        "ring_all_p99_luma_auto": 234.0,
+        "ring_all_crush_delta": -13266,
+        "ring_all_rb_shift": 1.0814,
+        "ring_all_chroma_shift": -0.00829
+      }
+    }
+  },
+  "protected_audit_aggregates": {
+    "max_protected_eroded_max_abs": 0,
+    "max_beacon_eroded_max_abs": 0
+  },
+  "dispose": {
+    "before": {
+      "vaos": 41,
+      "baseVaos": 21,
+      "instancedVaos": 20,
+      "buffers": 141,
+      "rendererBuffers": 1,
+      "meshBuffers": 140,
+      "textures": 100,
+      "programs": 7,
+      "framebuffers": 3,
+      "renderbuffers": 0,
+      "totalHandles": 292,
+      "livePrototypes": 7,
+      "livePrototypeIds": [
+        "cladding_bone_ceramic_v1",
+        "climber_body",
+        "climber_brake_pad",
+        "climber_roller_wheel",
+        "coupling_ring",
+        "standard_segment_core",
+        "tether_core"
+      ],
+      "totalGpuBytes": 90644564,
+      "prototypeGpuBytes": 75240072,
+      "sharedTextureVramBytes": 15384012,
+      "instanceVboBytes": 20480,
+      "liveInstanceCount": 43,
+      "activeRafCount": 0,
+      "disposed": false,
+      "ringStructLoaded": true,
+      "ringStructVramBytes": 5592405,
+      "ringStructTexHandleId": 1
+    },
+    "after": {
+      "vaos": 0,
+      "baseVaos": 0,
+      "instancedVaos": 0,
+      "buffers": 0,
+      "rendererBuffers": 0,
+      "meshBuffers": 0,
+      "textures": 0,
+      "programs": 0,
+      "framebuffers": 0,
+      "renderbuffers": 0,
+      "totalHandles": 0,
+      "livePrototypes": 0,
+      "livePrototypeIds": [],
+      "totalGpuBytes": 0,
+      "prototypeGpuBytes": 0,
+      "sharedTextureVramBytes": 0,
+      "instanceVboBytes": 0,
+      "liveInstanceCount": 0,
+      "activeRafCount": 0,
+      "disposed": true,
+      "ringStructLoaded": false,
+      "ringStructVramBytes": 0,
+      "ringStructTexHandleId": 0
+    },
+    "remainingHandles": {
+      "vaos": 0,
+      "buffers": 0,
+      "textures": 0,
+      "programs": 0,
+      "framebuffers": 0,
+      "renderbuffers": 0
+    },
+    "totalRemainingHandles": 0,
+    "activeRafCount": 0,
+    "zeroLeak": true
+  },
+  "errors": {
+    "console_errors": [],
+    "page_errors": [],
+    "failed_requests": [],
+    "http_errors": [],
+    "gl_errors": [],
+    "expected_404_events": [],
+    "zero_unexpected_errors": true
+  },
+  "saved_frames": [
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t05_auto.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t05_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t29_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t29_auto.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t29_on.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t46_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t46_auto.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t46_mask.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t48_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t48_auto.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t48_mask.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t56_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t56_auto.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t96_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t96_auto.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t96_on.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_track_t96_mask.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_diff4x_track_t48.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_diag48_2x2_global_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_diag48_2x2_global_on.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_diag48_2x2_local_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_diag48_2x2_local_on.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_diag48_local_soft055.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_diag48_mask.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_diff4x_diag_t48.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_multiring48_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_multiring48_auto.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_multiring48_on.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_multiring48_ced1_global.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_multiring48_mask.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_diff4x_multiring48_auto_vs_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_diff4x_multiring48_ced1_vs_auto.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_1080p_track_t48_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_1080p_track_t48_auto.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_1080p_diag_t48_off.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/stage1_1080p_diag_t48_auto.png",
+    "/home/antigravity/work_elevator_h4d/exp_elevator_h4d/deliverables/frames/_stage1_preview_2x2_and_track.png"
+  ]
+}

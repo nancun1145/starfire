@@ -1,0 +1,572 @@
+{
+  "schema_version": "1.0.0",
+  "version": "elevator_h4d_v1",
+  "experiment_id": "H4D_ELEVATOR_RING_SCALE_INTEGRATION",
+  "task_id": "H4d",
+  "status": "frozen_verified_pass_swiftshader_hw_gpu_untested_pending_human_review",
+  "generated_at_utc": "2026-12-15T10:57:09Z",
+  "pinned_upstream_inputs": {
+    "repository": "nancun1145/starfire",
+    "zero_binary_duplication_policy": true,
+    "forbidden_fault_maps": [
+      "exp_elevator_h4c/assets/baked/coupling_ring_fail_climber_shadow_1024.png"
+    ],
+    "total_pinned_files": 27,
+    "verified_live_count": 27,
+    "all_verified_live": true,
+    "groups": {
+      "exp_elevator_h4": {
+        "pinned_commit_sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "file_count": 14,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/ce_coupling_ring_shrunk_bore.glb",
+            "bytes": 715460,
+            "sha256": "ecd1833c3d216faddd750bc87abdc575902dba5b0af637bca825b0f4f9309313",
+            "verified_live": true,
+            "role": "Counterexample CE1 shrunk-bore coupling ring R_bore=3.60 m (strictly excluded from Tier B structure map)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+            "bytes": 765408,
+            "sha256": "6256a0822494bcd6141dc1f85dcaabd6128c1f6175d1f921788a8438beb3f7f3",
+            "verified_live": true,
+            "role": "Default bone-white ceramic side cladding prototype"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/cladding_ochre_service_v1.glb",
+            "bytes": 1176552,
+            "sha256": "3a73add6a6fb2fd00df53d037597ea38fab4a395949cd43ae2299ad2db6ec836",
+            "verified_live": true,
+            "role": "Swappable ochre-gold service cladding prototype (middle-segment swap seg_5)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_body.glb",
+            "bytes": 1400288,
+            "sha256": "d755405a8a0579d319eb3d482411aac5795fc9c202946521fd702806b6a4c560",
+            "verified_live": true,
+            "role": "14.0 m rail climber chassis, front/aft bridge pods, and bogie yokes"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_brake_pad.glb",
+            "bytes": 654000,
+            "sha256": "e520346acb125812fbc04f9aeb01e98bce9adae73ec0f0450c88b2072b3efaf8",
+            "verified_live": true,
+            "role": "Opposing friction brake caliper pad (8 instances)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+            "bytes": 1063532,
+            "sha256": "7eb87a52e1eda938ffedc6f494558647664c57e4971acfa79408159c3e9c0504",
+            "verified_live": true,
+            "role": "6-spoked guide roller wheel R_wheel=0.70 m (4 instances)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/coupling_ring.glb",
+            "bytes": 796040,
+            "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+            "verified_live": true,
+            "role": "Pinned mother prototype for Tier B ring structure map; octagonal coupling ring R_outer=12.40 m, R_bore=6.20 m"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+            "bytes": 1501288,
+            "sha256": "52565bf6056e2a9823a7424d24bd127f706c44c661ab5db42b468acb95ce1aa4",
+            "verified_live": true,
+            "role": "Reusable 48.0 m open X-truss standard segment with integrated dual guide rails"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/tether_core.glb",
+            "bytes": 1073572,
+            "sha256": "795685b70361fce6fc770c99925b84d78b6e6d586e0c0d594d186b2371ed3eff",
+            "verified_live": true,
+            "role": "Continuous carbon-nanotube tether ribbon y in [-900, +900] m"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+            "bytes": 82593,
+            "sha256": "fdb73b071547039f5e3a9febfa39f1ad3f23b13a3cc4e02a37063839889c8eaf",
+            "verified_live": true,
+            "role": "Diagnostic UV checker texture for shader inspection mode"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+            "bytes": 519576,
+            "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+            "verified_live": true,
+            "role": "F3 object-space painterly impasto brushstroke texture"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/textures/planet_albedo_land.webp",
+            "bytes": 141356,
+            "sha256": "853558a5a23e9205862c66d1acd9cd68d2772dbdc81f42492dc427d93e6a3d51",
+            "verified_live": true,
+            "role": "L0 homeworld planet ray-sphere equirectangular land albedo texture"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/elevator_spec.json",
+            "bytes": 23353,
+            "sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+            "verified_live": true,
+            "role": "Pinned upstream H4 coordinate, material, geometry, and kinematics specification"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/exchange/elevator_h4_v1/freeze.json",
+            "bytes": 16205,
+            "sha256": "25080a2e858eb47beb043a739647cf8c17bbffa306637485225b5bea2c61918a",
+            "verified_live": true,
+            "role": "Pinned upstream H4 frozen verification manifest (elevator_h4_v1)"
+          }
+        ]
+      },
+      "exp_elevator_h4b": {
+        "pinned_commit_sha": "cf17f76a196b02902dd302636d5f070f745d43f7",
+        "file_count": 8,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4b/assets/instance_table_10seg.json",
+            "bytes": 29033,
+            "sha256": "716e301257f08a72c1743a89122e6f723c5b7e95986c6c1008022ad1f7848b62",
+            "verified_live": true,
+            "role": "Canonical 10-segment (43 instances, 9 coupling rings) deterministic instance table"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/deliverables/h4b_qa_report.json",
+            "bytes": 73761,
+            "sha256": "d576a5a658ca1463ee13776798f3bf5fe8f2f8849e5b1ee578ff7eff0e27385c",
+            "verified_live": true,
+            "role": "Pinned H4b QA baseline metrics report for regression verification"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/elevator_h4b_spec.json",
+            "bytes": 37017,
+            "sha256": "5de5c3cb1f38514cab094827d214dadd5535bb796f2196a54f2ba834e121a381",
+            "verified_live": true,
+            "role": "Pinned H4b 10-segment scale, instancing A/B/C shadow & continuous tracking specification"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_loader.js",
+            "bytes": 33839,
+            "sha256": "0ab395038ba7534feea9cdb75412d772c49f32b04004502a34152655b42779d0",
+            "verified_live": true,
+            "role": "H4b read-only GLB and texture asset loader"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_math.js",
+            "bytes": 84289,
+            "sha256": "2962ed0a00a7dd59b2499ce53889f6475626a6b1711c2030a1d22c4650d4394a",
+            "verified_live": true,
+            "role": "H4b math, Gribb-Hartmann frustum culling, Mode C local shadow cascade, PCHIP 10s camera rail, and kinematics"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_renderer.js",
+            "bytes": 104306,
+            "sha256": "30d7e97873c3e8eb54b55d933de5e47ff17e0a771fe860f01d509df1b401b822",
+            "verified_live": true,
+            "role": "H4b WebGL2 instanced renderer baseline (texture units 0..7, unit 7 = uLocalShadowMap)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/web/shaders/f1_elevator_painterly.frag.glsl",
+            "bytes": 11173,
+            "sha256": "4aac4cde9f26699223edb98c5f3450eb172d4edd8a14bbd1ed33fdc5f23139e3",
+            "verified_live": true,
+            "role": "H4b F1 painterly fragment shader with dual-cascade global + local shadow sampling"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/web/shaders/f3_elevator_brushstroke.frag.glsl",
+            "bytes": 15151,
+            "sha256": "7a79c9cec1821d6ae1e150673dca101eedffa72cbfc716676389075bd1b953fc",
+            "verified_live": true,
+            "role": "H4b F3 brushstroke fragment shader with dual-cascade global + local shadow sampling"
+          }
+        ]
+      },
+      "exp_elevator_h4c": {
+        "pinned_commit_sha": "c73b071fcded3661580b9f635198a4b949b66d66",
+        "file_count": 5,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4c/RING_STRUCT_SPEC.md",
+            "bytes": 6170,
+            "sha256": "92cd33c0b5879a45f5f1a263ebd21c8526e98c993c2099f0279a636d65e37c94",
+            "verified_live": true,
+            "role": "H4c Tier B coupling_ring local structure integration contract & 8-band atlas specification"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4c/assets/baked/bake_manifest.json",
+            "bytes": 4917,
+            "sha256": "dede9e8e2e08c9f2ce448be05415ab671a3b75bac0df3a08215accce0e7e58b8",
+            "verified_live": true,
+            "role": "H4c offline BVH bake provenance manifest (v2_full_bore_span_16m, 8-band statistics)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4c/assets/baked/coupling_ring_struct_B_1024.png",
+            "bytes": 322516,
+            "sha256": "112873dd1d7ab0f0a3846ed50958971b631d6a077c147757871857b75d0a6d99",
+            "verified_live": true,
+            "role": "Single shared 1024x1024 RGBA8 linear local structure atlas (R=96-spp BVH AO, G=convex bevel, B=concave crease, A=valid mask)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4c/web/shaders/f1_h4c_ring.frag.glsl",
+            "bytes": 16040,
+            "sha256": "a3daea9032350e574c323ae3edc16651877d81678b1742835ca94b2f1d005b89",
+            "verified_live": true,
+            "role": "H4c reference F1 fragment shader with evalRingStructUv(vObjPos, No) and Tier B modulation"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4c/web/shaders/f3_h4c_ring.frag.glsl",
+            "bytes": 19988,
+            "sha256": "ec15455290a3118b7e8cd339286ba11c306b14b1c4af002cb69e6f430c4c7faf",
+            "verified_live": true,
+            "role": "H4c reference F3 brushstroke fragment shader with evalRingStructUv(vObjPos, No) and Tier B modulation"
+          }
+        ]
+      }
+    }
+  },
+  "dependency_restore_guide": {
+    "zero_binary_duplication": true,
+    "upstream_commits": {
+      "exp_elevator_h4": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+      "exp_elevator_h4b": "cf17f76a196b02902dd302636d5f070f745d43f7",
+      "exp_elevator_h4c": "c73b071fcded3661580b9f635198a4b949b66d66"
+    },
+    "offline_review_command": "Open exchange/elevator_h4d_v1/review_page.html directly via file:// in any browser (zero server or upstream repos required).",
+    "verify_inputs_command": "python3 exp_elevator_h4d/tools/verify_h4d_inputs.py --h4c-dir /path/to/exp_elevator_h4c",
+    "live_webgl2_server_command": "python3 exp_elevator_h4d/web/serve.py --port 8150 --h4-dir /path/to/exp_elevator_h4 --h4b-dir /path/to/exp_elevator_h4b --h4c-dir /path/to/exp_elevator_h4c",
+    "forbidden_fault_map_note": "exp_elevator_h4c/assets/baked/coupling_ring_fail_climber_shadow_1024.png is strictly excluded from H4d and blocked with HTTP 403 by exp_elevator_h4d/web/serve.py."
+  },
+  "path_scope_manifest": {
+    "self_contained_bundle_files": {
+      "scope": "exchange/elevator_h4d_v1/* (portable to any clean directory such as /tmp/h4d_clean_review_check/elevator_h4d_v1/)",
+      "requires_upstream_repos": false,
+      "requires_http_server": false,
+      "paths": [
+        "HANDOFF.md",
+        "REPORT.md",
+        "media/boards/board_01_tracking_6moments_off_vs_auto.png",
+        "media/boards/board_02_diag48_2x2_shadow_x_struct_and_crops.png",
+        "media/boards/board_03_multiring_per_ring_weight_and_ced1.png",
+        "media/boards/board_04_stability_relight_seg5_f1_and_bench.png",
+        "media/clips/clip_manifest.json",
+        "media/clips/h4d_ring_crossing_3p6_5p8_auto_720p30.mp4",
+        "media/clips/h4d_ring_crossing_3p6_5p8_split_720p30.mp4",
+        "media/clips/h4d_ring_threshold_2p6_3p8_auto_720p30.mp4",
+        "media/frames/stage1_1080p_diag_t48_auto.png",
+        "media/frames/stage1_1080p_diag_t48_off.png",
+        "media/frames/stage1_1080p_track_t48_auto.png",
+        "media/frames/stage1_1080p_track_t48_off.png",
+        "media/frames/stage1_diag48_2x2_global_off.png",
+        "media/frames/stage1_diag48_2x2_global_on.png",
+        "media/frames/stage1_diag48_2x2_local_off.png",
+        "media/frames/stage1_diag48_2x2_local_on.png",
+        "media/frames/stage1_diag48_local_soft055.png",
+        "media/frames/stage1_diff4x_diag_t48.png",
+        "media/frames/stage1_diff4x_multiring48_ced1_vs_auto.png",
+        "media/frames/stage1_multiring48_auto.png",
+        "media/frames/stage1_multiring48_ced1_global.png",
+        "media/frames/stage1_multiring48_off.png",
+        "media/frames/stage1_multiring48_on.png",
+        "media/frames/stage2_diag48_f1_auto.png",
+        "media/frames/stage2_diag48_f1_off.png",
+        "media/frames/stage2_diag48_relight_auto.png",
+        "media/frames/stage2_diag48_relight_off.png",
+        "media/frames/stage2_diag96_relight_auto.png",
+        "media/frames/stage2_ui_hud_h4d.png",
+        "reports/h4d_eval_report.json",
+        "reports/h4d_inputs_audit.json",
+        "reports/h4d_stage1_report.json",
+        "review_page.html",
+        "spec/elevator_h4d_spec.json",
+        "tools/build_h4d_boards_and_freeze.py",
+        "tools/capture_h4d_clips.py",
+        "tools/run_h4d_eval.py",
+        "tools/verify_h4d_inputs.py"
+      ]
+    },
+    "repo_or_upstream_required_live_webgl2_files": {
+      "scope": "Live interactive WebGL2 runtime & headless re-capture harness",
+      "requires_upstream_repos": true,
+      "requires_http_server": true,
+      "paths": [
+        "exp_elevator_h4d/web/index.html",
+        "exp_elevator_h4d/web/serve.py",
+        "exp_elevator_h4d/web/js/*",
+        "exp_elevator_h4d/web/shaders/*",
+        "exp_elevator_h4/assets/meshes/*.glb (read-only)",
+        "exp_elevator_h4/assets/textures/* (read-only)",
+        "exp_elevator_h4b/web/js/* (read-only)",
+        "exp_elevator_h4c/assets/baked/coupling_ring_struct_B_1024.png (read-only)"
+      ]
+    }
+  },
+  "coordinate_and_color_conventions": {
+    "coordinate_system": "Right-handed 3D world space in meters (+X guide-rail symmetry, +Y outbound orbital axis, +Z open viewing bay)",
+    "lighting_transform_rule": "All sun vectors defined strictly in 3D World Space (sun_dir_world); camera view-space & planet sun vectors derived via R_world_to_view * sun_dir_world",
+    "color_space": "glTF 2.0 baseColor/emissive sRGB->linear; metallicRoughness & normal linear; Tier-B ring atlas coupling_ring_struct_B_1024.png (1024x1024 RGBA8 linear, flipY=false, REPEAT/CLAMP_TO_EDGE, unit 8) sampled via local-space 8-band evalRingStructUv(vObjPos, No); ACES filmic tonemap @ fixed exposure=1.08",
+    "instanced_weight_packing": "aInstMeta.w = float(partGroup) + clamp(ringStructWeight, 0.0, 1.0) * 0.5 (0 extra VBO bytes, 0 extra draw calls)",
+    "control_group_orthogonality": "Geometry/Shadow Mode C (local shadow 180->110 m, 2048^2 snapped, unit 7) and Ring Material RingAuto (per-ring diamFracH 0.28->0.62 quintic C2, unit 8) are strictly independent axes.",
+    "hardware_gpu_status": "Untested (Chromium ANGLE SwiftShader CPU WebGL2 only)",
+    "human_visual_review_status": "Pending Human Review"
+  },
+  "summary_gates": {
+    "inputs_audit_overall_pass": true,
+    "stage1_pass": true,
+    "stage2_pass": true,
+    "eval_overall_pass": true,
+    "clips_all_gates_passed": true,
+    "zero_leak_dispose_pass": true,
+    "review_page_links_verified": {
+      "total_links_checked": 37,
+      "unique_targets_verified": 35,
+      "broken_links": 0,
+      "external_links": 0,
+      "pass": true
+    },
+    "frozen_file_count": 40,
+    "frozen_total_bytes": 27959353,
+    "partial_missing_inputs": []
+  },
+  "frozen_files": [
+    {
+      "path": "HANDOFF.md",
+      "bytes": 7302,
+      "sha256": "4701bd7203e83dfa091ea2bb86ab55c617f9174ec19d49d3d2d03cfdfea8aebb",
+      "role": "experiment_h4d_handoff_guide_md"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 18700,
+      "sha256": "ac934d4d9b47be2da5bc4050d85531c1a6443d2d3afb627693422a60c0ae496c",
+      "role": "experiment_h4d_final_report_md"
+    },
+    {
+      "path": "media/boards/board_01_tracking_6moments_off_vs_auto.png",
+      "bytes": 1657201,
+      "sha256": "c11637bff1801836f300a676c4120c40e517e906a1d6c660d06cc3ebed8201e6",
+      "role": "visual_review_board_png"
+    },
+    {
+      "path": "media/boards/board_02_diag48_2x2_shadow_x_struct_and_crops.png",
+      "bytes": 1535572,
+      "sha256": "520e874561f719e5cb047a9759d9d9a64a89edaff302eb56c3ea470c90cb49be",
+      "role": "visual_review_board_png"
+    },
+    {
+      "path": "media/boards/board_03_multiring_per_ring_weight_and_ced1.png",
+      "bytes": 466721,
+      "sha256": "a8674abeb622a89d58234f631995400fbcdd88bd437bdcefcfd7f4c411fbbc8a",
+      "role": "visual_review_board_png"
+    },
+    {
+      "path": "media/boards/board_04_stability_relight_seg5_f1_and_bench.png",
+      "bytes": 1585462,
+      "sha256": "7507c2565b5d09b0d5ff37f6e90811f98dcc1bee2b078790b6a548111bf66bfa",
+      "role": "visual_review_board_png"
+    },
+    {
+      "path": "media/clips/clip_manifest.json",
+      "bytes": 42749,
+      "sha256": "fc5366ec7d94f302f9d9d50d3d8be93e9bf7b55e5b421ca51b2b49c477541a06",
+      "role": "clip_capture_and_pyav_decode_manifest_json"
+    },
+    {
+      "path": "media/clips/h4d_ring_crossing_3p6_5p8_auto_720p30.mp4",
+      "bytes": 1558065,
+      "sha256": "0c5ca7f540f9c22e8e73563b7f9ee24701fe5d10dbace8dabf4dcbc6d4e4de4e",
+      "role": "h264_verification_clip_mp4"
+    },
+    {
+      "path": "media/clips/h4d_ring_crossing_3p6_5p8_split_720p30.mp4",
+      "bytes": 1605218,
+      "sha256": "5309b705a5afa1ac254b50f6caa4bbda87d5695023ebb7b3a257d2e9b0b77c50",
+      "role": "h264_verification_clip_mp4"
+    },
+    {
+      "path": "media/clips/h4d_ring_threshold_2p6_3p8_auto_720p30.mp4",
+      "bytes": 721797,
+      "sha256": "e6aaaeb245d185da5b957f823b7363dc3ec729fd8468c2a8f5504bc4a4f843bc",
+      "role": "h264_verification_clip_mp4"
+    },
+    {
+      "path": "media/frames/stage1_1080p_diag_t48_auto.png",
+      "bytes": 1795277,
+      "sha256": "ce0b1b1829577697c2502525920e3959eb652feaa348bce50098b55f88911ec1",
+      "role": "crisp_1080p_ab_keyframe_png"
+    },
+    {
+      "path": "media/frames/stage1_1080p_diag_t48_off.png",
+      "bytes": 1774810,
+      "sha256": "8d7c2863bcef86c0d3ce17d089f1297e987e7d3d39da41f96698d6d12995ff89",
+      "role": "crisp_1080p_ab_keyframe_png"
+    },
+    {
+      "path": "media/frames/stage1_1080p_track_t48_auto.png",
+      "bytes": 1613520,
+      "sha256": "3c68c2a384d3a037b97047375c2272e529b68b731d1aa355359ac6d644921091",
+      "role": "crisp_1080p_ab_keyframe_png"
+    },
+    {
+      "path": "media/frames/stage1_1080p_track_t48_off.png",
+      "bytes": 1586441,
+      "sha256": "6c32be6ad2e6999083a9438d259a0f7dfeeacd17a013b23c1a3b1441731128b8",
+      "role": "crisp_1080p_ab_keyframe_png"
+    },
+    {
+      "path": "media/frames/stage1_diag48_2x2_global_off.png",
+      "bytes": 872266,
+      "sha256": "c549c4fcfc04130cbf71bd3c785f0b1017e7d503a2cb147cd37b43d6c1a8fbd5",
+      "role": "diag48_2x2_shadow_x_structure_frame_png"
+    },
+    {
+      "path": "media/frames/stage1_diag48_2x2_global_on.png",
+      "bytes": 882434,
+      "sha256": "0117d1c04971f9944da46234e59f3daec558399f1cdb26ff3ae654b8cf097620",
+      "role": "diag48_2x2_shadow_x_structure_frame_png"
+    },
+    {
+      "path": "media/frames/stage1_diag48_2x2_local_off.png",
+      "bytes": 864531,
+      "sha256": "452377b73acdbaa9e604a46c32849868f2288617f22cda06959bc41b43b70ffe",
+      "role": "diag48_2x2_shadow_x_structure_frame_png"
+    },
+    {
+      "path": "media/frames/stage1_diag48_2x2_local_on.png",
+      "bytes": 874629,
+      "sha256": "edbb8340c61dd06c3b843d66a699dfc2b1908e18d948be06f97bc99c9722de39",
+      "role": "diag48_2x2_shadow_x_structure_frame_png"
+    },
+    {
+      "path": "media/frames/stage1_diag48_local_soft055.png",
+      "bytes": 870255,
+      "sha256": "22e814741d515f2be6e9d26c501b5a83d9863480c6c2dd8cd68a0e2811771612",
+      "role": "h4d_evaluation_keyframe_png"
+    },
+    {
+      "path": "media/frames/stage1_diff4x_diag_t48.png",
+      "bytes": 250242,
+      "sha256": "87178b489c2034ddcef96110a4e1f6cd9e7c0a0d38097fe386df80070c2a0ce3",
+      "role": "amplified_4x_difference_heatmap_png"
+    },
+    {
+      "path": "media/frames/stage1_diff4x_multiring48_ced1_vs_auto.png",
+      "bytes": 42309,
+      "sha256": "3e93c156e3911af03047b2922dacf65b79cfecbae3eaebb44fdd950826290439",
+      "role": "amplified_4x_difference_heatmap_png"
+    },
+    {
+      "path": "media/frames/stage1_multiring48_auto.png",
+      "bytes": 503723,
+      "sha256": "28f6d3711b0347210cdcc0a624b56de30fcf058f61d68e2bd98eb9b93fc116f2",
+      "role": "multiring_oblique_verification_frame_png"
+    },
+    {
+      "path": "media/frames/stage1_multiring48_ced1_global.png",
+      "bytes": 504848,
+      "sha256": "e69d900304cde57d1c0e937c22aa47bf2e44a9046cac1aed06e24d94c7c9a211",
+      "role": "multiring_oblique_verification_frame_png"
+    },
+    {
+      "path": "media/frames/stage1_multiring48_off.png",
+      "bytes": 501146,
+      "sha256": "0637298c642ecb4b17549e90dc953d33072e3bc5097aa1a50ec8ad7666bd97b3",
+      "role": "multiring_oblique_verification_frame_png"
+    },
+    {
+      "path": "media/frames/stage1_multiring48_on.png",
+      "bytes": 504848,
+      "sha256": "e69d900304cde57d1c0e937c22aa47bf2e44a9046cac1aed06e24d94c7c9a211",
+      "role": "multiring_oblique_verification_frame_png"
+    },
+    {
+      "path": "media/frames/stage2_diag48_f1_auto.png",
+      "bytes": 688478,
+      "sha256": "e2ae5c4f832d70e434973ae3595429dea6e3f297390fbc24d19e43b3af148bb2",
+      "role": "h4d_evaluation_keyframe_png"
+    },
+    {
+      "path": "media/frames/stage2_diag48_f1_off.png",
+      "bytes": 669102,
+      "sha256": "b6bf0a44cf2ac7ac342167f097ae7791c0ccdfb07969b18dc20f353ac19bd685",
+      "role": "h4d_evaluation_keyframe_png"
+    },
+    {
+      "path": "media/frames/stage2_diag48_relight_auto.png",
+      "bytes": 865362,
+      "sha256": "0f502a0740edbc3dc0341cbdeb8bfe190a6371dbc1de26c6c19489f1493483d7",
+      "role": "h4d_evaluation_keyframe_png"
+    },
+    {
+      "path": "media/frames/stage2_diag48_relight_off.png",
+      "bytes": 855152,
+      "sha256": "982bf50c69923a25063c9a73b34f1a198c3b43e4c2187c04bdfa453d6708a342",
+      "role": "h4d_evaluation_keyframe_png"
+    },
+    {
+      "path": "media/frames/stage2_diag96_relight_auto.png",
+      "bytes": 863574,
+      "sha256": "4e20160b6a310fbb84b106b97cac7bada25a0a35390f63b800afde0c9690fd0f",
+      "role": "h4d_evaluation_keyframe_png"
+    },
+    {
+      "path": "media/frames/stage2_ui_hud_h4d.png",
+      "bytes": 567859,
+      "sha256": "7ae502b1bec6b4d48b17cc8443b88cd14583b5def3271796ea7180c376963738",
+      "role": "h4d_evaluation_keyframe_png"
+    },
+    {
+      "path": "reports/h4d_eval_report.json",
+      "bytes": 63213,
+      "sha256": "3025dd96c3866187ddfaae8fbf91a3a7c0c7a0a40e053fd488a2b50b6c06b33a",
+      "role": "stage2_regression_fallbacks_and_serial_benchmark_json"
+    },
+    {
+      "path": "reports/h4d_inputs_audit.json",
+      "bytes": 93943,
+      "sha256": "51dde00caa020fadbf08e9b07cb71257ec4573243bc4ead263708913de3977e6",
+      "role": "upstream_inputs_and_per_ring_math_audit_json"
+    },
+    {
+      "path": "reports/h4d_stage1_report.json",
+      "bytes": 189866,
+      "sha256": "0970c1d920f308b98a25fdd717d077877f21c7bb1b81105404a66269936d4932",
+      "role": "stage1_keyframes_2x2_multiring_masked_audit_json"
+    },
+    {
+      "path": "review_page.html",
+      "bytes": 36412,
+      "sha256": "d0108ba84fac4d4725b32e9dda431b925b63e7fc1a8a0673cd5fcadf7b81234b",
+      "role": "standalone_offline_review_page_html"
+    },
+    {
+      "path": "spec/elevator_h4d_spec.json",
+      "bytes": 20272,
+      "sha256": "3edc24b39fe7685c688640b693ff46de6649034dac5967c8a71f513eddc05fc8",
+      "role": "canonical_h4d_experiment_spec_json"
+    },
+    {
+      "path": "tools/build_h4d_boards_and_freeze.py",
+      "bytes": 149975,
+      "sha256": "d51163fc636ff8f88d9fb1d39a1aa5ebe944b3a50348c110667f2d7175b47ba6",
+      "role": "reproducible_verification_or_packaging_script"
+    },
+    {
+      "path": "tools/capture_h4d_clips.py",
+      "bytes": 97240,
+      "sha256": "69188f5bb8b88c8c70fdddf709d41d50e90a597aa4ab727bf2f5060a88b11ed5",
+      "role": "reproducible_verification_or_packaging_script"
+    },
+    {
+      "path": "tools/run_h4d_eval.py",
+      "bytes": 124023,
+      "sha256": "8f48afd50737ba2c06249320bccff5c5a5bb2bcd5a952ac493acad472eb2eca2",
+      "role": "reproducible_verification_or_packaging_script"
+    },
+    {
+      "path": "tools/verify_h4d_inputs.py",
+      "bytes": 34816,
+      "sha256": "eb3f6d87aa8ba0535fb2df9c62f10af09a5f46568444d4b47e3a6a13d0c3ffeb",
+      "role": "reproducible_verification_or_packaging_script"
+    }
+  ]
+}
