@@ -1,0 +1,941 @@
+{
+  "schema_version": "w3-shared-world-weathering-v1",
+  "coordinate_system": "Blender Z-up meters (shared by Cam_E0_Work & Cam_M1_Lookback)",
+  "sun_conditions_verifiable": {
+    "source": "Derived from painted cast shadow vectors (lamp post base -> tip, bollard base -> tip, oblique building shadow line verified within 1.36 px across E0 and M1)",
+    "sun_azimuth_xy_deg": -35.0,
+    "sun_direction_xy_unit": [
+      0.8191,
+      -0.5737
+    ],
+    "sky_condition": "post_rain_sunny_clear"
+  },
+  "shared_material_params": {
+    "stone_quay": {
+      "description": "Soft-front stone moisture parameters calibrated to match W2 C equal mean luminance change at S3 (28 min) within <= 0.01/255 while keeping sunlit stone crowns clean.",
+      "capacity_base": 0.19,
+      "capacity_retain_scale": 0.96,
+      "front_width": 0.34,
+      "evap_rate": 0.9422,
+      "wet_darken_max": 0.72,
+      "puddle_extra_darken": 0.17,
+      "sat_boost": 0.28,
+      "capillary_rim_darken": 0.02,
+      "cool_sky_tint": [
+        0.87,
+        0.94,
+        1.07
+      ],
+      "shadow_floor_guard": 0.6
+    },
+    "wood_jetty": {
+      "description": "Soft-front timber moisture parameters calibrated to match W2 C equal mean luminance change at S3 (28 min) within <= 0.01/255 while keeping sunlit plank faces clean.",
+      "capacity_base": 0.17,
+      "capacity_retain_scale": 0.96,
+      "front_width": 0.34,
+      "evap_rate": 1.0463,
+      "wet_darken_max": 0.68,
+      "puddle_extra_darken": 0.18,
+      "sat_boost": 0.32,
+      "capillary_rim_darken": 0.015,
+      "cool_sky_tint": [
+        0.92,
+        0.94,
+        0.98
+      ],
+      "shadow_floor_guard": 0.56
+    }
+  },
+  "surfaces_world_geometry": {
+    "stone_quay": {
+      "plane_z_m": 1.465,
+      "low_point_depressions_world_m": [
+        {
+          "id": "lp_fg_curb_puddle",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "world_xy_m": [
+            -15.437,
+            101.842
+          ],
+          "rx_m": 0.896,
+          "ry_m": 0.714,
+          "angle_deg": -67.27,
+          "strength": 0.98
+        },
+        {
+          "id": "lp_bollard_trough",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "world_xy_m": [
+            -12.617,
+            103.645
+          ],
+          "rx_m": 0.947,
+          "ry_m": 0.849,
+          "angle_deg": -70.78,
+          "strength": 0.94
+        },
+        {
+          "id": "lp_shadow_edge_basin",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "world_xy_m": [
+            -13.416,
+            101.059
+          ],
+          "rx_m": 0.984,
+          "ry_m": 0.901,
+          "angle_deg": -61.48,
+          "strength": 0.98
+        },
+        {
+          "id": "lp_shaded_se_trough",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "world_xy_m": [
+            -12.301,
+            100.171
+          ],
+          "rx_m": 0.853,
+          "ry_m": 0.854,
+          "angle_deg": -60.5,
+          "strength": 0.94
+        },
+        {
+          "id": "lp_m1_awning_apron",
+          "origin": "m1_only_extended_quay_apron_same_world_scale",
+          "world_xy_m": [
+            -5.1523,
+            104.2419
+          ],
+          "rx_m": 1.05,
+          "ry_m": 0.85,
+          "angle_deg": 22.0,
+          "strength": 0.88
+        },
+        {
+          "id": "lp_m1_right_shadow_basin",
+          "origin": "m1_only_extended_quay_apron_same_world_scale",
+          "world_xy_m": [
+            -7.6941,
+            99.5881
+          ],
+          "rx_m": 1.35,
+          "ry_m": 1.0,
+          "angle_deg": 18.0,
+          "strength": 0.96
+        },
+        {
+          "id": "lp_m1_east_shaded_trough",
+          "origin": "m1_only_extended_quay_apron_same_world_scale",
+          "world_xy_m": [
+            -3.7216,
+            100.5359
+          ],
+          "rx_m": 1.25,
+          "ry_m": 0.95,
+          "angle_deg": 20.0,
+          "strength": 0.92
+        }
+      ],
+      "seam_polylines_world_m": [
+        {
+          "id": "L1_curb_inner",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.16,
+          "strength": 0.82,
+          "points_xy_m": [
+            [
+              -17.3641,
+              100.7899
+            ],
+            [
+              -16.6012,
+              101.2985
+            ],
+            [
+              -15.5487,
+              101.9921
+            ],
+            [
+              -14.4066,
+              102.8001
+            ],
+            [
+              -13.1285,
+              103.7353
+            ],
+            [
+              -11.7124,
+              104.8397
+            ],
+            [
+              -10.2009,
+              106.009
+            ],
+            [
+              -8.6378,
+              107.2478
+            ]
+          ]
+        },
+        {
+          "id": "L2_mid_left",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.16,
+          "strength": 0.771,
+          "points_xy_m": [
+            [
+              -16.3212,
+              100.3337
+            ],
+            [
+              -15.48,
+              100.8989
+            ],
+            [
+              -14.3992,
+              101.5919
+            ],
+            [
+              -13.2146,
+              102.4545
+            ],
+            [
+              -11.8793,
+              103.4588
+            ],
+            [
+              -10.2971,
+              104.6135
+            ],
+            [
+              -8.5285,
+              105.9194
+            ],
+            [
+              -6.7589,
+              107.2769
+            ]
+          ]
+        },
+        {
+          "id": "L3_mid_right",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.16,
+          "strength": 0.754,
+          "points_xy_m": [
+            [
+              -15.2358,
+              99.8588
+            ],
+            [
+              -14.2224,
+              100.5334
+            ],
+            [
+              -13.0308,
+              101.3079
+            ],
+            [
+              -11.6623,
+              102.1973
+            ],
+            [
+              -10.0744,
+              103.2292
+            ],
+            [
+              -8.2404,
+              104.4544
+            ],
+            [
+              -6.162,
+              105.8583
+            ]
+          ]
+        },
+        {
+          "id": "L4_right_shad",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.16,
+          "strength": 0.738,
+          "points_xy_m": [
+            [
+              -14.1716,
+              99.3932
+            ],
+            [
+              -12.972,
+              100.1273
+            ],
+            [
+              -11.6074,
+              100.9551
+            ],
+            [
+              -9.9936,
+              101.9064
+            ],
+            [
+              -8.2341,
+              102.9373
+            ],
+            [
+              -6.0926,
+              104.2116
+            ]
+          ]
+        },
+        {
+          "id": "C2_fg_cross",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.16,
+          "strength": 0.738,
+          "points_xy_m": [
+            [
+              -16.6148,
+              102.4585
+            ],
+            [
+              -15.8247,
+              101.3281
+            ],
+            [
+              -15.1288,
+              100.1695
+            ],
+            [
+              -14.7037,
+              99.626
+            ]
+          ]
+        },
+        {
+          "id": "C3_mid_cross",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.16,
+          "strength": 0.754,
+          "points_xy_m": [
+            [
+              -15.5184,
+              103.2866
+            ],
+            [
+              -14.6948,
+              102.0893
+            ],
+            [
+              -13.9097,
+              100.8257
+            ],
+            [
+              -13.1971,
+              99.5416
+            ],
+            [
+              -12.7456,
+              98.7693
+            ]
+          ]
+        },
+        {
+          "id": "C4_mid_cross",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.16,
+          "strength": 0.722,
+          "points_xy_m": [
+            [
+              -14.3,
+              104.1813
+            ],
+            [
+              -13.4486,
+              102.8565
+            ],
+            [
+              -12.6507,
+              101.4664
+            ],
+            [
+              -11.9158,
+              100.1505
+            ],
+            [
+              -11.418,
+              99.26
+            ]
+          ]
+        },
+        {
+          "id": "L5_m1_awning_course",
+          "origin": "m1_only_extended_quay_apron_course",
+          "width_m": 0.16,
+          "strength": 0.56,
+          "points_xy_m": [
+            [
+              -14.1995,
+              98.4642
+            ],
+            [
+              -10.0234,
+              100.8059
+            ],
+            [
+              -5.6765,
+              103.043
+            ],
+            [
+              -0.9172,
+              105.3903
+            ],
+            [
+              3.3287,
+              107.3015
+            ]
+          ]
+        },
+        {
+          "id": "L6_m1_east_course",
+          "origin": "m1_only_extended_quay_apron_course",
+          "width_m": 0.16,
+          "strength": 0.56,
+          "points_xy_m": [
+            [
+              -11.741,
+              97.2651
+            ],
+            [
+              -7.5314,
+              99.2656
+            ],
+            [
+              -3.0098,
+              101.3435
+            ],
+            [
+              1.6375,
+              103.4183
+            ]
+          ]
+        }
+      ],
+      "drainage_edges_world_m": [
+        {
+          "id": "river_curb_dropoff_world",
+          "drain_width_m": 0.62,
+          "points_xy_m": [
+            [
+              -18.3325,
+              101.2136
+            ],
+            [
+              -17.8562,
+              101.5799
+            ],
+            [
+              -17.1915,
+              102.0207
+            ],
+            [
+              -16.3478,
+              102.653
+            ],
+            [
+              -15.4098,
+              103.3559
+            ],
+            [
+              -14.395,
+              104.091
+            ],
+            [
+              -13.3556,
+              104.882
+            ],
+            [
+              -12.3269,
+              105.5817
+            ],
+            [
+              -11.1922,
+              106.3535
+            ],
+            [
+              -10.3375,
+              106.8051
+            ],
+            [
+              -9.8292,
+              106.6777
+            ],
+            [
+              -8.4446,
+              108.5753
+            ],
+            [
+              -4.8671,
+              111.0135
+            ],
+            [
+              -1.3237,
+              113.5822
+            ]
+          ]
+        }
+      ],
+      "shadow_zones_world_m": [
+        {
+          "id": "oblique_lower_right_building_shadow_world",
+          "origin": "shared_3d_building_shadow_verified_across_E0_and_M1",
+          "penumbra_m1_px": 7.5,
+          "exposure_floor": 0.14,
+          "polygon_xy_m": [
+            [
+              -17.9225,
+              100.215
+            ],
+            [
+              -16.438,
+              100.766
+            ],
+            [
+              -14.99,
+              101.0589
+            ],
+            [
+              -13.5815,
+              101.4266
+            ],
+            [
+              -12.2158,
+              101.8753
+            ],
+            [
+              -10.7699,
+              102.3503
+            ],
+            [
+              -9.2355,
+              102.579
+            ],
+            [
+              -7.3875,
+              102.702
+            ],
+            [
+              -4.8934,
+              102.7619
+            ],
+            [
+              -2.0507,
+              102.7292
+            ],
+            [
+              0.8489,
+              102.6395
+            ],
+            [
+              -8.4787,
+              95.609
+            ]
+          ]
+        },
+        {
+          "id": "bollard_cast_shadow_world",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "penumbra_m1_px": 3.0,
+          "exposure_floor": 0.22,
+          "polygon_xy_m": [
+            [
+              -10.0197,
+              105.6639
+            ],
+            [
+              -10.6715,
+              105.9491
+            ],
+            [
+              -11.1238,
+              105.3812
+            ],
+            [
+              -10.4311,
+              105.0782
+            ]
+          ]
+        },
+        {
+          "id": "lamp_cast_shadow_world",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "penumbra_m1_px": 3.5,
+          "exposure_floor": 0.24,
+          "polygon_xy_m": [
+            [
+              -6.9875,
+              106.5258
+            ],
+            [
+              -7.9689,
+              107.3743
+            ],
+            [
+              -8.5869,
+              106.7187
+            ],
+            [
+              -7.5957,
+              105.8926
+            ]
+          ]
+        },
+        {
+          "id": "awning_roof_cast_shadow_world",
+          "origin": "m1_only_awning_shadow_verified_on_m1_plate",
+          "penumbra_m1_px": 5.5,
+          "exposure_floor": 0.2,
+          "polygon_xy_m": [
+            [
+              -4.653,
+              110.6266
+            ],
+            [
+              -1.7236,
+              112.1648
+            ],
+            [
+              -0.1748,
+              110.1834
+            ],
+            [
+              -4.2333,
+              106.5213
+            ],
+            [
+              -5.8643,
+              107.8031
+            ]
+          ]
+        },
+        {
+          "id": "olive_tree_edge_shadow_world",
+          "origin": "m1_only_foliage_shadow_verified_on_m1_plate",
+          "penumbra_m1_px": 8.0,
+          "exposure_floor": 0.3,
+          "polygon_xy_m": [
+            [
+              1.3646,
+              109.5828
+            ],
+            [
+              4.8961,
+              105.6899
+            ],
+            [
+              1.2183,
+              102.9179
+            ],
+            [
+              -0.5746,
+              106.4826
+            ]
+          ]
+        }
+      ]
+    },
+    "wood_jetty": {
+      "plane_z_m": 1.5,
+      "low_point_depressions_world_m": [
+        {
+          "id": "wp_berth_landing",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "world_xy_m": [
+            -14.323,
+            112.729
+          ],
+          "rx_m": 0.882,
+          "ry_m": 0.89,
+          "angle_deg": -50.46,
+          "strength": 0.9
+        },
+        {
+          "id": "wp_mid_plank_sag",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "world_xy_m": [
+            -12.173,
+            110.628
+          ],
+          "rx_m": 1.047,
+          "ry_m": 0.936,
+          "angle_deg": -50.77,
+          "strength": 0.95
+        },
+        {
+          "id": "wp_shore_ramp",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "world_xy_m": [
+            -10.22,
+            108.373
+          ],
+          "rx_m": 0.885,
+          "ry_m": 0.872,
+          "angle_deg": -53.48,
+          "strength": 0.94
+        }
+      ],
+      "seam_polylines_world_m": [
+        {
+          "id": "W_plank_1",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.2,
+          "strength": 0.92,
+          "points_xy_m": [
+            [
+              -13.4602,
+              114.2376
+            ],
+            [
+              -15.4118,
+              112.2226
+            ]
+          ]
+        },
+        {
+          "id": "W_plank_2",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.2,
+          "strength": 0.95,
+          "points_xy_m": [
+            [
+              -12.4779,
+              113.3152
+            ],
+            [
+              -14.554,
+              111.264
+            ]
+          ]
+        },
+        {
+          "id": "W_plank_3",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.2,
+          "strength": 0.94,
+          "points_xy_m": [
+            [
+              -11.4783,
+              112.3327
+            ],
+            [
+              -13.6371,
+              110.1922
+            ]
+          ]
+        },
+        {
+          "id": "W_plank_4",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.2,
+          "strength": 0.96,
+          "points_xy_m": [
+            [
+              -10.4367,
+              111.3499
+            ],
+            [
+              -12.6934,
+              109.1387
+            ]
+          ]
+        },
+        {
+          "id": "W_plank_5",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.2,
+          "strength": 0.94,
+          "points_xy_m": [
+            [
+              -9.4256,
+              110.3351
+            ],
+            [
+              -11.758,
+              108.1168
+            ]
+          ]
+        },
+        {
+          "id": "W_plank_6",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "width_m": 0.2,
+          "strength": 0.95,
+          "points_xy_m": [
+            [
+              -8.5235,
+              109.3886
+            ],
+            [
+              -10.895,
+              107.1527
+            ]
+          ]
+        }
+      ],
+      "drainage_edges_world_m": [
+        {
+          "id": "berth_outer_edge_world",
+          "drain_width_m": 0.24,
+          "points_xy_m": [
+            [
+              -15.9962,
+              112.9007
+            ],
+            [
+              -13.7169,
+              114.5657
+            ]
+          ]
+        },
+        {
+          "id": "far_water_edge_world",
+          "drain_width_m": 0.24,
+          "points_xy_m": [
+            [
+              -13.7169,
+              114.5657
+            ],
+            [
+              -10.7253,
+              111.7375
+            ],
+            [
+              -7.8693,
+              108.9824
+            ]
+          ]
+        },
+        {
+          "id": "near_water_edge_world",
+          "drain_width_m": 0.24,
+          "points_xy_m": [
+            [
+              -15.9962,
+              112.9007
+            ],
+            [
+              -13.2913,
+              110.0409
+            ],
+            [
+              -10.1992,
+              106.3324
+            ]
+          ]
+        }
+      ],
+      "shadow_zones_world_m": [
+        {
+          "id": "shore_lamp_shadow_on_deck_world",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "penumbra_m1_px": 3.0,
+          "exposure_floor": 0.18,
+          "polygon_xy_m": [
+            [
+              -9.928,
+              108.9009
+            ],
+            [
+              -8.9844,
+              107.7263
+            ],
+            [
+              -10.1718,
+              106.3664
+            ],
+            [
+              -11.0929,
+              107.5294
+            ]
+          ]
+        },
+        {
+          "id": "pile_shadows_on_deck_world",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "penumbra_m1_px": 3.0,
+          "exposure_floor": 0.24,
+          "polygon_xy_m": [
+            [
+              -12.6477,
+              113.7399
+            ],
+            [
+              -11.8846,
+              112.9865
+            ],
+            [
+              -12.5159,
+              112.0664
+            ],
+            [
+              -13.2203,
+              112.7633
+            ]
+          ]
+        },
+        {
+          "id": "pile5_shadow_on_deck_world",
+          "origin": "unprojected_from_w2b_e0_overlap",
+          "penumbra_m1_px": 3.0,
+          "exposure_floor": 0.24,
+          "polygon_xy_m": [
+            [
+              -10.5794,
+              111.7397
+            ],
+            [
+              -9.8297,
+              111.0197
+            ],
+            [
+              -10.4532,
+              110.2931
+            ],
+            [
+              -11.1493,
+              110.9648
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "m1_lookback_recommended_config": {
+    "stone_quay": {
+      "recommended_tier": "C_macro_noG",
+      "runtime_mask": "layers/m1_stone_quay_C_noG_mask_rgba.png",
+      "omitted_channels": [
+        "G (edge_drainage_dist folded into R; S3 mean|diff|=0.004/255, saves 4,601 B)"
+      ],
+      "required_channels": [
+        "R (world macro ponding)",
+        "B (world shadow exposure)",
+        "A (reliable writable mask excluding boulders/olive bush/props)"
+      ],
+      "bytes": 53409
+    },
+    "wood_jetty": {
+      "recommended_tier": "B_uniform_material_mean",
+      "fallback_allowed": "A_off (0 B; allowed when 0.59% wood deck is deemed negligible, with minor S2 wet-quay contrast)",
+      "runtime_mask": "layers/m1_wood_jetty_B_writable_l8.png",
+      "reusable_upstream_alternative": "m1_static/receiver_deck.png & ~dilate(water|fg_occluders, 1) -> 0 B extra download",
+      "omitted_channels": [
+        "R (ponding)",
+        "G (edge_drainage)",
+        "B (sun_exposure) — replaced by 3 constant scalars driven by shared weather clock"
+      ],
+      "uniform_const_rgb_u8": [
+        103,
+        210,
+        210
+      ],
+      "bytes": 534
+    }
+  }
+}

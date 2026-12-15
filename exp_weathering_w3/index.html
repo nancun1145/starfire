@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starfire W3 · 同一场雨下的两个机位（双镜审片工作台）</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --panel: #171d27;
+      --panel2: #1e2633;
+      --border: #2c384a;
+      --text: #e4ecf5;
+      --muted: #93a6bd;
+      --accent: #55de92;
+      --gold: #f2d28b;
+      --warn: #f06565;
+      --blue: #5eaef8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 8px 16px;
+      background: linear-gradient(180deg, #161c26, #11161e);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--gold);
+      font-weight: 650;
+    }
+    .title-wrap .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: #1f3d32;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    main {
+      padding: 8px 14px 20px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .controls-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+    }
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+    button.pill {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    button.pill:hover { border-color: #4f6785; }
+    button.pill.active {
+      background: #203c32;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button.pill.fault-active {
+      background: #421d22;
+      border-color: var(--warn);
+      color: #ff9c9c;
+    }
+    select.sel {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      width: 120px;
+    }
+    .telemetry-strip {
+      background: #121821;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .telemetry-strip strong { color: var(--text); }
+    .badge-ok { color: var(--accent); font-weight: 650; }
+    .badge-warn { color: var(--warn); font-weight: 650; }
+
+    .stage-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .cam-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      flex: 1 1 560px;
+      min-width: 320px;
+      overflow: auto;
+    }
+    .cam-card.single-native {
+      flex: 0 1 auto;
+      max-width: 100%;
+    }
+    .cam-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--gold);
+      margin-bottom: 5px;
+      padding: 0 2px;
+    }
+    canvas.stage-canvas {
+      display: block;
+      margin: 0 auto;
+      background: #090c11;
+      border-radius: 4px;
+      max-width: 100%;
+      max-height: calc(100vh - 235px);
+      width: auto;
+      height: auto;
+    }
+    canvas.stage-canvas.native-1to1 {
+      max-width: none;
+      max-height: none;
+      width: 1344px;
+      height: 756px;
+    }
+
+    .blind-img-wrap {
+      background: #090c11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      overflow: auto;
+    }
+    .blind-img-wrap img {
+      display: inline-block;
+      max-width: 100%;
+      max-height: calc(100vh - 155px);
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+    }
+    .blind-img-wrap img.native-1to1 {
+      max-width: none;
+      max-height: none;
+      width: 1344px;
+      height: 756px;
+    }
+    .answer-box {
+      margin-top: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .answer-box.hidden { display: none; }
+
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(540px, 1fr));
+      gap: 14px;
+    }
+    .movie-card, .board-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .movie-card h3, .board-card h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--gold);
+    }
+    .movie-card p, .board-card p {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    video {
+      width: 100%;
+      border-radius: 6px;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+    .cut-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .cut-item img {
+      width: 100%;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+    .cut-item .cap {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .boards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .board-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    table.metrics-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    table.metrics-tbl th, table.metrics-tbl td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    table.metrics-tbl th {
+      background: var(--panel2);
+      color: var(--gold);
+    }
+    .note-foot {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1>Starfire W3 · 同一场雨下的两个机位（作业近景 D + 回望远景 C/B 跨镜审片）</h1>
+      <div class="sub">
+        父提交 W2b <code>e01107a2</code> · M3 晴天双镜 <code>55e01c79</code> · 3D 留出投影误差 <code>1.44 px</code> · 推荐回望：石岸 <code>C_noG</code> (53.4 KB) + 木板 <code>B</code> (534 B / 可复用 receiver_deck)
+      </div>
+    </div>
+    <nav class="tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="live_dual">1 · 双镜实时切换与天气时钟</button>
+      <button class="tab-btn" data-tab="blind_m1">2 · 回望 A/B/C 盲切 (S3)</button>
+      <button class="tab-btn" data-tab="movies">3 · S3 往返片 &amp; f111 同步干燥</button>
+      <button class="tab-btn" data-tab="boards">4 · 定位图 / 反例门禁 / 字节账单</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TAB 1: LIVE DUAL-CAMERA & UNIFIED WEATHER CLOCK -->
+    <section id="tab-live_dual" class="view-section active">
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">机位视图</span>
+          <button class="pill active" data-cam="both">双镜同屏</button>
+          <button class="pill" data-cam="work">仅作业近景 (Cam_E0_Work)</button>
+          <button class="pill" data-cam="lookback">仅回望远景 (Cam_M1_Lookback)</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">动作时钟 (M3 独立)</span>
+          <button class="pill active" data-frame="111">f111 蓄力</button>
+          <button class="pill" data-frame="130">f130 飞行</button>
+          <button class="pill" data-frame="136">f136 落箱</button>
+          <button class="pill" data-frame="161">f161 回程</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">画幅</span>
+          <button class="pill active" data-scale="fit">适应窗口 (720p)</button>
+          <button class="pill" data-scale="native">1:1 原尺寸 (1344×756)</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">共用天气时钟 (两镜读同一值)</span>
+          <button class="pill" data-preset="S0_off">S0 全关</button>
+          <button class="pill" data-preset="S1_dry">S1 干燥</button>
+          <button class="pill" data-preset="S2_just_stopped">S2 刚停雨 0m</button>
+          <button class="pill active" data-preset="S3_partial_damp">S3 残湿 28m</button>
+          <button class="pill" data-preset="S4_dried">S4 干透 90m</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">停雨后</span>
+          <input id="drySlider" type="range" min="0" max="90" step="1" value="28" />
+          <strong id="dryValLabel" style="font-size:12px;color:var(--gold);min-width:52px;">28 min</strong>
+          <button class="pill" id="btnSweepClock">暂停动作快进 S2→S4</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">回望档位 / 反例</span>
+          <select id="m1TierSelect" class="sel">
+            <option value="rec" selected>W3 推荐：石岸 C_noG (53.4KB) + 木板 B (534B)</option>
+            <option value="Cstone_Awood">石岸 C_noG + 木板 A 关闭 (53.4KB)</option>
+            <option value="full_CC">全 C 档：石岸 C + 木板 C (72.4KB)</option>
+            <option value="B_uniform">B 档：石岸 B + 木板 B 均匀 (1.6KB)</option>
+            <option value="A_dry">A 档：回望干画基准 (0B)</option>
+            <option value="fault_clock">⚠ 反例 A：回望时钟错步 (强制 0 min)</option>
+            <option value="fault_seam">⚠ 反例 B：回望石缝错位投影</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="telemetry-strip" id="liveTelemetry">
+        <span>加载双镜静景与线性 Rec.709 通道图中…</span>
+      </div>
+
+      <div class="stage-wrap" id="liveStageWrap">
+        <div class="cam-card" id="cardWork">
+          <div class="cam-card-head">
+            <span>Cam_E0_Work · W2b D 档（石岸 + 木板，已知基准）</span>
+            <span id="workCardStat">—</span>
+          </div>
+          <canvas id="canvasWork" class="stage-canvas" width="1344" height="756"></canvas>
+        </div>
+        <div class="cam-card" id="cardLookback">
+          <div class="cam-card-head">
+            <span id="lookbackCardTitle">Cam_M1_Lookback · W3 推荐（石岸 C_noG + 木板 B）</span>
+            <span id="lookbackCardStat">—</span>
+          </div>
+          <canvas id="canvasLookback" class="stage-canvas" width="1344" height="756"></canvas>
+        </div>
+      </div>
+      <div class="note-foot">
+        说明：实时画布在浏览器端按 sRGB ↔ 线性 Rec.709 执行与离线脚本完全一致的闭式公式，并在动层像素（船/人/箱）上严格保护不着色；S3 (28 min) 离线精确 M3 合成帧亦已存盘校验（桥石/水域/远岸棚架/非目标地表/全不透明动层改动严格 0 px，S0/S1/S4 0 LSB 还原）。
+      </div>
+    </section>
+
+    <!-- TAB 2: M1 UNLABELED A/B/C BLIND SWITCH -->
+    <section id="tab-blind_m1" class="view-section">
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">回望远景 S3 (28 min) 无标签盲切样本（按键 1 / 2 / 3 切换）</span>
+          <button class="pill active" data-blind="0">样本 01</button>
+          <button class="pill" data-blind="1">样本 02</button>
+          <button class="pill" data-blind="2">样本 03</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">盲切画幅</span>
+          <button class="pill active" data-bscale="fit">720p 正常画幅</button>
+          <button class="pill" data-bscale="native">1:1 原尺寸 (1344×756)</button>
+        </div>
+        <div class="ctrl-group">
+          <button class="pill" id="btnRevealBlind">揭晓 / 隐藏答案键</button>
+        </div>
+      </div>
+      <div class="blind-img-wrap">
+        <img id="blindImg" src="shots/blind_m1_S3_01.png" alt="M1 S3 Blind Sample" />
+      </div>
+      <div id="blindAnswerBox" class="answer-box hidden"></div>
+      <div class="note-foot">
+        严谨口径：<code>blind_m1_S3_01..03.png</code> 原图无任何字标与框线；本项目未开展外部真人盲评（真人盲评归类为“未测项”）。
+      </div>
+    </section>
+
+    <!-- TAB 3: MOVIES & CUT PAIRS -->
+    <section id="tab-movies" class="view-section">
+      <div class="movies-grid">
+        <div class="movie-card">
+          <h3>1. M3 S3 (28 min) 真实往返切镜片（f060–f164，24 fps 无字原速）</h3>
+          <p>固定停雨后 28 分钟（动作推进、天气时钟静止）：f060–115 作业近景 → f116 切入回望远景 → f138 回切作业近景（105 帧 / 4.375 s）。</p>
+          <video id="vidRoundtrip" controls loop muted playsinline preload="metadata" poster="shots/m3_work_f111_S3.png" src="movies/w3_S3_roundtrip_f060_f164_720p.mp4"></video>
+        </div>
+        <div class="movie-card">
+          <h3>2. 暂停动作 f111 · 双机位同一天气时钟快进 S2 → S3 → S4（12.0 s）</h3>
+          <p>动作严格冻结在 f111，两机位同时读取同一个 <code>dry_time_min</code>（0 → 28 → 90 min），核查强阳光板心/石心干燥次序与 90 min 0 LSB 还原。</p>
+          <video id="vidDualFF" controls loop muted playsinline preload="metadata" poster="shots/board2_w3_dual_camera_s3_continuity.png" src="movies/w3_f111_dual_S2_S3_S4_720p.mp4"></video>
+        </div>
+      </div>
+
+      <div class="board-card" style="margin-top:14px;">
+        <h3>往返切镜边界实帧对照（f115 → f116 切回望；f137 → f138 切作业）</h3>
+        <div class="cut-strip">
+          <div class="cut-item"><img src="shots/cut_S3_f115_work.png" alt="f115 work" /><div class="cap">切镜前 f115 · Cam_E0_Work (S3 28 min)</div></div>
+          <div class="cut-item"><img src="shots/cut_S3_f116_lookback.png" alt="f116 lookback" /><div class="cap">切镜后 f116 · Cam_M1_Lookback (S3 28 min)</div></div>
+          <div class="cut-item"><img src="shots/cut_S3_f137_lookback.png" alt="f137 lookback" /><div class="cap">回切前 f137 · Cam_M1_Lookback (S3 28 min)</div></div>
+          <div class="cut-item"><img src="shots/cut_S3_f138_work.png" alt="f138 work" /><div class="cap">回切后 f138 · Cam_E0_Work (S3 28 min)</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROOF BOARDS, FAULTS & BYTE BILL -->
+    <section id="tab-boards" class="view-section">
+      <div class="boards-stack">
+        <div class="board-card">
+          <h3>每机位新增字节账单、共用参数与可省略通道（实测）</h3>
+          <div id="byteBillMount">加载统计表中…</div>
+        </div>
+        <div class="board-card">
+          <h3>展板 0 · 3D 重合定位与可见性分类图（8 参考点 0.83 px / 6 留出未拟合点 1.44 px）</h3>
+          <p>纯 3D 相机投影 + EXR 深度/ID 判定（严禁 2D 缩图贴片），明确标出两镜可见、仅一镜可见、被遮挡及 M1 代理不可靠岩块/橄榄树灌木。</p>
+          <img src="shots/board0_w3_cross_camera_registration.png" alt="Board 0 Registration" />
+        </div>
+        <div class="board-card">
+          <h3>展板 1 · 回望远景 S3 (28 min) A / B / C 等均值对照（720p 全幅 + 1:1 石岸/木板局部）</h3>
+          <img src="shots/board1_w3_m1_s3_ABC_fullframe_and_crops.png" alt="Board 1 M1 S3 ABC" />
+        </div>
+        <div class="board-card">
+          <h3>展板 2 · 双机位 S3 连续性与世界空间湿润热力场 W(X,Y) 对照</h3>
+          <img src="shots/board2_w3_dual_camera_s3_continuity.png" alt="Board 2 Dual Continuity" />
+        </div>
+        <div class="board-card">
+          <h3>展板 3 · M3 真实往返切镜与四关键帧双镜核查</h3>
+          <img src="shots/board3_w3_roundtrip_cuts_and_4frames.png" alt="Board 3 Roundtrip" />
+        </div>
+        <div class="board-card">
+          <h3>展板 4 · 可检出反例验证（反例 A：错步时钟 / 反例 B：错位石缝投影）</h3>
+          <img src="shots/board4_w3_catchable_faults.png" alt="Board 4 Faults" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="w3_app.js"></script>
+</body>
+</html>

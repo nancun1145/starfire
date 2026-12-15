@@ -1,0 +1,83 @@
+{
+  "schema": "starfire_w3_browser_qa_v1",
+  "clean_directory_isolated_test": true,
+  "console_error_count": 0,
+  "page_error_count": 0,
+  "http_error_count": 0,
+  "all_pass": true,
+  "details": {
+    "env_720p": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "viewport": [
+        1280,
+        720
+      ],
+      "workCanvas": [
+        1344,
+        756
+      ],
+      "lookbackCanvas": [
+        1344,
+        756
+      ]
+    },
+    "telemetry_S3_f111": "动作帧: f111 (独立于天气)\n共用天气时钟: 28 min\nE0 石岸 mean_W: 0.425\nM1 石岸 mean_W: 0.318\nE0 木板 mean_W: 0.266\nM1 木板 mean_W: 0.297\n✓ 双镜时钟同步 (Δclock=0.0m · 3D 重合 r=0.903 · 6 桶保护=0px)",
+    "frame_switch_3x_elapsed_ms": 981.1,
+    "telemetry_S3_f161": "动作帧: f161 (独立于天气)\n共用天气时钟: 28 min\nE0 石岸 mean_W: 0.425\nM1 石岸 mean_W: 0.318\nE0 木板 mean_W: 0.268\nM1 木板 mean_W: 0.297\n✓ 双镜时钟同步 (Δclock=0.0m · 3D 重合 r=0.903 · 6 桶保护=0px)",
+    "telemetry_S4_dried": "动作帧: f161 (独立于天气)\n共用天气时钟: 90 min\nE0 石岸 mean_W: 0.000\nM1 石岸 mean_W: 0.000\nE0 木板 mean_W: 0.000\nM1 木板 mean_W: 0.000\n✓ 双镜时钟同步 (Δclock=0.0m · 3D 重合 r=0.903 · 6 桶保护=0px)",
+    "lookback_stat_B_uniform": "f111 | t=28m | 石 ΔL=-11.4 / 木 ΔL=-15.1",
+    "telemetry_B_uniform": "动作帧: f111 (独立于天气)\n共用天气时钟: 28 min\nE0 石岸 mean_W: 0.425\nM1 石岸 mean_W: 0.263\nE0 木板 mean_W: 0.266\nM1 木板 mean_W: 0.297\n✓ 双镜时钟同步（回望处于 B 分材质均匀等均值对照态 · 6 桶保护=0px）",
+    "telemetry_fault_clock": "动作帧: f111 (独立于天气)\n共用天气时钟: 28 min\nE0 石岸 mean_W: 0.425\nM1 石岸 mean_W: 0.569\nE0 木板 mean_W: 0.266\nM1 木板 mean_W: 0.628\n⚠ 门禁告警: CLOCK_DESYNC (E0=28m vs M1=0m) + WETNESS_JUMP",
+    "telemetry_fault_seam": "动作帧: f111 (独立于天气)\n共用天气时钟: 28 min\nE0 石岸 mean_W: 0.425\nM1 石岸 mean_W: 0.138\nE0 木板 mean_W: 0.266\nM1 木板 mean_W: 0.297\n⚠ 门禁告警: MISALIGNED_WORLD_PROJECTION (3D 重合 r=0.129 < 0.70)",
+    "blind_answer_revealed_text": "回望远景 S3 (28 min) 盲切答案键：\n样本 01 (shots/blind_m1_S3_01.png) → B 档：M1 B 档：分材质等均值均匀处理（石岸与木板整片均暗，无低洼/阴影干燥次序）\n样本 02 (shots/blind_m1_S3_02.png) → C 档：M1 C 档：世界空间 3D 投影大积湿结构（大低洼+斜影/棚影滞湿，日照面先干）\n样本 03 (shots/blind_m1_S3_03.png) → A 档：M1 A 档：晴天干画基准（无湿润）",
+    "videos_verified": {
+      "vidRoundtrip": {
+        "readyState": 1,
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "duration": 4.375,
+        "error": null
+      },
+      "vidDualFF": {
+        "readyState": 1,
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "duration": 12,
+        "error": null
+      }
+    },
+    "boards_loaded": [
+      {
+        "src": "shots/board0_w3_cross_camera_registration.png",
+        "complete": true,
+        "w": 1420,
+        "h": 940
+      },
+      {
+        "src": "shots/board1_w3_m1_s3_ABC_fullframe_and_crops.png",
+        "complete": true,
+        "w": 1500,
+        "h": 1140
+      },
+      {
+        "src": "shots/board2_w3_dual_camera_s3_continuity.png",
+        "complete": true,
+        "w": 1420,
+        "h": 908
+      },
+      {
+        "src": "shots/board3_w3_roundtrip_cuts_and_4frames.png",
+        "complete": true,
+        "w": 1500,
+        "h": 970
+      },
+      {
+        "src": "shots/board4_w3_catchable_faults.png",
+        "complete": true,
+        "w": 1500,
+        "h": 680
+      }
+    ]
+  },
+  "elapsed_ms": 23386.19
+}

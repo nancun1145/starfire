@@ -1,0 +1,23 @@
+{
+  "schema": "starfire_w3_m1_blind_answer_key_v1",
+  "camera": "Cam_M1_Lookback",
+  "state": "S3_partial_damp (28 min, static plate m1_plate.png)",
+  "note": "No labels, borders, or markers are drawn on blind_m1_S3_01..03.png; author self-review is NOT counted as human blind testing.",
+  "items": [
+    {
+      "file": "shots/blind_m1_S3_01.png",
+      "version": "B",
+      "description": "M1 B 档：分材质等均值均匀处理（石岸与木板整片均暗，无低洼/阴影干燥次序）"
+    },
+    {
+      "file": "shots/blind_m1_S3_02.png",
+      "version": "C",
+      "description": "M1 C 档：世界空间 3D 投影大积湿结构（大低洼+斜影/棚影滞湿，日照面先干）"
+    },
+    {
+      "file": "shots/blind_m1_S3_03.png",
+      "version": "A",
+      "description": "M1 A 档：晴天干画基准（无湿润）"
+    }
+  ]
+}

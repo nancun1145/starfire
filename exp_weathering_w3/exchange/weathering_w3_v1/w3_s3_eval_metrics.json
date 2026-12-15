@@ -1,0 +1,230 @@
+{
+  "schema": "starfire_w3_s3_eval_metrics_v1",
+  "state": "S3_partial_damp (28 min, rain_wetness=1.0, long_term_grime=0.0)",
+  "equal_luma_all_pass_le_0_05": true,
+  "e0_work_D_telemetry": {
+    "stone_quay": {
+      "mean_luma_srgb_writable": 98.8707,
+      "mean_delta_luma_255": -18.2122,
+      "mean_W": 0.4252,
+      "dry_pct_of_writable": 25.55,
+      "damp_pct_of_writable": 29.24,
+      "puddle_pct_of_writable": 45.21
+    },
+    "wood_jetty": {
+      "mean_luma_srgb_writable": 122.2889,
+      "mean_delta_luma_255": -15.28,
+      "mean_W": 0.265,
+      "dry_pct_of_writable": 47.44,
+      "damp_pct_of_writable": 27.34,
+      "puddle_pct_of_writable": 25.22
+    }
+  },
+  "m1_lookback_surfaces": {
+    "stone_quay": {
+      "telemetry_C": {
+        "mean_luma_srgb_writable": 101.3262,
+        "mean_delta_luma_255": -11.4036,
+        "mean_W": 0.3179,
+        "dry_pct_of_writable": 31.4,
+        "damp_pct_of_writable": 45.76,
+        "puddle_pct_of_writable": 22.84
+      },
+      "telemetry_B": {
+        "mean_luma_srgb_writable": 101.3237,
+        "mean_delta_luma_255": -11.4061,
+        "b_vs_target_err_255": 0.0025,
+        "uniform_rgb_ratio": [
+          0.8119,
+          0.7965,
+          0.7378
+        ]
+      },
+      "equal_luma_err_BC_255": 0.0025,
+      "equal_luma_pass_le_0_05": true,
+      "sunlit_vs_shaded_W_in_C": {
+        "mean_W_sunlit": 0.0918,
+        "mean_W_shaded": 0.4815,
+        "shaded_wetter_than_sunlit": true
+      },
+      "visual_diff_native_1344x756": {
+        "mean_abs_C_vs_B_255": 9.729,
+        "p95_abs_C_vs_B_255": 19.667,
+        "px_above_8_255_pct": 53.97
+      },
+      "visual_diff_720p_1280x720": {
+        "writable_px_at_720p": 62883,
+        "mean_abs_C_vs_B_255": 9.722,
+        "p95_abs_C_vs_B_255": 19.667,
+        "mean_abs_B_vs_A_255": 11.398,
+        "px_C_vs_B_above_8_255_pct": 53.91
+      }
+    },
+    "wood_jetty": {
+      "telemetry_C": {
+        "mean_luma_srgb_writable": 119.8009,
+        "mean_delta_luma_255": -14.7522,
+        "mean_W": 0.2503,
+        "dry_pct_of_writable": 47.5,
+        "damp_pct_of_writable": 29.51,
+        "puddle_pct_of_writable": 22.99
+      },
+      "telemetry_B": {
+        "mean_luma_srgb_writable": 119.7959,
+        "mean_delta_luma_255": -14.7572,
+        "b_vs_target_err_255": 0.005,
+        "uniform_rgb_ratio": [
+          0.7989,
+          0.775,
+          0.7044
+        ]
+      },
+      "equal_luma_err_BC_255": 0.005,
+      "equal_luma_pass_le_0_05": true,
+      "sunlit_vs_shaded_W_in_C": {
+        "mean_W_sunlit": 0.2006,
+        "mean_W_shaded": 0.5025,
+        "shaded_wetter_than_sunlit": true
+      },
+      "visual_diff_native_1344x756": {
+        "mean_abs_C_vs_B_255": 15.927,
+        "p95_abs_C_vs_B_255": 40.0,
+        "px_above_8_255_pct": 78.83
+      },
+      "visual_diff_720p_1280x720": {
+        "writable_px_at_720p": 5408,
+        "mean_abs_C_vs_B_255": 15.816,
+        "p95_abs_C_vs_B_255": 40.0,
+        "mean_abs_B_vs_A_255": 14.603,
+        "px_C_vs_B_above_8_255_pct": 78.18
+      }
+    }
+  },
+  "m1_surface_specs": {
+    "stone_quay": {
+      "surface_id": "stone_quay",
+      "camera": "Cam_M1_Lookback",
+      "roi_xywh": [
+        857,
+        547,
+        487,
+        209
+      ],
+      "writable_px": 69253,
+      "extract_own_plate_seams": true,
+      "C_mask_file": "layers/m1_stone_quay_C_mask_rgba.png",
+      "B_writable_file": "layers/m1_stone_quay_B_writable_l8.png",
+      "protected_roi_file": "layers/m1_stone_quay_protected_roi.png"
+    },
+    "wood_jetty": {
+      "surface_id": "wood_jetty",
+      "camera": "Cam_M1_Lookback",
+      "roi_xywh": [
+        744,
+        578,
+        263,
+        61
+      ],
+      "writable_px": 5971,
+      "extract_own_plate_seams": false,
+      "C_mask_file": "layers/m1_wood_jetty_C_mask_rgba.png",
+      "B_writable_file": "layers/m1_wood_jetty_B_writable_l8.png",
+      "protected_roi_file": "layers/m1_wood_jetty_protected_roi.png"
+    }
+  },
+  "m1_uniform_B_s3_rgb_ratios": {
+    "stone_quay": [
+      0.8119,
+      0.7965,
+      0.7378
+    ],
+    "wood_jetty": [
+      0.7989,
+      0.775,
+      0.7044
+    ]
+  },
+  "m1_wood_B_time_continuous_scalar": {
+    "uniform_const_rgb_u8": [
+      103,
+      210,
+      210
+    ],
+    "drying_curve_check": {
+      "t_0min": {
+        "mean_delta_luma_255": -32.6879,
+        "mean_W": 0.6275
+      },
+      "t_28min": {
+        "mean_delta_luma_255": -15.0821,
+        "mean_W": 0.297
+      },
+      "t_90min": {
+        "mean_delta_luma_255": 0.0,
+        "mean_W": 0.0
+      }
+    }
+  },
+  "m1_layer_bytes": {
+    "stone_quay": {
+      "roi_xywh": [
+        857,
+        547,
+        487,
+        209
+      ],
+      "writable_px": 69253,
+      "C_mask_rgba_bytes": 58010,
+      "B_writable_l8_bytes": 1024,
+      "protected_roi_bytes": 1027,
+      "bytes_saved_if_B_instead_of_C": 56986,
+      "bytes_saved_if_A_off": 58010
+    },
+    "wood_jetty": {
+      "roi_xywh": [
+        744,
+        578,
+        263,
+        61
+      ],
+      "writable_px": 5971,
+      "C_mask_rgba_bytes": 14419,
+      "B_writable_l8_bytes": 534,
+      "protected_roi_bytes": 563,
+      "bytes_saved_if_B_instead_of_C": 13885,
+      "bytes_saved_if_A_off": 14419
+    }
+  },
+  "channel_omission_audit": {
+    "m1_stone_full_rgba_bytes": 58010,
+    "m1_stone_noG_rgba_bytes": 53409,
+    "m1_stone_noG_bytes_saved": 4601,
+    "m1_stone_noG_s3_mean_abs_diff_255": 0.004,
+    "m1_stone_noG_s3_p95_diff_255": 0.0,
+    "m1_wood_full_rgba_bytes": 14419,
+    "m1_wood_B_l8_bytes": 534,
+    "m1_wood_B_bytes_saved_vs_C": 13885,
+    "m1_total_recommended_bytes": 53943,
+    "m1_total_recommended_reusing_receiver_deck_bytes": 53409,
+    "m1_total_full_CC_rgba_bytes": 72429,
+    "m1_total_bytes_saved_vs_full_CC": 18486
+  },
+  "cross_camera_3d_overlap_continuity": {
+    "stone_quay": {
+      "overlap_sample_px": 25346,
+      "pearson_r_W_E0_vs_M1_C": 0.9034,
+      "mean_abs_W_diff": 0.1032,
+      "mean_W_E0_overlap": 0.3936,
+      "mean_W_M1_C_overlap": 0.3155
+    },
+    "wood_jetty": {
+      "overlap_sample_px": 5889,
+      "pearson_r_W_E0_vs_M1_C": 0.6507,
+      "mean_abs_W_diff": 0.1637,
+      "mean_W_E0_overlap": 0.2738,
+      "mean_W_M1_C_overlap": 0.2527
+    },
+    "fault_misaligned_stone_pearson_r": 0.1294
+  },
+  "elapsed_ms": 11563.13
+}
