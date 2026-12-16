@@ -1,0 +1,87 @@
+{
+  "schema": "starfire_w5_presets_v1",
+  "timeline_conventions": "dry_time_min in [0..90] (W3b/W4 synced); smelt_load, metal_age, maintenance in [0..1] orthogonal; S0_Unbuilt enforces strict 0 LSB.",
+  "presets": {
+    "S0_Unbuilt": {
+      "label": "S0 未建成裸坡 (0 LSB 门禁)",
+      "plate": "bare",
+      "is_built": false,
+      "smelt_load": 0.85,
+      "rain_wetness": 0.0,
+      "dry_time_min": 90.0,
+      "metal_age": 0.0,
+      "maintenance": 0.0,
+      "enable_B": true
+    },
+    "F0_New_Clean": {
+      "label": "F0 新建晴天 (0 LSB)",
+      "plate": "lit",
+      "is_built": true,
+      "smelt_load": 0.0,
+      "rain_wetness": 0.0,
+      "dry_time_min": 90.0,
+      "metal_age": 0.0,
+      "maintenance": 0.0,
+      "enable_B": true
+    },
+    "F1_Active_Soot": {
+      "label": "F1 高负荷冶炼长期积灰",
+      "plate": "lit",
+      "is_built": true,
+      "smelt_load": 0.85,
+      "rain_wetness": 0.0,
+      "dry_time_min": 90.0,
+      "metal_age": 0.2,
+      "maintenance": 0.0,
+      "enable_B": true
+    },
+    "F2_Soot_Plus_Rain": {
+      "label": "F2 冶炼后刚停雨 (dry=0m)",
+      "plate": "lit",
+      "is_built": true,
+      "smelt_load": 0.85,
+      "rain_wetness": 1.0,
+      "dry_time_min": 0.0,
+      "metal_age": 0.2,
+      "maintenance": 0.0,
+      "enable_B": true
+    },
+    "F2b_Thermal_Dry_20m": {
+      "label": "F2b 雨后 20m (炉旁先干/远墙仍湿)",
+      "plate": "lit",
+      "is_built": true,
+      "smelt_load": 0.85,
+      "rain_wetness": 1.0,
+      "dry_time_min": 20.0,
+      "metal_age": 0.2,
+      "maintenance": 0.0,
+      "enable_B": true
+    },
+    "F3_Aged_Bronze_Oxidation": {
+      "label": "F3 长期老旧含青铜氧化 (B=ON)",
+      "plate": "lit",
+      "is_built": true,
+      "smelt_load": 0.85,
+      "rain_wetness": 0.0,
+      "dry_time_min": 90.0,
+      "metal_age": 0.9,
+      "maintenance": 0.0,
+      "enable_B": true
+    },
+    "F4_CleanEnergy_Maintained": {
+      "label": "F4 清洁能源+维护恢复 (maint=0.75)",
+      "plate": "lit",
+      "is_built": true,
+      "smelt_load": 0.85,
+      "rain_wetness": 0.0,
+      "dry_time_min": 90.0,
+      "metal_age": 0.9,
+      "maintenance": 0.75,
+      "enable_B": true
+    }
+  },
+  "equal_mean_B_multipliers": {
+    "F1_Active_Soot": 0.80613,
+    "F3_Aged_Bronze_Oxidation": 0.80758
+  }
+}

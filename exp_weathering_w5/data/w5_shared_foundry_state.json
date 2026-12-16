@@ -1,0 +1,104 @@
+{
+  "schema": "starfire_w5_shared_foundry_state_v1",
+  "source_plate": "exp_d_35mm_foundry/assets_ro/l3/l3_coherent_nb3.png",
+  "unbuilt_plate": "exp_d_35mm_foundry/shots/native_1344x756_bare.png",
+  "upstream_commit": "0c307a743ea1f672ce8543a44f3c9740e5f10c5a",
+  "w4_parent_commit": "706a028b41ff6991d1166d82213c5515560467dc",
+  "resolution": [
+    1344,
+    756
+  ],
+  "roi_all_xywh": [
+    0,
+    280,
+    720,
+    170
+  ],
+  "roi_leftbank_B0_xywh": [
+    0,
+    280,
+    408,
+    170
+  ],
+  "focal_crop_xyxy": [
+    0,
+    218,
+    480,
+    488
+  ],
+  "prevailing_wind_image_2d": [
+    0.78,
+    -0.62
+  ],
+  "sun_dir_w4_synced": [
+    0.55127,
+    -0.5212,
+    0.6515
+  ],
+  "color_space": {
+    "plates_and_output": "sRGB 8-bit",
+    "masks": "Linear Non-sRGB (RGBA8 with 8px RGB dilation on R/G, STRICT B==0 on all non-metal pixels + L8 thermal_persist)",
+    "working_space": "Linear Rec.709"
+  },
+  "material_params": {
+    "shadow_floor_guard": 0.28,
+    "shadow_guard_knee_lin": 0.14,
+    "soot_darken_max": 0.64,
+    "soot_tint_rgb": [
+      0.84,
+      0.82,
+      0.79
+    ],
+    "soot_tint_strength": 0.55,
+    "maint_scrub_loose_soot": 0.88,
+    "maint_scrub_thermal_scorch": 0.28,
+    "rain_evap_base_rate": 1.48,
+    "rain_heat_evap_boost": 2.35,
+    "rain_heat_headstart": 0.38,
+    "rain_capacity_base": 0.16,
+    "rain_capacity_scale": 0.92,
+    "rain_front_width": 0.24,
+    "rain_darken_max": 0.44,
+    "rain_sat_boost": 0.22,
+    "rain_cool_tint": [
+      0.91,
+      0.96,
+      1.05
+    ],
+    "metal_tarnish_darken": 0.3,
+    "metal_tarnish_tint_rgb": [
+      0.84,
+      0.8,
+      0.72
+    ],
+    "metal_patina_rgb_lin": [
+      0.042,
+      0.082,
+      0.062
+    ],
+    "metal_patina_max_blend": 0.44,
+    "metal_patina_b_lo": 0.56,
+    "metal_patina_b_hi": 0.94,
+    "metal_maint_scrub": 0.48
+  },
+  "recommended_deployment": {
+    "L3_wide_distance_foundry": {
+      "tier": "RG+A (B=0) + thermal L8 on tight left-bank ROI [0,280,408,170]",
+      "files": [
+        "w5_foundry_leftbank_B0_rgba.png",
+        "w5_foundry_leftbank_thermal_l8.png"
+      ],
+      "runtime_bytes": 26621,
+      "reason": "Verifiable metal occupies only 0.118% of full L3 frame; omitting B at L3 wide distance saves bytes with <0.02/255 full-frame diff."
+    },
+    "closeup_hero_or_L4_metal_foundry": {
+      "tier": "Full 3-channel RGB+A (R=soot, G=rain, B=metal) + thermal L8",
+      "files": [
+        "w5_foundry_RGB_mask_rgba.png",
+        "w5_foundry_thermal_persist_l8.png"
+      ],
+      "runtime_bytes": 31823,
+      "threshold": "Enable B channel when verifiable metal occupies >= 1.5%-2.0% of viewport (or close-up inspection/L4 interior)."
+    }
+  }
+}

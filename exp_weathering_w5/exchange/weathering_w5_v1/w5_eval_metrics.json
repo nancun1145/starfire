@@ -1,0 +1,234 @@
+{
+  "schema": "starfire_w5_eval_metrics_v1",
+  "layer_bytes": {
+    "w5_foundry_RGB_mask_rgba": 26507,
+    "w5_foundry_thermal_persist_l8": 5316,
+    "w5_foundry_B0_RG_mask_rgba": 25288,
+    "w5_foundry_leftbank_B0_rgba": 21792,
+    "w5_foundry_leftbank_thermal_l8": 4829,
+    "w5_foundry_B_writable_l8": 1292,
+    "w5_foundry_protected_roi": 1337,
+    "shared_json_bytes": 5017
+  },
+  "channel_B_non_metal_max": 0,
+  "states_eval": {
+    "S0_Unbuilt": {
+      "mean_delta_luma": 0.0,
+      "mean_soot_eff": 0.0,
+      "mean_rain_W": 0.0,
+      "mean_ox_eff": 0.0,
+      "changed_px": 0,
+      "max_lsb": 0,
+      "zones_delta_luma_255": {
+        "downwind_soot_dl": 0.0,
+        "hearth_scorch_dl": 0.0,
+        "loose_shed_soot_dl": 0.0,
+        "clean_retaining_wall_dl": 0.0,
+        "hot_furnace_zone_dl": 0.0,
+        "cool_outer_wall_dl": 0.0,
+        "verifiable_metal_dl": 0.0
+      },
+      "metal_max_G_minus_R_255": -10.0,
+      "metal_max_G_minus_B_255": 65.0,
+      "fire_core_changed_px": 0
+    },
+    "F0_New_Clean": {
+      "mean_delta_luma": 0.0,
+      "mean_soot_eff": 0.0,
+      "mean_rain_W": 0.0,
+      "mean_ox_eff": 0.0,
+      "changed_px": 0,
+      "max_lsb": 0,
+      "zones_delta_luma_255": {
+        "downwind_soot_dl": 0.0,
+        "hearth_scorch_dl": 0.0,
+        "loose_shed_soot_dl": 0.0,
+        "clean_retaining_wall_dl": 0.0,
+        "hot_furnace_zone_dl": 0.0,
+        "cool_outer_wall_dl": 0.0,
+        "verifiable_metal_dl": 0.0
+      },
+      "metal_max_G_minus_R_255": -3.0,
+      "metal_max_G_minus_B_255": 65.0,
+      "fire_core_changed_px": 0
+    },
+    "F1_Active_Soot": {
+      "mean_delta_luma": -10.0152,
+      "mean_soot_eff": 0.303,
+      "mean_rain_W": 0.0,
+      "mean_ox_eff": 0.0089,
+      "changed_px": 20757,
+      "max_lsb": 59,
+      "zones_delta_luma_255": {
+        "downwind_soot_dl": -19.68,
+        "hearth_scorch_dl": -15.58,
+        "loose_shed_soot_dl": -14.69,
+        "clean_retaining_wall_dl": -2.63,
+        "hot_furnace_zone_dl": -15.67,
+        "cool_outer_wall_dl": -2.7,
+        "verifiable_metal_dl": -5.67
+      },
+      "metal_max_G_minus_R_255": -3.0,
+      "metal_max_G_minus_B_255": 58.0,
+      "fire_core_changed_px": 0
+    },
+    "F2_Soot_Plus_Rain": {
+      "mean_delta_luma": -24.0013,
+      "mean_soot_eff": 0.303,
+      "mean_rain_W": 0.6438,
+      "mean_ox_eff": 0.0089,
+      "changed_px": 20776,
+      "max_lsb": 75,
+      "zones_delta_luma_255": {
+        "downwind_soot_dl": -27.74,
+        "hearth_scorch_dl": -23.83,
+        "loose_shed_soot_dl": -21.83,
+        "clean_retaining_wall_dl": -30.43,
+        "hot_furnace_zone_dl": -24.28,
+        "cool_outer_wall_dl": -30.52,
+        "verifiable_metal_dl": -6.64
+      },
+      "metal_max_G_minus_R_255": -3.0,
+      "metal_max_G_minus_B_255": 61.0,
+      "fire_core_changed_px": 0
+    },
+    "F2b_Thermal_Dry_20m": {
+      "mean_delta_luma": -18.5512,
+      "mean_soot_eff": 0.303,
+      "mean_rain_W": 0.3567,
+      "mean_ox_eff": 0.0089,
+      "changed_px": 20776,
+      "max_lsb": 75,
+      "zones_delta_luma_255": {
+        "downwind_soot_dl": -21.31,
+        "hearth_scorch_dl": -15.58,
+        "loose_shed_soot_dl": -20.42,
+        "clean_retaining_wall_dl": -30.43,
+        "hot_furnace_zone_dl": -15.67,
+        "cool_outer_wall_dl": -30.52,
+        "verifiable_metal_dl": -5.67
+      },
+      "metal_max_G_minus_R_255": -3.0,
+      "metal_max_G_minus_B_255": 58.0,
+      "fire_core_changed_px": 0
+    },
+    "F3_Aged_Bronze_Oxidation": {
+      "mean_delta_luma": -9.9359,
+      "mean_soot_eff": 0.303,
+      "mean_rain_W": 0.0,
+      "mean_ox_eff": 0.04,
+      "changed_px": 20757,
+      "max_lsb": 68,
+      "zones_delta_luma_255": {
+        "downwind_soot_dl": -19.68,
+        "hearth_scorch_dl": -15.58,
+        "loose_shed_soot_dl": -14.69,
+        "clean_retaining_wall_dl": -2.63,
+        "hot_furnace_zone_dl": -15.67,
+        "cool_outer_wall_dl": -2.7,
+        "verifiable_metal_dl": -4.29
+      },
+      "metal_max_G_minus_R_255": 13.0,
+      "metal_max_G_minus_B_255": 41.0,
+      "fire_core_changed_px": 0
+    },
+    "F4_CleanEnergy_Maintained": {
+      "mean_delta_luma": -5.3193,
+      "mean_soot_eff": 0.1628,
+      "mean_rain_W": 0.0,
+      "mean_ox_eff": 0.0256,
+      "changed_px": 20351,
+      "max_lsb": 43,
+      "zones_delta_luma_255": {
+        "downwind_soot_dl": -10.89,
+        "hearth_scorch_dl": -10.51,
+        "loose_shed_soot_dl": -5.03,
+        "clean_retaining_wall_dl": -0.94,
+        "hot_furnace_zone_dl": -10.4,
+        "cool_outer_wall_dl": -0.96,
+        "verifiable_metal_dl": -4.59
+      },
+      "metal_max_G_minus_R_255": 6.0,
+      "metal_max_G_minus_B_255": 46.0,
+      "fire_core_changed_px": 0
+    }
+  },
+  "thermal_drying_race_rain_only_delta_luma": {
+    "dry_0m_hot_furnace_dl": -8.62,
+    "dry_0m_cool_retaining_wall_dl": -27.82,
+    "dry_20m_hot_furnace_dl": 0.0,
+    "dry_20m_cool_retaining_wall_dl": -27.82,
+    "hot_dries_faster_verified": true
+  },
+  "maintenance_differential_F3_to_F4": {
+    "loose_shed_soot_cleaned_pct": 65.8,
+    "hearth_thermal_scorch_retained_pct": 67.5,
+    "no_whole_wall_bleaching": true
+  },
+  "equal_mean_ABC_eval": {
+    "F1_Active_Soot": {
+      "mean_delta_luma_C": -10.0152,
+      "mean_delta_luma_B": -10.0173,
+      "abs_mean_luma_match_err_255": 0.0021,
+      "uniform_B_linear_mul": 0.80613,
+      "C_vs_B_full_L3_720p": {
+        "mask_mean_255": 5.598,
+        "mask_p95_255": 15.333,
+        "full_720p_mean_255": 0.1166
+      },
+      "C_vs_B_focal_crop_720p": {
+        "mask_mean_255": 5.72,
+        "mask_p95_255": 15.667,
+        "full_720p_mean_255": 0.9064
+      }
+    },
+    "F3_Aged_Bronze_Oxidation": {
+      "mean_delta_luma_C": -9.9359,
+      "mean_delta_luma_B": -9.9363,
+      "abs_mean_luma_match_err_255": 0.0004,
+      "uniform_B_linear_mul": 0.80758,
+      "C_vs_B_full_L3_720p": {
+        "mask_mean_255": 6.021,
+        "mask_p95_255": 16.933,
+        "full_720p_mean_255": 0.1267
+      },
+      "C_vs_B_focal_crop_720p": {
+        "mask_mean_255": 5.946,
+        "mask_p95_255": 16.667,
+        "full_720p_mean_255": 0.9472
+      }
+    }
+  },
+  "B_channel_ON_vs_OFF_ablation": {
+    "native_metal_pixels_mean_rgb_diff_255": 10.146,
+    "native_metal_pixels_p95_rgb_diff_255": 23.333,
+    "native_non_metal_max_diff_lsb": 0,
+    "full_L3_720p_diff": {
+      "mask_mean_255": 9.609,
+      "mask_p95_255": 21.667,
+      "full_720p_mean_255": 0.0132
+    },
+    "full_L3_720p_over_all_writable_diff": {
+      "mask_mean_255": 0.56,
+      "mask_p95_255": 3.333,
+      "full_720p_mean_255": 0.0132
+    },
+    "focal_crop_720p_diff_over_leftbank_metal": {
+      "mask_mean_255": 10.177,
+      "mask_p95_255": 21.0,
+      "full_720p_mean_255": 0.0523
+    },
+    "byte_cost_full_ROI_RGB_with_B_bytes": 26507,
+    "byte_cost_full_ROI_B0_same_ROI_bytes": 25288,
+    "byte_cost_pure_B_channel_overhead_bytes": 1219,
+    "byte_cost_thermal_all_l8_bytes": 5316,
+    "byte_cost_leftbank_B0_recommended_L3_rgba_bytes": 21792,
+    "byte_cost_leftbank_thermal_l8_bytes": 4829,
+    "total_runtime_3ch_with_B_bytes": 31823,
+    "total_runtime_L3_recommended_B0_bytes": 26621,
+    "savings_L3_omitting_B_bytes": 5202,
+    "savings_L3_omitting_B_pct": 16.35,
+    "verdict": "HONEST_OMIT_B_AT_L3_WIDE_ENABLE_AT_CLOSEUP_HERO: At full L3 720p, verifiable metal is only 0.118% of screen (full-frame mean B_ON vs B_OFF diff = 0.0132/255 — practically imperceptible without 3-4x zoom). Keep B=0 at L3 wide distance (saves bytes & complexity); enable B only when verifiable metal occupies >= 1.5%-2.0% of viewport (close-up bronze hero buildings / L4 interiors)."
+  },
+  "elapsed_ms": 24615.17
+}

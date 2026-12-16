@@ -1,0 +1,196 @@
+{
+  "schema_version": "starfire_w5_freeze_v1",
+  "generated_utc": "2026-12-16T09:53:08Z",
+  "experiment_dir": "exp_weathering_w5",
+  "handoff_dir": "exp_weathering_w5/exchange/weathering_w5_v1",
+  "target_branch": "exp/weathering-w5",
+  "parent_commit": "706a028b41ff6991d1166d82213c5515560467dc",
+  "manifest_self_excluded": true,
+  "fixed_upstream_inputs": [
+    {
+      "id": "w4_facade_weathering",
+      "repo": "nancun1145/starfire",
+      "commit": "706a028b41ff6991d1166d82213c5515560467dc",
+      "path": "exp_weathering_w4/exchange/weathering_w4_v1/",
+      "role": "Parent commit; Linear Rec.709 math, <=0.02/255 equal-mean protocol, SUN_DIR, dry_time_min [0..90] & facade screen-share tiers",
+      "recovery_cmd": "git worktree add ../starfire_w5 exp/weathering-w5"
+    },
+    {
+      "id": "d_35mm_foundry",
+      "repo": "nancun1145/starfire",
+      "commit": "0c307a743ea1f672ce8543a44f3c9740e5f10c5a",
+      "path": "exp_d_35mm_foundry/",
+      "role": "Selected L3 bronze foundry plate (l3_coherent_nb3.png), bare slope S0 plate (native_1344x756_bare.png), unlit plate, object ID, depth, water mask, foundry union/fg masks & emissive map",
+      "recovery_cmd": "git worktree add --detach ../starfire_ro_foundry 0c307a743ea1f672ce8543a44f3c9740e5f10c5a"
+    }
+  ],
+  "frame_coordinate_and_color_conventions": {
+    "resolution_and_crop": "1344x756 (16:9), top-left origin (0,0); 1:1 focal crop [0,218,480,488] (480x270, zero AI repainting)",
+    "timelines_and_gates": "dry_time_min [0..90] (W3b/W4 synced); smelt_load, metal_age, maintenance [0..1] orthogonal; S0_Unbuilt (is_built=false) strictly 0 LSB",
+    "wind_and_sun": "Prevailing wind WIND_DIR_2D=(+0.78,-0.62) from painted plumes; SUN_DIR=(+0.55127,-0.52120,+0.65150)",
+    "plates_and_output_color": "sRGB 8-bit",
+    "masks_color": "Linear Non-sRGB (RGBA8 with 8px R/G dilation, STRICT B==0 on all 19,581 non-metal px + L8 thermal_persist)",
+    "compositing_working_space": "Linear Rec.709 (R soot -> B verifiable metal -> G rain/heat-dry; 2,401 px fire cores & flames strictly 0 px)"
+  },
+  "clean_directory_read_boundaries": {
+    "standalone_review_entry": "exp_weathering_w5/index.html (100% self-contained inside exp_weathering_w5/; verified in isolated /tmp clean directory with zero parent/upstream reads)",
+    "downstream_compositor_handoff": "exp_weathering_w5/exchange/weathering_w5_v1/ (minimal parameters, masks & specs; pairs with upstream foundry plates)",
+    "offline_regeneration_scripts": "tools/step1..3 require read-only worktree of exp_d_35mm_foundry @ 0c307a743ea1f672ce8543a44f3c9740e5f10c5a"
+  },
+  "recommended_runtime_config": {
+    "L3_wide_distance_foundry_B0": {
+      "tier": "RG+A (B=0) + thermal L8 on tight left-bank ROI [0,280,408,170] (saves 16.35% vs 3-ch RGB; full-frame 720p B diff only 0.0132/255)",
+      "files": [
+        "w5_foundry_leftbank_B0_rgba.png",
+        "w5_foundry_leftbank_thermal_l8.png"
+      ],
+      "runtime_bytes": 26621,
+      "channel_B": 0
+    },
+    "closeup_hero_or_L4_metal_foundry_RGB": {
+      "tier": "Full 3-channel RGB+A + thermal L8 on ROI [0,280,720,170] (enable when verifiable metal >= 1.5%-2.0% of viewport)",
+      "files": [
+        "w5_foundry_RGB_mask_rgba.png",
+        "w5_foundry_thermal_persist_l8.png"
+      ],
+      "runtime_bytes": 31823,
+      "channel_B_non_metal": 0
+    }
+  },
+  "files_count": 22,
+  "total_bytes_excluding_freeze_json": 3946356,
+  "files": [
+    {
+      "relative_path": "BRONZE_B_CHANNEL_THRESHOLD_GUIDE.md",
+      "purpose": "B 通道收益诚实裁决与 W1→W4→W5 二维启用阈值指南",
+      "bytes": 3622,
+      "sha256": "3b45c94ededd1d407745bd6fecf75e49ed56bf37f4f274e1d4b89a35c4ba6dd0"
+    },
+    {
+      "relative_path": "CHANNEL_SPEC.md",
+      "purpose": "v4 第三章青铜铸坊三通道正交规范、S0 未建成门禁与色彩约定",
+      "bytes": 4619,
+      "sha256": "c88db599989a90c0be2658eb7c873ceacac5813972c1b8e106c1116c420fd60b"
+    },
+    {
+      "relative_path": "blind_w5_answer_key.json",
+      "purpose": "720p 无字盲切 12 样本（L3 全幅 + 1:1 焦距 × F1/F3）答案键",
+      "bytes": 2787,
+      "sha256": "ed6058e66f5bdf1f6e3bda77ed6fbd1e3fdcd3800fca2aa484277fd5d170db90"
+    },
+    {
+      "relative_path": "board0_w5_foundry_zones_and_metal_audit.png",
+      "purpose": "图板 0：铸坊分区、火芯保护与 4× 真金属占屏核查",
+      "bytes": 1138463,
+      "sha256": "1cd6f3ec53f309cf62856dbc5cac379e334f2325943cbfd26085b794bc773701"
+    },
+    {
+      "relative_path": "board1_w5_5states_and_thermal_dry.png",
+      "purpose": "图板 1：S0/F0–F4 五态对照、三通道可视化与 F2b 炉旁热源速干",
+      "bytes": 907484,
+      "sha256": "17adcb0b65678eccf9c540784d63d440cca224bb8975e29af8ff50c76bd927fc"
+    },
+    {
+      "relative_path": "board2_w5_ABC_and_B_channel_roi.png",
+      "purpose": "图板 2：等均值 A/B/C 公平对照与 B 通道 ON vs OFF 收益/字节实证",
+      "bytes": 850244,
+      "sha256": "92a1db3c1ed03283644823245a7ce1e5c9610cf09a3b980690983e66a0e60c53"
+    },
+    {
+      "relative_path": "board3_w5_gates_and_catchable_faults.png",
+      "purpose": "图板 3：生产状态门禁、双可机检故障反例与全保护区零越界",
+      "bytes": 846240,
+      "sha256": "852d21329687b562cf7b5038e79b3379fce9ece9bf2894724652438e803dfe20"
+    },
+    {
+      "relative_path": "presets_w5.json",
+      "purpose": "共用参数：S0 未建成门禁与 F0–F4/F2b 五态预设及等均值 B 乘子",
+      "bytes": 2339,
+      "sha256": "69213342b2d804bdf36ae78f08ef334e498cc738d5184c5f1f115afd894495a0"
+    },
+    {
+      "relative_path": "run_w5_browser_qa.py",
+      "purpose": "复现脚本：干净目录离线 Headless Chromium 720p/1080p QA",
+      "bytes": 9953,
+      "sha256": "c9a21ba1ff452d11ebfb8dd6a7d7a85b29093bfed930d49dcf419cc42ce167f2"
+    },
+    {
+      "relative_path": "step1_audit_foundry_zones.py",
+      "purpose": "复现脚本：步骤 1 铸坊分区、火芯与真金属登记",
+      "bytes": 26793,
+      "sha256": "63671115ae425e0522e0bb16e5452cda5315df334987b8dc4a0bdde649c06a04"
+    },
+    {
+      "relative_path": "step2_build_w5_3ch_and_eval.py",
+      "purpose": "复现脚本：步骤 2 三通道正交掩码、五态、等均值 A/B/C 与 B 消融",
+      "bytes": 55225,
+      "sha256": "e509f2ea1f95f3ab914667c61a9752074d368ba670b5c0b083bd6935d3bac158"
+    },
+    {
+      "relative_path": "step3_verify_w5_gates_and_faults.py",
+      "purpose": "复现脚本：步骤 3 保护区零越界、正交矩阵与双故障门禁",
+      "bytes": 15452,
+      "sha256": "f46ae5b5453dccf4484c632ba6bc94b65ef1f92259da90ba99133de372b8b1ba"
+    },
+    {
+      "relative_path": "w5_browser_qa_report.json",
+      "purpose": "实测审计：干净目录离线 Headless Chromium 720p/1080p 零报错 QA 报告",
+      "bytes": 707,
+      "sha256": "393ab5667d521d3e07a88528409ffcaeb00166a4ffe7de38c60b534e78238cec"
+    },
+    {
+      "relative_path": "w5_eval_metrics.json",
+      "purpose": "实测审计：步骤 2 五态解耦、热源速干、等均值 A/B/C 与 B 通道 ON/OFF 消融",
+      "bytes": 7637,
+      "sha256": "1975b6e996dfa1c0e23c20e47a5cf6790fa6b24f1244cf30635811e8481e445c"
+    },
+    {
+      "relative_path": "w5_foundry_RGB_mask_rgba.png",
+      "purpose": "近景/L4 完整三通道运行图（ROI [0,280,720,170]，B>0 仅限 1,195 px 真金属，非金属 B=0）",
+      "bytes": 26507,
+      "sha256": "2b8e8b81f2b293b9264f47745900761f7e6e3680ea6127adc86b8716662a8409"
+    },
+    {
+      "relative_path": "w5_foundry_leftbank_B0_rgba.png",
+      "purpose": "L3 常规远距推荐运行图（ROI [0,280,408,170]，RG+A，B 严格恒 0，比完整 RGB 省 16.35%）",
+      "bytes": 21792,
+      "sha256": "3034f8a5e07d42a9e8a8ecad852130e6b0f47189faa397d2c75e707786c09077"
+    },
+    {
+      "relative_path": "w5_foundry_leftbank_thermal_l8.png",
+      "purpose": "L3 常规远距热源速干与 F4 炉口留痕辅助图（L8）",
+      "bytes": 4829,
+      "sha256": "c97df2505e2827b5499d5e9abedebbfddb29ba7a498510d41797646ed30ff3a6"
+    },
+    {
+      "relative_path": "w5_foundry_protected_roi.png",
+      "purpose": "不可写保护区 ROI 回归真值（严保炉火/焰芯 2,401 px 与全非可写区）",
+      "bytes": 1337,
+      "sha256": "2a849df37ce38067129677cc9d193b34f6e8778f9dd4ff31034387dd0c1eaff9"
+    },
+    {
+      "relative_path": "w5_foundry_thermal_persist_l8.png",
+      "purpose": "完整 ROI 热源持久化辅助图（L8）",
+      "bytes": 5316,
+      "sha256": "0a7bf3471d2e058d0f3e5788cb2d4f3013a22d911efd9b2345eebddd2c4863cd"
+    },
+    {
+      "relative_path": "w5_foundry_zone_audit.json",
+      "purpose": "实测审计：步骤 1 铸坊分区、炉火芯保护与可核实金属占屏 (0.118%)",
+      "bytes": 3917,
+      "sha256": "10f4bc2bdaef1f645bde8a05ccda6ae68c29cc95f3605132597eda6680716ca3"
+    },
+    {
+      "relative_path": "w5_gates_and_faults_audit.json",
+      "purpose": "实测审计：步骤 3 全保护区零越界、三通道正交矩阵与双可机检故障门禁",
+      "bytes": 8415,
+      "sha256": "0bbe990f17dd8e7af20b908442442573619c02d69c80f963e6e8a6462f5d2766"
+    },
+    {
+      "relative_path": "w5_shared_foundry_state.json",
+      "purpose": "共用参数：底图版本、ROI、风向、线性材质着色参数与 L3/近景双档配置",
+      "bytes": 2678,
+      "sha256": "7c1eaf5de825d2a96e79a3e924c1bc80809b8cf392968652023c9ac779cd5eea"
+    }
+  ]
+}

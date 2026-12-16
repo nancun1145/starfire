@@ -1,0 +1,344 @@
+{
+  "schema": "starfire_w5_gates_and_faults_audit_v1",
+  "zero_leakage_all_states": {
+    "S0_Unbuilt": {
+      "total_changed_px": 0,
+      "total_max_lsb": 0,
+      "protected_buckets": {
+        "fire_cores_and_brazier_flames": {
+          "px": 2401,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "sky_id0": {
+          "px": 304740,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_id2": {
+          "px": 65121,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "summit_landmarks": {
+          "px": 18179,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "quarry_id3": {
+          "px": 22127,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "bridge_stone_non_metal": {
+          "px": 176776,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "all_non_writable": {
+          "px": 995288,
+          "changed_px": 0,
+          "max_lsb": 0
+        }
+      }
+    },
+    "F0_New_Clean": {
+      "total_changed_px": 0,
+      "total_max_lsb": 0,
+      "protected_buckets": {
+        "fire_cores_and_brazier_flames": {
+          "px": 2401,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "sky_id0": {
+          "px": 304740,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_id2": {
+          "px": 65121,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "summit_landmarks": {
+          "px": 18179,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "quarry_id3": {
+          "px": 22127,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "bridge_stone_non_metal": {
+          "px": 176776,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "all_non_writable": {
+          "px": 995288,
+          "changed_px": 0,
+          "max_lsb": 0
+        }
+      }
+    },
+    "F1_Active_Soot": {
+      "total_changed_px": 20757,
+      "total_max_lsb": 59,
+      "protected_buckets": {
+        "fire_cores_and_brazier_flames": {
+          "px": 2401,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "sky_id0": {
+          "px": 304740,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_id2": {
+          "px": 65121,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "summit_landmarks": {
+          "px": 18179,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "quarry_id3": {
+          "px": 22127,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "bridge_stone_non_metal": {
+          "px": 176776,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "all_non_writable": {
+          "px": 995288,
+          "changed_px": 0,
+          "max_lsb": 0
+        }
+      }
+    },
+    "F2_Soot_Plus_Rain": {
+      "total_changed_px": 20776,
+      "total_max_lsb": 75,
+      "protected_buckets": {
+        "fire_cores_and_brazier_flames": {
+          "px": 2401,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "sky_id0": {
+          "px": 304740,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_id2": {
+          "px": 65121,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "summit_landmarks": {
+          "px": 18179,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "quarry_id3": {
+          "px": 22127,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "bridge_stone_non_metal": {
+          "px": 176776,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "all_non_writable": {
+          "px": 995288,
+          "changed_px": 0,
+          "max_lsb": 0
+        }
+      }
+    },
+    "F2b_Thermal_Dry_20m": {
+      "total_changed_px": 20776,
+      "total_max_lsb": 75,
+      "protected_buckets": {
+        "fire_cores_and_brazier_flames": {
+          "px": 2401,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "sky_id0": {
+          "px": 304740,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_id2": {
+          "px": 65121,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "summit_landmarks": {
+          "px": 18179,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "quarry_id3": {
+          "px": 22127,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "bridge_stone_non_metal": {
+          "px": 176776,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "all_non_writable": {
+          "px": 995288,
+          "changed_px": 0,
+          "max_lsb": 0
+        }
+      }
+    },
+    "F3_Aged_Bronze_Oxidation": {
+      "total_changed_px": 20757,
+      "total_max_lsb": 68,
+      "protected_buckets": {
+        "fire_cores_and_brazier_flames": {
+          "px": 2401,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "sky_id0": {
+          "px": 304740,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_id2": {
+          "px": 65121,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "summit_landmarks": {
+          "px": 18179,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "quarry_id3": {
+          "px": 22127,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "bridge_stone_non_metal": {
+          "px": 176776,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "all_non_writable": {
+          "px": 995288,
+          "changed_px": 0,
+          "max_lsb": 0
+        }
+      }
+    },
+    "F4_CleanEnergy_Maintained": {
+      "total_changed_px": 20351,
+      "total_max_lsb": 43,
+      "protected_buckets": {
+        "fire_cores_and_brazier_flames": {
+          "px": 2401,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "sky_id0": {
+          "px": 304740,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "water_id2": {
+          "px": 65121,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "summit_landmarks": {
+          "px": 18179,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "quarry_id3": {
+          "px": 22127,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "bridge_stone_non_metal": {
+          "px": 176776,
+          "changed_px": 0,
+          "max_lsb": 0
+        },
+        "all_non_writable": {
+          "px": 995288,
+          "changed_px": 0,
+          "max_lsb": 0
+        }
+      }
+    }
+  },
+  "three_channel_orthogonality": {
+    "B_varying_0_to_0p90_non_metal_stone_max_lsb": 0,
+    "B_varying_0_to_0p90_metal_changed_px": 1195,
+    "G_rain_1p0_at_dry_90m_vs_dry_F3_max_lsb": 0,
+    "S0_Unbuilt_with_load_0p85_metal_0p90_max_lsb": 0,
+    "F0_New_Clean_rollback_max_lsb": 0,
+    "all_orthogonal_gates_pass": true
+  },
+  "fault_gates": {
+    "fault1_unbuilt_soot_leak": {
+      "description": "未建成状态 S0_Unbuilt 绕过建造门禁误留烟尘（违反 v4 铁律：未建成的烟囱不可提前留下烟痕）",
+      "healthy_S0_Unbuilt": {
+        "changed_px": 0,
+        "max_lsb": 0,
+        "mean_delta_luma": 0.0,
+        "gate_verdict": "PASS"
+      },
+      "fault_injected": {
+        "changed_px": 20774,
+        "max_lsb": 61,
+        "mean_delta_luma": -12.519,
+        "gate_verdict": "FAIL_CAUGHT (UNBUILT_SOOT_LEAK)"
+      },
+      "threshold": {
+        "max_unbuilt_changed_px": 0,
+        "max_unbuilt_lsb": 0
+      }
+    },
+    "fault2_fake_patina_on_stone": {
+      "description": "非金属石墙/砖炉强行写入非零 B 通道涂绿（违反材质诚实硬门禁：非金属区必须 B == 0）",
+      "healthy_F3_Aged": {
+        "non_metal_B_nz_px": 0,
+        "stone_changed_vs_B0_px": 0,
+        "stone_green_shift_mean_255": 0.0,
+        "gate_verdict": "PASS"
+      },
+      "fault_injected": {
+        "non_metal_B_nz_px": 19581,
+        "stone_changed_vs_B0_px": 19581,
+        "stone_max_lsb_vs_healthy": 58,
+        "stone_green_shift_mean_255": 14.95,
+        "stone_green_shift_p95_255": 20.0,
+        "gate_verdict": "FAIL_CAUGHT (FAKE_PATINA_ON_NON_METAL_STONE)"
+      },
+      "threshold": {
+        "max_non_metal_B_nz_px": 0,
+        "max_stone_green_shift_mean_255": 0.0
+      }
+    }
+  },
+  "board3_path": "shots/board3_w5_gates_and_catchable_faults.png",
+  "elapsed_ms": 1948.07
+}

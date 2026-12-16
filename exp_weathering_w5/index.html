@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starfire W5 · 青铜铸坊烟尘与青铜氧化三通道风化（审片工作台）</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --panel: #171d27;
+      --panel2: #1e2633;
+      --border: #2c384a;
+      --text: #e4ecf5;
+      --muted: #93a6bd;
+      --accent: #55de92;
+      --gold: #f2d28b;
+      --warn: #f06565;
+      --blue: #5eaef8;
+      --teal: #3ce6b4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.42;
+    }
+    header {
+      padding: 7px 14px;
+      background: linear-gradient(180deg, #161c26, #11161e);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--gold);
+      font-weight: 650;
+    }
+    .title-wrap .sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: #1f3d32;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    main { padding: 7px 12px 18px; max-width: 1700px; margin: 0 auto; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .controls-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 11px;
+      align-items: center;
+    }
+    .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .ctrl-label { font-size: 11px; color: var(--muted); font-weight: 600; margin-right: 2px; }
+    button.pill {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    button.pill:hover { border-color: #4f6785; }
+    button.pill.active {
+      background: #203c32;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    select.sel {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; width: 84px; }
+    .slider-val { font-size: 11px; min-width: 34px; color: var(--text); }
+
+    .telemetry-strip {
+      background: #121821;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      margin-bottom: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      align-items: center;
+    }
+    .telemetry-strip strong { color: var(--text); }
+    .badge-ok { color: var(--accent); font-weight: 650; }
+    .badge-warn { color: var(--warn); font-weight: 650; }
+    .badge-blue { color: var(--blue); font-weight: 650; }
+    .badge-teal { color: var(--teal); font-weight: 650; }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+    .stage-grid.single-mode { grid-template-columns: 1fr; }
+    .cam-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px;
+      overflow: auto;
+    }
+    .cam-card.hidden { display: none; }
+    .cam-card.highlight-main { border-color: #3d7559; }
+    .cam-card.fault-card { border-color: var(--warn); }
+    .cam-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--gold);
+      margin-bottom: 4px;
+      padding: 0 2px;
+      gap: 6px;
+    }
+    .cam-card-head .cam-stat { color: var(--muted); font-size: 10.5px; }
+    canvas.stage-canvas {
+      display: block;
+      margin: 0 auto;
+      background: #090c11;
+      border-radius: 4px;
+      max-width: 100%;
+      max-height: calc(100vh - 235px);
+      width: 100%;
+      height: auto;
+      image-rendering: auto;
+    }
+    canvas.pixel-crisp { image-rendering: pixelated; }
+    .stage-grid.single-mode canvas.stage-canvas {
+      width: auto;
+      max-width: 100%;
+      max-height: calc(100vh - 235px);
+    }
+
+    .blind-img-wrap {
+      background: #090c11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      overflow: auto;
+    }
+    .blind-img-wrap img {
+      display: inline-block;
+      max-width: 100%;
+      max-height: calc(100vh - 155px);
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+    }
+    .blind-img-wrap img.native-1to1 {
+      max-width: none;
+      max-height: none;
+      width: 1280px;
+      height: 720px;
+    }
+    .answer-box {
+      margin-top: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+    }
+    .answer-box.hidden { display: none; }
+
+    .boards-stack { display: flex; flex-direction: column; gap: 14px; }
+    .board-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .board-card h3 { margin: 0 0 5px; font-size: 14px; color: var(--gold); }
+    .board-card p { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+    .board-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    table.cost-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    table.cost-table th, table.cost-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    table.cost-table th { background: var(--panel2); color: var(--gold); }
+    .note-banner {
+      background: #1a212e;
+      border-left: 3px solid var(--gold);
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: #d6e2ef;
+      margin-bottom: 8px;
+      border-radius: 4px;
+    }
+    @media (max-width: 980px) { .stage-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1>Starfire W5 · 青铜铸坊烟尘与青铜氧化三通道风化（审片台）</h1>
+      <div class="sub">1344×756 Linear Rec.709 · R(烟尘/热渍) + G(雨水/炉旁速干) + B(真金属 0.118% 诚实审计) · S0 未建成 0 LSB 门禁 · 离线独立运行</div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="live_foundry">1. 三通道实时联调台 (R+G+B)</button>
+      <button class="tab-btn" data-tab="blind_w5">2. 720p 无字盲切 (A/B/C)</button>
+      <button class="tab-btn" data-tab="boards_cost">3. 分区覆盖 · 故障门禁 · B 通道阈值</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TAB 1: LIVE 3-CHANNEL ORTHOGONAL WORKBENCH -->
+    <section id="tab_live_foundry" class="view-section active">
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">视窗</span>
+          <button class="pill active" data-view="dual">焦距 + 4× 青铜双览</button>
+          <button class="pill" data-view="full">L3 全幅 (1344×756)</button>
+          <button class="pill" data-view="crop">1:1 焦距区 (480×270)</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">状态预设</span>
+          <button class="pill" data-preset="S0_Unbuilt">S0 未建成(0 LSB)</button>
+          <button class="pill" data-preset="F0_New_Clean">F0 晴干(0 LSB)</button>
+          <button class="pill" data-preset="F1_Active_Soot">F1 冶炼积灰</button>
+          <button class="pill" data-preset="F2_Soot_Plus_Rain">F2 刚停雨(0m)</button>
+          <button class="pill" data-preset="F2b_Thermal_Dry_20m">F2b 热速干(20m)</button>
+          <button class="pill active" data-preset="F3_Aged_Bronze_Oxidation">F3 青铜老旧</button>
+          <button class="pill" data-preset="F4_CleanEnergy_Maintained">F4 清洁维护</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">档位/故障</span>
+          <select id="modeSel" class="sel" aria-label="风化档位或故障注入">
+            <option value="C_RGB" selected>C 档 · 三通道正交 (B=ON)</option>
+            <option value="C_B0">C 档 · L3 远距省通道 (B=OFF)</option>
+            <option value="B_uniform">B 档 · 等均值均匀调色</option>
+            <option value="A_dry">A 档 · 原清底晴天原画</option>
+            <option value="unbuilt_soot_leak">故障 1 · unbuilt_soot_leak (触发门禁)</option>
+            <option value="fake_patina_on_stone">故障 2 · fake_patina_on_stone (触发门禁)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">冶炼负荷 (smelt_load)</span>
+          <input id="loadSlider" type="range" min="0" max="100" step="1" value="85" aria-label="冶炼负荷" />
+          <span id="loadVal" class="slider-val">85%</span>
+        </div>
+        <div class="ctrl-group">
+          <label style="font-size:11px;display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input id="chkRain" type="checkbox" /> 下雨
+          </label>
+          <span class="ctrl-label">停雨分钟 (dry_time_min)</span>
+          <input id="drySlider" type="range" min="0" max="90" step="1" value="90" aria-label="停雨分钟" />
+          <span id="dryVal" class="slider-val">90m</span>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">金属氧化 (metal_age)</span>
+          <input id="metalSlider" type="range" min="0" max="100" step="1" value="90" aria-label="金属年龄" />
+          <span id="metalVal" class="slider-val">90%</span>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">维护恢复 (maintenance)</span>
+          <input id="maintSlider" type="range" min="0" max="100" step="1" value="0" aria-label="维护恢复" />
+          <span id="maintVal" class="slider-val">0%</span>
+        </div>
+      </div>
+
+      <div id="telemetryStrip" class="telemetry-strip">正在加载 W5 独立审片资源...</div>
+
+      <div id="stageGrid" class="stage-grid">
+        <div id="cardMain" class="cam-card highlight-main">
+          <div class="cam-card-head">
+            <span id="headMain">左岸青铜铸坊 · 1:1 焦距视窗 [0, 218, 480, 488]（直裁自 l3_coherent_nb3.png）</span>
+            <span id="statMain" class="cam-stat">--</span>
+          </div>
+          <canvas id="canvasMain" class="stage-canvas" width="960" height="540"></canvas>
+        </div>
+
+        <div id="cardMetal" class="cam-card">
+          <div class="cam-card-head">
+            <span id="headMetal">4× 真金属/炉火芯特写（#14/#15 青铜火盆 + 炉#1 槽边，检验 B 通道与炉火 0 px）</span>
+            <span id="statMetal" class="cam-stat">--</span>
+          </div>
+          <canvas id="canvasMetal" class="stage-canvas pixel-crisp" width="520" height="440"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: UNLABELED 720p A/B/C BLIND SWITCH -->
+    <section id="tab_blind_w5" class="view-section">
+      <div class="note-banner">
+        <strong>720p 无字盲切说明：</strong>画面无任何文字、边框或版本提示，B 与 C 严格按可写区亮度均值对齐（误差 ≤ 0.0021/255），支持键盘 <code>1 / 2 / 3</code> 切换。注意：<strong>作者自检不计入外部真人盲评（外部真人盲评为未测项）</strong>。
+      </div>
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">视窗与状态</span>
+          <button class="pill active" data-bkey="crop_F1">1:1 焦距 · F1 积灰</button>
+          <button class="pill" data-bkey="crop_F3">1:1 焦距 · F3 积灰+青铜氧化</button>
+          <button class="pill" data-bkey="full_F1">L3 全幅 · F1 积灰</button>
+          <button class="pill" data-bkey="full_F3">L3 全幅 · F3 积灰+青铜氧化</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">无字样本</span>
+          <button class="pill active" data-bidx="0">样本 1</button>
+          <button class="pill" data-bidx="1">样本 2</button>
+          <button class="pill" data-bidx="2">样本 3</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">显示尺寸</span>
+          <button class="pill active" data-bscale="fit">适配视窗</button>
+          <button class="pill" data-bscale="native">1:1 720p (1280×720)</button>
+        </div>
+        <div class="ctrl-group">
+          <button id="btnRevealKey" class="pill">展开对照答案</button>
+        </div>
+      </div>
+
+      <div class="blind-img-wrap">
+        <img id="blindImg" src="shots/blind_w5_crop_F1_01.png" alt="W5 无字盲切样本" />
+      </div>
+      <div id="answerBox" class="answer-box hidden"></div>
+    </section>
+
+    <!-- TAB 3: BOARDS & COST/THRESHOLD TABLE -->
+    <section id="tab_boards_cost" class="view-section">
+      <div class="boards-stack">
+        <div class="board-card">
+          <h3>青铜铸坊三通道运行时成本与 B 通道（金属氧化）量化启用阈值</h3>
+          <p>实测 L3 全幅可核实真金属仅占 0.118%（1,195 px），B ON vs OFF 在 720p 全幅均差仅 0.0132/255：L3 常规视距诚实建议省去 B 通道（左岸紧裁 26,621 B / 26.0 KiB，省 16.35%），仅在真金属占屏 ≥ 1.5%–2.0% 的近景英雄金属建筑 / L4 内景启用完整 RGB 三通道。</p>
+          <div id="costTableWrap">加载中...</div>
+        </div>
+
+        <div class="board-card">
+          <h3>图板 0 · 青铜铸坊原画诚实登记、三层分区与真金属 4× 占屏核查</h3>
+          <p>严格排除三座砖石炉身作为金属，仅登记炉#1 铁槽/边 (271 px) 与邻桥青铜火盆 #12–#15 (924 px)，炉火与焰芯 2,401 px 严保 0 px 重叠。</p>
+          <img src="shots/board0_w5_foundry_zones_and_metal_audit.png" alt="W5 图板 0" loading="lazy" />
+        </div>
+
+        <div class="board-card">
+          <h3>图板 1 · 五态正交对照、未建成门禁 (S0=0 LSB) 与炉旁热源速干实证</h3>
+          <p>验证 F2b (20m) 炉旁热区已先干 (0.0) 而冷挡土墙仍湿 (-27.82)，F4 维护洗去木棚飞灰 65.8% 而保留炉口热渍 67.5%。</p>
+          <img src="shots/board1_w5_5states_and_thermal_dry.png" alt="W5 图板 1" loading="lazy" />
+        </div>
+
+        <div class="board-card">
+          <h3>图板 2 · 等均值 A/B/C 公平对照（误差 ≤ 0.0021/255）与 B 通道 ON vs OFF 收益/字节实证</h3>
+          <p>L3 全幅 720p B ON/OFF 均差 0.0132/255 肉眼难辨；4× 近景局部证实暗铜氧化与边缘克制矿绿铜锈（max(G-R)=13/255，无霓虹绿）真实有效。</p>
+          <img src="shots/board2_w5_ABC_and_B_channel_roi.png" alt="W5 图板 2" loading="lazy" />
+        </div>
+
+        <div class="board-card">
+          <h3>图板 3 · 生产状态门禁、双可机检拦截故障反例与全保护区零越界核查</h3>
+          <p>故障 1 (unbuilt_soot_leak) 误染裸坡 20,774 px → FAIL_CAUGHT；故障 2 (fake_patina_on_stone) 石墙涂绿 19,581 px → FAIL_CAUGHT；健康全 7 态保护区越界严格 0 px。</p>
+          <img src="shots/board3_w5_gates_and_catchable_faults.png" alt="W5 图板 3" loading="lazy" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="w5_app.js"></script>
+</body>
+</html>

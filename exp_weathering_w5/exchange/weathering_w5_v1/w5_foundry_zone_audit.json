@@ -1,0 +1,114 @@
+{
+  "schema": "starfire_w5_foundry_zone_audit_v1",
+  "selected_main_plate": {
+    "repo_rel": "exp_d_35mm_foundry/assets_ro/l3/l3_coherent_nb3.png",
+    "commit": "0c307a743ea1f672ce8543a44f3c9740e5f10c5a",
+    "route_selection_reason": "exp_d_35mm_foundry/REPORT.md §00 selects Route A lit (l3_coherent_nb3.png, 0 px diff) as primary 35mm L3 foundry plate, paired with shared bare slope (native_1344x756_bare.png) for S0_Unbuilt gate verification.",
+    "resolution": [
+      1344,
+      756
+    ],
+    "total_px": 1016064,
+    "foundry_median_depth_raw16": 34521,
+    "foundry_estimated_distance_m": 132.7
+  },
+  "prevailing_wind_and_sun": {
+    "wind_dir_image_2d": [
+      0.78,
+      -0.62
+    ],
+    "wind_basis": "Directly observed from smoke plumes drifting upward-right from Furnace #2 and the right watchtower in l3_coherent_nb3.png.",
+    "sun_dir_w4_synced": [
+      0.55127,
+      -0.5212,
+      0.6515
+    ]
+  },
+  "screen_share_audit_full_1344x756": {
+    "foundry_union_mask_upstream_px": 34806,
+    "foundry_union_mask_upstream_pct": 3.4256,
+    "foundry_arch_non_metal_px": 19581,
+    "foundry_arch_non_metal_pct": 1.9271,
+    "subzones_px": {
+      "furnace1_masonry": 5255,
+      "furnace2_masonry": 3841,
+      "furnace3_masonry": 1994,
+      "timber_workshop_sheds": 4041,
+      "lower_retaining_stone_wall": 4450,
+      "downwind_soot_receiving_band": 8512,
+      "shed_eave_rain_shelter": 3462,
+      "near_ground_wall_base": 5966
+    },
+    "verifiable_metal_breakdown_px": {
+      "furnace1_sloped_metal_chute": 82,
+      "furnace1_trough_metal_rim": 189,
+      "tier_M1_foundry_compound_metal_total": 271,
+      "tier_M1_foundry_metal_full_pct": 0.0267,
+      "brazier12_bronze_bowl": 185,
+      "brazier13_bronze_bowl": 107,
+      "tier_M2_leftbank_foundry_plus_b12_13_px": 563,
+      "tier_M2_leftbank_metal_full_pct": 0.0554,
+      "brazier14_bronze_bowl": 316,
+      "brazier15_bronze_bowl": 316,
+      "tier_M3_all_scene_verifiable_metal_px": 1195,
+      "tier_M3_all_scene_verifiable_metal_full_pct": 0.1176
+    },
+    "total_writable_arch_plus_metal_px": 20776,
+    "total_writable_full_pct": 2.0448,
+    "honesty_statement": "Three smelting towers are 100% brick/stone masonry (B=0 strictly). Verifiable metal is strictly limited to Furnace #1 chute/rim plus the 4 documented bronze bridge brazier bowls (#12-#15); even combined, metal is <0.2% of full L3 frame."
+  },
+  "focal_crop_1to1_audit_480x270": {
+    "crop_xyxy": [
+      0,
+      218,
+      480,
+      488
+    ],
+    "crop_total_px": 129600,
+    "foundry_arch_px": 19581,
+    "foundry_arch_crop_pct": 15.1088,
+    "tier_M1_foundry_metal_px": 271,
+    "tier_M1_foundry_metal_crop_pct": 0.2091,
+    "tier_M2_leftbank_metal_px": 563,
+    "tier_M2_leftbank_metal_crop_pct": 0.4344
+  },
+  "protected_unwritable_audit": {
+    "furnace1_fire_core_px": 420,
+    "furnace2_fire_core_px": 223,
+    "brazier12_flame_px": 410,
+    "brazier13_flame_px": 426,
+    "brazier14_flame_px": 418,
+    "brazier15_flame_px": 504,
+    "all_fire_core_and_flames_px": 2401,
+    "sky_id0_px": 304740,
+    "water_id2_px": 65121,
+    "summit_landmarks_px": 18179,
+    "quarry_id3_px": 22127,
+    "overlap_writable_vs_fire_core_px": 0,
+    "overlap_writable_vs_water_px": 0,
+    "overlap_writable_vs_sky_px": 0,
+    "overlap_writable_vs_summit_px": 0,
+    "overlap_non_metal_stone_vs_B_px": 0
+  },
+  "painted_base_registration": {
+    "existing_chimney_crown_soot_px": 1147,
+    "existing_dark_crevice_px": 4371,
+    "existing_dark_crevice_pct_of_arch": 22.32,
+    "existing_warm_fire_bounce_px": 280,
+    "arch_mean_rgb_srgb": [
+      0.5171,
+      0.3959,
+      0.2708
+    ],
+    "arch_mean_luma_255": 105.22,
+    "metal_mean_rgb_srgb": [
+      0.3372,
+      0.2208,
+      0.1154
+    ],
+    "metal_mean_luma_255": 60.67
+  },
+  "elapsed_ms": 3073.87,
+  "board0_path": "shots/board0_w5_foundry_zones_and_metal_audit.png",
+  "board0_bytes": 1138463
+}
