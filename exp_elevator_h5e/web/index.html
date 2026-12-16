@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starfire H5e — Cold-Start Optimization (Shader Split + Worker GLB) &amp; H7 Live Coastal Launch</title>
+  <style>
+    :root {
+      --bg: #040812;
+      --panel: rgba(10, 15, 26, 0.93);
+      --panel-card: rgba(18, 26, 42, 0.87);
+      --border: rgba(145, 174, 214, 0.22);
+      --border-strong: rgba(201, 146, 53, 0.58);
+      --text: #e9eef6;
+      --muted: #8ea1bd;
+      --bone: #ddd7c8;
+      --ochre: #c99235;
+      --ochre-bright: #e7b55c;
+      --cyan: #59a9e6;
+      --coast: #2ea8b4;
+      --ok: #59c98a;
+      --warn: #e5a849;
+      --danger: #e26356;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #091122 0%, #040812 72%);
+    }
+
+    canvas#glCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100vw;
+      max-height: 100vh;
+      object-fit: contain;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas#glCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Tier 1 Clickable Global Anchor Hotspot Overlay (HUD-aware flip-left!) */
+    #globalAnchorHotspot {
+      position: fixed;
+      z-index: 16;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      transform: translate(-11px, -50%);
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 213, 148, 0.74);
+      background: rgba(9, 16, 28, 0.84);
+      color: #fff2d2;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 0 18px rgba(246, 213, 148, 0.32);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    #globalAnchorHotspot.visible {
+      display: inline-flex;
+    }
+
+    #globalAnchorHotspot:hover {
+      background: rgba(24, 38, 58, 0.96);
+      border-color: #ffe3a8;
+      transform: translate(-11px, -50%) scale(1.04);
+    }
+
+    #globalAnchorHotspot.flip-left {
+      flex-direction: row-reverse;
+      padding: 4px 6px 4px 11px;
+      transform: translate(calc(-100% + 12px), -50%);
+    }
+
+    #globalAnchorHotspot.flip-left:hover {
+      transform: translate(calc(-100% + 12px), -50%) scale(1.04);
+    }
+
+    #globalAnchorHotspot .reticle {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid #f6d594;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #globalAnchorHotspot .reticle::after {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #ffe7a8;
+      box-shadow: 0 0 6px #ffe7a8;
+    }
+
+    #globalAnchorHotspot .hs-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.2;
+    }
+
+    #globalAnchorHotspot.flip-left .hs-col {
+      align-items: flex-end;
+    }
+
+    #anchorHotspotMeta {
+      font-size: 8.5px;
+      color: #9be8f0;
+      font-weight: 500;
+    }
+
+    #brandTag {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      z-index: 15;
+      pointer-events: none;
+      background: rgba(9, 14, 24, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      backdrop-filter: blur(8px);
+      max-width: calc(100vw - 450px);
+    }
+
+    #brandTag .title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--bone);
+    }
+
+    #brandTag .sub {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #loadingHoldPill {
+      position: fixed;
+      top: 66px;
+      left: 14px;
+      z-index: 26;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffe3a8;
+      background: rgba(24, 18, 8, 0.92);
+      border: 1px solid rgba(231, 181, 92, 0.72);
+      border-radius: 999px;
+      padding: 5px 12px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    #loadingHoldPill.visible {
+      display: inline-flex;
+    }
+
+    #loadingHoldPill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ochre-bright);
+      box-shadow: 0 0 8px var(--ochre-bright);
+      animation: h5ePulse 0.9s ease-in-out infinite;
+    }
+
+    @keyframes h5ePulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1.0; transform: scale(1.15); }
+    }
+
+    #bootStatus {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      z-index: 30;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ochre-bright);
+      background: rgba(10, 15, 25, 0.90);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      pointer-events: none;
+    }
+
+    #bootStatus:empty { display: none; }
+    #bootStatus.error { color: var(--danger); border-color: rgba(226, 99, 86, 0.6); }
+
+    #hudToggleBar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 25;
+    }
+
+    #btnToggleHud {
+      background: var(--panel);
+      color: var(--bone);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    #btnToggleHud:hover {
+      border-color: var(--border-strong);
+      background: rgba(23, 33, 52, 0.94);
+    }
+
+    #hud {
+      position: fixed;
+      top: 46px;
+      right: 12px;
+      bottom: 12px;
+      width: 416px;
+      z-index: 20;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.56);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    #hud.collapsed {
+      transform: translateX(450px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #hud::-webkit-scrollbar { width: 6px; }
+    #hud::-webkit-scrollbar-thumb { background: rgba(145, 174, 214, 0.25); border-radius: 3px; }
+
+    .section {
+      background: var(--panel-card);
+      border: 1px solid rgba(145, 174, 214, 0.15);
+      border-radius: 8px;
+      padding: 8.5px 9.5px;
+      margin-bottom: 8px;
+    }
+
+    .section:last-child { margin-bottom: 0; }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .sec-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ochre-bright);
+    }
+
+    .sec-hint {
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .honest-note {
+      font-family: var(--mono);
+      font-size: 9.2px;
+      color: #a4c3e0;
+      background: rgba(89, 169, 230, 0.10);
+      border: 1px solid rgba(89, 169, 230, 0.24);
+      border-radius: 5px;
+      padding: 4px 6px;
+      margin-top: 5px;
+    }
+
+    .guard-banner {
+      display: none;
+      margin-top: 5px;
+      padding: 6px 7px;
+      border-radius: 6px;
+      background: rgba(226, 99, 86, 0.16);
+      border: 1px solid rgba(226, 99, 86, 0.58);
+      color: #ffd0c9;
+      font-size: 9.5px;
+    }
+
+    .guard-banner .guard-title {
+      font-weight: 700;
+      color: #ff9c8e;
+      margin-bottom: 3px;
+    }
+
+    .launch-card {
+      margin-top: 6px;
+      padding: 6px 7px;
+      border-radius: 6px;
+      background: rgba(11, 21, 36, 0.84);
+      border: 1px solid rgba(89, 169, 230, 0.42);
+    }
+
+    .coverage-pill {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      color: #ffd98e;
+      background: rgba(201, 146, 53, 0.16);
+      border: 1px solid rgba(231, 181, 92, 0.48);
+      border-radius: 5px;
+      padding: 4px 6px;
+      margin-bottom: 5px;
+    }
+
+    .error-box {
+      display: none;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: #ffb4ab;
+      background: rgba(226, 99, 86, 0.16);
+      border: 1px solid rgba(226, 99, 86, 0.58);
+      border-radius: 5px;
+      padding: 5px 7px;
+      margin-top: 5px;
+      word-break: break-word;
+    }
+
+    .contract-card {
+      margin-top: 6px;
+      padding: 6px 7px;
+      border-radius: 6px;
+      background: rgba(10, 20, 32, 0.78);
+      border: 1px solid rgba(46, 168, 180, 0.36);
+    }
+
+    .contract-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .grade-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #9be8f0;
+      background: rgba(46, 168, 180, 0.20);
+      border: 1px solid rgba(46, 168, 180, 0.48);
+      border-radius: 999px;
+      padding: 1.5px 6px;
+    }
+
+    .contract-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2px 7px;
+      font-family: var(--mono);
+      font-size: 9.2px;
+      margin-top: 3px;
+    }
+
+    .contract-grid .k { color: var(--muted); white-space: nowrap; }
+    .contract-grid .v { color: var(--bone); text-align: right; word-break: break-word; }
+
+    .transport-mini {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(145, 174, 214, 0.16);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(145, 174, 214, 0.18);
+      overflow: hidden;
+      margin: 4px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--coast), var(--ochre-bright));
+      transition: width 0.08s linear;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 8.8px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-hold { color: var(--bone); background: rgba(142, 161, 189, 0.18); border-color: rgba(142, 161, 189, 0.35); }
+    .badge-active { color: #8ee2ff; background: rgba(89, 169, 230, 0.18); border-color: rgba(89, 169, 230, 0.45); }
+    .badge-cruise { color: #7ee7af; background: rgba(89, 201, 138, 0.18); border-color: rgba(89, 201, 138, 0.45); }
+    .badge-warn { color: #ffd07b; background: rgba(229, 168, 73, 0.18); border-color: rgba(229, 168, 73, 0.45); }
+    .badge-brake { color: #ff9c8e; background: rgba(226, 99, 86, 0.22); border-color: rgba(226, 99, 86, 0.55); }
+    .badge-arrived { color: #ffe3a8; background: rgba(201, 146, 53, 0.25); border-color: rgba(231, 181, 92, 0.60); }
+
+    .btn-row { display: flex; gap: 5px; margin-bottom: 5px; }
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .btn-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .btn-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .btn-grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+
+    .tier-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    button.ctrl-btn {
+      appearance: none;
+      width: 100%;
+      padding: 5.5px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(24, 35, 56, 0.92);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      text-align: center;
+    }
+
+    button.ctrl-btn.tier-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5.5px 9px;
+      text-align: left;
+    }
+
+    button.ctrl-btn.tier-btn .tier-tag {
+      font-family: var(--mono);
+      font-size: 9.2px;
+      color: var(--muted);
+    }
+
+    button.ctrl-btn.tier-btn.active .tier-tag { color: #ffe2a6; }
+
+    button.ctrl-btn.compact {
+      padding: 4px 3px;
+      font-size: 9.5px;
+      font-family: var(--mono);
+    }
+
+    button.ctrl-btn:hover:not(:disabled) {
+      background: rgba(36, 52, 82, 0.96);
+      border-color: rgba(170, 198, 236, 0.45);
+    }
+
+    button.ctrl-btn.active {
+      background: rgba(201, 146, 53, 0.25);
+      border-color: var(--ochre-bright);
+      color: #fff3da;
+      font-weight: 600;
+    }
+
+    button.ctrl-btn.primary {
+      background: rgba(89, 169, 230, 0.20);
+      border-color: rgba(89, 169, 230, 0.55);
+      color: #e6f5ff;
+      font-weight: 600;
+    }
+
+    button.ctrl-btn.primary:hover:not(:disabled) { background: rgba(89, 169, 230, 0.32); }
+
+    button.ctrl-btn.coast-accent {
+      background: rgba(46, 168, 180, 0.18);
+      border-color: rgba(46, 168, 180, 0.52);
+      color: #dcfaff;
+      font-weight: 600;
+    }
+
+    button.ctrl-btn.coast-accent:hover:not(:disabled) { background: rgba(46, 168, 180, 0.30); }
+    button.ctrl-btn:disabled { opacity: 0.42; cursor: default; }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .slider-head .mono { font-family: var(--mono); color: var(--bone); }
+    input[type="range"] { width: 100%; accent-color: var(--ochre-bright); cursor: pointer; }
+
+    .sub-box {
+      margin-top: 5px;
+      padding: 6px 7px;
+      border-radius: 6px;
+      background: rgba(10, 16, 28, 0.62);
+      border: 1px solid rgba(145, 174, 214, 0.14);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 5px;
+      margin-bottom: 3px;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      font-size: 10.2px;
+      color: var(--text);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: rgba(12, 18, 30, 0.58);
+      border: 1px solid rgba(145, 174, 214, 0.14);
+    }
+
+    .toggle-item .left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-item:hover { border-color: rgba(145, 174, 214, 0.32); }
+    .toggle-item input[type="checkbox"] { accent-color: var(--ochre-bright); cursor: pointer; }
+    .toggle-item.fault { border-color: rgba(226, 99, 86, 0.32); }
+    .toggle-item.fault input[type="checkbox"] { accent-color: var(--danger); }
+
+    /* H5e Cold-Start Optimization & Tier-2 Breakdown Strip */
+    .t2-strip-box {
+      margin: 6px 0;
+      padding: 5px 6px;
+      border-radius: 6px;
+      background: rgba(8, 13, 24, 0.78);
+      border: 1px solid rgba(145, 174, 214, 0.18);
+    }
+
+    .t2-strip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .t2-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+    }
+
+    .t2-cell {
+      background: rgba(16, 24, 40, 0.85);
+      border: 1px solid rgba(145, 174, 214, 0.14);
+      border-radius: 4px;
+      padding: 3px 2px;
+      text-align: center;
+      font-family: var(--mono);
+    }
+
+    .t2-cell .k { font-size: 8px; color: var(--muted); }
+    .t2-cell .v { font-size: 8.5px; font-weight: 700; color: var(--bone); margin-top: 1px; }
+
+    .bench-env-box {
+      font-family: var(--mono);
+      font-size: 9.2px;
+      background: rgba(8, 13, 24, 0.74);
+      border: 1px solid rgba(145, 174, 214, 0.16);
+      border-radius: 6px;
+      padding: 5px 7px;
+      margin-bottom: 5px;
+    }
+
+    .bench-env-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .bench-env-row:first-child { margin-top: 0; }
+    .bench-env-row .k { color: var(--muted); white-space: nowrap; }
+    .bench-env-row .v { color: var(--bone); text-align: right; word-break: break-all; }
+
+    #benchProgress {
+      display: none;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: #ffe3a8;
+      background: rgba(201, 146, 53, 0.14);
+      border: 1px solid rgba(231, 181, 92, 0.36);
+      border-radius: 5px;
+      padding: 4px 6px;
+      margin-top: 5px;
+    }
+
+    #benchSummaryWrap,
+    #benchCompareWrap {
+      display: none;
+      margin-top: 6px;
+    }
+
+    table.bench-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 8.8px;
+      background: rgba(8, 13, 24, 0.78);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    table.bench-table th,
+    table.bench-table td {
+      padding: 2.5px 3.5px;
+      border-bottom: 1px solid rgba(145, 174, 214, 0.12);
+      text-align: right;
+    }
+
+    table.bench-table th:first-child,
+    table.bench-table td:first-child { text-align: left; }
+
+    table.bench-table th {
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(18, 28, 46, 0.84);
+    }
+
+    table.bench-table td { color: var(--bone); }
+
+    .fallback-links-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    a.fallback-link {
+      display: block;
+      padding: 5px 3px;
+      border-radius: 6px;
+      border: 1px solid rgba(89, 169, 230, 0.35);
+      background: rgba(89, 169, 230, 0.10);
+      color: #a9dbff;
+      text-decoration: none;
+      text-align: center;
+      font-size: 9.2px;
+      font-weight: 600;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    a.fallback-link:hover {
+      background: rgba(89, 169, 230, 0.22);
+      border-color: rgba(89, 169, 230, 0.65);
+    }
+
+    .stage-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+      margin: 6px 0;
+    }
+
+    .stage-card {
+      background: rgba(9, 14, 24, 0.72);
+      border: 1px solid rgba(145, 174, 214, 0.16);
+      border-radius: 5px;
+      padding: 3.5px 2px;
+      font-family: var(--mono);
+      text-align: center;
+    }
+
+    .stage-card .stage-name { font-size: 7.8px; color: var(--muted); }
+    .stage-card .stage-val { font-size: 7.8px; font-weight: 700; margin-top: 1px; }
+    .stage-card .stage-val.loaded { color: var(--ok); }
+    .stage-card .stage-val.lazy { color: #8ee2ff; }
+
+    .tel-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2.5px 7px;
+      font-family: var(--mono);
+      font-size: 9.2px;
+    }
+
+    .tel-grid .lbl { color: var(--muted); white-space: nowrap; }
+    .tel-grid .val { color: var(--bone); text-align: right; word-break: break-word; }
+    .tel-grid .val-ok { color: var(--ok); font-weight: 600; }
+    .tel-grid .val-fail { color: var(--danger); font-weight: 700; }
+
+    /* Headless clean-capture mode: zero HUD chrome and zero hotspot overlays */
+    body.headless #hud,
+    body.headless #hudToggleBar,
+    body.headless #brandTag,
+    body.headless #loadingHoldPill,
+    body.headless #bootStatus,
+    body.headless #globalAnchorHotspot {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="glCanvas" width="1280" height="720"></canvas>
+  </div>
+
+  <!-- Tier 1 Clickable Global Anchor Hotspot (HUD-aware flip-left polish!) -->
+  <button id="globalAnchorHotspot" type="button" title="进入 Tier 0 赤道海岸锚点 (H6b + H7 实时发射)">
+    <span class="reticle" aria-hidden="true"></span>
+    <span class="hs-col">
+      <span>anchor_eq_coast_01 · 进入海岸锚点 ↘</span>
+      <span id="anchorHotspotMeta">Deck Base 18.5m · Orbit 骨白陶瓷</span>
+    </span>
+  </button>
+
+  <div id="brandTag">
+    <div class="title">STARFIRE H5e · 冷启动专项优化 (Shader 拆分 + Worker GLB) 与 H7 海岸实时发射</div>
+    <div id="brandSub" class="sub">Tier 1 · Global L0 (R=6,378 km) · Display-Enhanced · sf_orbital_elevator_eq01</div>
+  </div>
+
+  <div id="loadingHoldPill" role="status" aria-live="polite"></div>
+
+  <div id="hudToggleBar">
+    <button id="btnToggleHud" type="button" aria-expanded="true">Hide HUD</button>
+  </div>
+
+  <div id="bootStatus"></div>
+
+  <aside id="hud" aria-label="H5e 4-Tier Cold-Start Optimization and H7 Coastal Launch Controls">
+    <!-- Section 1: 4-Tier Navigation, H6b Coast & H7 Live Coastal Launch -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">1 · 四层导航 · H6b 海岸底板 · H7 实时发射</span>
+        <button id="btnResetOrbit" class="ctrl-btn compact" type="button" style="width:auto; padding:3px 7px;" disabled>Reset Orbit</button>
+      </div>
+      <div class="tier-stack">
+        <button class="ctrl-btn tier-btn" type="button" data-tier="tier0_coast">
+          <span>0 · Coast Anchor · 海岸锚点</span>
+          <span class="tier-tag">0 km · H6b + H7 · Lazy</span>
+        </button>
+        <button class="ctrl-btn tier-btn active" type="button" data-tier="tier1_global">
+          <span>1 · Global L0 · 全球视图</span>
+          <span class="tier-tag">R=6,378 km · 141 KB</span>
+        </button>
+        <button class="ctrl-btn tier-btn" type="button" data-tier="tier2_approach">
+          <span>2 · Approach · 中轨逼近</span>
+          <span class="tier-tag">Worker GLB · h=842 km</span>
+        </button>
+        <button class="ctrl-btn tier-btn" type="button" data-tier="tier3_local">
+          <span>3 · Local Ring-0 · 局部穿环</span>
+          <span class="tier-tag">+3 Climber · RingAuto</span>
+        </button>
+      </div>
+
+      <!-- Tier 0 H6b + H7 Live Launch Sub-Panel -->
+      <div id="tier0Controls" class="sub-box" style="display:none;">
+        <span class="field-label" style="margin-top:0;">H6b Style E 画质档位（零拷贝热切换）</span>
+        <div class="btn-grid-2" style="margin-bottom:5px;">
+          <button class="ctrl-btn active" type="button" data-coast-tier="C">C 档 · 受控 F2 (默认)</button>
+          <button class="ctrl-btn" type="button" data-coast-tier="B">B 档 · 纯 3D+F1 对照</button>
+        </div>
+
+        <span class="field-label" style="margin-top:0;">海岸机位切换 (Tier 0 2-Shot)</span>
+        <div class="btn-grid-2">
+          <button class="ctrl-btn active" type="button" data-coast-shot="coast_establishing">海岸建立镜 (Shot 1)</button>
+          <button class="ctrl-btn" type="button" data-coast-shot="coast_waterline_upward">临水仰看镜 (Shot 2)</button>
+        </div>
+
+        <label class="toggle-item" style="margin-top:5px;">
+          <span class="left">
+            <input id="chkCoast1080p" type="checkbox" />
+            <span>1080p 英雄清版 (仅 Shot 1 基准按需拉取；取消即释放显存)</span>
+          </span>
+        </label>
+        <div id="coast1080pMeta" class="sec-hint" style="font-family:var(--mono); font-size:8.6px; margin-top:2px;">
+          Shot 1 Base Ready · DL 0 B · 0 tex · rel 0
+        </div>
+
+        <!-- H7 海岸攀爬器实时发射控制区 -->
+        <div class="launch-card">
+          <div class="sec-head" style="margin-bottom:4px;">
+            <span class="sec-title" style="color:#8ee2ff;">H7 海岸攀爬器实时发射控制区 (Tight-ROI · ≤4 Units)</span>
+          </div>
+
+          <!-- +8.0 m 升位安全拦截提示条 (CE-H5E-1) -->
+          <div id="launchDeckGuardBanner" class="guard-banner" role="alert">
+            <div class="guard-title">⚠ 安全拦截 (CE-H5E-1)：H7 发射层绑定基准 18.5 m 遮罩</div>
+            <div>当前海岸甲板处于「升位 +8.0 m (26.5 m)」，已自动禁止合成 H7 动态层（保持静态 0 LSB）避免 Holdout 轮廓错位。</div>
+            <button id="btnSwitchBaseAndLaunch" class="ctrl-btn coast-accent" type="button" style="margin-top:5px;">
+              切回基准 18.5 m 并发射 ↗
+            </button>
+          </div>
+
+          <div class="btn-row" style="margin-top:4px;">
+            <button id="btnLaunchPlay" class="ctrl-btn primary" type="button">发射攀爬器 (4.0s @ 24fps)</button>
+            <button id="btnLaunchPause" class="ctrl-btn compact" type="button" style="width:52px;" disabled>暂停</button>
+            <button id="btnLaunchReset" class="ctrl-btn compact" type="button" style="width:52px;">复位</button>
+          </div>
+
+          <label class="toggle-item" style="margin-bottom:4px;">
+            <span class="left">
+              <input id="chkLaunchDynamic" type="checkbox" />
+              <span>动态层 ON / OFF (关闭即释放 ≤3 张 ROI 纹理，恢复 0 LSB)</span>
+            </span>
+          </label>
+
+          <div class="slider-head">
+            <span>96 帧发射时间轴 (f000–f095)</span>
+            <span id="lblLaunchFrame" class="mono">f000 / 95 · 0.00s</span>
+          </div>
+          <input id="rngLaunchFrame" type="range" min="0" max="95" step="1" value="0" />
+          <div class="btn-grid-6" style="margin:4px 0 5px;">
+            <button class="ctrl-btn compact" type="button" data-launch-frame="0">f000</button>
+            <button class="ctrl-btn compact" type="button" data-launch-frame="15">f015</button>
+            <button class="ctrl-btn compact" type="button" data-launch-frame="36">f036</button>
+            <button class="ctrl-btn compact" type="button" data-launch-frame="42">f042</button>
+            <button class="ctrl-btn compact" type="button" data-launch-frame="56">f056</button>
+            <button class="ctrl-btn compact" type="button" data-launch-frame="75">f075</button>
+          </div>
+
+          <div id="launchKinematicsTxt" class="honest-note" style="margin-top:0;">
+            STATIC 0 LSB · y=15.0m · v=0.0m/s · parked_clamped
+          </div>
+          <div id="launchRoiMeta" class="sec-hint" style="font-family:var(--mono); font-size:8.6px; margin-top:3px;">
+            H7 DL 0 B · 0/3 dyn tex (0 B) · 1/16 units
+          </div>
+
+          <button id="btnFollowLaunchT3" class="ctrl-btn coast-accent" type="button" style="margin-top:5px;">
+            跟随至 Tier 3 穿环 (t=4.8s · 释放海岸 ROI 显存) ↗
+          </button>
+        </div>
+
+        <div class="contract-card">
+          <div class="contract-head">
+            <span id="coastGradeBadge" class="grade-pill">H6b Style E · C 档（受控 F2 精修 · 默认）</span>
+            <span id="coastStatusBadge" class="phase-badge badge-hold">IDLE · LAZY 0 B</span>
+          </div>
+          <div class="contract-grid">
+            <span class="k">Facility / Anchor</span><span class="v">sf_orbital_elevator_eq01 · anchor_eq_coast_01</span>
+            <span class="k">Coast Deck</span><span id="coastDeckStateVal" class="v">基准 18.5 m</span>
+            <span class="k">Orbit Cladding</span><span id="coastOrbitCladdingEcho" class="v">骨白陶瓷默认 (Tier 2/3)</span>
+            <span class="k">Plate Audit</span><span id="coastShaSummary" class="v">1280×720 · sha256 pending</span>
+          </div>
+          <div class="transport-mini">
+            <div class="slider-head" style="margin-bottom:2px;">
+              <span>Orbital Transport (trip_h4b_seg0_to_seg1_local56m)</span>
+              <button id="btnJumpT3FromCoast" class="ctrl-btn compact" type="button" style="width:auto; padding:1.5px 6px;">View Tier 3 ↗</button>
+            </div>
+            <div class="progress-track">
+              <div id="coastTransportFill" class="progress-fill"></div>
+            </div>
+            <div id="coastTransportTxt" style="font-family:var(--mono); font-size:9px; color:var(--bone);">t=0.00s · y=-28.0m · v=0.0m/s · START HOLD</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tier 1 Global L0 Sub-Panel -->
+      <div id="tier1Controls" class="sub-box">
+        <div class="slider-head">
+          <span>Global L0 轨道推进弧线</span>
+          <span id="lblTier1U" class="mono">0%</span>
+        </div>
+        <input id="rngTier1U" type="range" min="0" max="1" step="0.005" value="0" />
+        <button id="btnJumpAnchorFromT1" class="ctrl-btn coast-accent" type="button" style="margin-top:5px;">
+          进入赤道海岸锚点 (Tier 0 · H6b + H7 发射)
+        </button>
+      </div>
+
+      <!-- Tier 2 Approach Sub-Panel -->
+      <div id="tier2Controls" class="sub-box" style="display:none;">
+        <div class="slider-head">
+          <span>中轨逼近距离 (Mid-Orbit Approach)</span>
+          <span id="lblTier2Dist" class="mono">D = 1800 m</span>
+        </div>
+        <input id="rngTier2U" type="range" min="0" max="1" step="0.005" value="0.345" />
+        <div class="btn-grid-3" style="margin-top:5px;">
+          <button class="ctrl-btn compact" type="button" data-tier2-preset="start_2400m">2400 m</button>
+          <button class="ctrl-btn compact active" type="button" data-tier2-preset="key_1800m">1800 m</button>
+          <button class="ctrl-btn compact" type="button" data-tier2-preset="end_841m">841 m</button>
+        </div>
+      </div>
+
+      <!-- Tier 3 Local Sub-Panel -->
+      <div id="tier3Controls" class="sub-box" style="display:none;">
+        <span class="field-label" style="margin-top:0;">H4d Local 机位预设</span>
+        <div class="btn-grid-2">
+          <button class="ctrl-btn compact active" type="button" data-t3-cam="cam_scale_tracking_10s">Scale Rail 10s</button>
+          <button class="ctrl-btn compact" type="button" data-t3-cam="cam_diag_closeup">Ring Close-up</button>
+          <button class="ctrl-btn compact" type="button" data-t3-cam="cam_multiring_oblique">Multi-Ring Obl</button>
+          <button class="ctrl-btn compact" type="button" data-t3-cam="cam_overview_10seg">10-Seg Overview</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Unified Facility Build State & Unified Mission Phase -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">2 · 设施建设状态与跨层任务同步</span>
+        <span id="facilitySyncBadge" class="phase-badge badge-cruise">BASELINE SYNCED</span>
+      </div>
+      <div class="sec-head" style="margin-bottom:4px;">
+        <span style="font-size:10px; color:var(--muted);">统一任务阶段 (missionState)</span>
+        <span id="missionPhaseBadge" class="phase-badge badge-hold">STANDBY · 待命</span>
+      </div>
+      <div id="missionPhaseSummary" class="sec-hint" style="font-family:var(--mono); font-size:8.6px; margin-top:0; margin-bottom:5px;">
+        Climber=1 · Launch f000 (15.0m) · Orbit t=0.00s (y=-28.0m)
+      </div>
+
+      <span class="field-label" style="margin-top:0;">海岸维护甲板状态 (coastDeckState · Tier 0/1)</span>
+      <div class="btn-grid-2" style="margin-bottom:5px;">
+        <button class="ctrl-btn active" type="button" data-deck-state="base_18_5m">基准 18.5 m</button>
+        <button class="ctrl-btn" type="button" data-deck-state="upgraded_26_5m">升位 +8.0 m (26.5 m)</button>
+      </div>
+      <span class="field-label" style="margin-top:0;">轨道节段包壳状态 (orbitCladdingState · Tier 2/3)</span>
+      <div class="btn-grid-2">
+        <button class="ctrl-btn active" type="button" data-cladding-state="default_ceramic">骨白陶瓷 (默认)</button>
+        <button class="ctrl-btn" type="button" data-cladding-state="seg5_ochre_upgrade">seg_5 赭金升级</button>
+      </div>
+      <div id="facilitySyncSummary" class="honest-note">
+        海岸甲板 Base 18.5m | 轨道包壳 骨白陶瓷 · 切换绝不重置传输时钟
+      </div>
+    </section>
+
+    <!-- Section 3: Auto-Demo (14.2 s) & Decoupled Orbital Transport (10.0 s) -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">3 · 自动演示 (14.2 s) 与轨道传输 (10.0 s)</span>
+        <span id="phaseBadge" class="phase-badge badge-hold">START HOLD</span>
+      </div>
+
+      <div class="slider-head">
+        <span>Auto-Demo Route</span>
+        <span id="lblDemoT" class="mono">0.00s / 14.20s</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnDemoPlay" class="ctrl-btn primary" type="button">Play 14.2s Route</button>
+        <button id="btnDemoReset" class="ctrl-btn" type="button" style="width:auto; padding:5px 10px;">Reset</button>
+      </div>
+      <input id="rngDemoT" type="range" min="0" max="14.2" step="0.02" value="0" />
+      <div class="btn-grid-5" style="margin:4px 0 7px;">
+        <button class="ctrl-btn compact" type="button" data-demo-jump="0.0">0.0s</button>
+        <button class="ctrl-btn compact" type="button" data-demo-jump="2.8">Cut1</button>
+        <button class="ctrl-btn compact" type="button" data-demo-jump="5.2">Cut2</button>
+        <button class="ctrl-btn compact" type="button" data-demo-jump="9.4">9.4s</button>
+        <button class="ctrl-btn compact" type="button" data-demo-jump="13.4">13.4s</button>
+      </div>
+
+      <div class="slider-head">
+        <span>trip_h4b_seg0_to_seg1_local56m</span>
+        <span id="lblTransportT" class="mono">0.00s / 10.00s</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnTransportPlay" class="ctrl-btn primary" type="button">Play Local Trip</button>
+        <button id="btnTransportReset" class="ctrl-btn" type="button" style="width:auto; padding:5px 10px;">Reset (t=0)</button>
+      </div>
+      <input id="rngTransportT" type="range" min="0" max="10" step="0.01" value="0" />
+      <div class="btn-grid-4" style="margin-top:4px;">
+        <button class="ctrl-btn compact" type="button" data-local-jump="1.0">1.0s</button>
+        <button class="ctrl-btn compact" type="button" data-local-jump="4.6">4.6s Cross</button>
+        <button class="ctrl-btn compact" type="button" data-local-jump="4.8">4.8s Peak</button>
+        <button class="ctrl-btn compact" type="button" data-local-jump="9.6">9.6s Dock</button>
+      </div>
+      <div id="telTransportLive" class="honest-note">y = -28.00 m · v = 0.00 m/s · START HOLD</div>
+    </section>
+
+    <!-- Section 4: H5e Cold-Start Optimization Telemetry + GPU Bench & RTX 3050 Compare -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">4 · 冷启动优化遥测 · GPU Bench &amp; RTX 3050 对比</span>
+        <span id="benchBackendBadge" class="phase-badge badge-hold">DETECTING...</span>
+      </div>
+
+      <!-- H5e Cold-Start & Worker Telemetry Strip -->
+      <div class="bench-env-box">
+        <div class="bench-env-row"><span class="k">Shader Split</span><span id="optShaderChars" class="v">-</span></div>
+        <div class="bench-env-row"><span class="k">Worker Pool</span><span id="optWorkerStatus" class="v">-</span></div>
+        <div class="bench-env-row"><span class="k">GLB Parse</span><span id="optWorkerTiming" class="v">-</span></div>
+        <div class="bench-env-row"><span class="k">Renderer</span><span id="benchEnvRenderer" class="v">-</span></div>
+        <div class="bench-env-row"><span class="k">Display</span><span id="benchEnvDprPx" class="v">-</span></div>
+        <div class="bench-env-row"><span class="k">Device</span><span id="benchEnvCoresTimer" class="v">-</span></div>
+      </div>
+
+      <div style="margin-bottom:5px;">
+        <span id="pscSupportPill" class="phase-badge badge-hold">KHR_parallel_shader_compile: checking...</span>
+      </div>
+
+      <!-- Tier-2 Cold-Entry 4-Phase Breakdown Strip -->
+      <div class="t2-strip-box">
+        <div class="t2-strip-head">
+          <span>Tier 2 First-Entry Breakdown</span>
+          <span id="t2BreakdownStatus">LAZY (Visit Tier 2 to measure)</span>
+        </div>
+        <div class="t2-grid">
+          <div class="t2-cell"><div class="k">Fetch</div><div id="t2FetchMs" class="v">-</div></div>
+          <div class="t2-cell"><div class="k">Parse</div><div id="t2ParseMs" class="v">-</div></div>
+          <div class="t2-cell"><div class="k">Compile</div><div id="t2CompileMs" class="v">-</div></div>
+          <div class="t2-cell"><div class="k">Upload</div><div id="t2UploadMs" class="v">-</div></div>
+          <div class="t2-cell"><div class="k">Other</div><div id="t2OtherMs" class="v">-</div></div>
+          <div class="t2-cell"><div class="k">Total</div><div id="t2TotalMs" class="v">-</div></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnRunBench" class="ctrl-btn primary" type="button">Run GPU Benchmark Suite</button>
+      </div>
+      <div class="btn-grid-2" style="margin-bottom:5px;">
+        <button id="btnDownloadBenchJson" class="ctrl-btn compact" type="button" disabled>Download JSON</button>
+        <button id="btnCopyBenchJson" class="ctrl-btn compact" type="button" disabled>Copy JSON</button>
+      </div>
+
+      <div id="benchProgress" role="status" aria-live="polite"></div>
+      <div id="benchSummaryWrap">
+        <table class="bench-table" aria-label="GPU Benchmark Summary">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>rAF p50/95</th>
+              <th>Sync p50</th>
+              <th>Draws</th>
+            </tr>
+          </thead>
+          <tbody id="benchSummaryBody"></tbody>
+        </table>
+        <div id="benchDeltaNote" class="honest-note"></div>
+        <div id="benchCompileNote" class="sec-hint" style="font-family:var(--mono); font-size:8.8px;"></div>
+      </div>
+
+      <!-- Real-Device Hardware Compare Sub-Panel -->
+      <div class="sub-box" style="margin-top:6px;">
+        <span class="field-label" style="margin-top:0;">Real-Device Hardware Compare (Anti-Spoofing Validated)</span>
+        <div class="btn-grid-2">
+          <button id="btnLoadRtx3050" class="ctrl-btn coast-accent compact" type="button">Load RTX 3050 Archive</button>
+          <button id="btnImportBenchJson" class="ctrl-btn compact" type="button">Import Real-Device JSON</button>
+        </div>
+        <input id="fileImportBenchJson" type="file" accept=".json,application/json" style="display:none;" />
+        <div id="benchCompareError" class="error-box" role="alert"></div>
+        <div id="benchCompareWrap">
+          <div id="benchCoveragePill" class="coverage-pill">已测: RTX 3050 独显 | 未测: 核显 / Apple Silicon / 移动端</div>
+          <div id="benchCompareMeta" class="sec-hint" style="font-family:var(--mono); font-size:8.6px; margin-top:0; margin-bottom:3px;"></div>
+          <div id="benchCompareCompile" class="sec-hint" style="font-family:var(--mono); font-size:8.6px; margin-top:0; margin-bottom:4px; color:#a9dbff;"></div>
+          <table class="bench-table" aria-label="Real-Device Comparison Table">
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Base Sync</th>
+                <th>rAF/TQ</th>
+                <th>Imp Sync</th>
+                <th>Spd</th>
+                <th>Norm</th>
+              </tr>
+            </thead>
+            <tbody id="benchCompareBody"></tbody>
+          </table>
+          <div id="benchCompareRingDelta" class="honest-note"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Scale, Diagnostics & ALL 4 Untouched Fallbacks -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">5 · 尺度策略 · 诊断与完整回退入口</span>
+      </div>
+      <span class="field-label" style="margin-top:0;">Tether Readability Policy</span>
+      <div class="btn-grid-2" style="margin-bottom:5px;">
+        <button class="ctrl-btn active" type="button" data-display-mode="display_enhanced">Display-Enhanced</button>
+        <button class="ctrl-btn" type="button" data-display-mode="true_geometric">True Geometric</button>
+      </div>
+      <span class="field-label">H4d Tier-B Ring Structure (Unit 8)</span>
+      <div class="btn-grid-3" style="margin-bottom:5px;">
+        <button class="ctrl-btn active" type="button" data-ring-mode="RingAuto">RingAuto 1.0×</button>
+        <button class="ctrl-btn" type="button" data-ring-mode="RingOn">RingOn</button>
+        <button class="ctrl-btn" type="button" data-ring-mode="RingOff">RingOff</button>
+      </div>
+      <span class="field-label">Orbital Sun Direction</span>
+      <div class="btn-grid-2">
+        <button class="ctrl-btn active" type="button" data-sun="sun_default">Default Sun (+X)</button>
+        <button class="ctrl-btn" type="button" data-sun="sun_relight_stress">Relight Stress (-X)</button>
+      </div>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <span class="left">
+            <input id="chkSlowNet" type="checkbox" />
+            <span>Slow-Net 900 ms (Hold-Previous-Frame)</span>
+          </span>
+        </label>
+        <label class="toggle-item fault">
+          <span class="left">
+            <input id="chkCeHijack" type="checkbox" />
+            <span>CE-H5D-1: Stale Coast/Tier Load Hijack Diagnostic</span>
+          </span>
+        </label>
+        <label class="toggle-item fault">
+          <span class="left">
+            <input id="chkSimMissingCoast" type="checkbox" />
+            <span>Coast Fallback Test: Missing URL (404)</span>
+          </span>
+        </label>
+        <label class="toggle-item fault">
+          <span class="left">
+            <input id="chkSimCoastHash" type="checkbox" />
+            <span>Coast Fallback Test: SHA-256 Mismatch</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="stage-grid-6">
+        <div class="stage-card"><div class="stage-name">S0 Coast</div><div id="st0Bytes" class="stage-val lazy">LAZY · 0 B</div></div>
+        <div class="stage-card"><div class="stage-name">S1 L0</div><div id="st1Bytes" class="stage-val loaded">138.0 KB</div></div>
+        <div class="stage-card"><div class="stage-name">S2 Tower</div><div id="st2Bytes" class="stage-val lazy">LAZY · 0 B</div></div>
+        <div class="stage-card"><div class="stage-name">S3 Climb</div><div id="st3Bytes" class="stage-val lazy">LAZY · 0 B</div></div>
+        <div class="stage-card"><div class="stage-name">S4 Ring</div><div id="st4Bytes" class="stage-val lazy">LAZY · 0 B</div></div>
+        <div class="stage-card"><div class="stage-name">S5 H7</div><div id="st5Bytes" class="stage-val lazy">LAZY · 0 B</div></div>
+      </div>
+
+      <div class="tel-grid">
+        <span class="lbl">Downloads</span><span id="telTotalBytes" class="val">-</span>
+        <span class="lbl">GPU/Worker</span><span id="telGpuHandles" class="val">-</span>
+        <span class="lbl">Draws</span><span id="telDraws" class="val">-</span>
+        <span class="lbl">Nav Guard</span><span id="telNavGuard" class="val val-ok">OK</span>
+      </div>
+
+      <!-- ALL 4 Untouched Upstream Fallback Links -->
+      <div class="fallback-links-4">
+        <a class="fallback-link" href="/exp_elevator_h5d/web/index.html" target="_blank" rel="noopener">
+          H5d ↗
+        </a>
+        <a class="fallback-link" href="/exp_elevator_h5c/web/index.html" target="_blank" rel="noopener">
+          H5c ↗
+        </a>
+        <a class="fallback-link" href="/exp_elevator_h5b/web/index.html" target="_blank" rel="noopener">
+          H5b ↗
+        </a>
+        <a class="fallback-link" href="/exp_elevator_h4d/web/index.html" target="_blank" rel="noopener">
+          H4d ↗
+        </a>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Unmodified upstream H4b + H4d + H5b + H5c + H5d scripts (strictly read-only) -->
+  <script src="/exp_elevator_h4b/web/js/elevator_h4b_math.js"></script>
+  <script src="/exp_elevator_h4b/web/js/elevator_h4b_loader.js"></script>
+  <script src="/exp_elevator_h4b/web/js/elevator_h4b_renderer.js"></script>
+  <script src="/exp_elevator_h4d/web/js/elevator_h4d_renderer.js"></script>
+  <script src="/exp_elevator_h5b/web/js/h5b_orbit_math.js"></script>
+  <script src="/exp_elevator_h5b/web/js/h5b_orbit_player.js"></script>
+  <script src="/exp_elevator_h5c/web/js/h5c_gpu_bench.js"></script>
+  <script src="/exp_elevator_h5c/web/js/h5c_orbit_coast_player.js"></script>
+  <script src="/exp_elevator_h5d/web/js/h5d_bench_compare.js"></script>
+  <script src="/exp_elevator_h5d/web/js/h5d_orbit_coast_player.js"></script>
+  <!-- H5e Cold-Start Optimization & H7 Live Coastal Launch modules -->
+  <script src="./js/h5e_parallel_compile.js"></script>
+  <script src="./js/h5e_glb_worker_client.js"></script>
+  <script src="./js/h5e_h7_launch_controller.js"></script>
+  <script src="./js/h5e_orbit_launch_player.js"></script>
+  <script src="./js/h5e_orbit_launch_app.js"></script>
+</body>
+</html>

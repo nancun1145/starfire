@@ -1,0 +1,2094 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H5E_COLDSTART_COMPARISON_H5D_VS_H5E",
+  "generated_utc": "2026-12-16T12:40:50.617481+00:00",
+  "measurement_environment": {
+    "backendClass": "software_swiftshader",
+    "realHardwareGpuTested": false,
+    "viewportPx": "1280x720",
+    "honestyNote": "All before/after timings in this file were measured back-to-back on the same cloud Linux CPU SwiftShader WebGL2 machine in isolated browser contexts (cache='no-store'). SwiftShader does NOT expose KHR_parallel_shader_compile; real ANGLE D3D11/FXC cold-boot compile reduction & KHR_parallel_shader_compile idle prewarm on NVIDIA RTX 3050 Laptop GPU remain PENDING real-hardware execution via ?bench=1."
+  },
+  "runs": {
+    "h5d_baseline": {
+      "label": "coldstart_h5d_baseline",
+      "url": "http://127.0.0.1:8194/exp_elevator_h5d/web/index.html?headless=1&w=1280&h=720",
+      "wallBootToReadyMs": 2387.35,
+      "initialBootDownloadBytes": 141356,
+      "bootOrbitalGlbDownloadBytes": 0,
+      "bootCoastDownloadBytes": 0,
+      "bootH7DownloadBytes": 0,
+      "bootActiveWorkerCount": 0,
+      "bootGpuHandles": 6,
+      "capturedPlayerBootTotalMs": 475.8,
+      "capturedPlayerBootPipelines": [
+        {
+          "label": "planet_orbit_h5b",
+          "compileAndLinkMs": 16.4,
+          "atMs": 1003.3,
+          "vertChars": 279,
+          "fragChars": 19329
+        },
+        {
+          "label": "planet_orbit_h5b_depth",
+          "compileAndLinkMs": 2.1,
+          "atMs": 1005.4,
+          "vertChars": 279,
+          "fragChars": 991
+        },
+        {
+          "label": "coast_plate_h5c",
+          "compileAndLinkMs": 457.3,
+          "atMs": 1473.5,
+          "vertChars": 222,
+          "fragChars": 7789
+        }
+      ],
+      "coldRecompileTotalMs": 408.9,
+      "coldRecompilePipelines": [
+        {
+          "id": "planet_orbit_h5b",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 0.6,
+          "compileFragMs": 0.9,
+          "linkMs": 0.9,
+          "shaderCompileMs": 2.5,
+          "vertChars": 279,
+          "fragChars": 19329
+        },
+        {
+          "id": "coast_plate_h5c",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 401.9,
+          "compileFragMs": 0.5,
+          "linkMs": 4,
+          "shaderCompileMs": 406.4,
+          "vertChars": 222,
+          "fragChars": 7789
+        }
+      ],
+      "parallelShaderCompile": {
+        "extensionName": "KHR_parallel_shader_compile",
+        "supported": false,
+        "completionStatusEnum": null,
+        "completionStatusHex": null,
+        "note": "KHR_parallel_shader_compile not exposed by this WebGL2 driver; shader compile/link runs synchronously."
+      },
+      "tier2FirstValidFrameWaitMs": 985.8,
+      "tier2ColdEntryBreakdown": {
+        "measured": true,
+        "networkFetchMs": 268.1,
+        "glbParseMs": 414.8,
+        "shaderCompileMs": 190.1,
+        "textureUploadMs": 72.5,
+        "meshBufferUploadMs": 0.9,
+        "otherSetupMs": 13.6,
+        "totalTier2FirstEntryMs": 960,
+        "totalColdEntryMs": 960,
+        "fetchMs": 268.1,
+        "shaderCompileLinkMs": 190.1,
+        "textureDecodeUploadMs": 72.5,
+        "firstRenderMs": 0,
+        "wasWarmCacheHit": false,
+        "parallelFetchEnabled": true,
+        "bytesDownloaded": 4738477,
+        "assetsLoadedCount": 6,
+        "rawSumsMs": {
+          "fetchSumMs": 1303.9,
+          "glbLoadSumMs": 1515.1,
+          "shaderCompileSumMs": 190.1,
+          "texUploadSumMs": 72.5,
+          "meshBufSumMs": 0.9
+        },
+        "shaderPrograms": [
+          {
+            "label": "clay_neutral",
+            "compileAndLinkMs": 30
+          },
+          {
+            "label": "f1_elevator_painterly",
+            "compileAndLinkMs": 24
+          },
+          {
+            "label": "f3_elevator_brushstroke",
+            "compileAndLinkMs": 45.1
+          },
+          {
+            "label": "elevator_h4b_shadow",
+            "compileAndLinkMs": 11.5
+          },
+          {
+            "label": "copy_tex",
+            "compileAndLinkMs": 3.7
+          },
+          {
+            "label": "planet_depth",
+            "compileAndLinkMs": 16
+          },
+          {
+            "label": "planet_ray_sphere",
+            "compileAndLinkMs": 59.8
+          }
+        ],
+        "assets": [
+          {
+            "id": "f3_impasto_brush_512.png",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+            "kind": "texture",
+            "bytes": 519576,
+            "fetchMs": 33.4,
+            "parseMs": 0,
+            "parseOrDecodeMs": 0,
+            "gpuUploadMs": 12.083
+          },
+          {
+            "id": "diag_uv_checker_1024.png",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+            "kind": "texture",
+            "bytes": 82593,
+            "fetchMs": 46.9,
+            "parseMs": 0,
+            "parseOrDecodeMs": 0,
+            "gpuUploadMs": 12.083
+          },
+          {
+            "id": "cladding_bone_ceramic_v1.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+            "kind": "glb",
+            "bytes": 765408,
+            "fetchMs": 248.4,
+            "parseMs": 362.5,
+            "parseOrDecodeMs": 362.5,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "standard_segment_core.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+            "kind": "glb",
+            "bytes": 1501288,
+            "fetchMs": 253,
+            "parseMs": 404.1,
+            "parseOrDecodeMs": 404.1,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "tether_core.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/tether_core.glb",
+            "kind": "glb",
+            "bytes": 1073572,
+            "fetchMs": 267.3,
+            "parseMs": 412.1,
+            "parseOrDecodeMs": 412.1,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "coupling_ring.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+            "kind": "glb",
+            "bytes": 796040,
+            "fetchMs": 256.4,
+            "parseMs": 336.4,
+            "parseOrDecodeMs": 336.4,
+            "gpuUploadMs": 0
+          }
+        ],
+        "parallelShaderCompileSupported": false
+      },
+      "tier2LivePrototypes": 4,
+      "tier2ActiveWorkerCount": 0,
+      "optimizationTelemetryBoot": null,
+      "optimizationTelemetryAfterTier2": null,
+      "postDisposeZeroLeak": true,
+      "postDisposeActiveWorkerCount": 0
+    },
+    "h5e_worker_on": {
+      "label": "coldstart_h5e_worker_on",
+      "url": "http://127.0.0.1:8194/exp_elevator_h5e/web/index.html?headless=1&w=1280&h=720",
+      "wallBootToReadyMs": 438.78,
+      "initialBootDownloadBytes": 141356,
+      "bootOrbitalGlbDownloadBytes": 0,
+      "bootCoastDownloadBytes": 0,
+      "bootH7DownloadBytes": 0,
+      "bootActiveWorkerCount": 0,
+      "bootGpuHandles": 4,
+      "capturedPlayerBootTotalMs": 19.0,
+      "capturedPlayerBootPipelines": [
+        {
+          "label": "planet_orbit_h5e_display",
+          "compileAndLinkMs": 19,
+          "atMs": 398.7,
+          "vertChars": 279,
+          "fragChars": 19904
+        }
+      ],
+      "coldRecompileTotalMs": 1225.3,
+      "coldRecompilePipelines": [
+        {
+          "id": "planet_orbit_h5e_display",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 370,
+          "compileFragMs": 3.8,
+          "linkMs": 11.2,
+          "shaderCompileMs": 385,
+          "vertChars": 279,
+          "fragChars": 19904
+        },
+        {
+          "id": "planet_orbit_h5e_true_geo",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 352,
+          "compileFragMs": 18.2,
+          "linkMs": 1,
+          "shaderCompileMs": 371.2,
+          "vertChars": 279,
+          "fragChars": 19904
+        },
+        {
+          "id": "coast_launch_h5e",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 454,
+          "compileFragMs": 14.2,
+          "linkMs": 0.7,
+          "shaderCompileMs": 469.1,
+          "vertChars": 222,
+          "fragChars": 9301
+        }
+      ],
+      "parallelShaderCompile": {
+        "extensionName": "KHR_parallel_shader_compile",
+        "supported": false,
+        "completionStatusEnum": null,
+        "completionStatusHex": null,
+        "note": "KHR_parallel_shader_compile not exposed by this WebGL2 driver; shader compile/link runs synchronously."
+      },
+      "tier2FirstValidFrameWaitMs": 1693.4,
+      "tier2ColdEntryBreakdown": {
+        "measured": true,
+        "networkFetchMs": 271.5,
+        "glbParseMs": 538.8,
+        "shaderCompileMs": 52,
+        "textureUploadMs": 122.7,
+        "meshBufferUploadMs": 1.8,
+        "otherSetupMs": 4.5,
+        "totalTier2FirstEntryMs": 991.3,
+        "totalColdEntryMs": 991.3,
+        "fetchMs": 271.5,
+        "shaderCompileLinkMs": 52,
+        "textureDecodeUploadMs": 122.7,
+        "firstRenderMs": 0,
+        "wasWarmCacheHit": false,
+        "parallelFetchEnabled": true,
+        "bytesDownloaded": 4738477,
+        "assetsLoadedCount": 6,
+        "rawSumsMs": {
+          "fetchSumMs": 1690.2,
+          "glbLoadSumMs": 2008.1,
+          "shaderCompileSumMs": 52,
+          "texUploadSumMs": 122.7,
+          "meshBufSumMs": 1.8
+        },
+        "shaderPrograms": [
+          {
+            "label": "clay_neutral",
+            "compileAndLinkMs": 13.9
+          },
+          {
+            "label": "f1_elevator_painterly",
+            "compileAndLinkMs": 6.5
+          },
+          {
+            "label": "f3_elevator_brushstroke",
+            "compileAndLinkMs": 3.1
+          },
+          {
+            "label": "elevator_h4b_shadow",
+            "compileAndLinkMs": 3.8
+          },
+          {
+            "label": "copy_tex",
+            "compileAndLinkMs": 8.9
+          },
+          {
+            "label": "planet_depth",
+            "compileAndLinkMs": 8.8
+          },
+          {
+            "label": "planet_ray_sphere",
+            "compileAndLinkMs": 7
+          }
+        ],
+        "assets": [
+          {
+            "id": "f3_impasto_brush_512.png",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+            "kind": "texture",
+            "bytes": 519576,
+            "fetchMs": 237,
+            "parseMs": 0,
+            "parseOrDecodeMs": 0,
+            "gpuUploadMs": 20.45
+          },
+          {
+            "id": "diag_uv_checker_1024.png",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+            "kind": "texture",
+            "bytes": 82593,
+            "fetchMs": 31.6,
+            "parseMs": 0,
+            "parseOrDecodeMs": 0,
+            "gpuUploadMs": 20.45
+          },
+          {
+            "id": "tether_core.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/tether_core.glb",
+            "kind": "glb",
+            "bytes": 1073572,
+            "fetchMs": 214.7,
+            "parseMs": 529.8,
+            "parseOrDecodeMs": 529.8,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "standard_segment_core.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+            "kind": "glb",
+            "bytes": 1501288,
+            "fetchMs": 142.7,
+            "parseMs": 512.6,
+            "parseOrDecodeMs": 512.6,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "cladding_bone_ceramic_v1.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+            "kind": "glb",
+            "bytes": 765408,
+            "fetchMs": 250.3,
+            "parseMs": 529.9,
+            "parseOrDecodeMs": 529.9,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "coupling_ring.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+            "kind": "glb",
+            "bytes": 796040,
+            "fetchMs": 258.1,
+            "parseMs": 435.8,
+            "parseOrDecodeMs": 435.8,
+            "gpuUploadMs": 0
+          }
+        ],
+        "parallelShaderCompileSupported": false,
+        "glbParseMainThreadBlockingMs": 209.1,
+        "glbParseWorkerWallMs": 974.1,
+        "bitmapDecodeWorkerWallMs": 945.9,
+        "workerEnabled": true,
+        "workerUsed": true,
+        "workerDecodeUsed": true,
+        "workerFallbackUsed": false,
+        "workerFallbackReason": null,
+        "workerPoolSize": 2,
+        "workerDecodedAssetCount": 4,
+        "workerTransferredBytes": 5791684,
+        "workerTransferredBitmaps": 28,
+        "parallelCompileSupported": false,
+        "parallelCompileUsed": false
+      },
+      "tier2LivePrototypes": 4,
+      "tier2ActiveWorkerCount": 2,
+      "optimizationTelemetryBoot": {
+        "optimizationA_shaderSplitAndParallelCompile": {
+          "variantSplitEnabled": true,
+          "useLegacyPlanetShader": false,
+          "activePlanetVariantKey": "tier1_global_albedo",
+          "tier1VariantCompileMs": 19.1,
+          "tier2VariantCompileMs": null,
+          "parallelCompileSupported": false,
+          "parallelCompileUsed": false,
+          "prewarmCompletedInIdle": false,
+          "fallbackMode": "sync_on_demand_lazy",
+          "shaderSplitMetrics": {
+            "variantSplitEnabled": true,
+            "legacyPlanetH5bChars": 19329,
+            "templateChars": 19840,
+            "displayVariantEffectiveChars": 18604,
+            "trueGeoVariantEffectiveChars": 14582,
+            "displayCharReduction": 725,
+            "displayCharReductionPct": 3.75,
+            "trueGeoCharReduction": 4747,
+            "trueGeoCharReductionPct": 24.56,
+            "legacyVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 4,
+              "fbm3Calls": 5,
+              "expandedOctaveCalls": 25
+            },
+            "displayVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            },
+            "trueGeoVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            }
+          },
+          "parallelCompileDiagnostics": {
+            "extensionName": "KHR_parallel_shader_compile",
+            "supported": false,
+            "parallelCompileSupported": false,
+            "parallelCompileUsed": false,
+            "completionStatusEnum": null,
+            "completionStatusHex": null,
+            "fallbackMode": "sync_on_demand_lazy",
+            "prewarmScheduled": false,
+            "prewarmCompletedInIdle": false,
+            "asyncSubmittedCount": 0,
+            "idleFinalizedCount": 0,
+            "syncFinalizedCount": 0,
+            "pendingCount": 0,
+            "readyCount": 0,
+            "deferredCount": 3,
+            "pendingIds": [],
+            "readyIds": [],
+            "deferredIds": [
+              "planet_orbit_h5e_true_geo",
+              "planet_orbit_h5b_depth",
+              "coast_launch_h5e"
+            ],
+            "timings": []
+          }
+        },
+        "optimizationB_workerGlbDecode": {
+          "workerEnabled": true,
+          "workerUsed": false,
+          "workerDecodeUsed": false,
+          "workerFallbackUsed": false,
+          "workerFallbackReason": null,
+          "workerPoolSize": 2,
+          "activeWorkerCount": 0,
+          "workerDecodedAssetCount": 0,
+          "syncFallbackAssetCount": 0,
+          "glbParseMainThreadBlockingMs": 0,
+          "glbParseWorkerWallMs": 0,
+          "glbParseWorkerCpuParseMs": 0,
+          "bitmapDecodeWorkerWallMs": 0,
+          "workerTransferredBytes": 0,
+          "workerTransferredBitmaps": 0,
+          "perAsset": []
+        },
+        "tier2ColdEntryBreakdown": {
+          "measured": false,
+          "networkFetchMs": 0,
+          "glbParseMs": 0,
+          "shaderCompileMs": 0,
+          "textureUploadMs": 0,
+          "otherSetupMs": 0,
+          "totalTier2FirstEntryMs": 0,
+          "rawSumsMs": {
+            "fetchSumMs": 0,
+            "glbLoadSumMs": 0,
+            "shaderCompileSumMs": 0,
+            "texUploadSumMs": 0
+          },
+          "shaderPrograms": [],
+          "assets": [],
+          "parallelShaderCompileSupported": false
+        }
+      },
+      "optimizationTelemetryAfterTier2": {
+        "optimizationA_shaderSplitAndParallelCompile": {
+          "variantSplitEnabled": true,
+          "useLegacyPlanetShader": false,
+          "activePlanetVariantKey": "tier2_planet_only_albedo",
+          "tier1VariantCompileMs": 19.1,
+          "tier2VariantCompileMs": 10.8,
+          "parallelCompileSupported": false,
+          "parallelCompileUsed": false,
+          "prewarmCompletedInIdle": false,
+          "fallbackMode": "sync_on_demand_lazy",
+          "shaderSplitMetrics": {
+            "variantSplitEnabled": true,
+            "legacyPlanetH5bChars": 19329,
+            "templateChars": 19840,
+            "displayVariantEffectiveChars": 18604,
+            "trueGeoVariantEffectiveChars": 14582,
+            "displayCharReduction": 725,
+            "displayCharReductionPct": 3.75,
+            "trueGeoCharReduction": 4747,
+            "trueGeoCharReductionPct": 24.56,
+            "legacyVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 4,
+              "fbm3Calls": 5,
+              "expandedOctaveCalls": 25
+            },
+            "displayVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            },
+            "trueGeoVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            }
+          },
+          "parallelCompileDiagnostics": {
+            "extensionName": "KHR_parallel_shader_compile",
+            "supported": false,
+            "parallelCompileSupported": false,
+            "parallelCompileUsed": false,
+            "completionStatusEnum": null,
+            "completionStatusHex": null,
+            "fallbackMode": "sync_on_demand_lazy",
+            "prewarmScheduled": false,
+            "prewarmCompletedInIdle": false,
+            "asyncSubmittedCount": 2,
+            "idleFinalizedCount": 0,
+            "syncFinalizedCount": 2,
+            "pendingCount": 0,
+            "readyCount": 2,
+            "deferredCount": 1,
+            "pendingIds": [],
+            "readyIds": [
+              "planet_orbit_h5e_true_geo",
+              "planet_orbit_h5b_depth"
+            ],
+            "deferredIds": [
+              "coast_launch_h5e"
+            ],
+            "timings": [
+              {
+                "label": "planet_orbit_h5e_true_geo",
+                "compileAndLinkMs": 10.8,
+                "submitBlockingMs": 0.3,
+                "finalizeBlockingMs": 10.5,
+                "wallSinceSubmitMs": 11.2,
+                "asyncCompiled": false,
+                "finalizedByIdle": false,
+                "vertChars": 279,
+                "fragChars": 19904,
+                "atMs": 6100.6
+              },
+              {
+                "label": "planet_orbit_h5b_depth",
+                "compileAndLinkMs": 667.1,
+                "submitBlockingMs": 0.1,
+                "finalizeBlockingMs": 667,
+                "wallSinceSubmitMs": 667.1,
+                "asyncCompiled": false,
+                "finalizedByIdle": false,
+                "vertChars": 279,
+                "fragChars": 991,
+                "atMs": 6768.1
+              }
+            ]
+          }
+        },
+        "optimizationB_workerGlbDecode": {
+          "workerEnabled": true,
+          "workerUsed": true,
+          "workerDecodeUsed": true,
+          "workerFallbackUsed": false,
+          "workerFallbackReason": null,
+          "workerPoolSize": 2,
+          "activeWorkerCount": 2,
+          "workerDecodedAssetCount": 4,
+          "syncFallbackAssetCount": 0,
+          "glbParseMainThreadBlockingMs": 209.1,
+          "glbParseWorkerWallMs": 974.1,
+          "glbParseWorkerCpuParseMs": 156.9,
+          "bitmapDecodeWorkerWallMs": 945.9,
+          "workerTransferredBytes": 5791684,
+          "workerTransferredBitmaps": 28,
+          "perAsset": [
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+              "bytes": 1501288,
+              "workerUsed": true,
+              "fallbackReason": null,
+              "mainThreadBlockingMs": 115.2,
+              "workerWallMs": 151.2,
+              "workerParseMs": 60.7,
+              "bitmapDecodeWorkerWallMs": 139.2,
+              "transferredBytes": 2506056,
+              "transferredBitmaps": 6
+            },
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/tether_core.glb",
+              "bytes": 1073572,
+              "workerUsed": true,
+              "fallbackReason": null,
+              "mainThreadBlockingMs": 39.2,
+              "workerWallMs": 284.5,
+              "workerParseMs": 42.2,
+              "bitmapDecodeWorkerWallMs": 271.1,
+              "transferredBytes": 1199700,
+              "transferredBitmaps": 6
+            },
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+              "bytes": 765408,
+              "workerUsed": true,
+              "fallbackReason": null,
+              "mainThreadBlockingMs": 31.4,
+              "workerWallMs": 263,
+              "workerParseMs": 14.2,
+              "bitmapDecodeWorkerWallMs": 262.9,
+              "transferredBytes": 1034336,
+              "transferredBitmaps": 6
+            },
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+              "bytes": 796040,
+              "workerUsed": true,
+              "fallbackReason": null,
+              "mainThreadBlockingMs": 23.3,
+              "workerWallMs": 275.4,
+              "workerParseMs": 39.8,
+              "bitmapDecodeWorkerWallMs": 272.7,
+              "transferredBytes": 1051592,
+              "transferredBitmaps": 10
+            }
+          ]
+        },
+        "tier2ColdEntryBreakdown": {
+          "measured": true,
+          "networkFetchMs": 271.5,
+          "glbParseMs": 538.8,
+          "shaderCompileMs": 52,
+          "textureUploadMs": 122.7,
+          "meshBufferUploadMs": 1.8,
+          "otherSetupMs": 4.5,
+          "totalTier2FirstEntryMs": 991.3,
+          "totalColdEntryMs": 991.3,
+          "fetchMs": 271.5,
+          "shaderCompileLinkMs": 52,
+          "textureDecodeUploadMs": 122.7,
+          "firstRenderMs": 0,
+          "wasWarmCacheHit": false,
+          "parallelFetchEnabled": true,
+          "bytesDownloaded": 4738477,
+          "assetsLoadedCount": 6,
+          "rawSumsMs": {
+            "fetchSumMs": 1690.2,
+            "glbLoadSumMs": 2008.1,
+            "shaderCompileSumMs": 52,
+            "texUploadSumMs": 122.7,
+            "meshBufSumMs": 1.8
+          },
+          "shaderPrograms": [
+            {
+              "label": "clay_neutral",
+              "compileAndLinkMs": 13.9
+            },
+            {
+              "label": "f1_elevator_painterly",
+              "compileAndLinkMs": 6.5
+            },
+            {
+              "label": "f3_elevator_brushstroke",
+              "compileAndLinkMs": 3.1
+            },
+            {
+              "label": "elevator_h4b_shadow",
+              "compileAndLinkMs": 3.8
+            },
+            {
+              "label": "copy_tex",
+              "compileAndLinkMs": 8.9
+            },
+            {
+              "label": "planet_depth",
+              "compileAndLinkMs": 8.8
+            },
+            {
+              "label": "planet_ray_sphere",
+              "compileAndLinkMs": 7
+            }
+          ],
+          "assets": [
+            {
+              "id": "f3_impasto_brush_512.png",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+              "kind": "texture",
+              "bytes": 519576,
+              "fetchMs": 237,
+              "parseMs": 0,
+              "parseOrDecodeMs": 0,
+              "gpuUploadMs": 20.45
+            },
+            {
+              "id": "diag_uv_checker_1024.png",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+              "kind": "texture",
+              "bytes": 82593,
+              "fetchMs": 31.6,
+              "parseMs": 0,
+              "parseOrDecodeMs": 0,
+              "gpuUploadMs": 20.45
+            },
+            {
+              "id": "tether_core.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/tether_core.glb",
+              "kind": "glb",
+              "bytes": 1073572,
+              "fetchMs": 214.7,
+              "parseMs": 529.8,
+              "parseOrDecodeMs": 529.8,
+              "gpuUploadMs": 0
+            },
+            {
+              "id": "standard_segment_core.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+              "kind": "glb",
+              "bytes": 1501288,
+              "fetchMs": 142.7,
+              "parseMs": 512.6,
+              "parseOrDecodeMs": 512.6,
+              "gpuUploadMs": 0
+            },
+            {
+              "id": "cladding_bone_ceramic_v1.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+              "kind": "glb",
+              "bytes": 765408,
+              "fetchMs": 250.3,
+              "parseMs": 529.9,
+              "parseOrDecodeMs": 529.9,
+              "gpuUploadMs": 0
+            },
+            {
+              "id": "coupling_ring.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+              "kind": "glb",
+              "bytes": 796040,
+              "fetchMs": 258.1,
+              "parseMs": 435.8,
+              "parseOrDecodeMs": 435.8,
+              "gpuUploadMs": 0
+            }
+          ],
+          "parallelShaderCompileSupported": false,
+          "glbParseMainThreadBlockingMs": 209.1,
+          "glbParseWorkerWallMs": 974.1,
+          "bitmapDecodeWorkerWallMs": 945.9,
+          "workerEnabled": true,
+          "workerUsed": true,
+          "workerDecodeUsed": true,
+          "workerFallbackUsed": false,
+          "workerFallbackReason": null,
+          "workerPoolSize": 2,
+          "workerDecodedAssetCount": 4,
+          "workerTransferredBytes": 5791684,
+          "workerTransferredBitmaps": 28,
+          "parallelCompileSupported": false,
+          "parallelCompileUsed": false
+        }
+      },
+      "postDisposeZeroLeak": true,
+      "postDisposeActiveWorkerCount": 0
+    },
+    "h5e_worker_off_fallback": {
+      "label": "coldstart_h5e_worker_off",
+      "url": "http://127.0.0.1:8194/exp_elevator_h5e/web/index.html?headless=1&w=1280&h=720&worker=0",
+      "wallBootToReadyMs": 410.06,
+      "initialBootDownloadBytes": 141356,
+      "bootOrbitalGlbDownloadBytes": 0,
+      "bootCoastDownloadBytes": 0,
+      "bootH7DownloadBytes": 0,
+      "bootActiveWorkerCount": 0,
+      "bootGpuHandles": 4,
+      "capturedPlayerBootTotalMs": 1.9,
+      "capturedPlayerBootPipelines": [
+        {
+          "label": "planet_orbit_h5e_display",
+          "compileAndLinkMs": 1.9,
+          "atMs": 365.2,
+          "vertChars": 279,
+          "fragChars": 19904
+        }
+      ],
+      "coldRecompileTotalMs": 278.5,
+      "coldRecompilePipelines": [
+        {
+          "id": "planet_orbit_h5e_display",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 273.4,
+          "compileFragMs": 1.1,
+          "linkMs": 0.5,
+          "shaderCompileMs": 275.1,
+          "vertChars": 279,
+          "fragChars": 19904
+        },
+        {
+          "id": "planet_orbit_h5e_true_geo",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 0.5,
+          "compileFragMs": 0.7,
+          "linkMs": 0.6,
+          "shaderCompileMs": 1.8,
+          "vertChars": 279,
+          "fragChars": 19904
+        },
+        {
+          "id": "coast_launch_h5e",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 0.4,
+          "compileFragMs": 0.6,
+          "linkMs": 0.5,
+          "shaderCompileMs": 1.6,
+          "vertChars": 222,
+          "fragChars": 9301
+        }
+      ],
+      "parallelShaderCompile": {
+        "extensionName": "KHR_parallel_shader_compile",
+        "supported": false,
+        "completionStatusEnum": null,
+        "completionStatusHex": null,
+        "note": "KHR_parallel_shader_compile not exposed by this WebGL2 driver; shader compile/link runs synchronously."
+      },
+      "tier2FirstValidFrameWaitMs": 4185.9,
+      "tier2ColdEntryBreakdown": {
+        "measured": true,
+        "networkFetchMs": 116.6,
+        "glbParseMs": 3749.8,
+        "shaderCompileMs": 19.3,
+        "textureUploadMs": 39,
+        "meshBufferUploadMs": 0.9,
+        "otherSetupMs": 2.7,
+        "totalTier2FirstEntryMs": 3928.3,
+        "totalColdEntryMs": 3928.3,
+        "fetchMs": 116.6,
+        "shaderCompileLinkMs": 19.3,
+        "textureDecodeUploadMs": 39,
+        "firstRenderMs": 0,
+        "wasWarmCacheHit": false,
+        "parallelFetchEnabled": true,
+        "bytesDownloaded": 4738477,
+        "assetsLoadedCount": 6,
+        "rawSumsMs": {
+          "fetchSumMs": 568.7,
+          "glbLoadSumMs": 15036.9,
+          "shaderCompileSumMs": 19.3,
+          "texUploadSumMs": 39,
+          "meshBufSumMs": 0.9
+        },
+        "shaderPrograms": [
+          {
+            "label": "clay_neutral",
+            "compileAndLinkMs": 6.6
+          },
+          {
+            "label": "f1_elevator_painterly",
+            "compileAndLinkMs": 2.2
+          },
+          {
+            "label": "f3_elevator_brushstroke",
+            "compileAndLinkMs": 5.6
+          },
+          {
+            "label": "elevator_h4b_shadow",
+            "compileAndLinkMs": 1
+          },
+          {
+            "label": "copy_tex",
+            "compileAndLinkMs": 1.1
+          },
+          {
+            "label": "planet_depth",
+            "compileAndLinkMs": 1
+          },
+          {
+            "label": "planet_ray_sphere",
+            "compileAndLinkMs": 1.8
+          }
+        ],
+        "assets": [
+          {
+            "id": "f3_impasto_brush_512.png",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+            "kind": "texture",
+            "bytes": 519576,
+            "fetchMs": 23.6,
+            "parseMs": 0,
+            "parseOrDecodeMs": 0,
+            "gpuUploadMs": 6.5
+          },
+          {
+            "id": "diag_uv_checker_1024.png",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+            "kind": "texture",
+            "bytes": 82593,
+            "fetchMs": 45.6,
+            "parseMs": 0,
+            "parseOrDecodeMs": 0,
+            "gpuUploadMs": 6.5
+          },
+          {
+            "id": "standard_segment_core.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+            "kind": "glb",
+            "bytes": 1501288,
+            "fetchMs": 77.2,
+            "parseMs": 3768.3,
+            "parseOrDecodeMs": 3768.3,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "tether_core.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/tether_core.glb",
+            "kind": "glb",
+            "bytes": 1073572,
+            "fetchMs": 78,
+            "parseMs": 3777.1,
+            "parseOrDecodeMs": 3777.1,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "cladding_bone_ceramic_v1.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+            "kind": "glb",
+            "bytes": 765408,
+            "fetchMs": 76.5,
+            "parseMs": 3760,
+            "parseOrDecodeMs": 3760,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "coupling_ring.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+            "kind": "glb",
+            "bytes": 796040,
+            "fetchMs": 78,
+            "parseMs": 3731.5,
+            "parseOrDecodeMs": 3731.5,
+            "gpuUploadMs": 0
+          }
+        ],
+        "parallelShaderCompileSupported": false,
+        "glbParseMainThreadBlockingMs": 15036.1,
+        "glbParseWorkerWallMs": 0,
+        "bitmapDecodeWorkerWallMs": 0,
+        "workerEnabled": false,
+        "workerUsed": false,
+        "workerDecodeUsed": false,
+        "workerFallbackUsed": true,
+        "workerFallbackReason": "disabled_via_worker_0",
+        "workerPoolSize": 2,
+        "workerDecodedAssetCount": 0,
+        "workerTransferredBytes": 0,
+        "workerTransferredBitmaps": 0,
+        "parallelCompileSupported": false,
+        "parallelCompileUsed": false
+      },
+      "tier2LivePrototypes": 4,
+      "tier2ActiveWorkerCount": 0,
+      "optimizationTelemetryBoot": {
+        "optimizationA_shaderSplitAndParallelCompile": {
+          "variantSplitEnabled": true,
+          "useLegacyPlanetShader": false,
+          "activePlanetVariantKey": "tier1_global_albedo",
+          "tier1VariantCompileMs": 2,
+          "tier2VariantCompileMs": null,
+          "parallelCompileSupported": false,
+          "parallelCompileUsed": false,
+          "prewarmCompletedInIdle": false,
+          "fallbackMode": "sync_on_demand_lazy",
+          "shaderSplitMetrics": {
+            "variantSplitEnabled": true,
+            "legacyPlanetH5bChars": 19329,
+            "templateChars": 19840,
+            "displayVariantEffectiveChars": 18604,
+            "trueGeoVariantEffectiveChars": 14582,
+            "displayCharReduction": 725,
+            "displayCharReductionPct": 3.75,
+            "trueGeoCharReduction": 4747,
+            "trueGeoCharReductionPct": 24.56,
+            "legacyVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 4,
+              "fbm3Calls": 5,
+              "expandedOctaveCalls": 25
+            },
+            "displayVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            },
+            "trueGeoVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            }
+          },
+          "parallelCompileDiagnostics": {
+            "extensionName": "KHR_parallel_shader_compile",
+            "supported": false,
+            "parallelCompileSupported": false,
+            "parallelCompileUsed": false,
+            "completionStatusEnum": null,
+            "completionStatusHex": null,
+            "fallbackMode": "sync_on_demand_lazy",
+            "prewarmScheduled": false,
+            "prewarmCompletedInIdle": false,
+            "asyncSubmittedCount": 0,
+            "idleFinalizedCount": 0,
+            "syncFinalizedCount": 0,
+            "pendingCount": 0,
+            "readyCount": 0,
+            "deferredCount": 3,
+            "pendingIds": [],
+            "readyIds": [],
+            "deferredIds": [
+              "planet_orbit_h5e_true_geo",
+              "planet_orbit_h5b_depth",
+              "coast_launch_h5e"
+            ],
+            "timings": []
+          }
+        },
+        "optimizationB_workerGlbDecode": {
+          "workerEnabled": false,
+          "workerUsed": false,
+          "workerDecodeUsed": false,
+          "workerFallbackUsed": false,
+          "workerFallbackReason": "disabled_via_query_or_option",
+          "workerPoolSize": 2,
+          "activeWorkerCount": 0,
+          "workerDecodedAssetCount": 0,
+          "syncFallbackAssetCount": 0,
+          "glbParseMainThreadBlockingMs": 0,
+          "glbParseWorkerWallMs": 0,
+          "glbParseWorkerCpuParseMs": 0,
+          "bitmapDecodeWorkerWallMs": 0,
+          "workerTransferredBytes": 0,
+          "workerTransferredBitmaps": 0,
+          "perAsset": []
+        },
+        "tier2ColdEntryBreakdown": {
+          "measured": false,
+          "networkFetchMs": 0,
+          "glbParseMs": 0,
+          "shaderCompileMs": 0,
+          "textureUploadMs": 0,
+          "otherSetupMs": 0,
+          "totalTier2FirstEntryMs": 0,
+          "rawSumsMs": {
+            "fetchSumMs": 0,
+            "glbLoadSumMs": 0,
+            "shaderCompileSumMs": 0,
+            "texUploadSumMs": 0
+          },
+          "shaderPrograms": [],
+          "assets": [],
+          "parallelShaderCompileSupported": false
+        }
+      },
+      "optimizationTelemetryAfterTier2": {
+        "optimizationA_shaderSplitAndParallelCompile": {
+          "variantSplitEnabled": true,
+          "useLegacyPlanetShader": false,
+          "activePlanetVariantKey": "tier2_planet_only_albedo",
+          "tier1VariantCompileMs": 2,
+          "tier2VariantCompileMs": 6.3,
+          "parallelCompileSupported": false,
+          "parallelCompileUsed": false,
+          "prewarmCompletedInIdle": false,
+          "fallbackMode": "sync_on_demand_lazy",
+          "shaderSplitMetrics": {
+            "variantSplitEnabled": true,
+            "legacyPlanetH5bChars": 19329,
+            "templateChars": 19840,
+            "displayVariantEffectiveChars": 18604,
+            "trueGeoVariantEffectiveChars": 14582,
+            "displayCharReduction": 725,
+            "displayCharReductionPct": 3.75,
+            "trueGeoCharReduction": 4747,
+            "trueGeoCharReductionPct": 24.56,
+            "legacyVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 4,
+              "fbm3Calls": 5,
+              "expandedOctaveCalls": 25
+            },
+            "displayVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            },
+            "trueGeoVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            }
+          },
+          "parallelCompileDiagnostics": {
+            "extensionName": "KHR_parallel_shader_compile",
+            "supported": false,
+            "parallelCompileSupported": false,
+            "parallelCompileUsed": false,
+            "completionStatusEnum": null,
+            "completionStatusHex": null,
+            "fallbackMode": "sync_on_demand_lazy",
+            "prewarmScheduled": false,
+            "prewarmCompletedInIdle": false,
+            "asyncSubmittedCount": 2,
+            "idleFinalizedCount": 0,
+            "syncFinalizedCount": 2,
+            "pendingCount": 0,
+            "readyCount": 2,
+            "deferredCount": 1,
+            "pendingIds": [],
+            "readyIds": [
+              "planet_orbit_h5e_true_geo",
+              "planet_orbit_h5b_depth"
+            ],
+            "deferredIds": [
+              "coast_launch_h5e"
+            ],
+            "timings": [
+              {
+                "label": "planet_orbit_h5e_true_geo",
+                "compileAndLinkMs": 6.3,
+                "submitBlockingMs": 0.1,
+                "finalizeBlockingMs": 6.2,
+                "wallSinceSubmitMs": 6.8,
+                "asyncCompiled": false,
+                "finalizedByIdle": false,
+                "vertChars": 279,
+                "fragChars": 19904,
+                "atMs": 4698.2
+              },
+              {
+                "label": "planet_orbit_h5b_depth",
+                "compileAndLinkMs": 240.4,
+                "submitBlockingMs": 0.1,
+                "finalizeBlockingMs": 240.3,
+                "wallSinceSubmitMs": 240.4,
+                "asyncCompiled": false,
+                "finalizedByIdle": false,
+                "vertChars": 279,
+                "fragChars": 991,
+                "atMs": 4939
+              }
+            ]
+          }
+        },
+        "optimizationB_workerGlbDecode": {
+          "workerEnabled": false,
+          "workerUsed": false,
+          "workerDecodeUsed": false,
+          "workerFallbackUsed": true,
+          "workerFallbackReason": "disabled_via_worker_0",
+          "workerPoolSize": 2,
+          "activeWorkerCount": 0,
+          "workerDecodedAssetCount": 0,
+          "syncFallbackAssetCount": 4,
+          "glbParseMainThreadBlockingMs": 15036.1,
+          "glbParseWorkerWallMs": 0,
+          "glbParseWorkerCpuParseMs": 0,
+          "bitmapDecodeWorkerWallMs": 0,
+          "workerTransferredBytes": 0,
+          "workerTransferredBitmaps": 0,
+          "perAsset": [
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+              "bytes": 765408,
+              "workerUsed": false,
+              "fallbackReason": "disabled_via_worker_0",
+              "mainThreadBlockingMs": 3759.9,
+              "workerWallMs": 0,
+              "workerParseMs": 0,
+              "bitmapDecodeWorkerWallMs": 0,
+              "transferredBytes": 0,
+              "transferredBitmaps": 0
+            },
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+              "bytes": 1501288,
+              "workerUsed": false,
+              "fallbackReason": "disabled_via_worker_0",
+              "mainThreadBlockingMs": 3768.2,
+              "workerWallMs": 0,
+              "workerParseMs": 0,
+              "bitmapDecodeWorkerWallMs": 0,
+              "transferredBytes": 0,
+              "transferredBitmaps": 0
+            },
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/tether_core.glb",
+              "bytes": 1073572,
+              "workerUsed": false,
+              "fallbackReason": "disabled_via_worker_0",
+              "mainThreadBlockingMs": 3776.6,
+              "workerWallMs": 0,
+              "workerParseMs": 0,
+              "bitmapDecodeWorkerWallMs": 0,
+              "transferredBytes": 0,
+              "transferredBitmaps": 0
+            },
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+              "bytes": 796040,
+              "workerUsed": false,
+              "fallbackReason": "disabled_via_worker_0",
+              "mainThreadBlockingMs": 3731.4,
+              "workerWallMs": 0,
+              "workerParseMs": 0,
+              "bitmapDecodeWorkerWallMs": 0,
+              "transferredBytes": 0,
+              "transferredBitmaps": 0
+            }
+          ]
+        },
+        "tier2ColdEntryBreakdown": {
+          "measured": true,
+          "networkFetchMs": 116.6,
+          "glbParseMs": 3749.8,
+          "shaderCompileMs": 19.3,
+          "textureUploadMs": 39,
+          "meshBufferUploadMs": 0.9,
+          "otherSetupMs": 2.7,
+          "totalTier2FirstEntryMs": 3928.3,
+          "totalColdEntryMs": 3928.3,
+          "fetchMs": 116.6,
+          "shaderCompileLinkMs": 19.3,
+          "textureDecodeUploadMs": 39,
+          "firstRenderMs": 0,
+          "wasWarmCacheHit": false,
+          "parallelFetchEnabled": true,
+          "bytesDownloaded": 4738477,
+          "assetsLoadedCount": 6,
+          "rawSumsMs": {
+            "fetchSumMs": 568.7,
+            "glbLoadSumMs": 15036.9,
+            "shaderCompileSumMs": 19.3,
+            "texUploadSumMs": 39,
+            "meshBufSumMs": 0.9
+          },
+          "shaderPrograms": [
+            {
+              "label": "clay_neutral",
+              "compileAndLinkMs": 6.6
+            },
+            {
+              "label": "f1_elevator_painterly",
+              "compileAndLinkMs": 2.2
+            },
+            {
+              "label": "f3_elevator_brushstroke",
+              "compileAndLinkMs": 5.6
+            },
+            {
+              "label": "elevator_h4b_shadow",
+              "compileAndLinkMs": 1
+            },
+            {
+              "label": "copy_tex",
+              "compileAndLinkMs": 1.1
+            },
+            {
+              "label": "planet_depth",
+              "compileAndLinkMs": 1
+            },
+            {
+              "label": "planet_ray_sphere",
+              "compileAndLinkMs": 1.8
+            }
+          ],
+          "assets": [
+            {
+              "id": "f3_impasto_brush_512.png",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+              "kind": "texture",
+              "bytes": 519576,
+              "fetchMs": 23.6,
+              "parseMs": 0,
+              "parseOrDecodeMs": 0,
+              "gpuUploadMs": 6.5
+            },
+            {
+              "id": "diag_uv_checker_1024.png",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+              "kind": "texture",
+              "bytes": 82593,
+              "fetchMs": 45.6,
+              "parseMs": 0,
+              "parseOrDecodeMs": 0,
+              "gpuUploadMs": 6.5
+            },
+            {
+              "id": "standard_segment_core.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+              "kind": "glb",
+              "bytes": 1501288,
+              "fetchMs": 77.2,
+              "parseMs": 3768.3,
+              "parseOrDecodeMs": 3768.3,
+              "gpuUploadMs": 0
+            },
+            {
+              "id": "tether_core.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/tether_core.glb",
+              "kind": "glb",
+              "bytes": 1073572,
+              "fetchMs": 78,
+              "parseMs": 3777.1,
+              "parseOrDecodeMs": 3777.1,
+              "gpuUploadMs": 0
+            },
+            {
+              "id": "cladding_bone_ceramic_v1.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+              "kind": "glb",
+              "bytes": 765408,
+              "fetchMs": 76.5,
+              "parseMs": 3760,
+              "parseOrDecodeMs": 3760,
+              "gpuUploadMs": 0
+            },
+            {
+              "id": "coupling_ring.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+              "kind": "glb",
+              "bytes": 796040,
+              "fetchMs": 78,
+              "parseMs": 3731.5,
+              "parseOrDecodeMs": 3731.5,
+              "gpuUploadMs": 0
+            }
+          ],
+          "parallelShaderCompileSupported": false,
+          "glbParseMainThreadBlockingMs": 15036.1,
+          "glbParseWorkerWallMs": 0,
+          "bitmapDecodeWorkerWallMs": 0,
+          "workerEnabled": false,
+          "workerUsed": false,
+          "workerDecodeUsed": false,
+          "workerFallbackUsed": true,
+          "workerFallbackReason": "disabled_via_worker_0",
+          "workerPoolSize": 2,
+          "workerDecodedAssetCount": 0,
+          "workerTransferredBytes": 0,
+          "workerTransferredBitmaps": 0,
+          "parallelCompileSupported": false,
+          "parallelCompileUsed": false
+        }
+      },
+      "postDisposeZeroLeak": true,
+      "postDisposeActiveWorkerCount": 0
+    },
+    "h5e_worker_simulated_failure_fallback": {
+      "label": "coldstart_h5e_worker_sim_failure",
+      "url": "http://127.0.0.1:8194/exp_elevator_h5e/web/index.html?headless=1&w=1280&h=720&simulateWorkerFailure=1",
+      "wallBootToReadyMs": 361.21,
+      "initialBootDownloadBytes": 141356,
+      "bootOrbitalGlbDownloadBytes": 0,
+      "bootCoastDownloadBytes": 0,
+      "bootH7DownloadBytes": 0,
+      "bootActiveWorkerCount": 0,
+      "bootGpuHandles": 4,
+      "capturedPlayerBootTotalMs": 2.2,
+      "capturedPlayerBootPipelines": [
+        {
+          "label": "planet_orbit_h5e_display",
+          "compileAndLinkMs": 2.2,
+          "atMs": 324.6,
+          "vertChars": 279,
+          "fragChars": 19904
+        }
+      ],
+      "coldRecompileTotalMs": 292.5,
+      "coldRecompilePipelines": [
+        {
+          "id": "planet_orbit_h5e_display",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 286.6,
+          "compileFragMs": 1.1,
+          "linkMs": 0.7,
+          "shaderCompileMs": 288.5,
+          "vertChars": 279,
+          "fragChars": 19904
+        },
+        {
+          "id": "planet_orbit_h5e_true_geo",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 0.5,
+          "compileFragMs": 0.8,
+          "linkMs": 0.8,
+          "shaderCompileMs": 2.1,
+          "vertChars": 279,
+          "fragChars": 19904
+        },
+        {
+          "id": "coast_launch_h5e",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 0.6,
+          "compileFragMs": 0.8,
+          "linkMs": 0.5,
+          "shaderCompileMs": 1.9,
+          "vertChars": 222,
+          "fragChars": 9301
+        }
+      ],
+      "parallelShaderCompile": {
+        "extensionName": "KHR_parallel_shader_compile",
+        "supported": false,
+        "completionStatusEnum": null,
+        "completionStatusHex": null,
+        "note": "KHR_parallel_shader_compile not exposed by this WebGL2 driver; shader compile/link runs synchronously."
+      },
+      "tier2FirstValidFrameWaitMs": 4376.0,
+      "tier2ColdEntryBreakdown": {
+        "measured": true,
+        "networkFetchMs": 83.2,
+        "glbParseMs": 3951.7,
+        "shaderCompileMs": 12.6,
+        "textureUploadMs": 40.4,
+        "meshBufferUploadMs": 0.8,
+        "otherSetupMs": 5.5,
+        "totalTier2FirstEntryMs": 4094.2,
+        "totalColdEntryMs": 4094.2,
+        "fetchMs": 83.2,
+        "shaderCompileLinkMs": 12.6,
+        "textureDecodeUploadMs": 40.4,
+        "firstRenderMs": 0,
+        "wasWarmCacheHit": false,
+        "parallelFetchEnabled": true,
+        "bytesDownloaded": 4738477,
+        "assetsLoadedCount": 6,
+        "rawSumsMs": {
+          "fetchSumMs": 463.8,
+          "glbLoadSumMs": 15766.8,
+          "shaderCompileSumMs": 12.6,
+          "texUploadSumMs": 40.4,
+          "meshBufSumMs": 0.8
+        },
+        "shaderPrograms": [
+          {
+            "label": "clay_neutral",
+            "compileAndLinkMs": 3.8
+          },
+          {
+            "label": "f1_elevator_painterly",
+            "compileAndLinkMs": 1.9
+          },
+          {
+            "label": "f3_elevator_brushstroke",
+            "compileAndLinkMs": 1.8
+          },
+          {
+            "label": "elevator_h4b_shadow",
+            "compileAndLinkMs": 0.7
+          },
+          {
+            "label": "copy_tex",
+            "compileAndLinkMs": 0.6
+          },
+          {
+            "label": "planet_depth",
+            "compileAndLinkMs": 1.4
+          },
+          {
+            "label": "planet_ray_sphere",
+            "compileAndLinkMs": 2.4
+          }
+        ],
+        "assets": [
+          {
+            "id": "f3_impasto_brush_512.png",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+            "kind": "texture",
+            "bytes": 519576,
+            "fetchMs": 14.8,
+            "parseMs": 0,
+            "parseOrDecodeMs": 0,
+            "gpuUploadMs": 6.733
+          },
+          {
+            "id": "diag_uv_checker_1024.png",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+            "kind": "texture",
+            "bytes": 82593,
+            "fetchMs": 63.1,
+            "parseMs": 0,
+            "parseOrDecodeMs": 0,
+            "gpuUploadMs": 6.733
+          },
+          {
+            "id": "standard_segment_core.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+            "kind": "glb",
+            "bytes": 1501288,
+            "fetchMs": 52,
+            "parseMs": 3959.7,
+            "parseOrDecodeMs": 3959.7,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "tether_core.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/tether_core.glb",
+            "kind": "glb",
+            "bytes": 1073572,
+            "fetchMs": 47.5,
+            "parseMs": 3938.9,
+            "parseOrDecodeMs": 3938.9,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "cladding_bone_ceramic_v1.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+            "kind": "glb",
+            "bytes": 765408,
+            "fetchMs": 66.3,
+            "parseMs": 3940,
+            "parseOrDecodeMs": 3940,
+            "gpuUploadMs": 0
+          },
+          {
+            "id": "coupling_ring.glb",
+            "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+            "kind": "glb",
+            "bytes": 796040,
+            "fetchMs": 65.1,
+            "parseMs": 3928.2,
+            "parseOrDecodeMs": 3928.2,
+            "gpuUploadMs": 0
+          }
+        ],
+        "parallelShaderCompileSupported": false,
+        "glbParseMainThreadBlockingMs": 15765,
+        "glbParseWorkerWallMs": 0,
+        "bitmapDecodeWorkerWallMs": 0,
+        "workerEnabled": true,
+        "workerUsed": false,
+        "workerDecodeUsed": false,
+        "workerFallbackUsed": true,
+        "workerFallbackReason": "simulated_worker_failure",
+        "workerPoolSize": 2,
+        "workerDecodedAssetCount": 0,
+        "workerTransferredBytes": 0,
+        "workerTransferredBitmaps": 0,
+        "parallelCompileSupported": false,
+        "parallelCompileUsed": false
+      },
+      "tier2LivePrototypes": 4,
+      "tier2ActiveWorkerCount": 0,
+      "optimizationTelemetryBoot": {
+        "optimizationA_shaderSplitAndParallelCompile": {
+          "variantSplitEnabled": true,
+          "useLegacyPlanetShader": false,
+          "activePlanetVariantKey": "tier1_global_albedo",
+          "tier1VariantCompileMs": 2.3,
+          "tier2VariantCompileMs": null,
+          "parallelCompileSupported": false,
+          "parallelCompileUsed": false,
+          "prewarmCompletedInIdle": false,
+          "fallbackMode": "sync_on_demand_lazy",
+          "shaderSplitMetrics": {
+            "variantSplitEnabled": true,
+            "legacyPlanetH5bChars": 19329,
+            "templateChars": 19840,
+            "displayVariantEffectiveChars": 18604,
+            "trueGeoVariantEffectiveChars": 14582,
+            "displayCharReduction": 725,
+            "displayCharReductionPct": 3.75,
+            "trueGeoCharReduction": 4747,
+            "trueGeoCharReductionPct": 24.56,
+            "legacyVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 4,
+              "fbm3Calls": 5,
+              "expandedOctaveCalls": 25
+            },
+            "displayVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            },
+            "trueGeoVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            }
+          },
+          "parallelCompileDiagnostics": {
+            "extensionName": "KHR_parallel_shader_compile",
+            "supported": false,
+            "parallelCompileSupported": false,
+            "parallelCompileUsed": false,
+            "completionStatusEnum": null,
+            "completionStatusHex": null,
+            "fallbackMode": "sync_on_demand_lazy",
+            "prewarmScheduled": false,
+            "prewarmCompletedInIdle": false,
+            "asyncSubmittedCount": 0,
+            "idleFinalizedCount": 0,
+            "syncFinalizedCount": 0,
+            "pendingCount": 0,
+            "readyCount": 0,
+            "deferredCount": 3,
+            "pendingIds": [],
+            "readyIds": [],
+            "deferredIds": [
+              "planet_orbit_h5e_true_geo",
+              "planet_orbit_h5b_depth",
+              "coast_launch_h5e"
+            ],
+            "timings": []
+          }
+        },
+        "optimizationB_workerGlbDecode": {
+          "workerEnabled": true,
+          "workerUsed": false,
+          "workerDecodeUsed": false,
+          "workerFallbackUsed": false,
+          "workerFallbackReason": null,
+          "workerPoolSize": 2,
+          "activeWorkerCount": 0,
+          "workerDecodedAssetCount": 0,
+          "syncFallbackAssetCount": 0,
+          "glbParseMainThreadBlockingMs": 0,
+          "glbParseWorkerWallMs": 0,
+          "glbParseWorkerCpuParseMs": 0,
+          "bitmapDecodeWorkerWallMs": 0,
+          "workerTransferredBytes": 0,
+          "workerTransferredBitmaps": 0,
+          "perAsset": []
+        },
+        "tier2ColdEntryBreakdown": {
+          "measured": false,
+          "networkFetchMs": 0,
+          "glbParseMs": 0,
+          "shaderCompileMs": 0,
+          "textureUploadMs": 0,
+          "otherSetupMs": 0,
+          "totalTier2FirstEntryMs": 0,
+          "rawSumsMs": {
+            "fetchSumMs": 0,
+            "glbLoadSumMs": 0,
+            "shaderCompileSumMs": 0,
+            "texUploadSumMs": 0
+          },
+          "shaderPrograms": [],
+          "assets": [],
+          "parallelShaderCompileSupported": false
+        }
+      },
+      "optimizationTelemetryAfterTier2": {
+        "optimizationA_shaderSplitAndParallelCompile": {
+          "variantSplitEnabled": true,
+          "useLegacyPlanetShader": false,
+          "activePlanetVariantKey": "tier2_planet_only_albedo",
+          "tier1VariantCompileMs": 2.3,
+          "tier2VariantCompileMs": 6.2,
+          "parallelCompileSupported": false,
+          "parallelCompileUsed": false,
+          "prewarmCompletedInIdle": false,
+          "fallbackMode": "sync_on_demand_lazy",
+          "shaderSplitMetrics": {
+            "variantSplitEnabled": true,
+            "legacyPlanetH5bChars": 19329,
+            "templateChars": 19840,
+            "displayVariantEffectiveChars": 18604,
+            "trueGeoVariantEffectiveChars": 14582,
+            "displayCharReduction": 725,
+            "displayCharReductionPct": 3.75,
+            "trueGeoCharReduction": 4747,
+            "trueGeoCharReductionPct": 24.56,
+            "legacyVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 4,
+              "fbm3Calls": 5,
+              "expandedOctaveCalls": 25
+            },
+            "displayVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            },
+            "trueGeoVnoise3": {
+              "sourceCallSites": 7,
+              "fbm2Calls": 3,
+              "fbm3Calls": 4,
+              "expandedOctaveCalls": 20
+            }
+          },
+          "parallelCompileDiagnostics": {
+            "extensionName": "KHR_parallel_shader_compile",
+            "supported": false,
+            "parallelCompileSupported": false,
+            "parallelCompileUsed": false,
+            "completionStatusEnum": null,
+            "completionStatusHex": null,
+            "fallbackMode": "sync_on_demand_lazy",
+            "prewarmScheduled": false,
+            "prewarmCompletedInIdle": false,
+            "asyncSubmittedCount": 2,
+            "idleFinalizedCount": 0,
+            "syncFinalizedCount": 2,
+            "pendingCount": 0,
+            "readyCount": 2,
+            "deferredCount": 1,
+            "pendingIds": [],
+            "readyIds": [
+              "planet_orbit_h5e_true_geo",
+              "planet_orbit_h5b_depth"
+            ],
+            "deferredIds": [
+              "coast_launch_h5e"
+            ],
+            "timings": [
+              {
+                "label": "planet_orbit_h5e_true_geo",
+                "compileAndLinkMs": 6.2,
+                "submitBlockingMs": 0.2,
+                "finalizeBlockingMs": 6,
+                "wallSinceSubmitMs": 6.3,
+                "asyncCompiled": false,
+                "finalizedByIdle": false,
+                "vertChars": 279,
+                "fragChars": 19904,
+                "atMs": 4847.9
+              },
+              {
+                "label": "planet_orbit_h5b_depth",
+                "compileAndLinkMs": 265.7,
+                "submitBlockingMs": 0.2,
+                "finalizeBlockingMs": 265.5,
+                "wallSinceSubmitMs": 265.7,
+                "asyncCompiled": false,
+                "finalizedByIdle": false,
+                "vertChars": 279,
+                "fragChars": 991,
+                "atMs": 5114.3
+              }
+            ]
+          }
+        },
+        "optimizationB_workerGlbDecode": {
+          "workerEnabled": true,
+          "workerUsed": false,
+          "workerDecodeUsed": false,
+          "workerFallbackUsed": true,
+          "workerFallbackReason": "simulated_worker_failure",
+          "workerPoolSize": 2,
+          "activeWorkerCount": 0,
+          "workerDecodedAssetCount": 0,
+          "syncFallbackAssetCount": 4,
+          "glbParseMainThreadBlockingMs": 15765,
+          "glbParseWorkerWallMs": 0,
+          "glbParseWorkerCpuParseMs": 0,
+          "bitmapDecodeWorkerWallMs": 0,
+          "workerTransferredBytes": 0,
+          "workerTransferredBitmaps": 0,
+          "perAsset": [
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/tether_core.glb",
+              "bytes": 1073572,
+              "workerUsed": false,
+              "fallbackReason": "simulated_worker_failure",
+              "mainThreadBlockingMs": 3937.2,
+              "workerWallMs": 0,
+              "workerParseMs": 0,
+              "bitmapDecodeWorkerWallMs": 0,
+              "transferredBytes": 0,
+              "transferredBitmaps": 0
+            },
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+              "bytes": 765408,
+              "workerUsed": false,
+              "fallbackReason": "simulated_worker_failure",
+              "mainThreadBlockingMs": 3940,
+              "workerWallMs": 0,
+              "workerParseMs": 0,
+              "bitmapDecodeWorkerWallMs": 0,
+              "transferredBytes": 0,
+              "transferredBitmaps": 0
+            },
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+              "bytes": 1501288,
+              "workerUsed": false,
+              "fallbackReason": "simulated_worker_failure",
+              "mainThreadBlockingMs": 3959.6,
+              "workerWallMs": 0,
+              "workerParseMs": 0,
+              "bitmapDecodeWorkerWallMs": 0,
+              "transferredBytes": 0,
+              "transferredBitmaps": 0
+            },
+            {
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+              "bytes": 796040,
+              "workerUsed": false,
+              "fallbackReason": "simulated_worker_failure",
+              "mainThreadBlockingMs": 3928.2,
+              "workerWallMs": 0,
+              "workerParseMs": 0,
+              "bitmapDecodeWorkerWallMs": 0,
+              "transferredBytes": 0,
+              "transferredBitmaps": 0
+            }
+          ]
+        },
+        "tier2ColdEntryBreakdown": {
+          "measured": true,
+          "networkFetchMs": 83.2,
+          "glbParseMs": 3951.7,
+          "shaderCompileMs": 12.6,
+          "textureUploadMs": 40.4,
+          "meshBufferUploadMs": 0.8,
+          "otherSetupMs": 5.5,
+          "totalTier2FirstEntryMs": 4094.2,
+          "totalColdEntryMs": 4094.2,
+          "fetchMs": 83.2,
+          "shaderCompileLinkMs": 12.6,
+          "textureDecodeUploadMs": 40.4,
+          "firstRenderMs": 0,
+          "wasWarmCacheHit": false,
+          "parallelFetchEnabled": true,
+          "bytesDownloaded": 4738477,
+          "assetsLoadedCount": 6,
+          "rawSumsMs": {
+            "fetchSumMs": 463.8,
+            "glbLoadSumMs": 15766.8,
+            "shaderCompileSumMs": 12.6,
+            "texUploadSumMs": 40.4,
+            "meshBufSumMs": 0.8
+          },
+          "shaderPrograms": [
+            {
+              "label": "clay_neutral",
+              "compileAndLinkMs": 3.8
+            },
+            {
+              "label": "f1_elevator_painterly",
+              "compileAndLinkMs": 1.9
+            },
+            {
+              "label": "f3_elevator_brushstroke",
+              "compileAndLinkMs": 1.8
+            },
+            {
+              "label": "elevator_h4b_shadow",
+              "compileAndLinkMs": 0.7
+            },
+            {
+              "label": "copy_tex",
+              "compileAndLinkMs": 0.6
+            },
+            {
+              "label": "planet_depth",
+              "compileAndLinkMs": 1.4
+            },
+            {
+              "label": "planet_ray_sphere",
+              "compileAndLinkMs": 2.4
+            }
+          ],
+          "assets": [
+            {
+              "id": "f3_impasto_brush_512.png",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+              "kind": "texture",
+              "bytes": 519576,
+              "fetchMs": 14.8,
+              "parseMs": 0,
+              "parseOrDecodeMs": 0,
+              "gpuUploadMs": 6.733
+            },
+            {
+              "id": "diag_uv_checker_1024.png",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+              "kind": "texture",
+              "bytes": 82593,
+              "fetchMs": 63.1,
+              "parseMs": 0,
+              "parseOrDecodeMs": 0,
+              "gpuUploadMs": 6.733
+            },
+            {
+              "id": "standard_segment_core.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+              "kind": "glb",
+              "bytes": 1501288,
+              "fetchMs": 52,
+              "parseMs": 3959.7,
+              "parseOrDecodeMs": 3959.7,
+              "gpuUploadMs": 0
+            },
+            {
+              "id": "tether_core.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/tether_core.glb",
+              "kind": "glb",
+              "bytes": 1073572,
+              "fetchMs": 47.5,
+              "parseMs": 3938.9,
+              "parseOrDecodeMs": 3938.9,
+              "gpuUploadMs": 0
+            },
+            {
+              "id": "cladding_bone_ceramic_v1.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+              "kind": "glb",
+              "bytes": 765408,
+              "fetchMs": 66.3,
+              "parseMs": 3940,
+              "parseOrDecodeMs": 3940,
+              "gpuUploadMs": 0
+            },
+            {
+              "id": "coupling_ring.glb",
+              "url": "http://127.0.0.1:8194/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+              "kind": "glb",
+              "bytes": 796040,
+              "fetchMs": 65.1,
+              "parseMs": 3928.2,
+              "parseOrDecodeMs": 3928.2,
+              "gpuUploadMs": 0
+            }
+          ],
+          "parallelShaderCompileSupported": false,
+          "glbParseMainThreadBlockingMs": 15765,
+          "glbParseWorkerWallMs": 0,
+          "bitmapDecodeWorkerWallMs": 0,
+          "workerEnabled": true,
+          "workerUsed": false,
+          "workerDecodeUsed": false,
+          "workerFallbackUsed": true,
+          "workerFallbackReason": "simulated_worker_failure",
+          "workerPoolSize": 2,
+          "workerDecodedAssetCount": 0,
+          "workerTransferredBytes": 0,
+          "workerTransferredBitmaps": 0,
+          "parallelCompileSupported": false,
+          "parallelCompileUsed": false
+        }
+      },
+      "postDisposeZeroLeak": true,
+      "postDisposeActiveWorkerCount": 0
+    }
+  },
+  "deltas_h5e_worker_on_vs_h5d_baseline": {
+    "bootCompileMs_h5d": 475.8,
+    "bootCompileMs_h5e": 19.0,
+    "bootCompileDeltaMs": -456.8,
+    "bootCompileDeltaPct": -96.01,
+    "bootPipelinesCount_h5d": 3,
+    "bootPipelinesCount_h5e": 1,
+    "tier2GlbParseMainThreadBlockingMs_h5d": 414.8,
+    "tier2GlbParseMainThreadBlockingMs_h5e_worker_on": 209.1,
+    "tier2GlbParseWorkerWallMs_h5e_worker_on": 974.1,
+    "tier2GlbParseMainThreadBlockingMs_h5e_worker_off": 15036.1,
+    "tier2GlbParseMainThreadDeltaMs": -205.7,
+    "tier2GlbParseMainThreadDeltaPct": -49.59,
+    "tier2TotalWallMs_h5d": 960.0,
+    "tier2TotalWallMs_h5e_worker_on": 991.3,
+    "tier2TotalWallMs_h5e_worker_off": 3928.3,
+    "tier2TotalWallDeltaMs": 31.3,
+    "tier2TotalWallDeltaPct": 3.26
+  },
+  "shader_split_complexity_reduction": {
+    "variantSplitEnabled": true,
+    "legacyPlanetH5bChars": 19329,
+    "templateChars": 19840,
+    "displayVariantEffectiveChars": 18604,
+    "trueGeoVariantEffectiveChars": 14582,
+    "displayCharReduction": 725,
+    "displayCharReductionPct": 3.75,
+    "trueGeoCharReduction": 4747,
+    "trueGeoCharReductionPct": 24.56,
+    "legacyVnoise3": {
+      "sourceCallSites": 7,
+      "fbm2Calls": 4,
+      "fbm3Calls": 5,
+      "expandedOctaveCalls": 25
+    },
+    "displayVnoise3": {
+      "sourceCallSites": 7,
+      "fbm2Calls": 3,
+      "fbm3Calls": 4,
+      "expandedOctaveCalls": 20
+    },
+    "trueGeoVnoise3": {
+      "sourceCallSites": 7,
+      "fbm2Calls": 3,
+      "fbm3Calls": 4,
+      "expandedOctaveCalls": 20
+    }
+  },
+  "visual_parity": {
+    "planet_display_enhanced_h5e_vs_h5b": {
+      "width": 1280,
+      "height": 720,
+      "total_pixels": 921600,
+      "mae": 0.0,
+      "max_rgb_diff": 0,
+      "diff_px_gt0": 0,
+      "diff_px_gt1": 0,
+      "diff_px_gt2": 0,
+      "diff_px_gt10": 0
+    },
+    "planet_true_geometric_h5e_vs_h5b": {
+      "width": 1280,
+      "height": 720,
+      "total_pixels": 921600,
+      "mae": 0.0,
+      "max_rgb_diff": 0,
+      "diff_px_gt0": 0,
+      "diff_px_gt1": 0,
+      "diff_px_gt2": 0,
+      "diff_px_gt10": 0
+    },
+    "tier2_worker_on_vs_worker_off": {
+      "width": 1280,
+      "height": 720,
+      "total_pixels": 921600,
+      "mae": 0.0,
+      "max_rgb_diff": 0,
+      "diff_px_gt0": 0,
+      "diff_px_gt1": 0,
+      "diff_px_gt2": 0,
+      "diff_px_gt10": 0
+    },
+    "tier2_worker_on_vs_sim_failure_fallback": {
+      "width": 1280,
+      "height": 720,
+      "total_pixels": 921600,
+      "mae": 0.0,
+      "max_rgb_diff": 0,
+      "diff_px_gt0": 0,
+      "diff_px_gt1": 0,
+      "diff_px_gt2": 0,
+      "diff_px_gt10": 0
+    }
+  }
+}

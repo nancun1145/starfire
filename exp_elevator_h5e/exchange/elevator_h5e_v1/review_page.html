@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>星火 H5e — 冷启动专项优化（着色器拆分 + Worker 异步解码）与 H7 海岸实时发射 · 独立离线审阅包 (elevator_h5e_v1)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-sub: #1c222c;
+    --border: #30363d;
+    --txt: #f0f6fc;
+    --muted: #9eacbd;
+    --gold: #e3b341;
+    --blue: #58a6ff;
+    --ok: #3fb950;
+    --fail: #f85149;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace;
+    --sans: "Noto Sans CJK SC", "Noto Sans CJK JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--sans); line-height: 1.55; }
+  .wrap { max-width: 1560px; margin: 0 auto; padding: 24px 28px 64px; }
+  .hero {
+    background: linear-gradient(180deg, #131924 0%, #0d1117 100%);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+  }
+  .hero h1 { margin: 0 0 8px 0; font-size: 22px; color: var(--gold); }
+  .hero .lead { margin: 0 0 12px 0; color: var(--muted); font-size: 13.5px; }
+  .verdict-banner {
+    background: #141d2a;
+    border: 1px solid #354c6b;
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: 13px 16px;
+    font-size: 13.5px;
+    margin-bottom: 12px;
+  }
+  .verdict-banner p { margin: 5px 0; }
+  .epistemic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .ep-box {
+    background: rgba(13, 17, 23, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+  }
+  .doc-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .doc-link {
+    display: inline-block; padding: 4px 10px; background: var(--bg-sub);
+    border: 1px solid var(--border); border-radius: 6px; color: var(--blue);
+    text-decoration: none; font-family: var(--mono); font-size: 12px;
+  }
+  .doc-link:hover { border-color: var(--gold); color: var(--gold); }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; font-family: var(--mono); vertical-align: middle;
+  }
+  .pill-ok { background: rgba(63, 185, 80, 0.16); color: #56d364; border: 1px solid rgba(63, 185, 80, 0.45); }
+  .pill-fail { background: rgba(248, 81, 73, 0.16); color: #ff7b72; border: 1px solid rgba(248, 81, 73, 0.45); }
+  .pill-warn { background: rgba(227, 179, 65, 0.16); color: #e3b341; border: 1px solid rgba(227, 179, 65, 0.45); }
+  .pill-blue { background: rgba(88, 166, 255, 0.16); color: #79c0ff; border: 1px solid rgba(88, 166, 255, 0.45); }
+  .pill-muted { background: rgba(139, 148, 158, 0.16); color: #9eacbd; border: 1px solid rgba(139, 148, 158, 0.35); }
+  .entry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .entry-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .entry-card.offline { border-left: 4px solid var(--ok); }
+  .entry-card.live { border-left: 4px solid var(--blue); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .k-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .k-val { font-size: 18px; font-weight: 700; margin: 5px 0; }
+  .k-sub { font-size: 12px; color: var(--muted); }
+  h2 { font-size: 18px; color: var(--txt); margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 14.5px; color: var(--gold); margin: 0 0 8px 0; }
+  .mono { font-family: var(--mono); }
+  .small { font-size: 12px; }
+  .muted { color: var(--muted); }
+  .slider-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+  .slider-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tab-btn {
+    background: var(--bg-sub); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active, .tab-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(227, 179, 65, 0.10); }
+  .curtain-stage {
+    position: relative; width: 100%; max-width: 1280px; margin: 0 auto; aspect-ratio: 16 / 9;
+    overflow: hidden; border-radius: 8px; border: 1px solid var(--border); background: #05080f;
+    user-select: none; cursor: ew-resize;
+  }
+  .curtain-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+  .curtain-left-wrap { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); pointer-events: none; }
+  .curtain-line {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+    background: var(--gold); box-shadow: 0 0 8px rgba(227, 179, 65, 0.8); pointer-events: none;
+  }
+  .curtain-tag {
+    position: absolute; bottom: 10px; padding: 4px 10px; background: rgba(13, 17, 23, 0.88);
+    border: 1px solid var(--border); border-radius: 6px; font-size: 12px; font-family: var(--mono); font-weight: 700; pointer-events: none;
+  }
+  .tag-left { left: 12px; color: var(--blue); border-color: rgba(88, 166, 255, 0.5); }
+  .tag-right { right: 12px; color: var(--gold); border-color: rgba(227, 179, 65, 0.6); }
+  .slider-ctrl { display: flex; align-items: center; gap: 14px; max-width: 1280px; margin: 10px auto 0; }
+  .slider-ctrl input[type="range"] { flex: 1; accent-color: var(--gold); }
+  .board-fig { margin: 0 0 18px 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .board-fig img { width: 100%; height: auto; display: block; border-radius: 6px; cursor: zoom-in; }
+  .board-fig figcaption { margin-top: 8px; font-size: 13.5px; color: var(--txt); font-weight: 600; }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  .video-card video { width: 100%; max-width: 1120px; aspect-ratio: 16 / 9; background: #05080f; border-radius: 6px; border: 1px solid var(--border); display: block; }
+  .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid rgba(48, 54, 61, 0.7); text-align: left; }
+  th { background: var(--bg-sub); color: var(--gold); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .thumb-fig { margin: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+  .thumb-fig img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 5px; cursor: zoom-in; background: #05080f; }
+  .thumb-fig figcaption { margin-top: 6px; font-size: 11.5px; color: var(--muted); word-break: break-all; }
+  pre.cmd {
+    background: #080c12; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; font-family: var(--mono); font-size: 12px; color: #d7e6ff; overflow-x: auto; margin: 8px 0;
+  }
+  #lightbox {
+    position: fixed; inset: 0; z-index: 9999; display: none; flex-direction: column;
+    align-items: center; justify-content: center; background: rgba(5, 8, 14, 0.95); padding: 20px;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 96vw; max-height: 85vh; border-radius: 8px; border: 1px solid var(--gold); }
+  .lb-bar { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; }
+  .lb-btn { background: var(--bg-sub); color: var(--txt); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  .lb-btn:hover { border-color: var(--gold); color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>星火实验 H5e — 冷启动专项优化（着色器变体拆分 + Worker 异步解码）与 H7 海岸实时发射 · 独立离线审阅包 (elevator_h5e_v1)</h1>
+    <p class="lead">
+      100% 离线自包含审阅包（零外部链接 / 零 CDN / 仅相对路径 / 零复制任何上游 H4..H7 二进制、H6b PNG、H7 267 ROI PNG/MP4 或 RTX 3050 JSON） ·
+      以非侵入子类方式在未改 H5d/H5c/H5b/H4d 之上落地 <strong>Opt A 母星着色器拆分与 KHR 异步预热</strong>、<strong>Opt B Web Worker GLB 异步解码池</strong>，并零拷贝实时合成 <strong>H7 紧致 ROI 海岸攀爬器发射序列</strong>，打通海岸发射至近环穿越全链路。
+    </p>
+    <div class="verdict-banner">
+      <p><strong>一页执行摘要（正常视口结论）：</strong>
+        <span class="pill pill-ok">PASS</span> 自动化 QA (10/10) + 12 上游输入与 267 枚 H7 ROI 审计 (127/127 + 267 ROI) + 1 段 5.0 s 无字幕 720p30 全链英雄视频 (PASS)。
+        <strong>Opt A</strong> 将母星着色器拆分为 <code>tier1_global_albedo</code> 与 <code>tier2_planet_only_albedo</code>，首屏仅编译 1 个精简程序（像素等价 <code>MAE=0.000</code>），并在支持 <code>KHR_parallel_shader_compile</code> 时非阻塞空闲预热；
+        <strong>Opt B</strong> 在 Tier 2/3 按需启用 <code>h5e_glb_worker.js</code> 零拷贝卸载主线程解析与图片解码（冷开 0 Worker，支持 <code>?worker=0</code> 与故障回退，像素 <code>diff=0</code>）；
+        <strong>Goal 2</strong> 零拷贝实时合成 H7 紧致 ROI 层（<code>&lt;=4</code> 纹理单元、ROI 外严格 <code>0 LSB</code>、关闭动态 <code>0 LSB</code> 复原、<code>+8.0 m</code> 升位 <code>CE-H5E-1</code> 防呆拦截），统一 5 阶段任务状态机且 3 轮全链复用 +0 B、<code>0</code> 残留句柄与 <code>0</code> 残留 Worker。
+      </p>
+      <p><strong>保留与舍弃：</strong>
+        <span class="pill pill-ok">保留</span> 单 WebGL2 上下文 + 13 挂载零拷贝服务 + <code>planet_orbit_h5e</code> 变体拆分 + <code>KHR_parallel_shader_compile</code> 两阶段预热 + 懒启动 Worker GLB 池（严格分离主线程阻塞与 Worker 墙钟）+ H7 紧致 ROI 实时合成（&lt;=4 单元）+ <code>CE-H5E-1</code> +8.0 m 防呆与一键回切 + 四重未改回退（H5d/H5c/H5b/H4d）；
+        <span class="pill pill-fail">舍弃</span> 拷贝任何 H7 267 枚 ROI PNG / 4 段 H7 MP4 / H6b PNG / RTX 3050 JSON 进本目录、在 <code>upgraded_26_5m</code> 上硬叠错位 Holdout 动态层、将云端 SwiftShader 数值外推为 RTX 3050 D3D11 冷启动结论。
+      </p>
+      <p><strong>残余风险与诚实边界：</strong>
+        (1) <strong>H5e 冷启动在 RTX 3050 D3D11 上的实际编译缩短幅度仍为【未测】</strong>（云端仅具 SwiftShader CPU 且不暴露 <code>KHR_parallel_shader_compile</code>，需真机访问 <code>?bench=1&amp;compareRtx3050=1</code> 实测回传）；
+        (2) <strong>核显 / Apple Silicon / 移动端 GPU / 非 Chromium 浏览器均明确为【未测】</strong>；
+        (3) <strong>真人视觉签收为【待真人反馈】</strong>（含 H7 海岸发射实时合成观感、四层接力节奏与 +8.0 m 防呆交互体验）。
+      </p>
+      <div class="epistemic-grid">
+        <div class="ep-box"><span class="pill pill-ok">实测 (Measured)</span><br/>12 上游 127/127 SHA-256 + H7 267/267 ROI PNG、0 复制二进制/JSON、同机 4 组冷启动对比（H5d vs H5e Worker ON/OFF/Fail）、拆分着色器 <code>MAE=0.000</code>、13 关键帧 ROI 外 <code>0 LSB</code>、动态 OFF <code>0 LSB</code> 复原、<code>CE-H5E-1</code> +8.0 m 防呆与一键回切、穿环往返 <code>diff=0</code>、3 轮复用 +0 B 与 <code>0 Worker</code> 零泄漏、4 重回退 HTTP 200、PyAV 解码 FPS。</div>
+        <div class="ep-box"><span class="pill pill-blue">估算 (Estimated)</span><br/>RTX 3050 归档 (2560&times;1313) vs SwiftShader (1280&times;720) 的 <code>3.65x</code> 像素归一化加速比、842 km LEO 终端地表张角 0.0327° = 0.5346 px @ 720p（严格不可见）。</div>
+        <div class="ep-box"><span class="pill pill-muted">主观判断 (Subjective)</span><br/>H7 攀爬器穿 3D 环领与开阔空域发射在 H6b C/B 底图上的空间节奏、全链 5.0 s 接力运镜观感与 HUD 信息密度。</div>
+        <div class="ep-box"><span class="pill pill-warn">未测 / 待签收 (Untested)</span><br/><strong>H5c RTX 3050 归档:</strong> <span class="pill pill-ok">已实测 (只读)</span><br/><strong>H5e RTX 3050 D3D11 冷启收益:</strong> <span class="pill pill-warn">未测 (待真机复测)</span><br/><strong>核显 / Apple Silicon / 移动端 / 非 Chromium:</strong> <span class="pill pill-warn">未测</span><br/><strong>真人视觉签收:</strong> <span class="pill pill-warn">待真人反馈</span></div>
+      </div>
+    </div>
+    <div class="doc-bar">
+      <a class="doc-link" href="reports/REPORT.md">REPORT.md</a>
+        <a class="doc-link" href="reports/HANDOFF.md">HANDOFF.md</a>
+        <a class="doc-link" href="reports/h5e_coldstart_launch_spec.json">h5e_coldstart_launch_spec.json</a>
+        <a class="doc-link" href="reports/h5e_inputs_audit.json">h5e_inputs_audit.json</a>
+        <a class="doc-link" href="reports/h5e_eval_report.json">h5e_eval_report.json</a>
+        <a class="doc-link" href="reports/h5e_coldstart_h5d_vs_h5e_comparison.json">h5e_coldstart_h5d_vs_h5e_comparison.json</a>
+        <a class="doc-link" href="reports/h5e_gpu_bench_swiftshader.json">h5e_gpu_bench_swiftshader.json</a>
+        <a class="doc-link" href="reports/h5e_bench_comparison_rtx3050_vs_swiftshader.json">h5e_bench_comparison_rtx3050_vs_swiftshader.json</a>
+        <a class="doc-link" href="clips/clip_manifest.json">clip_manifest.json</a>
+    </div>
+  </header>
+
+  <section class="entry-grid">
+    <div class="entry-card offline">
+      <h3 style="color:#56d364;">入口 A · 独立离线审阅入口（Standalone Offline Review Entry）</h3>
+      <p class="small" style="margin:4px 0;">路径：<code class="mono">exchange/elevator_h5e_v1/review_page.html</code>（即当前页面）</p>
+      <p class="small muted" style="margin:4px 0;">
+        可整体复制到任意干净目录直接通过 <code>file://</code> 打开，<strong>无需 HTTP 服务、无需上游仓库</strong>即可离线审阅全部 4 张审阅板、1 段 5.0 s 720p30 全链英雄视频、4 组交互卷帘、冷启动/H7/RTX 3050 数据表与完整 JSON 报告。
+      </p>
+    </div>
+    <div class="entry-card live">
+      <h3 style="color:#79c0ff;">入口 B · 仓库根目录实时交互 &amp; 真机冷启动采集入口（Repo-Root Live + <code>?bench=1</code>）</h3>
+      <p class="small" style="margin:4px 0;">路径：<code class="mono">exp_elevator_h5e/web/index.html</code>（经由 <code class="mono">exp_elevator_h5e/web/serve.py --port 8190</code>）</p>
+      <p class="small muted" style="margin:4px 0;">
+        13 挂载只读服务零拷贝读取 12 个上游（H4..H5d + H6 + H6b + <code>exp_gpu_bench_hw</code> + <strong>H7</strong>），完整保留四重未改回退入口 <code>H5d</code> / <code>H5c</code> / <code>H5b</code> / <code>H4d</code>。
+      </p>
+    </div>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="k-lbl">12 上游 + 267 H7 ROI 零复制审计</div>
+      <div class="k-val"><span class="pill pill-ok">PASS</span> 127/127 + 267 ROI</div>
+      <div class="k-sub">全量 SHA-256 &amp; IHDR 通过 · 0 复制二进制/MP4/JSON · 故障图 HTTP 403</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">Opt A+B 冷启动优化与 Worker 卸载</div>
+      <div class="k-val"><span class="pill pill-ok">1 Boot Prog</span> <span class="pill pill-blue">0 Boot Worker</span></div>
+      <div class="k-sub">拆分着色器 -3.8%/24.6% · 主线程解析 209.1ms vs Worker 974.1ms</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">Goal 2 · H7 实时海岸发射 &amp; 防呆</div>
+      <div class="k-val"><span class="pill pill-ok">0 LSB Out-ROI</span> <span class="pill pill-ok">&lt;=4 Tex Units</span></div>
+      <div class="k-sub">Shot1 624 KB / Shot2 1,005 KB · 0 B GLB · CE-H5E-1 (+8m) 拦截=PASS</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">3 轮全链复用 &amp; 零泄漏释放</div>
+      <div class="k-val"><span class="pill pill-ok">0 LEAK · 0 WORKER</span></div>
+      <div class="k-sub">穿环往返 diff=0 · 3 轮峰值句柄 301 (+0 B) · 4 重回退 HTTP 200</div>
+    </div>
+  </section>
+
+  <h2>1. 交互式 A/B 对比卷帘（拖拽画面或拉动滑块；支持 4 组关键对照）</h2>
+  
+    <div class="slider-card">
+      <div class="slider-tabs">
+        <button type="button" class="tab-btn active" data-pair="0">1 · H7 f042 动态发射 ON vs OFF (0 LSB 恢复)</button>
+        <button type="button" class="tab-btn" data-pair="1">2 · Shot 1 f042 H6b C 档 vs B 档</button>
+        <button type="button" class="tab-btn" data-pair="2">3 · 海岸发射 f000 待命 vs f056 开阔空域</button>
+        <button type="button" class="tab-btn" data-pair="3">4 · Tier 3 穿环往返发射前 vs 后 (diff=0)</button>
+      </div>
+      <div class="curtain-stage" id="curtainStage">
+        <img id="curtainRight" src="frames/h5e_t0_static_off_restore_s1.jpg" alt="Right comparison frame" />
+        <div class="curtain-left-wrap" id="curtainLeftWrap">
+          <img id="curtainLeft" src="frames/h5e_t0_launch_s1_tierC_f042.jpg" alt="Left comparison frame" />
+        </div>
+        <div class="curtain-line" id="curtainLine"></div>
+        <div class="curtain-tag tag-left" id="tagLeft">动态发射 ON · Shot 1 C f042 (3D 环领穿出)</div>
+        <div class="curtain-tag tag-right" id="tagRight">动态发射 OFF · 严格 0 LSB 静态底图恢复</div>
+      </div>
+      <div class="slider-ctrl">
+        <span class="mono small muted">A / B 卷帘位置</span>
+        <input id="curtainRange" type="range" min="0" max="100" value="50" />
+        <span class="mono small" id="curtainPct">50%</span>
+      </div>
+      <p class="small muted" id="curtainMeta" style="margin:8px 0 0 0;">WebGL2 单 pass (&lt;=4 纹理单元) 实时合成 H7 紧致 ROI 层；关闭动态层后立即调用 gl.deleteTexture 释放句柄并严格 0 LSB 还原静态 H6b 底图。</p>
+    </div>
+    
+
+  <h2>2. 海岸发射至近环穿越全链英雄视频（5.000 s 720p30 无字幕；PyAV 解码 FPS 严格独立于 WebGL2）</h2>
+  <div class="card video-card">
+        <h3>Hero Clip — 海岸实时发射至近环穿越全流程接力（Tier 0 H6b C + H7 发射 → Tier 1 → Tier 2 → Tier 3 Ring-0，5.000 s 720p30 无字幕）</h3>
+        <video controls preload="metadata" playsinline muted src="clips/h5e_coast_launch_to_ring_relay_720p30.mp4"></video>
+        <p class="small muted" style="margin:8px 0 6px;">从 H6b C 档赤道海岸发射台 H7 实时攀爬器发射（f000..f069，含解锁、穿 3D 环领与开阔空域加速）无缝接力至母星全景（自动释放 H7 动态纹理）、中距 10 段逼近与 Tier 3 RingAuto 1.0x 近环穿越。</p>
+        <div class="mono small">
+          分辨率: 1,280&times;720 &middot;
+          帧数: 150f (5.000 s) &middot;
+          大小: 1.54 MB &middot;
+          faststart: True<br/>
+          <span class="pill pill-blue">PyAV CPU 解码吞吐: 284.9 fps</span>
+          <span class="muted">（纯视频解码吞吐，严格独立于 H5e SwiftShader 渲染耗时与 RTX 3050 真机 GPU 帧率）</span>
+        </div>
+      </div>
+
+  <h2>3. 四张 1:1 技术审阅板（点击任意审阅板全屏放大，支持键盘 Esc / &larr; / &rarr;）</h2>
+  <section>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_01_h5d_vs_h5e_coldstart_and_worker_breakdown.png" alt="Board 01 — H5d vs H5e 冷启动专项对比：母星着色器拆分、KHR 异步预热与 Worker GLB 异步解码" data-caption="Board 01 — H5d vs H5e 冷启动专项对比：母星着色器拆分、KHR 异步预热与 Worker GLB 异步解码" />
+        <figcaption>Board 01 — H5d vs H5e 冷启动专项对比：母星着色器拆分、KHR 异步预热与 Worker GLB 异步解码</figcaption>
+      </figure>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_02_h7_coast_launch_keyframes_and_0lsb_fidelity.png" alt="Board 02 — H7 紧致 ROI 海岸实时发射：6 关键帧、Shot 2、Tier B 与严格 0 LSB 复原" data-caption="Board 02 — H7 紧致 ROI 海岸实时发射：6 关键帧、Shot 2、Tier B 与严格 0 LSB 复原" />
+        <figcaption>Board 02 — H7 紧致 ROI 海岸实时发射：6 关键帧、Shot 2、Tier B 与严格 0 LSB 复原</figcaption>
+      </figure>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_03_live_hud_deck_guard_mission_and_3round_zero_leak.png" alt="Board 03 — 实机 HUD、CE-H5E-1 平台升位 +8.0 m 防呆、穿环往返 diff=0 与 3 轮零泄漏" data-caption="Board 03 — 实机 HUD、CE-H5E-1 平台升位 +8.0 m 防呆、穿环往返 diff=0 与 3 轮零泄漏" />
+        <figcaption>Board 03 — 实机 HUD、CE-H5E-1 平台升位 +8.0 m 防呆、穿环往返 diff=0 与 3 轮零泄漏</figcaption>
+      </figure>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_04_rtx3050_vs_swiftshader_and_4fallbacks_audit.png" alt="Board 04 — RTX 3050 vs H5e SwiftShader 七场景对比、诚实边界、4 重回退与 12 上游零复制审计" data-caption="Board 04 — RTX 3050 vs H5e SwiftShader 七场景对比、诚实边界、4 重回退与 12 上游零复制审计" />
+        <figcaption>Board 04 — RTX 3050 vs H5e SwiftShader 七场景对比、诚实边界、4 重回退与 12 上游零复制审计</figcaption>
+      </figure>
+  </section>
+
+  <h2>4. H5d vs H5e 冷启动与 Web Worker 异步解码对比（严区分主线程阻塞 vs Worker 墙钟）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>冷启动 / Tier-2 阶段指标（同机 SwiftShader 独立上下文）</th>
+          <th style="text-align:right;">H5d 基线</th>
+          <th style="text-align:right;">H5e Worker ON (默认)</th>
+          <th style="text-align:right;">H5e Worker OFF (<code>?worker=0</code>)</th>
+          <th>差值与工程归因</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>冷启动首屏编译 (capturedPlayerBootTotalMs)</strong></td>
+          <td class="num">475.8 ms (3 prog)</td>
+          <td class="num" style="color:#56d364;"><strong>19.0 ms (1 prog)</strong></td>
+          <td class="num">1.9 ms</td>
+          <td>差值 -456.8 ms (-96.0%)；首屏仅编 1 个拆分母星着色器，<code>KHR_parallel_shader_compile</code> 当前 <code>supported=False</code> (<code>sync_on_demand_lazy</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>Tier-2 <code>glbParseMainThreadBlockingMs</code>（主线程阻塞）</strong></td>
+          <td class="num">414.80 ms</td>
+          <td class="num" style="color:#56d364;"><strong>209.10 ms</strong></td>
+          <td class="num">15036.10 ms</td>
+          <td>主线程阻塞差值 -205.70 ms (-49.6%)；GLB 分块与 PNG 解码已移入 Worker 线程池</td>
+        </tr>
+        <tr>
+          <td><strong>Tier-2 <code>glbParseWorkerWallMs</code> / <code>bitmapDecodeWorkerWallMs</code></strong></td>
+          <td class="num muted">0.00 ms (无 Worker)</td>
+          <td class="num" style="color:#79c0ff;">974.10 ms / 945.90 ms</td>
+          <td class="num muted">0.00 ms (<code>?worker=0</code>)</td>
+          <td>零拷贝 Transferable 传输 5.52 MB + 28 枚 ImageBitmap；<code>?worker=0</code> 与故障回退均与 Worker 结果像素 <code>diff=0</code></td>
+        </tr>
+        <tr>
+          <td><strong>Tier-2 <code>networkFetchMs</code> / <code>shaderCompileMs</code> / <code>textureUploadMs</code></strong></td>
+          <td class="num">268.1 / 190.1 / 72.5 ms</td>
+          <td class="num">271.5 / 52.0 / 122.7 ms</td>
+          <td class="num">116.6 / 19.3 / 39.0 ms</td>
+          <td>总计首进墙钟：H5d 960.0 ms vs H5e ON 991.3 ms（RTX 3050 D3D11 真机 H5e 收益<strong>未测，待真机复测</strong>）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>5. H7 海岸攀爬器实时发射关键帧保真与 0-LSB 审计表</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>关键帧 / 机位与画质档</th>
+          <th style="text-align:right;">运动学 (t / y / v)</th>
+          <th style="text-align:right;">ROI 外 vs 静态底图</th>
+          <th style="text-align:right;">全帧 vs H7 离线合成</th>
+          <th style="text-align:right;">纹理单元 / 动态句柄</th>
+          <th style="text-align:right;">门禁状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Shot 1 Tier C · f000</strong></td><td class="num">t=0.00s / y=17.5m / v=0.0m/s</td><td class="num" style="color:#56d364;">0 LSB (MAE 0.0000)</td><td class="num">MAE 0.0000 (max 1 LSB)</td><td class="num">4 / 16 (3 tex)</td><td class="num"><span class="pill pill-ok">PASS</span></td></tr>
+        <tr><td><strong>Shot 1 Tier C · f015</strong></td><td class="num">t=0.62s / y=17.5m / v=0.0m/s</td><td class="num" style="color:#56d364;">0 LSB (MAE 0.0000)</td><td class="num">MAE 0.0000 (max 1 LSB)</td><td class="num">4 / 16 (3 tex)</td><td class="num"><span class="pill pill-ok">PASS</span></td></tr>
+        <tr><td><strong>Shot 1 Tier C · f036</strong></td><td class="num">t=1.50s / y=29.0m / v=26.2m/s</td><td class="num" style="color:#56d364;">0 LSB (MAE 0.0000)</td><td class="num">MAE 0.0000 (max 1 LSB)</td><td class="num">4 / 16 (3 tex)</td><td class="num"><span class="pill pill-ok">PASS</span></td></tr>
+        <tr><td><strong>Shot 1 Tier C · f042</strong></td><td class="num">t=1.75s / y=36.5m / v=33.8m/s</td><td class="num" style="color:#56d364;">0 LSB (MAE 0.0000)</td><td class="num">MAE 0.0000 (max 1 LSB)</td><td class="num">4 / 16 (3 tex)</td><td class="num"><span class="pill pill-ok">PASS</span></td></tr>
+        <tr><td><strong>Shot 1 Tier C · f056</strong></td><td class="num">t=2.33s / y=61.3m / v=51.2m/s</td><td class="num" style="color:#56d364;">0 LSB (MAE 0.0000)</td><td class="num">MAE 0.0000 (max 0 LSB)</td><td class="num">4 / 16 (3 tex)</td><td class="num"><span class="pill pill-ok">PASS</span></td></tr>
+        <tr><td><strong>Shot 1 Tier C · f075</strong></td><td class="num">t=3.12s / y=111.2m / v=75.0m/s</td><td class="num" style="color:#56d364;">0 LSB (MAE 0.0000)</td><td class="num">MAE 0.0000 (max 0 LSB)</td><td class="num">4 / 16 (3 tex)</td><td class="num"><span class="pill pill-ok">PASS</span></td></tr>
+        <tr><td><strong>Shot 2 Tier C · f042</strong></td><td class="num">t=1.75s / y=36.5m / v=33.8m/s</td><td class="num" style="color:#56d364;">0 LSB (MAE 0.0000)</td><td class="num">MAE 0.0000 (max 0 LSB)</td><td class="num">4 / 16 (3 tex)</td><td class="num"><span class="pill pill-ok">PASS</span></td></tr>
+        <tr><td><strong>Shot 2 Tier C · f056</strong></td><td class="num">t=2.33s / y=61.3m / v=51.2m/s</td><td class="num" style="color:#56d364;">0 LSB (MAE 0.0000)</td><td class="num">MAE 0.0000 (max 0 LSB)</td><td class="num">4 / 16 (3 tex)</td><td class="num"><span class="pill pill-ok">PASS</span></td></tr>
+        <tr><td><strong>Shot 1 Tier B · f042 (+0 B H7 复用)</strong></td><td class="num">t=1.75s / y=36.5m / v=33.8m/s</td><td class="num" style="color:#56d364;">0 LSB (MAE 0.0000)</td><td class="num">MAE 0.0000 (max 1 LSB)</td><td class="num">4 / 16 (3 tex)</td><td class="num"><span class="pill pill-ok">PASS</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>6. RTX 3050 归档独显 vs H5e SwiftShader 七场景对比（核显 / Apple Silicon / 移动端明确未测）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>场景（4 层 / 7 项）</th>
+          <th style="text-align:right;">Draws (rAF/Sync)</th>
+          <th style="text-align:right;">H5e SwiftShader rAF (1280&times;720)</th>
+          <th style="text-align:right;">H5e SwiftShader Sync P50/P95</th>
+          <th style="text-align:right;">RTX 3050 rAF (170Hz)</th>
+          <th style="text-align:right;">RTX 3050 GPU TimerQuery</th>
+          <th style="text-align:right;">RTX 3050 Sync P50/P95</th>
+          <th style="text-align:right;">Sync 加速 (原始 / 3.65x 归一)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Tier 0 Coast · Shot 1 Establishing</strong></td><td class="num">1 / 1</td><td class="num">50.0 / 3074.8 ms (20.0 fps)</td><td class="num">201.1 / 230.4 ms</td><td class="num">5.9 ms (169.5 fps)</td><td class="num" style="color:#56d364;"><strong>0.169 / 1.080 ms</strong></td><td class="num">0.65 / 1.28 ms</td><td class="num" style="color:#e3b341;"><strong>309.31x</strong> / 1128.12x</td></tr>
+        <tr><td><strong>Tier 1 Global L0 · u=0.0 Display</strong></td><td class="num">1 / 1</td><td class="num">33.3 / 33.4 ms (30.0 fps)</td><td class="num">586.0 / 621.9 ms</td><td class="num">5.9 ms (169.5 fps)</td><td class="num" style="color:#56d364;"><strong>0.761 / 0.807 ms</strong></td><td class="num">1.60 / 1.91 ms</td><td class="num" style="color:#e3b341;"><strong>366.28x</strong> / 1335.90x</td></tr>
+        <tr><td><strong>Tier 2 Approach · D=1800 m Display</strong></td><td class="num">11 / 20</td><td class="num">58.3 / 95.8 ms (17.1 fps)</td><td class="num">1119.6 / 1163.5 ms</td><td class="num">5.9 ms (169.5 fps)</td><td class="num" style="color:#56d364;"><strong>2.155 / 6.228 ms</strong></td><td class="num">3.60 / 3.75 ms</td><td class="num" style="color:#e3b341;"><strong>311.00x</strong> / 1134.29x</td></tr>
+        <tr><td><strong>Tier 3 Local Overview · t=1.0 s RingAuto w=0</strong></td><td class="num">22 / 42</td><td class="num">108.3 / 750.0 ms (9.2 fps)</td><td class="num">615.5 / 654.7 ms</td><td class="num">5.9 ms (169.5 fps)</td><td class="num" style="color:#56d364;"><strong>1.162 / 1.175 ms</strong></td><td class="num">2.75 / 3.01 ms</td><td class="num" style="color:#e3b341;"><strong>223.80x</strong> / 816.25x</td></tr>
+        <tr><td><strong>Tier 3 Crossing · t=4.8 s RingOff</strong></td><td class="num">22 / 62</td><td class="num">33.3 / 33.4 ms (30.0 fps)</td><td class="num">3026.9 / 3411.0 ms</td><td class="num">5.9 ms (169.5 fps)</td><td class="num" style="color:#56d364;"><strong>2.615 / 3.152 ms</strong></td><td class="num">4.45 / 5.07 ms</td><td class="num" style="color:#e3b341;"><strong>680.21x</strong> / 2480.88x</td></tr>
+        <tr><td><strong>Tier 3 Crossing · t=4.8 s RingAuto w=1.0</strong></td><td class="num">22 / 62</td><td class="num">16.7 / 33.3 ms (59.9 fps)</td><td class="num">3111.4 / 3181.5 ms</td><td class="num">5.9 ms (169.5 fps)</td><td class="num" style="color:#56d364;"><strong>2.767 / 3.572 ms</strong></td><td class="num">4.65 / 6.14 ms</td><td class="num" style="color:#e3b341;"><strong>669.13x</strong> / 2440.47x</td></tr>
+        <tr><td><strong>Tier 3 Docked Hold · t=9.6 s RingAuto</strong></td><td class="num">22 / 62</td><td class="num">33.3 / 33.4 ms (30.0 fps)</td><td class="num">1301.2 / 1429.4 ms</td><td class="num">5.9 ms (169.5 fps)</td><td class="num" style="color:#56d364;"><strong>1.671 / 1.843 ms</strong></td><td class="num">3.30 / 3.71 ms</td><td class="num" style="color:#e3b341;"><strong>394.32x</strong> / 1438.17x</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <p class="small" style="margin:0;">
+      <strong>对比与诚实声明：</strong>
+      RTX 3050 Laptop 归档 (2560&times;1313 @ 170Hz, <code>exp_gpu_bench_hw @ 3532398</code>) 真实 GPU TimerQuery 仅 <strong>0.169–2.767 ms</strong>，成对 <code>RingAuto</code> 增量 <strong>+0.152 ms (+5.81%)</strong>（H5e SwiftShader Sync 增量 +84.50 ms，中位加速 366.28x）；
+      但 H5e 冷启动优化在 RTX 3050 D3D11 上的实际缩短量与核显 / Apple Silicon / 移动端 GPU 均严格标为<strong>未测</strong>。
+    </p>
+  </div>
+
+  <h2>7. 离线包关键帧画廊（共 17 张 H5e 实时帧，点击全屏查看）</h2>
+  <section class="thumb-grid">
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t1_planet_display_split.png" alt="h5e_t1_planet_display_split.png" data-caption="h5e_t1_planet_display_split.png" />
+        <figcaption class="mono">h5e_t1_planet_display_split.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t1_planet_truegeo_split.png" alt="h5e_t1_planet_truegeo_split.png" data-caption="h5e_t1_planet_truegeo_split.png" />
+        <figcaption class="mono">h5e_t1_planet_truegeo_split.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t0_launch_s1_tierC_f000.jpg" alt="h5e_t0_launch_s1_tierC_f000.jpg" data-caption="h5e_t0_launch_s1_tierC_f000.jpg" />
+        <figcaption class="mono">h5e_t0_launch_s1_tierC_f000.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t0_launch_s1_tierC_f015.jpg" alt="h5e_t0_launch_s1_tierC_f015.jpg" data-caption="h5e_t0_launch_s1_tierC_f015.jpg" />
+        <figcaption class="mono">h5e_t0_launch_s1_tierC_f015.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t0_launch_s1_tierC_f036.jpg" alt="h5e_t0_launch_s1_tierC_f036.jpg" data-caption="h5e_t0_launch_s1_tierC_f036.jpg" />
+        <figcaption class="mono">h5e_t0_launch_s1_tierC_f036.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t0_launch_s1_tierC_f042.jpg" alt="h5e_t0_launch_s1_tierC_f042.jpg" data-caption="h5e_t0_launch_s1_tierC_f042.jpg" />
+        <figcaption class="mono">h5e_t0_launch_s1_tierC_f042.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t0_launch_s1_tierC_f056.jpg" alt="h5e_t0_launch_s1_tierC_f056.jpg" data-caption="h5e_t0_launch_s1_tierC_f056.jpg" />
+        <figcaption class="mono">h5e_t0_launch_s1_tierC_f056.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t0_launch_s1_tierC_f075.jpg" alt="h5e_t0_launch_s1_tierC_f075.jpg" data-caption="h5e_t0_launch_s1_tierC_f075.jpg" />
+        <figcaption class="mono">h5e_t0_launch_s1_tierC_f075.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t0_launch_s2_tierC_f042.jpg" alt="h5e_t0_launch_s2_tierC_f042.jpg" data-caption="h5e_t0_launch_s2_tierC_f042.jpg" />
+        <figcaption class="mono">h5e_t0_launch_s2_tierC_f042.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t0_launch_s2_tierC_f056.jpg" alt="h5e_t0_launch_s2_tierC_f056.jpg" data-caption="h5e_t0_launch_s2_tierC_f056.jpg" />
+        <figcaption class="mono">h5e_t0_launch_s2_tierC_f056.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t0_launch_s1_tierB_f042.jpg" alt="h5e_t0_launch_s1_tierB_f042.jpg" data-caption="h5e_t0_launch_s1_tierB_f042.jpg" />
+        <figcaption class="mono">h5e_t0_launch_s1_tierB_f042.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t0_static_off_restore_s1.jpg" alt="h5e_t0_static_off_restore_s1.jpg" data-caption="h5e_t0_static_off_restore_s1.jpg" />
+        <figcaption class="mono">h5e_t0_static_off_restore_s1.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t3_midcross_before.png" alt="h5e_t3_midcross_before.png" data-caption="h5e_t3_midcross_before.png" />
+        <figcaption class="mono">h5e_t3_midcross_before.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_t3_midcross_after.png" alt="h5e_t3_midcross_after.png" data-caption="h5e_t3_midcross_after.png" />
+        <figcaption class="mono">h5e_t3_midcross_after.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_ui_hud_tier0_launch.png" alt="h5e_ui_hud_tier0_launch.png" data-caption="h5e_ui_hud_tier0_launch.png" />
+        <figcaption class="mono">h5e_ui_hud_tier0_launch.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_ui_hud_deck_guard_8m.png" alt="h5e_ui_hud_deck_guard_8m.png" data-caption="h5e_ui_hud_deck_guard_8m.png" />
+        <figcaption class="mono">h5e_ui_hud_deck_guard_8m.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5e_ui_hud_coldstart_and_rtx3050.png" alt="h5e_ui_hud_coldstart_and_rtx3050.png" data-caption="h5e_ui_hud_coldstart_and_rtx3050.png" />
+        <figcaption class="mono">h5e_ui_hud_coldstart_and_rtx3050.png</figcaption>
+      </figure>
+  </section>
+
+  <h2>8. 12 上游只读还原与本地复现命令（含 H4c / H5 / H6 / H6b / RTX 3050 / H7，严格零复制）</h2>
+  <div class="card">
+    <p class="small" style="margin-top:0;">
+      H5e 严格遵循零复制策略：不向 <code>exp_elevator_h5e/</code> 内复制任何上游 <code>.glb</code>、<code>.webp</code>、<code>.blend</code>、H6b PNG、RTX 3050 归档 JSON 或 <strong>H7 267 枚 ROI PNG / 4 段 MP4</strong>。
+      在仓库根目录运行实时播放器或真机冷启动压测前，按如下只读命令还原外部引用目录 <code>../upstream_refs/</code> 中的 6 个只读快照：
+    </p>
+    <pre class="cmd"># 1. 只读提取 H4c (c73b071f) 到 ../upstream_refs/h4c_c73b071/
+mkdir -p ../upstream_refs/h4c_c73b071 &amp;&amp; git archive c73b071fcded3661580b9f635198a4b949b66d66 exp_elevator_h4c | tar -x -C ../upstream_refs/h4c_c73b071
+
+# 2. 只读提取 H5 (f2287c4c) 到 ../upstream_refs/h5_f2287c4/
+mkdir -p ../upstream_refs/h5_f2287c4 &amp;&amp; git archive f2287c4c03595564b7e9e4a31e2e83c40dddcf3d exp_elevator_h5 | tar -x -C ../upstream_refs/h5_f2287c4
+
+# 3. 只读提取 H6 (630eb63e) 到 ../upstream_refs/h6_630eb63/
+mkdir -p ../upstream_refs/h6_630eb63 &amp;&amp; git archive 630eb63e81153818761e1b19c8844dd74c87fa14 exp_elevator_h6 | tar -x -C ../upstream_refs/h6_630eb63
+
+# 4. 只读提取 H6b (3fce90cf) 到 ../upstream_refs/h6b_3fce90c/
+mkdir -p ../upstream_refs/h6b_3fce90c &amp;&amp; git archive 3fce90cf9d2f3808a019e871b4387d2a8e50a96b exp_elevator_h6b | tar -x -C ../upstream_refs/h6b_3fce90c
+
+# 5. 只读提取 RTX 3050 真机基准归档 (3532398a) 到 ../upstream_refs/hw_bench_3532398/
+mkdir -p ../upstream_refs/hw_bench_3532398 &amp;&amp; git archive 3532398ad996a6e9dfdecb7f10f42e7e4b6af09d exp_gpu_bench_hw | tar -x -C ../upstream_refs/hw_bench_3532398
+
+# 6. 只读提取 H7 海岸攀爬器紧致 ROI 发射层 (587c8df6) 到 ../upstream_refs/h7_587c8df/
+mkdir -p ../upstream_refs/h7_587c8df &amp;&amp; git archive 587c8df6a4baff3595868e462d60ae3bd49516cf exp_elevator_h7 | tar -x -C ../upstream_refs/h7_587c8df
+
+# 7. 校验全部 12 个上游共 127 个钉死文件 + 267 枚 H7 ROI PNG 与 13 挂载 serve.py 烟雾测试
+python3 exp_elevator_h5e/tools/verify_h5e_inputs.py
+
+# 8. 启动 H5e 13 挂载只读静态服务器（默认端口 8190，HTTP 403 拦截故障图，支持 ?delay_ms=&lt;ms&gt;）
+python3 exp_elevator_h5e/web/serve.py --port 8190
+# H5e 实时播放器 (含 H7 发射)  : http://127.0.0.1:8190/exp_elevator_h5e/web/index.html
+# H5e 真机冷启 &amp; 对比压测      : http://127.0.0.1:8190/exp_elevator_h5e/web/index.html?bench=1&amp;compareRtx3050=1
+# 四重未改回退入口             : /exp_elevator_h5d/web/index.html | /exp_elevator_h5c/web/index.html | /exp_elevator_h5b/web/index.html | /exp_elevator_h4d/web/index.html
+
+# 9. 在离线包目录内校验冻结清单哈希
+cd exp_elevator_h5e/exchange/elevator_h5e_v1 &amp;&amp; sha256sum -c freeze.json.sha256</pre>
+  </div>
+
+</div>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image Lightbox">
+  <img id="lbImg" src="" alt="" />
+  <div class="lb-bar">
+    <button type="button" class="lb-btn" id="lbPrev">&larr; 上一张</button>
+    <span id="lbCap"></span>
+    <button type="button" class="lb-btn" id="lbNext">下一张 &rarr;</button>
+    <button type="button" class="lb-btn" id="lbClose">关闭 (Esc)</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  // 1. 4-Tab Interactive A/B Curtain Slider
+  const pairs = [{"label": "1 · H7 f042 动态发射 ON vs OFF (0 LSB 恢复)", "left": "frames/h5e_t0_launch_s1_tierC_f042.jpg", "right": "frames/h5e_t0_static_off_restore_s1.jpg", "leftTag": "动态发射 ON · Shot 1 C f042 (3D 环领穿出)", "rightTag": "动态发射 OFF · 严格 0 LSB 静态底图恢复", "meta": "WebGL2 单 pass (<=4 纹理单元) 实时合成 H7 紧致 ROI 层；关闭动态层后立即调用 gl.deleteTexture 释放句柄并严格 0 LSB 还原静态 H6b 底图。"}, {"label": "2 · Shot 1 f042 H6b C 档 vs B 档", "left": "frames/h5e_t0_launch_s1_tierC_f042.jpg", "right": "frames/h5e_t0_launch_s1_tierB_f042.jpg", "leftTag": "H6b C 档默认 (Style E F2) + H7 f042", "rightTag": "H6b B 档纯 3D 对照 + H7 f042 (+0 B H7)", "meta": "同一份已缓存 H7 紧致 ROI 层实时无缝叠加于 H6b C 档与 B 档底图，切档零重复下载 H7 资源且 ROI 外严格 0 LSB。"}, {"label": "3 · 海岸发射 f000 待命 vs f056 开阔空域", "left": "frames/h5e_t0_launch_s1_tierC_f000.jpg", "right": "frames/h5e_t0_launch_s1_tierC_f056.jpg", "leftTag": "f000 · 待命夹紧 (y=17.5 m, v=0.0 m/s)", "rightTag": "f056 · 开阔空域加速 (3D 环领上方爬升)", "meta": "按需零拷贝拉取 /exp_elevator_h7/ Shot 1 (624 KB / 160 PNG，0 B 轨道 GLB)，完整呈现解锁离台、穿 3D 环领与开阔空域加速。"}, {"label": "4 · Tier 3 穿环往返发射前 vs 后 (diff=0)", "left": "frames/h5e_t3_midcross_before.png", "right": "frames/h5e_t3_midcross_after.png", "leftTag": "往返前 · Tier 3 (t=4.60 s · RingAuto)", "rightTag": "切 Tier 0 H7 发射返回后 · Tier 3 (t=4.60 s)", "meta": "D-原则验证：穿环中途下切 Tier 0 H7 实时发射 f042 再返回 Tier 3，像素差 max_rgb_diff=0 LSB，攀爬器实体数恒为 1 且 H7 动态纹理立即清零。"}];
+  const stage = document.getElementById('curtainStage');
+  const leftWrap = document.getElementById('curtainLeftWrap');
+  const leftImg = document.getElementById('curtainLeft');
+  const rightImg = document.getElementById('curtainRight');
+  const tagLeft = document.getElementById('tagLeft');
+  const tagRight = document.getElementById('tagRight');
+  const line = document.getElementById('curtainLine');
+  const range = document.getElementById('curtainRange');
+  const pctEl = document.getElementById('curtainPct');
+  const metaEl = document.getElementById('curtainMeta');
+  const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+
+  function setSplit(pct) {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (leftWrap) leftWrap.style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)';
+    if (line) line.style.left = p + '%';
+    if (range) range.value = String(Math.round(p));
+    if (pctEl) pctEl.textContent = Math.round(p) + '%';
+  }
+
+  if (range) range.addEventListener('input', () => setSplit(range.value));
+  if (stage) {
+    let dragging = false;
+    const updateFromClientX = (clientX) => {
+      const rect = stage.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      setSplit(((clientX - rect.left) / rect.width) * 100);
+    };
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      stage.setPointerCapture(e.pointerId);
+      updateFromClientX(e.clientX);
+    });
+    stage.addEventListener('pointermove', (e) => { if (dragging) updateFromClientX(e.clientX); });
+    stage.addEventListener('pointerup', () => { dragging = false; });
+    stage.addEventListener('pointercancel', () => { dragging = false; });
+  }
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-pair'));
+      const p = pairs[idx];
+      if (!p) return;
+      tabBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (leftImg) leftImg.src = p.left;
+      if (rightImg) rightImg.src = p.right;
+      if (tagLeft) tagLeft.textContent = p.leftTag;
+      if (tagRight) tagRight.textContent = p.rightTag;
+      if (metaEl) metaEl.textContent = p.meta;
+    });
+  });
+  setSplit(50);
+
+  // 2. Fullscreen Image Lightbox
+  const imgs = Array.from(document.querySelectorAll('img.lightbox-img'));
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCap = document.getElementById('lbCap');
+  let cur = -1;
+
+  function show(idx) {
+    if (!imgs.length) return;
+    cur = (idx + imgs.length) % imgs.length;
+    const el = imgs[cur];
+    lbImg.src = el.getAttribute('src');
+    lbImg.alt = el.getAttribute('alt') || '';
+    lbCap.textContent = (el.getAttribute('data-caption') || el.alt || '') + ' (' + (cur + 1) + '/' + imgs.length + ')';
+    lb.classList.add('open');
+  }
+  function close() {
+    lb.classList.remove('open');
+    lbImg.src = '';
+  }
+  imgs.forEach((el, idx) => el.addEventListener('click', () => show(idx)));
+  document.getElementById('lbPrev').addEventListener('click', (e) => { e.stopPropagation(); show(cur - 1); });
+  document.getElementById('lbNext').addEventListener('click', (e) => { e.stopPropagation(); show(cur + 1); });
+  document.getElementById('lbClose').addEventListener('click', (e) => { e.stopPropagation(); close(); });
+  lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>
