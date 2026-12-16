@@ -1,0 +1,67 @@
+{
+  "schema": "starfire.m5b.clean_open_check.v1",
+  "checked_at_utc": "2026-12-16T03:20:24.947142+00:00",
+  "freeze_files_verified": 18,
+  "freeze_self_excluded": true,
+  "git_archive_external_deps_verified": true,
+  "unified_playback_and_switch_check": {
+    "initCut": "B_tail_work",
+    "initCamera": "Cam_M1_Lookback",
+    "initRenderer": "canvas2d",
+    "initSchedule": "D+",
+    "initNonzeroPx": 1016064,
+    "initShelterBytes": 0,
+    "initWetBytes": 0,
+    "initPackFetch": 2,
+    "initPackFallback": 0,
+    "wetBytesAfterE0M1": 199088,
+    "gl2Renderer": "webgl2",
+    "gl2NonzeroPx": 1016064,
+    "shelterCamera": "Cam_M4_Shelter",
+    "shelterNonzeroPx": 1016064,
+    "shelterBytesLoaded": 2605652,
+    "shelterPeakResidentBytes": 43233128,
+    "shelterResidentAfterReturn": 0,
+    "shelterReclaimedTotal": 43233128,
+    "simDispatch": 0,
+    "console_errors": [],
+    "pass": true
+  },
+  "blocked_state_gate_checks": {
+    "C01_river_locked_s0": {
+      "gateAllowed": false,
+      "gateVerdict": "BLOCKED_RIVER_LOCKED_S0",
+      "canvasNonzeroPx": 0,
+      "netReq": 0,
+      "netPrefetch": 0,
+      "shelterBytes": 0,
+      "wetBytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    },
+    "UNKNOWN_ID_999": {
+      "gateAllowed": false,
+      "gateVerdict": "REJECT_UNKNOWN_SAMPLE_ID",
+      "canvasNonzeroPx": 0,
+      "netReq": 0,
+      "netPrefetch": 0,
+      "shelterBytes": 0,
+      "wetBytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    }
+  },
+  "missing_packs_404_fallback_check": {
+    "packFetchCount": 0,
+    "packFallbackCount": 2,
+    "canvasNonzeroPx": 1016064,
+    "simDispatch": 0,
+    "page_errors": [],
+    "pass": true
+  },
+  "all_pass": true,
+  "freeze_json_sha256": "1b2bcb287d68d4e2233359d025a18cd32e7479ab67daab2659e0528ea83fc765",
+  "elapsed_s": 6.22
+}

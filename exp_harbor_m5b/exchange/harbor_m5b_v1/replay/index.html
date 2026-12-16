@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Starfire M5b · 统一河港三镜回放（M5 剪辑 + W3b 湿润 + Canvas2D D+ / WebGL2）</title>
+<style>
+  :root {
+    --bg: #0b0f16; --panel: #121824; --card: #171f2f; --bd: #273349;
+    --fg: #e7eef8; --muted: #8fa3bf; --accent: #55b8ff; --ok: #5be3a2;
+    --warn: #f6b655; --err: #ff6b72; --wet: #62d4ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font: 12px/1.35 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif; overflow-x: hidden; }
+  body.pure-mode .chrome { display: none !important; }
+  body.pure-mode .wrap { grid-template-columns: 1fr; padding: 0; gap: 0; }
+  body.pure-mode .stage-box { border: none; border-radius: 0; height: 100vh; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--bd);
+  }
+  .title { font-size: 13px; font-weight: 700; color: #f4c66a; white-space: nowrap; }
+  .subtitle { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-btns { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) 368px; gap: 8px;
+    padding: 8px 10px; max-width: 1680px; margin: 0 auto;
+  }
+  .left-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .stage-box {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 92px);
+    background: #06090e; border: 1px solid var(--bd); border-radius: 7px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stage-box canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #blockedBanner {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px; padding: 24px;
+    background: rgba(8, 11, 17, 0.96); text-align: center;
+  }
+  #blockedBanner .bh { font-size: 18px; font-weight: 700; color: var(--err); }
+  #blockedBanner .bp { font-size: 12px; color: #cbd8ec; max-width: 560px; }
+  #blockedMeta { font: 11px/1.4 monospace; color: var(--warn); }
+
+  .scrub-bar {
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    background: var(--panel); border: 1px solid var(--bd); border-radius: 7px;
+  }
+  .scrub-bar input[type="range"] { flex: 1; accent-color: var(--ok); }
+  .frame-pill { font: 11px monospace; color: #cde1ff; min-width: 118px; text-align: right; }
+
+  .side {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: calc(100vh - 54px); overflow-y: auto; padding-right: 2px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--bd); border-radius: 7px; padding: 7px 9px;
+  }
+  .card-h {
+    font-size: 11px; font-weight: 700; color: #f4c66a; margin: 0 0 5px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .row { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .row + .row { margin-top: 4px; }
+
+  button, select {
+    background: var(--card); color: var(--fg); border: 1px solid var(--bd); border-radius: 5px;
+    padding: 3px 7px; font-size: 11px; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button.active { background: #1d3552; border-color: var(--accent); color: #fff; font-weight: 700; }
+  button.active-ok { background: #163b2d; border-color: var(--ok); color: #dcffef; font-weight: 700; }
+  button.active-wet { background: #13364b; border-color: var(--wet); color: #dcf7ff; font-weight: 700; }
+  button.active-warn { background: #3e2816; border-color: var(--warn); color: #ffe7c2; font-weight: 700; }
+  button:disabled { opacity: 0.38; cursor: not-allowed; border-color: #202939; }
+
+  .hud-grid { display: grid; grid-template-columns: 112px 1fr; row-gap: 2px; column-gap: 6px; font-size: 11px; }
+  .hud-k { color: var(--muted); }
+  .hud-v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; color: #dce9fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { font: 10px monospace; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--bd); }
+  .badge-sw { color: var(--warn); border-color: #6b4b1e; background: #261b0c; }
+  .badge-hw { color: var(--ok); border-color: #1f6345; background: #0e291d; }
+
+  .layers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .layers-grid label {
+    display: flex; align-items: center; gap: 3px; font-size: 11px;
+    background: var(--card); border: 1px solid var(--bd); border-radius: 4px; padding: 2px 4px; cursor: pointer;
+  }
+  .wet-slider-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .wet-slider-row input[type="range"] { flex: 1; accent-color: var(--wet); }
+  #benchStatus { font: 10px monospace; color: var(--accent); margin-top: 3px; min-height: 14px; }
+</style>
+</head>
+<body>
+  <div class="topbar chrome">
+    <div style="min-width:0">
+      <div class="title">Starfire M5b · 统一河港三镜回放（M5 剪辑 + W3b 共享湿润 + Canvas2D D+ / WebGL2）</div>
+      <div class="subtitle">固定 1344×756 @ 24fps (f060–161, 102f/4.25s) · 只读复用 M3/M3b/M4/M4b/W2b/W3/W3b · 棚下按需加载 · 湿润时钟跨镜独立</div>
+    </div>
+    <div class="top-btns">
+      <button id="btnCamWork">1. 作业 Work</button>
+      <button id="btnCamLookback">2. 回望 Lookback</button>
+      <button id="btnCamShelter" title="仅 f111–f161 可选">3. 棚下 Shelter</button>
+      <button id="btnPure">F 纯画</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="left-col">
+      <div class="stage-box">
+        <canvas id="c2d" width="1344" height="756"></canvas>
+        <canvas id="cgl" width="1344" height="756" style="display:none"></canvas>
+        <div id="blockedBanner">
+          <div class="bh" id="blockedTitle">状态闸门阻断（禁止装卸 · 首帧零闪现零预取）</div>
+          <div class="bp" id="blockedReason">当前快照未通过 E2 状态闸门，已清空画布并彻底阻止网络请求与后台预取（simDispatch = 0）。</div>
+          <div id="blockedMeta"></div>
+        </div>
+      </div>
+
+      <div class="scrub-bar chrome">
+        <button id="btnPlay">▶ 播放 (102f)</button>
+        <button id="btnReplay">↺ 重播</button>
+        <button id="btnPrev">◀</button>
+        <button id="btnNext">▶</button>
+        <input id="frameSlider" type="range" min="60" max="161" value="60" />
+        <div class="frame-pill" id="framePill">f060 (0/101)</div>
+      </div>
+    </div>
+
+    <div class="side chrome">
+      <div class="card">
+        <div class="card-h">
+          <span>剪辑路线与渲染后端</span>
+          <span id="gpuBadge" class="badge badge-sw">检测 GPU...</span>
+        </div>
+        <div class="row">
+          <button id="btnCutBtail">B_tail_work (默认)</button>
+          <button id="btnCutB2">Cut B2 (三镜)</button>
+          <button id="btnCutA">Cut A (旧M3)</button>
+        </div>
+        <div class="row">
+          <button id="btnRendC2D">Canvas2D D+</button>
+          <button id="btnRendGL2">WebGL2 GL2</button>
+          <button id="btnSchedC">Canvas2D C基线</button>
+          <button id="btnRelShelter" title="释放棚下常驻缓存">释棚下</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <span>W3b 三镜共享湿润时钟（跨镜不重置）</span>
+          <label style="font-weight:400;color:var(--muted);cursor:pointer"><input type="checkbox" id="chkM1Sync" /> M1同步版</label>
+        </div>
+        <div class="row">
+          <button data-wp="S0_off">S0 晴关</button>
+          <button data-wp="S1_dry">S1 干</button>
+          <button data-wp="S2_just_stopped">S2 0m</button>
+          <button data-wp="S3_partial_damp">S3 28m</button>
+          <button data-wp="S4_dried">S4 90m</button>
+        </div>
+        <div class="wet-slider-row">
+          <span style="color:var(--muted);min-width:46px">干燥时钟</span>
+          <input id="drySlider" type="range" min="0" max="90" step="1" value="0" />
+          <span id="dryVal" style="font:11px monospace;min-width:44px;text-align:right">0 min</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>实时阶段耗时、流量与内存遥测</span><span id="hudClock" style="font:10px monospace;color:var(--ok)">sim=0</span></div>
+        <div class="hud-grid">
+          <div class="hud-k">路线 / 机位 / 后端</div><div class="hud-v" id="hMode">-</div>
+          <div class="hud-k">世界帧 / 装运计次</div><div class="hud-v" id="hFrame">-</div>
+          <div class="hud-k">本帧提交 (解/合)</div><div class="hud-v" id="hCommit">-</div>
+          <div class="hud-k">GL2 (上传/draw/栅栏)</div><div class="hud-v" id="hGlPhase">-</div>
+          <div class="hud-k">取包 (总/复/退)</div><div class="hud-v" id="hPacks">-</div>
+          <div class="hud-k">流量 (总/湿/棚下)</div><div class="hud-v" id="hBytes">-</div>
+          <div class="hud-k">CPU同时峰 / 估算VRAM</div><div class="hud-v" id="hMem">-</div>
+          <div class="hud-k">棚下常驻 / 峰 / 回收</div><div class="hud-v" id="hShelter">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>图层开关、状态闸门与关键帧</span></div>
+        <div class="layers-grid">
+          <label><input type="checkbox" data-layer="bg" checked />底图</label>
+          <label><input type="checkbox" data-layer="wetness" checked />湿润</label>
+          <label><input type="checkbox" data-layer="shadow" checked />影</label>
+          <label><input type="checkbox" data-layer="water" checked />水</label>
+          <label><input type="checkbox" data-layer="ship" checked />船</label>
+          <label><input type="checkbox" data-layer="worker" checked />工</label>
+          <label><input type="checkbox" data-layer="crate" checked />箱</label>
+        </div>
+        <div class="row" style="margin-top:5px">
+          <select id="selSample" style="flex:1">
+            <option value="C13_wonder_100pct_complete">C13_wonder_100pct_complete（满建允许）</option>
+            <option value="C01_river_locked_s0">C01_river_locked_s0（河港未建阻断）</option>
+            <option value="UNKNOWN_ID_999">UNKNOWN_ID_999（陌生ID阻断）</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:4px" id="kfRow">
+          <button data-kf="60">f060</button>
+          <button data-kf="90">f090</button>
+          <button data-kf="95">f095</button>
+          <button data-kf="96">f096切</button>
+          <button data-kf="111">f111</button>
+          <button data-kf="120">f120</button>
+          <button data-kf="130">f130</button>
+          <button data-kf="136">f136箱</button>
+          <button data-kf="144">f144棚</button>
+          <button data-kf="145">f145</button>
+          <button data-kf="161">f161</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>真机硬件 GPU 一键复测导出</span></div>
+        <div class="row">
+          <button id="btnSelfBench" style="flex:1;border-color:#2d6a4f;background:#132a20;color:#b7f7d8">▶ 运行真机 D+ vs GL2 基准并导出 JSON</button>
+        </div>
+        <div id="benchStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upstream read-only indices & hardened E2 state gate -->
+  <script src="../../exp_harbor_m3b/replay/state_gate_e2.js"></script>
+  <script src="../../exp_harbor_m3b/replay/m3b_asset_index.js"></script>
+  <script src="../../exp_harbor_m3b/replay/m3b_pack_c_index.js"></script>
+  <!-- M5b unified config & engine -->
+  <script src="./m5b_config.js"></script>
+  <script src="./m5b_engine.js"></script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const mb = (b) => (b / 1048576).toFixed(2) + "M";
+      const kb = (b) => b >= 1048576 ? mb(b) : (b / 1024).toFixed(1) + "K";
+
+      const engine = window.createM5bEngine({
+        canvas2d: $("c2d"),
+        canvasGl: $("cgl"),
+        blockedBanner: $("blockedBanner"),
+        blockedMeta: $("blockedMeta"),
+        onHudUpdate: updateHud,
+      });
+      window.__M5B_REPLAY__ = engine;
+
+      function updateHud() {
+        const st = engine.getState();
+        const t = st.telemetry;
+        const ph = t.lastPhaseMs;
+
+        const bdg = $("gpuBadge");
+        if (!st.glInfo.available) {
+          bdg.textContent = "无 WebGL2";
+          bdg.className = "badge badge-sw";
+        } else if (st.glInfo.isSoftwareRenderer) {
+          bdg.textContent = "软端 " + st.glInfo.unmaskedRenderer.slice(0, 18);
+          bdg.className = "badge badge-sw";
+        } else {
+          bdg.textContent = "硬件 GPU: " + st.glInfo.unmaskedRenderer.slice(0, 18);
+          bdg.className = "badge badge-hw";
+        }
+        bdg.title = `${st.glInfo.unmaskedVendor} | ${st.glInfo.unmaskedRenderer} | rec=${st.glInfo.recommendedRenderer}`;
+
+        $("btnCamWork").className = st.camera === "Cam_E0_Work" ? "active" : "";
+        $("btnCamLookback").className = st.camera === "Cam_M1_Lookback" ? "active" : "";
+        $("btnCamShelter").className = st.camera === "Cam_M4_Shelter" ? "active-warn" : "";
+        $("btnCamShelter").disabled = !st.shelterAllowed;
+
+        $("btnCutBtail").className = (!st.manualCamera && st.cutId === "B_tail_work") ? "active-ok" : "";
+        $("btnCutB2").className = (!st.manualCamera && st.cutId === "Cut_B2") ? "active-ok" : "";
+        $("btnCutA").className = (!st.manualCamera && st.cutId === "Cut_A") ? "active-ok" : "";
+
+        $("btnRendC2D").className = (st.renderer === "canvas2d" && st.scheduleMode === "D+") ? "active" : "";
+        $("btnRendGL2").className = (st.renderer === "webgl2") ? "active-ok" : "";
+        $("btnRendGL2").disabled = !st.glInfo.available;
+        $("btnSchedC").className = (st.renderer === "canvas2d" && st.scheduleMode === "C") ? "active-warn" : "";
+
+        document.querySelectorAll("button[data-wp]").forEach((b) => {
+          b.className = (st.weatherPreset === b.dataset.wp) ? "active-wet" : "";
+        });
+        $("drySlider").value = String(Math.round(st.dryTimeMin));
+        $("dryVal").textContent = `${st.wetEnabled && st.rainWetness > 0 ? Math.round(st.dryTimeMin) + " min" : "OFF"}`;
+        $("chkM1Sync").checked = !!st.m1SyncedMask;
+
+        $("frameSlider").value = String(st.worldFrame);
+        $("framePill").textContent = `f${String(st.worldFrame).padStart(3, "0")} (${st.worldFrame - 60}/101)`;
+        $("btnPlay").textContent = st.playing ? "⏸ 暂停" : "▶ 播放 (102f)";
+        $("selSample").value = ["C13_wonder_100pct_complete", "C01_river_locked_s0", "UNKNOWN_ID_999"].includes(st.buildState)
+          ? st.buildState : "UNKNOWN_ID_999";
+
+        const camShort = st.camera === "Cam_E0_Work" ? "Work" : (st.camera === "Cam_M1_Lookback" ? "Lookback" : "Shelter");
+        const rendShort = st.renderer === "webgl2" ? "GL2" : `C2D-${st.scheduleMode}`;
+        $("hMode").textContent = `${st.manualCamera ? "手选" : st.cutId} · ${camShort} · ${rendShort}`;
+        $("hFrame").textContent = `f${String(st.worldFrame).padStart(3, "0")} | 落箱=${st.shipmentCount} (${st.shipmentArmed ? "待触" : "已锁"})`;
+        $("hCommit").textContent = `${ph.totalCommitMs}ms (解${ph.decodeReadyMs} / 合${ph.compositeMs})`;
+        $("hGlPhase").textContent = st.renderer === "webgl2"
+          ? `传${ph.glUploadMs} / draw${ph.glDrawSubmitMs} / 栏${ph.glFenceMs}ms`
+          : `put ${ph.putImageMs}ms (Canvas2D)`;
+        $("hPacks").textContent = `${t.packFetchCount}次 (${t.packUniqueCount}唯一·复${t.packDuplicateFetchCount}·退${t.packFallbackCount})`;
+        $("hBytes").textContent = `${mb(t.networkBytesTotal)} (湿${kb(t.wetnessNetworkBytes)}·棚${kb(t.shelterNetworkBytes)})`;
+        $("hMem").textContent = `CPU峰${mb(t.simultaneousCpuMemoryBytesPeak)} | VRAM峰${mb(t.gpuTextureBytesPeak)}`;
+        $("hShelter").textContent = `${kb(t.shelterResidentCpuBytes + t.shelterResidentGpuBytes)} / 峰${kb(t.shelterResidentPeakBytes)} / 收${kb(t.shelterReclaimedBytesTotal)}`;
+        $("hudClock").textContent = `sim=${st.simDispatch} | ${st.gateAllowed ? "OK" : st.gateVerdict}`;
+      }
+
+      $("btnCamWork").onclick = () => engine.setCamera("Cam_E0_Work", true);
+      $("btnCamLookback").onclick = () => engine.setCamera("Cam_M1_Lookback", true);
+      $("btnCamShelter").onclick = () => engine.setCamera("Cam_M4_Shelter", true);
+      $("btnPure").onclick = () => engine.setPureMode(!engine.state.pureMode);
+
+      $("btnCutBtail").onclick = () => engine.setCut("B_tail_work");
+      $("btnCutB2").onclick = () => engine.setCut("Cut_B2");
+      $("btnCutA").onclick = () => engine.setCut("Cut_A");
+
+      $("btnRendC2D").onclick = async () => { await engine.setScheduleMode("D+"); await engine.setRenderer("canvas2d"); };
+      $("btnRendGL2").onclick = async () => { await engine.setScheduleMode("D+"); await engine.setRenderer("webgl2"); };
+      $("btnSchedC").onclick = async () => { await engine.setRenderer("canvas2d"); await engine.setScheduleMode("C"); };
+      $("btnRelShelter").onclick = () => engine.releaseShelterCache();
+
+      document.querySelectorAll("button[data-wp]").forEach((b) => {
+        b.onclick = () => engine.setWeatherPreset(b.dataset.wp);
+      });
+      $("drySlider").oninput = (e) => engine.setDryTimeMin(Number(e.target.value));
+      $("chkM1Sync").onchange = (e) => engine.setM1SyncedMask(e.target.checked);
+
+      document.querySelectorAll("input[data-layer]").forEach((chk) => {
+        chk.onchange = () => engine.setLayers({ [chk.dataset.layer]: chk.checked });
+      });
+      $("selSample").onchange = (e) => engine.setSample(e.target.value);
+
+      $("btnPlay").onclick = () => engine.state.playing ? engine.stopPlay() : engine.startPlay();
+      $("btnReplay").onclick = () => engine.replayFromStart();
+      $("btnPrev").onclick = () => engine.setWorldFrame(Math.max(60, engine.state.worldFrame - 1), { streamContinue: false });
+      $("btnNext").onclick = () => engine.setWorldFrame(Math.min(161, engine.state.worldFrame + 1), { streamContinue: false });
+      $("frameSlider").oninput = (e) => { engine.stopPlay(); engine.setWorldFrame(Number(e.target.value), { streamContinue: false }); };
+      document.querySelectorAll("#kfRow button[data-kf]").forEach((b) => {
+        b.onclick = () => { engine.stopPlay(); engine.setWorldFrame(Number(b.dataset.kf), { streamContinue: false }); };
+      });
+
+      $("btnSelfBench").onclick = async () => {
+        const btn = $("btnSelfBench");
+        btn.disabled = true;
+        $("benchStatus").textContent = "开始真机基准测试...";
+        try {
+          const rep = await engine.runSelfBenchmark((msg) => { $("benchStatus").textContent = msg; });
+          const blob = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `m5b_device_benchmark_${rep.device.webgl2.isSoftwareRenderer ? "sw" : "hw"}.json`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+          const s = rep.results.map((r) => `${r.renderer}/${r.weather}: ${r.suiteA_forced_102f.effectiveFps}fps p95=${r.suiteA_forced_102f.steadyCommitP95Ms}ms`).join(" | ");
+          $("benchStatus").textContent = "已导出 JSON · " + s;
+        } catch (err) {
+          $("benchStatus").textContent = "基准失败: " + String(err);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "f" || e.key === "F") engine.setPureMode(!engine.state.pureMode);
+        else if (e.key === " ") { e.preventDefault(); engine.state.playing ? engine.stopPlay() : engine.startPlay(); }
+      });
+
+      engine.boot();
+    })();
+  </script>
+</body>
+</html>

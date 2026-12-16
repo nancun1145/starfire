@@ -1,0 +1,1711 @@
+{
+  "schema": "starfire.m5b.parity_and_gates.v1",
+  "generated_at_utc": "2026-12-16T02:51:45.848017+00:00",
+  "elapsed_s": 128.31,
+  "gl_info": {
+    "available": true,
+    "unmaskedVendor": "Google Inc. (Google)",
+    "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "isSoftwareRenderer": true,
+    "maxTextureUnits": 32,
+    "recommendedRenderer": "canvas2d",
+    "fallbackReason": null
+  },
+  "all_pass": true,
+  "same_backend_dry_vs_m3c_0lsb": {
+    "all_pass": true,
+    "rows": [
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 95,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 96,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 111,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 120,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 130,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 136,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 145,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 161,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 95,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 96,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 111,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 120,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 130,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 136,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 145,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 161,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      }
+    ]
+  },
+  "same_backend_dry_vs_m4b_0lsb": {
+    "all_pass": true,
+    "rows": [
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 111,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 136,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 161,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      }
+    ]
+  },
+  "s4_dried_zero_restore_0lsb": {
+    "all_pass": true,
+    "rows": [
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 95,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 96,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 111,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 136,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 145,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 161,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 95,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 96,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 111,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 136,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 145,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 161,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 111,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 136,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 145,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 161,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      }
+    ]
+  },
+  "unwritable_0px_leak_audit": {
+    "all_pass": true,
+    "rows": [
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 95,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 57659,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 96,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 57669,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 111,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 57677,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 120,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 57683,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 130,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 57679,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 136,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 57677,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 145,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 57669,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 161,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 57650,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 95,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 129682,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 96,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 129721,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 111,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 129723,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 120,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 129733,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 130,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 129727,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 136,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 129725,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 145,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 129704,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 161,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 129716,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 111,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 66301,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 120,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 66309,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 130,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 66307,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 136,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 66302,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 145,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 66304,
+        "pass": true
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 161,
+        "c2d_unwritable_leak_px": 0,
+        "gl2_unwritable_leak_px": 0,
+        "writable_changed_px": 66153,
+        "pass": true
+      }
+    ]
+  },
+  "m1_synced_mask_toggle": {
+    "max_abs_rgb": [
+      42,
+      37,
+      35
+    ],
+    "max_abs": 42,
+    "p99_abs": 0.0,
+    "mae_rgb": 0.02923,
+    "gt0_px": 3049,
+    "gt1_px": 2567,
+    "gt2_px": 2185,
+    "total_px": 1016064,
+    "pass": true
+  },
+  "gl2_dirty_rect_scissor_stream_audit": {
+    "all_pass": true,
+    "rows": [
+      {
+        "cam": "Cam_M1_Lookback",
+        "final_frame": 95,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00113,
+        "gt0_px": 2782,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "final_frame": 161,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00168,
+        "gt0_px": 4592,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064,
+        "pass": true
+      }
+    ]
+  },
+  "cross_backend_gl2_vs_c2d_dry": {
+    "max_abs_overall": 1,
+    "p99_max_overall": 0.0,
+    "mae_max_overall": 0.00118,
+    "rows": [
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 95,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00053,
+        "gt0_px": 1530,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 96,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00052,
+        "gt0_px": 1510,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 111,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00051,
+        "gt0_px": 1489,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 120,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00054,
+        "gt0_px": 1567,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 130,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00055,
+        "gt0_px": 1602,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 136,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00054,
+        "gt0_px": 1566,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 145,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00054,
+        "gt0_px": 1576,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 161,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00054,
+        "gt0_px": 1577,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 95,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00117,
+        "gt0_px": 3415,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 96,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00117,
+        "gt0_px": 3420,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 111,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00116,
+        "gt0_px": 3381,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 120,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00117,
+        "gt0_px": 3392,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 130,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00118,
+        "gt0_px": 3415,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 136,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00117,
+        "gt0_px": 3409,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 145,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00115,
+        "gt0_px": 3368,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 161,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00117,
+        "gt0_px": 3416,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 111,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 120,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 130,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 136,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 145,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 161,
+        "max_abs_rgb": [
+          0,
+          0,
+          0
+        ],
+        "max_abs": 0,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0,
+        "gt0_px": 0,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      }
+    ]
+  },
+  "cross_backend_gl2_vs_c2d_wet_s3": {
+    "max_abs_overall": 1,
+    "p99_max_overall": 0.0,
+    "mae_max_overall": 0.00168,
+    "rows": [
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 95,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00113,
+        "gt0_px": 2782,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 96,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00111,
+        "gt0_px": 2744,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 111,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00111,
+        "gt0_px": 2741,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 120,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00115,
+        "gt0_px": 2809,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 130,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00112,
+        "gt0_px": 2749,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 136,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00108,
+        "gt0_px": 2658,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 145,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00114,
+        "gt0_px": 2768,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M1_Lookback",
+        "frame": 161,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00122,
+        "gt0_px": 3009,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 95,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00146,
+        "gt0_px": 4065,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 96,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00146,
+        "gt0_px": 4090,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 111,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00141,
+        "gt0_px": 3948,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 120,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0014,
+        "gt0_px": 3936,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 130,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00142,
+        "gt0_px": 3971,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 136,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00142,
+        "gt0_px": 3974,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 145,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00142,
+        "gt0_px": 3986,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_E0_Work",
+        "frame": 161,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00168,
+        "gt0_px": 4592,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 111,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00083,
+        "gt0_px": 1978,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 120,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.0008,
+        "gt0_px": 1936,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 130,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00083,
+        "gt0_px": 1973,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 136,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00084,
+        "gt0_px": 1997,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 145,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00084,
+        "gt0_px": 1990,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      },
+      {
+        "cam": "Cam_M4_Shelter",
+        "frame": 161,
+        "max_abs_rgb": [
+          1,
+          1,
+          1
+        ],
+        "max_abs": 1,
+        "p99_abs": 0.0,
+        "mae_rgb": 0.00096,
+        "gt0_px": 2280,
+        "gt1_px": 0,
+        "gt2_px": 0,
+        "total_px": 1016064
+      }
+    ]
+  },
+  "on_demand_shelter_and_reclamation": {
+    "btail_dry_shelter_bytes": 0,
+    "btail_dry_shelter_req": 0,
+    "btail_dry_wet_bytes": 0,
+    "btail_dry_pack_fetch_count": 10,
+    "btail_dry_dup_packs": 0,
+    "btail_dry_shipment": 1,
+    "btail_dry_simDispatch": 0,
+    "shelter_loaded_bytes": 2613571,
+    "shelter_peak_resident_bytes": 45228328,
+    "wetness_loaded_bytes_in_shelter": 145145,
+    "shelter_after_release_resident_bytes": 0,
+    "shelter_reclaimed_bytes": 45228328,
+    "pass": true
+  },
+  "interactive_clock_f090_f136": {
+    "dryTimeAfterLookback": 42,
+    "dryTimeAfterShelter": 42,
+    "dryTimeAtF090": 42,
+    "f090CameraAfterFallback": "Cam_M1_Lookback",
+    "f090ShelterAllowed": false,
+    "f090BtnShelterDisabled": true,
+    "f090ManualShelterReturned": false,
+    "f090BlockedCount": 2,
+    "after161Count": 1,
+    "after161Armed": false,
+    "afterRescrubCount": 1,
+    "afterReplayCount": 0,
+    "afterReplayArmed": true,
+    "afterRefireCount": 1,
+    "allSimDispatchZero": true,
+    "f090_vs_clean_lookback_42m_diff": {
+      "max_abs_rgb": [
+        0,
+        0,
+        0
+      ],
+      "max_abs": 0,
+      "p99_abs": 0.0,
+      "mae_rgb": 0.0,
+      "gt0_px": 0,
+      "gt1_px": 0,
+      "gt2_px": 0,
+      "total_px": 1016064
+    },
+    "console_errors": [],
+    "pass": true
+  },
+  "fallback_404": {
+    "pack_fallback_count": 2,
+    "pack_fetch_count": 0,
+    "vs_m3c_work_f111": {
+      "max_abs_rgb": [
+        0,
+        0,
+        0
+      ],
+      "max_abs": 0,
+      "p99_abs": 0.0,
+      "mae_rgb": 0.0,
+      "gt0_px": 0,
+      "gt1_px": 0,
+      "gt2_px": 0,
+      "total_px": 1016064
+    },
+    "page_errors": [],
+    "pass": true
+  },
+  "stale_late_decode_guard": {
+    "lastCommittedCamera": "Cam_M1_Lookback",
+    "lastCommittedFrame": 111,
+    "stale_discarded_count": 1,
+    "vs_m3c_lookback_f111": {
+      "max_abs_rgb": [
+        0,
+        0,
+        0
+      ],
+      "max_abs": 0,
+      "p99_abs": 0.0,
+      "mae_rgb": 0.0,
+      "gt0_px": 0,
+      "gt1_px": 0,
+      "gt2_px": 0,
+      "total_px": 1016064
+    },
+    "pass": true
+  },
+  "state_gates_c01_and_unknown": {
+    "C01_river_locked_s0": {
+      "gateAllowed": false,
+      "gateVerdict": "BLOCKED_RIVER_LOCKED_S0",
+      "canvas_nonzero_px": 0,
+      "net_req": 0,
+      "net_prefetch": 0,
+      "pack_fetch": 0,
+      "shelter_bytes": 0,
+      "wetness_bytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    },
+    "UNKNOWN_ID_999": {
+      "gateAllowed": false,
+      "gateVerdict": "REJECT_UNKNOWN_SAMPLE_ID",
+      "canvas_nonzero_px": 0,
+      "net_req": 0,
+      "net_prefetch": 0,
+      "pack_fetch": 0,
+      "shelter_bytes": 0,
+      "wetness_bytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    },
+    "<empty_string>": {
+      "gateAllowed": false,
+      "gateVerdict": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "canvas_nonzero_px": 0,
+      "net_req": 0,
+      "net_prefetch": 0,
+      "pack_fetch": 0,
+      "shelter_bytes": 0,
+      "wetness_bytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    }
+  },
+  "console_errors": {
+    "canvas2d": [],
+    "webgl2": []
+  }
+}
