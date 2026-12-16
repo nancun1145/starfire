@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H8_DYSON_SECTOR_AND_FAR_LOD",
+  "task_id": "04-H8-DysonSectorAndFarLod",
+  "generated_utc": "2026-12-16T15:09:16Z",
+  "overall_pass": true,
+  "gates": {
+    "pinned_in_tree_upstreams_sha256_and_ihdr": true,
+    "dense_2band_vbo_512_2048_8192_non_overlapping_math": true,
+    "coordinate_views_style_e_hard_gates_and_counterexamples": true,
+    "zero_copied_upstream_files_in_exp_dyson_h8": true,
+    "serve_py_multi_mount_mime_delay_and_security_smoke": true
+  },
+  "pinned_upstream_inputs_audit": {
+    "upstream_group_count": 4,
+    "total_pinned_files": 11,
+    "verified_count": 11,
+    "failures": [],
+    "groups": {
+      "exp_elevator_h4": {
+        "pinned_commit_sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "file_count": 2,
+        "verified_count": 2,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+            "expected_bytes": 519576,
+            "actual_bytes": 519576,
+            "expected_sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+            "actual_sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+            "role": "read_only_style_e_impasto_brush_texture_512",
+            "png_ihdr": [
+              512,
+              512
+            ],
+            "pass": true
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/elevator_spec.json",
+            "expected_bytes": 23353,
+            "actual_bytes": 23353,
+            "expected_sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+            "actual_sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+            "role": "upstream_h4_spec_reference",
+            "pass": true
+          }
+        ]
+      },
+      "exp_elevator_h5c": {
+        "pinned_commit_sha": "a95d3435731c244cb71cd131955d0814a80cb621",
+        "file_count": 2,
+        "verified_count": 2,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h5c/web/js/h5c_gpu_bench.js",
+            "expected_bytes": 49500,
+            "actual_bytes": 49500,
+            "expected_sha256": "852adb6d38b829d66d7a92b12149ac777cd43bb3b7f3dfb3d03e26f3de926c38",
+            "actual_sha256": "852adb6d38b829d66d7a92b12149ac777cd43bb3b7f3dfb3d03e26f3de926c38",
+            "role": "read_only_h5c_gpu_bench_report_v1_harness",
+            "pass": true
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5c/h5c_gpu_coast_spec.json",
+            "expected_bytes": 56798,
+            "actual_bytes": 56798,
+            "expected_sha256": "a3677f78a502e236ed7cfd3f7d7aaabb6ccdfb03953e7ac25b228536bb143d1a",
+            "actual_sha256": "a3677f78a502e236ed7cfd3f7d7aaabb6ccdfb03953e7ac25b228536bb143d1a",
+            "role": "upstream_h5c_bench_schema_reference",
+            "pass": true
+          }
+        ]
+      },
+      "exp_elevator_h5d": {
+        "pinned_commit_sha": "c8627d99ee2c82716bdfc4f3986271e91c6f7755",
+        "file_count": 2,
+        "verified_count": 2,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h5d/web/js/h5d_bench_compare.js",
+            "expected_bytes": 28110,
+            "actual_bytes": 28110,
+            "expected_sha256": "11de5f40aa28366bfeca73fc66c6f44f6816efedbbd1b570b0a69e31cea87344",
+            "actual_sha256": "11de5f40aa28366bfeca73fc66c6f44f6816efedbbd1b570b0a69e31cea87344",
+            "role": "read_only_bench_validator_and_antispoof_module",
+            "pass": true
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5d/h5d_coast_sync_spec.json",
+            "expected_bytes": 80229,
+            "actual_bytes": 80229,
+            "expected_sha256": "8d05f22f2f765ecd9dbe3d42ffca178f63c74ab8a9658d7f9a355ae5cb45b62a",
+            "actual_sha256": "8d05f22f2f765ecd9dbe3d42ffca178f63c74ab8a9658d7f9a355ae5cb45b62a",
+            "role": "upstream_h5d_spec_reference",
+            "pass": true
+          }
+        ]
+      },
+      "exp_elevator_h5e": {
+        "pinned_commit_sha": "7ef1871c059fd322dd755de389cd9bfd98ae966e",
+        "file_count": 5,
+        "verified_count": 5,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h5e/web/js/h5e_parallel_compile.js",
+            "expected_bytes": 18910,
+            "actual_bytes": 18910,
+            "expected_sha256": "6132817cf44cae1582b7ee5d7060269271b171ea61343785c996871d82c5046a",
+            "actual_sha256": "6132817cf44cae1582b7ee5d7060269271b171ea61343785c996871d82c5046a",
+            "role": "read_only_khr_parallel_shader_compile_helper",
+            "pass": true
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/web/index.html",
+            "expected_bytes": 45705,
+            "actual_bytes": 45705,
+            "expected_sha256": "6730545c1b1a6edbffd410c870d89fc2d89dbca9af65de36829fde41f57fe86b",
+            "actual_sha256": "6730545c1b1a6edbffd410c870d89fc2d89dbca9af65de36829fde41f57fe86b",
+            "role": "untouched_h5e_fallback_entry_html",
+            "pass": true
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/REPORT.md",
+            "expected_bytes": 24014,
+            "actual_bytes": 24014,
+            "expected_sha256": "7c22b8109f60e5eb4495e2eb16e49c26d9c50b50321037f0dfd3f09ca1147207",
+            "actual_sha256": "7c22b8109f60e5eb4495e2eb16e49c26d9c50b50321037f0dfd3f09ca1147207",
+            "role": "parent_h5e_final_report_md",
+            "pass": true
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/HANDOFF.md",
+            "expected_bytes": 10128,
+            "actual_bytes": 10128,
+            "expected_sha256": "b9be5e1b1cea686a268edc37ae46b597dc4a11f9e13abcfe9497f26ffc46a077",
+            "actual_sha256": "b9be5e1b1cea686a268edc37ae46b597dc4a11f9e13abcfe9497f26ffc46a077",
+            "role": "parent_h5e_handoff_md",
+            "pass": true
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/exchange/elevator_h5e_v1/freeze.json",
+            "expected_bytes": 74970,
+            "actual_bytes": 74970,
+            "expected_sha256": "4a05110aed9f573e7fc82093b5123e1ea96116a6eb74ecb39b6f42dc20eff2da",
+            "actual_sha256": "4a05110aed9f573e7fc82093b5123e1ea96116a6eb74ecb39b6f42dc20eff2da",
+            "role": "parent_h5e_frozen_exchange_manifest",
+            "pass": true
+          }
+        ]
+      }
+    },
+    "pass": true
+  },
+  "dense_vbo_math_audit": {
+    "max_instances": 8192,
+    "stride_bytes": 48,
+    "total_vbo_bytes": 393216,
+    "base_band_slots": 6144,
+    "expansion_band_slots": 2048,
+    "s1_s2_single_sector_subdata_bytes": 24576,
+    "s3_single_sector_subdata_bytes": [
+      32784,
+      32736
+    ],
+    "checks": {
+      "max_instances_8192_stride_48B_total_384KiB": true,
+      "attribute_packing_3x_vec4_48B": true,
+      "base_band_6144_plus_expansion_2048_eq_8192": true,
+      "all_12_sector_slices_exact": true,
+      "slices_contiguous_non_overlapping_full_vbo": true,
+      "distinct_sectors_strictly_disjoint_0B_untouched": true,
+      "scale_tiers_S1_512_S2_2048_S3_8192_exact": true
+    },
+    "pass": true
+  },
+  "contracts_and_palette_audit": {
+    "checks": {
+      "coordinate_contract_exact": true,
+      "views_a_b_c_contract_exact": true,
+      "style_e_palette_exact_no_neon": true,
+      "hard_gates_exact": true,
+      "counterexamples_ce_h8_1_and_ce_h8_2_present": true,
+      "fallback_h5e_entry_present": true
+    },
+    "pass": true
+  },
+  "zero_duplication_audit": {
+    "scanned_files": 10,
+    "violations": [],
+    "pass": true
+  },
+  "serve_py_smoke_test_audit": {
+    "port": 8201,
+    "spec_content_type": "application/json; charset=utf-8",
+    "brush_content_type": "image/png",
+    "brush_bytes": 519576,
+    "upstream_js_checks": {
+      "exp_elevator_h5c/web/js/h5c_gpu_bench.js": {
+        "status": 200,
+        "content_type": "application/javascript; charset=utf-8",
+        "bytes": 49500,
+        "sha256_match": true,
+        "ok": true
+      },
+      "exp_elevator_h5d/web/js/h5d_bench_compare.js": {
+        "status": 200,
+        "content_type": "application/javascript; charset=utf-8",
+        "bytes": 28110,
+        "sha256_match": true,
+        "ok": true
+      },
+      "exp_elevator_h5e/web/js/h5e_parallel_compile.js": {
+        "status": 200,
+        "content_type": "application/javascript; charset=utf-8",
+        "bytes": 18910,
+        "sha256_match": true,
+        "ok": true
+      }
+    },
+    "redirect_location": "/exp_dyson_h8/web/index.html?view=a&lod=auto",
+    "delay_ms_100_observed_ms": 102.65,
+    "delay_ms_header": "100",
+    "traversal_statuses": [
+      404,
+      404
+    ],
+    "forbidden_403_statuses": [
+      403,
+      403
+    ],
+    "checks": {
+      "h8_spec_http_200_exact_sha256": true,
+      "h4_impasto_brush_http_200_exact_bytes_and_sha256": true,
+      "upstream_js_mounts_http_200_application_javascript_and_sha256": true,
+      "h5e_fallback_http_200_exact_sha256": true,
+      "query_preserving_302_redirect": true,
+      "delay_ms_100_latency_and_x_h8_header": true,
+      "path_traversal_blocked_404": true,
+      "forbidden_fault_map_http_403_get_and_head": true
+    },
+    "pass": true
+  }
+}

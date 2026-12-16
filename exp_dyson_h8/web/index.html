@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星火 04 · H8 戴森球扇区增量实例化与三级 LOD</title>
+  <style>
+    :root {
+      --bg-deep: #09101c;
+      --panel-bg: rgba(13, 21, 34, 0.88);
+      --panel-border: rgba(154, 174, 202, 0.22);
+      --card-bg: rgba(20, 31, 49, 0.72);
+      --bone-ceramic: #ddd7c8;
+      --ochre-gold: #c99235;
+      --warm-gold: #f2c86b;
+      --cool-slate: #2a3a52;
+      --deep-fill: #26446e;
+      --text-main: #e4e1d8;
+      --text-muted: #98a9c0;
+      --ok-green: #5fc28e;
+      --warn-amber: #e2a447;
+      --danger-red: #dc6868;
+      --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    #stageWrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #060b14;
+    }
+
+    #glCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      user-select: none;
+    }
+
+    #glCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Strictly clean canvas for headless QA & unlabeled MP4 export */
+    body.headless-mode #topTelemetryBar,
+    body.headless-mode #hudPanel,
+    body.headless-mode #ceH81FloatingPill {
+      display: none !important;
+    }
+
+    body.headless-mode #stageWrap {
+      display: block;
+    }
+
+    body.headless-mode #glCanvas {
+      width: auto;
+      height: auto;
+      cursor: default;
+    }
+
+    #topTelemetryBar {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 368px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 7px 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      color: var(--bone-ceramic);
+      letter-spacing: 0.02em;
+      margin-right: 4px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(201, 146, 53, 0.18);
+      border: 1px solid rgba(201, 146, 53, 0.45);
+      color: var(--warm-gold);
+    }
+
+    .stat-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(38, 68, 110, 0.34);
+      border: 1px solid rgba(152, 169, 192, 0.24);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .stat-pill.ok {
+      border-color: rgba(95, 194, 142, 0.45);
+      color: #b7eed0;
+    }
+
+    .stat-pill.warn {
+      border-color: rgba(226, 164, 71, 0.55);
+      color: #fbd490;
+    }
+
+    #ceH81FloatingPill {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      z-index: 25;
+      display: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      background: rgba(110, 32, 26, 0.90);
+      border: 1px solid rgba(242, 160, 110, 0.65);
+      color: #ffebd6;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    #hudPanel {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      bottom: 10px;
+      width: 348px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 11px;
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    #hudPanel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #hudPanel::-webkit-scrollbar-thumb {
+      background: rgba(152, 169, 192, 0.28);
+      border-radius: 3px;
+    }
+
+    .hud-section {
+      padding: 9px 10px;
+      background: var(--card-bg);
+      border: 1px solid rgba(152, 169, 192, 0.18);
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hud-section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--bone-ceramic);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(152, 169, 192, 0.16);
+      padding-bottom: 4px;
+    }
+
+    .hud-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1 1 auto;
+      min-height: 27px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(152, 169, 192, 0.28);
+      background: rgba(42, 58, 82, 0.65);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    button:hover {
+      background: rgba(58, 80, 112, 0.85);
+      border-color: rgba(221, 215, 200, 0.45);
+    }
+
+    button.active {
+      background: rgba(201, 146, 53, 0.26);
+      border-color: var(--warm-gold);
+      color: #fff2d6;
+      font-weight: 600;
+    }
+
+    button.primary {
+      background: rgba(201, 146, 53, 0.34);
+      border-color: var(--ochre-gold);
+      color: #fff4dd;
+      font-weight: 600;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-row label {
+      color: var(--text-muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    select {
+      flex: 1;
+      height: 26px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(152, 169, 192, 0.32);
+      background: rgba(14, 23, 38, 0.92);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--ochre-gold);
+      cursor: pointer;
+    }
+
+    .mono-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--warm-gold);
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 11.5px;
+      color: var(--text-main);
+    }
+
+    .check-row input[type="checkbox"] {
+      accent-color: var(--ochre-gold);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 3px 8px;
+      font-size: 11px;
+    }
+
+    .kv-grid .k {
+      color: var(--text-muted);
+    }
+
+    .kv-grid .v {
+      font-family: var(--font-mono);
+      color: var(--bone-ceramic);
+      text-align: right;
+    }
+
+    .honesty-banner {
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: rgba(201, 146, 53, 0.12);
+      border: 1px solid rgba(201, 146, 53, 0.38);
+      color: #f3d7a3;
+      font-size: 10.5px;
+      line-height: 1.45;
+    }
+
+    .warn-banner {
+      display: none;
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: rgba(168, 48, 40, 0.28);
+      border: 1px solid rgba(220, 104, 104, 0.55);
+      color: #ffd5d5;
+      font-size: 10.5px;
+    }
+
+    .bench-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      margin-top: 4px;
+    }
+
+    .bench-table th, .bench-table td {
+      border-bottom: 1px solid rgba(152, 169, 192, 0.16);
+      padding: 3px 4px;
+      text-align: right;
+    }
+
+    .bench-table th:first-child, .bench-table td:first-child {
+      text-align: left;
+      color: var(--bone-ceramic);
+    }
+
+    .bench-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .fallback-link {
+      display: block;
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 5px;
+      text-decoration: none;
+      background: rgba(38, 68, 110, 0.42);
+      border: 1px solid rgba(152, 169, 192, 0.28);
+      color: var(--bone-ceramic);
+      font-size: 11px;
+    }
+
+    .fallback-link:hover {
+      background: rgba(54, 88, 136, 0.6);
+      border-color: var(--warm-gold);
+    }
+
+    .status-line {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div id="stageWrap">
+    <canvas id="glCanvas" width="1280" height="720"></canvas>
+  </div>
+
+  <!-- Top Hard-Budget Telemetry Strip (hidden in ?headless=1) -->
+  <div id="topTelemetryBar">
+    <span class="brand-title">星火 04 · H8 戴森球扇区增量实例化与三级 LOD</span>
+    <span class="brand-tag">Style E · WebGL2</span>
+    <span class="stat-pill ok" id="valDrawCalls">Draws: 3 / 8</span>
+    <span class="stat-pill ok" id="valTexUnits">Tex: 1 / 16</span>
+    <span class="stat-pill" id="valActiveLod">LOD: LOD2_FAR_BAND</span>
+    <span class="stat-pill" id="valInstances">Inst: 8,192</span>
+    <span class="stat-pill" id="valTriangles">Tris: 2,064</span>
+    <span class="stat-pill" id="valGpuHandles">Handles: 19</span>
+  </div>
+
+  <div id="ceH81FloatingPill">
+    CE-H8-1 反例激活：View A + 8,192 全量 LOD0 + 距离 AA OFF（复现远景亚像素闪烁）
+  </div>
+
+  <!-- Interactive Control Sidebar (hidden in ?headless=1) -->
+  <aside id="hudPanel">
+    <!-- Section 1: 3 Views & Orbit Playback -->
+    <section class="hud-section">
+      <div class="hud-section-title">
+        <span>1 · 三视角与轨道播放</span>
+        <span class="hud-sub">Views A/B/C</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnViewA" type="button">View A 远景</button>
+        <button id="btnViewB" type="button">View B 中景</button>
+        <button id="btnViewC" type="button">View C 近景</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnPlayPause" type="button" class="primary">播放轨道</button>
+        <button id="btnResetOrbit" type="button">复位视角</button>
+      </div>
+      <div class="field-row">
+        <label for="sliderTime">轨道时刻 t</label>
+        <input id="sliderTime" type="range" min="0" max="40" step="0.05" value="0" />
+        <span id="valTime" class="mono-val">0.00 s</span>
+      </div>
+    </section>
+
+    <!-- Section 2: Scale Tiers & Single-Sector Incremental gl.bufferSubData -->
+    <section class="hud-section">
+      <div class="hud-section-title">
+        <span>2 · 规模档与单扇区增量更新</span>
+        <span class="hud-sub">gl.bufferSubData</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnTierS1" type="button">S1 · 512</button>
+        <button id="btnTierS2" type="button">S2 · 2,048</button>
+        <button id="btnTierS3" type="button">S3 · 8,192</button>
+      </div>
+      <div class="field-row">
+        <label for="selSector">编辑扇区</label>
+        <select id="selSector"></select>
+      </div>
+      <div class="field-row">
+        <label for="sliderSectorBuild">建设进度</label>
+        <input id="sliderSectorBuild" type="range" min="0" max="100" step="1" value="100" />
+        <span id="valSectorBuild" class="mono-val">100%</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnCoatingOchre" type="button">赭金集热板</button>
+        <button id="btnCoatingCeramic" type="button">骨白陶瓷散热</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnPresetWave" type="button">演示梯次在建</button>
+        <button id="btnPresetFull" type="button">全壳 100% 满建</button>
+      </div>
+      <div class="kv-grid">
+        <span class="k">末次单扇区 subData</span><span class="v" id="valSubDataBytes">0 B (0.00%)</span>
+        <span class="k">末次 subData 耗时</span><span class="v" id="valSubDataMs">0.000 ms</span>
+        <span class="k">其余 11 扇区改写</span><span class="v" id="valSubDataUntouched">0 B (严格局部)</span>
+        <span class="k">VBO / VAO 重建次数</span><span class="v" id="valVboRebuilds">0 / 0</span>
+      </div>
+    </section>
+
+    <!-- Section 3: 3-Tier LOD & Distance Anti-Shimmer (CE-H8-1) -->
+    <section class="hud-section">
+      <div class="hud-section-title">
+        <span>3 · 三级 LOD 与远景反闪烁</span>
+        <span class="hud-sub">LOD 0/1/2 + AA</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnLodAuto" type="button">Auto 三级</button>
+        <button id="btnLodOff" type="button">LOD OFF 全量</button>
+        <button id="btnLodForce2" type="button">Force LOD2</button>
+      </div>
+      <label class="check-row">
+        <input id="chkDistanceAA" type="checkbox" checked />
+        <span>距离抗闪烁 AA (fwidth 滤波 / 取消可复现 CE-H8-1)</span>
+      </label>
+      <label class="check-row">
+        <input id="chkPowerBeams" type="checkbox" checked />
+        <span>暖金工业能量传输束 (1 draw, 0 tex)</span>
+      </label>
+      <div id="ceH81Banner" class="warn-banner">
+        CE-H8-1 已触发：远景禁用 LOD2 合并壳且关闭距离 AA，8,192 细三角亚像素高频闪烁可被定量捕获。
+      </div>
+    </section>
+
+    <!-- Section 4: Dual-Metric Benchmark Suite (?bench=1) -->
+    <section class="hud-section">
+      <div class="hud-section-title">
+        <span>4 · 双口径 GPU 基准与真机导测</span>
+        <span class="hud-sub">?bench=1</span>
+      </div>
+      <div class="kv-grid">
+        <span class="k">后端分类</span><span class="v" id="valBackendClass">检测中...</span>
+        <span class="k">渲染器</span><span class="v" id="valRendererStr">-</span>
+        <span class="k">并行编译 KHR</span><span class="v" id="valParallelCompile">-</span>
+        <span class="k">GPU TimerQuery</span><span class="v" id="valTimerQuery">-</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnRunBench" type="button" class="primary">运行 6 场景基准</button>
+        <button id="btnDownloadBench" type="button" disabled>下载 JSON</button>
+        <button id="btnCopyBench" type="button" disabled>复制</button>
+      </div>
+      <div id="benchStatus" class="status-line">就绪 · 可点击运行或打开 ?bench=1 自动导测</div>
+      <div id="benchSummaryWrap"></div>
+      <div id="hwHonestyBanner" class="honesty-banner">
+        真机覆盖诚实声明：当前仅代表本机单点（软件/真机自动识别）；核显 / Apple Silicon / 移动端 / 非 Chromium 浏览器均<strong>未测</strong>。
+      </div>
+    </section>
+
+    <!-- Section 5: Resource Health & Untouched H5e Fallback -->
+    <section class="hud-section">
+      <div class="hud-section-title">
+        <span>5 · 零复制上游资源与回退入口</span>
+        <span class="hud-sub">Read-Only</span>
+      </div>
+      <div class="kv-grid">
+        <span class="k">显存估算</span><span class="v" id="valVramKiB">-</span>
+        <span class="k">笔触纹理 (H4 只读)</span><span class="v" id="valBrushStatus">-</span>
+        <span class="k">预分配实例 VBO</span><span class="v">393,216 B (384 KiB)</span>
+      </div>
+      <a id="linkFallbackH5e" class="fallback-link" href="/exp_elevator_h5e/web/index.html">
+        ← 回退至未改动 H5e 轨道电梯实时入口 (/exp_elevator_h5e/web/index.html)
+      </a>
+    </section>
+  </aside>
+
+  <!-- Read-only upstream scripts (NEVER copied into exp_dyson_h8/) -->
+  <script src="/exp_elevator_h5c/web/js/h5c_gpu_bench.js"></script>
+  <script src="/exp_elevator_h5e/web/js/h5e_parallel_compile.js"></script>
+
+  <!-- H8 Dyson Swarm Engine & Interactive App -->
+  <script src="./js/dyson_h8_math.js"></script>
+  <script src="./js/dyson_h8_mesh.js"></script>
+  <script src="./js/dyson_h8_renderer.js"></script>
+  <script src="./js/dyson_h8_bench.js"></script>
+  <script src="./js/dyson_h8_app.js"></script>
+</body>
+</html>

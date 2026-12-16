@@ -1,0 +1,1387 @@
+{
+  "overall_pass": true,
+  "gates": {
+    "scale_tiers_and_draw_tex_budgets": true,
+    "single_sector_subdata_s2_24576b": true,
+    "single_sector_subdata_s3_32784b": true,
+    "ce_h8_2_naive_vbo_leak_caught": true,
+    "far_lod2_macro_consistency_and_reduction": true,
+    "ce_h8_1_temporal_shimmer_caught": true,
+    "navigation_token_stale_abort": true,
+    "three_round_zero_handle_growth": true,
+    "interactive_hud_and_h5e_fallback_200": true,
+    "forbidden_fault_map_403": true,
+    "gpu_bench_swiftshader_schema_and_speedup": true,
+    "zero_leak_dispose_all_sessions": true,
+    "zero_unexpected_console_page_http_gl_errors": true,
+    "all_14_deliverable_frames_present": true
+  },
+  "checks_elapsed_s": 580.775,
+  "bench_elapsed_s": 234.955,
+  "total_elapsed_s": 815.73,
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "playwright": "1.65.2",
+    "pillow": "13.0.0",
+    "chromium_args": [
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-webgl",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--no-sandbox",
+      "--disable-dev-shm-usage"
+    ],
+    "generated_at": "2026-12-16T15:46:56.220890+00:00"
+  },
+  "check1_scale_draw_sampler_and_single_sector_subdata": {
+    "passed": true,
+    "boot_ready_ms": 375.77,
+    "max_draw_calls_seen": 4,
+    "max_texture_units_seen": 1,
+    "all_budgets_ok": true,
+    "all_instance_counts_ok": true,
+    "tier_view_matrix": [
+      {
+        "tier": "S1_512",
+        "view": "view_a_far",
+        "activeLod": "LOD2_FAR_BAND",
+        "activeInstances": 512,
+        "expectedInstances": 512,
+        "drawCalls": 4,
+        "maxTextureUnitsUsed": 1,
+        "trianglesRendered": 2064,
+        "glError": 0
+      },
+      {
+        "tier": "S1_512",
+        "view": "view_b_mid",
+        "activeLod": "LOD1_MID_INSTANCED",
+        "activeInstances": 512,
+        "expectedInstances": 512,
+        "drawCalls": 3,
+        "maxTextureUnitsUsed": 1,
+        "trianglesRendered": 14480,
+        "glError": 0
+      },
+      {
+        "tier": "S1_512",
+        "view": "view_c_hero",
+        "activeLod": "LOD0_HERO_INSTANCED",
+        "activeInstances": 512,
+        "expectedInstances": 512,
+        "drawCalls": 3,
+        "maxTextureUnitsUsed": 1,
+        "trianglesRendered": 102544,
+        "glError": 0
+      },
+      {
+        "tier": "S2_2048",
+        "view": "view_a_far",
+        "activeLod": "LOD2_FAR_BAND",
+        "activeInstances": 2048,
+        "expectedInstances": 2048,
+        "drawCalls": 4,
+        "maxTextureUnitsUsed": 1,
+        "trianglesRendered": 2064,
+        "glError": 0
+      },
+      {
+        "tier": "S2_2048",
+        "view": "view_b_mid",
+        "activeLod": "LOD1_MID_INSTANCED",
+        "activeInstances": 2048,
+        "expectedInstances": 2048,
+        "drawCalls": 3,
+        "maxTextureUnitsUsed": 1,
+        "trianglesRendered": 57488,
+        "glError": 0
+      },
+      {
+        "tier": "S2_2048",
+        "view": "view_c_hero",
+        "activeLod": "LOD0_HERO_INSTANCED",
+        "activeInstances": 2048,
+        "expectedInstances": 2048,
+        "drawCalls": 3,
+        "maxTextureUnitsUsed": 1,
+        "trianglesRendered": 409744,
+        "glError": 0
+      },
+      {
+        "tier": "S3_8192",
+        "view": "view_a_far",
+        "activeLod": "LOD2_FAR_BAND",
+        "activeInstances": 8192,
+        "expectedInstances": 8192,
+        "drawCalls": 4,
+        "maxTextureUnitsUsed": 1,
+        "trianglesRendered": 2064,
+        "glError": 0
+      },
+      {
+        "tier": "S3_8192",
+        "view": "view_b_mid",
+        "activeLod": "LOD1_MID_INSTANCED",
+        "activeInstances": 8192,
+        "expectedInstances": 8192,
+        "drawCalls": 3,
+        "maxTextureUnitsUsed": 1,
+        "trianglesRendered": 229520,
+        "glError": 0
+      },
+      {
+        "tier": "S3_8192",
+        "view": "view_c_hero",
+        "activeLod": "LOD0_HERO_INSTANCED",
+        "activeInstances": 8192,
+        "expectedInstances": 8192,
+        "drawCalls": 3,
+        "maxTextureUnitsUsed": 1,
+        "trianglesRendered": 1638544,
+        "glError": 0
+      }
+    ],
+    "single_sector_subdata_s2_sector3_build50": {
+      "passed": true,
+      "record": {
+        "seq": 1,
+        "sectorIdx": 3,
+        "scaleTier": "S2_2048",
+        "buildProgress": 0.5,
+        "coatingVariant": 0,
+        "bytesUploaded": 24576,
+        "totalVboBytes": 393216,
+        "vboFractionPct": 6.25,
+        "untouchedSectorsBytes": 0,
+        "subDataCalls": 1,
+        "uploadedRanges": [
+          {
+            "band": "base",
+            "byteOffset": 73728,
+            "byteLength": 24576
+          }
+        ],
+        "subDataMs": 0.7,
+        "vboRebuildCount": 0,
+        "vaoRebuildCount": 0
+      },
+      "handles_before": 19,
+      "handles_after": 19,
+      "visual_diff_vs_s2_base": {
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 2.217538,
+        "max_rgb_diff": 243,
+        "diff_px_gt0": 21447,
+        "diff_px_gt10": 19472,
+        "diff_px_gt20": 18523,
+        "diff_pct_gt10": 2.1128
+      }
+    },
+    "single_sector_subdata_s3_sector0_ceramic": {
+      "passed": true,
+      "record": {
+        "seq": 3,
+        "sectorIdx": 0,
+        "scaleTier": "S3_8192",
+        "buildProgress": 1,
+        "coatingVariant": 1,
+        "bytesUploaded": 32784,
+        "totalVboBytes": 393216,
+        "vboFractionPct": 8.3374,
+        "untouchedSectorsBytes": 0,
+        "subDataCalls": 2,
+        "uploadedRanges": [
+          {
+            "band": "base",
+            "byteOffset": 0,
+            "byteLength": 24576
+          },
+          {
+            "band": "expansion",
+            "byteOffset": 294912,
+            "byteLength": 8208
+          }
+        ],
+        "subDataMs": 0.1,
+        "vboRebuildCount": 0,
+        "vaoRebuildCount": 0
+      },
+      "handles_before": 19,
+      "handles_after": 19,
+      "visual_diff_viewB_vs_ochre": {
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 0.952548,
+        "max_rgb_diff": 167,
+        "diff_px_gt0": 19422,
+        "diff_px_gt10": 16371,
+        "diff_px_gt20": 16233,
+        "diff_pct_gt10": 1.7764
+      },
+      "visual_diff_viewC_vs_ochre": {
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 2.034958,
+        "max_rgb_diff": 168,
+        "diff_px_gt0": 43403,
+        "diff_px_gt10": 32867,
+        "diff_px_gt20": 31931,
+        "diff_pct_gt10": 3.5663
+      }
+    },
+    "ce_h8_2_naive_vbo_leak_guard": {
+      "caught": true,
+      "handles_before": 19,
+      "handles_during_leak": 20,
+      "leaked_handles_detected": 1,
+      "cleaned_buffers": 1,
+      "handles_after_cleanup": 19
+    },
+    "dispose": {
+      "alreadyDisposed": false,
+      "remainingVaos": 0,
+      "remainingBuffers": 0,
+      "remainingTextures": 0,
+      "remainingPrograms": 0,
+      "simulatedLeakBuffersRemaining": 0,
+      "totalRemainingHandles": 0,
+      "activeRafCount": 0,
+      "zeroLeak": true
+    },
+    "errors": {
+      "label": "check1_scale_subdata",
+      "console_errors": [],
+      "console_warnings_count": 0,
+      "page_errors": [],
+      "failed_requests": [],
+      "http_errors": [],
+      "gl_errors": [],
+      "unexpected_error_count": 0,
+      "clean": true
+    }
+  },
+  "check2_far_lod2_vs_fullgeo_and_shimmer_ce_h8_1": {
+    "passed": true,
+    "lod2_macro_consistency_ok": true,
+    "ce_h8_1_caught": true,
+    "lod_on_telemetry": {
+      "activeLod": "LOD2_FAR_BAND",
+      "drawCalls": 4,
+      "swarmDrawTriangles": 1920,
+      "trianglesRendered": 2064
+    },
+    "lod_off_telemetry": {
+      "activeLod": "LOD0_HERO_INSTANCED",
+      "drawCalls": 3,
+      "swarmDrawTriangles": 1638400,
+      "trianglesRendered": 1638544
+    },
+    "ce_h8_1_telemetry": {
+      "activeLod": "LOD0_HERO_INSTANCED",
+      "enableDistanceAA": false,
+      "drawCalls": 3,
+      "trianglesRendered": 1638544
+    },
+    "swarm_triangle_reduction_x": 853.33,
+    "total_triangle_reduction_x": 793.87,
+    "lodOn_vs_lodOff_full_frame_diff": {
+      "width": 1280,
+      "height": 720,
+      "total_pixels": 921600,
+      "mae": 6.197623,
+      "max_rgb_diff": 250,
+      "diff_px_gt0": 145956,
+      "diff_px_gt10": 138099,
+      "diff_px_gt20": 114945,
+      "diff_pct_gt10": 14.9847
+    },
+    "lodOn_vs_lodOff_macro_32x18_diff": {
+      "width": 32,
+      "height": 18,
+      "total_pixels": 576,
+      "mae": 3.02662,
+      "max_rgb_diff": 90,
+      "diff_px_gt0": 118,
+      "diff_px_gt10": 96,
+      "diff_px_gt20": 48,
+      "diff_pct_gt10": 16.6667
+    },
+    "appearance": {
+      "lodOn": {
+        "annulus_pixels": 268504,
+        "annulus_mean_rgb": [
+          50.453,
+          42.145,
+          34.756
+        ],
+        "annulus_mean_luma": 43.717,
+        "annulus_warm_minus_cool_rb": 15.697,
+        "foreground_swarm_pixels": 121937,
+        "foreground_swarm_coverage_pct": 45.413,
+        "quadrant_mean_luma": {
+          "top_left": 62.617,
+          "top_right": 56.316,
+          "bottom_left": 25.897,
+          "bottom_right": 30.143
+        }
+      },
+      "lodOff": {
+        "annulus_pixels": 268504,
+        "annulus_mean_rgb": [
+          42.289,
+          36.222,
+          28.561
+        ],
+        "annulus_mean_luma": 37.109,
+        "annulus_warm_minus_cool_rb": 13.728,
+        "foreground_swarm_pixels": 89744,
+        "foreground_swarm_coverage_pct": 33.424,
+        "quadrant_mean_luma": {
+          "top_left": 48.161,
+          "top_right": 45.128,
+          "bottom_left": 26.414,
+          "bottom_right": 28.796
+        }
+      },
+      "ce_h8_1_noAA": {
+        "annulus_pixels": 268504,
+        "annulus_mean_rgb": [
+          40.726,
+          36.879,
+          32.077
+        ],
+        "annulus_mean_luma": 37.427,
+        "annulus_warm_minus_cool_rb": 8.649,
+        "foreground_swarm_pixels": 96207,
+        "foreground_swarm_coverage_pct": 35.831,
+        "quadrant_mean_luma": {
+          "top_left": 44.841,
+          "top_right": 41.906,
+          "bottom_left": 30.425,
+          "bottom_right": 32.574
+        }
+      }
+    },
+    "temporal_shimmer_summary": {
+      "shimmer_audit_json": "exp_dyson_h8/deliverables/h8_shimmer_temporal_audit.json",
+      "healthy_lodOn_aaOn": {
+        "mean_abs_frame_diff": 1.2991,
+        "high_freq_laplacian_diff_rms": 5.8149,
+        "flicker_px_gt20_pct": 0.8888,
+        "peak_px_diff": 35
+      },
+      "fullGeo_lodOff_aaOn": {
+        "mean_abs_frame_diff": 13.1907,
+        "high_freq_laplacian_diff_rms": 108.5231,
+        "flicker_px_gt20_pct": 25.7005,
+        "peak_px_diff": 250
+      },
+      "ce_h8_1_lodOff_aaOff": {
+        "mean_abs_frame_diff": 15.4088,
+        "high_freq_laplacian_diff_rms": 116.6191,
+        "flicker_px_gt20_pct": 30.8468,
+        "peak_px_diff": 251
+      },
+      "ce_h8_1_vs_healthy_laplacian_rms_ratio": 20.055,
+      "ce_h8_1_vs_healthy_mean_abs_diff_ratio": 11.861,
+      "ce_h8_1_vs_healthy_flicker_gt20_ratio": 34.706,
+      "ce_h8_1_caught": true
+    },
+    "dispose": {
+      "alreadyDisposed": false,
+      "remainingVaos": 0,
+      "remainingBuffers": 0,
+      "remainingTextures": 0,
+      "remainingPrograms": 0,
+      "simulatedLeakBuffersRemaining": 0,
+      "totalRemainingHandles": 0,
+      "activeRafCount": 0,
+      "zeroLeak": true
+    },
+    "errors": {
+      "label": "check2_lod_shimmer",
+      "console_errors": [],
+      "console_warnings_count": 0,
+      "page_errors": [],
+      "failed_requests": [],
+      "http_errors": [],
+      "gl_errors": [],
+      "unexpected_error_count": 0,
+      "clean": true
+    }
+  },
+  "check3_navigation_token_3round_and_zero_leak": {
+    "passed": true,
+    "navigation_token_guard": {
+      "passed": true,
+      "result": {
+        "slowRes": {
+          "applied": false,
+          "abortedStale": true,
+          "staleHijackOccurred": false,
+          "abortedStaleViews": 1,
+          "viewId": "view_c_hero"
+        },
+        "finalViewId": "view_c_hero",
+        "abortedStaleViews": 1,
+        "staleHijackCount": 0
+      }
+    },
+    "three_round_stability": {
+      "passed": true,
+      "baselineHandles": {
+        "vaos": 5,
+        "buffers": 9,
+        "trackedBuffers": 9,
+        "simulatedLeakBuffers": 0,
+        "textures": 1,
+        "programs": 4,
+        "finalizedPrograms": 4,
+        "pendingParallelPrograms": 0,
+        "totalHandles": 19,
+        "estimatedVramBytes": 1918960,
+        "estimatedVramKiB": 1873.98,
+        "activeRafCount": 0
+      },
+      "round1Handles": 19,
+      "round3Handles": 19,
+      "handlesNoGrowth": true,
+      "rounds": [
+        {
+          "round": 1,
+          "totalHandles": 19,
+          "estimatedVramBytes": 1918960,
+          "vboRebuildCount": 0,
+          "vaoRebuildCount": 0,
+          "sub0Bytes": 32784,
+          "sub3Bytes": 32784,
+          "glError": 0
+        },
+        {
+          "round": 2,
+          "totalHandles": 19,
+          "estimatedVramBytes": 1918960,
+          "vboRebuildCount": 0,
+          "vaoRebuildCount": 0,
+          "sub0Bytes": 32784,
+          "sub3Bytes": 32784,
+          "glError": 0
+        },
+        {
+          "round": 3,
+          "totalHandles": 19,
+          "estimatedVramBytes": 1918960,
+          "vboRebuildCount": 0,
+          "vaoRebuildCount": 0,
+          "sub0Bytes": 32784,
+          "sub3Bytes": 32784,
+          "glError": 0
+        }
+      ]
+    },
+    "dispose": {
+      "alreadyDisposed": false,
+      "remainingVaos": 0,
+      "remainingBuffers": 0,
+      "remainingTextures": 0,
+      "remainingPrograms": 0,
+      "simulatedLeakBuffersRemaining": 0,
+      "totalRemainingHandles": 0,
+      "activeRafCount": 0,
+      "zeroLeak": true
+    },
+    "errors": {
+      "label": "check3_nav_3round_leak",
+      "console_errors": [],
+      "console_warnings_count": 0,
+      "page_errors": [],
+      "failed_requests": [],
+      "http_errors": [],
+      "gl_errors": [],
+      "unexpected_error_count": 0,
+      "clean": true
+    }
+  },
+  "check4_hud_captures_and_h5e_fallback": {
+    "passed": true,
+    "hud_visible": true,
+    "h5e_fallback_dom_href": "/exp_elevator_h5e/web/index.html",
+    "h5e_fallback_http": {
+      "url": "http://127.0.0.1:8204/exp_elevator_h5e/web/index.html",
+      "status": 200,
+      "ok": true
+    },
+    "h5e_fallback_ok": true,
+    "forbidden_fault_map_403": {
+      "url": "http://127.0.0.1:8204/exp_elevator_h4c/assets/baked/coupling_ring_fail_climber_shadow_1024.png",
+      "status": 403,
+      "blocked_403": true
+    },
+    "parallel_shader_compile": {
+      "extensionName": "KHR_parallel_shader_compile",
+      "supported": false,
+      "parallelCompileSupported": false,
+      "parallelCompileUsed": false,
+      "completionStatusEnum": null,
+      "completionStatusHex": null,
+      "fallbackMode": "sync_on_demand_lazy",
+      "prewarmScheduled": false,
+      "prewarmCompletedInIdle": false,
+      "asyncSubmittedCount": 4,
+      "idleFinalizedCount": 0,
+      "syncFinalizedCount": 4,
+      "pendingCount": 0,
+      "readyCount": 4,
+      "deferredCount": 0,
+      "pendingIds": [],
+      "readyIds": [
+        "dyson_star_bg",
+        "dyson_far_lod2_band",
+        "dyson_power_beam",
+        "dyson_collector_instanced"
+      ],
+      "deferredIds": [],
+      "timings": [
+        {
+          "label": "dyson_star_bg",
+          "compileAndLinkMs": 14.6,
+          "submitBlockingMs": 0.4,
+          "finalizeBlockingMs": 14.2,
+          "wallSinceSubmitMs": 14.9,
+          "asyncCompiled": false,
+          "finalizedByIdle": false,
+          "vertChars": 215,
+          "fragChars": 7048,
+          "atMs": 483.5
+        },
+        {
+          "label": "dyson_far_lod2_band",
+          "compileAndLinkMs": 13,
+          "submitBlockingMs": 0.1,
+          "finalizeBlockingMs": 12.9,
+          "wallSinceSubmitMs": 13,
+          "asyncCompiled": false,
+          "finalizedByIdle": false,
+          "vertChars": 1087,
+          "fragChars": 6951,
+          "atMs": 496.8
+        },
+        {
+          "label": "dyson_power_beam",
+          "compileAndLinkMs": 10,
+          "submitBlockingMs": 0.1,
+          "finalizeBlockingMs": 9.9,
+          "wallSinceSubmitMs": 10,
+          "asyncCompiled": false,
+          "finalizedByIdle": false,
+          "vertChars": 844,
+          "fragChars": 1947,
+          "atMs": 506.9
+        },
+        {
+          "label": "dyson_collector_instanced",
+          "compileAndLinkMs": 6.1,
+          "submitBlockingMs": 0.1,
+          "finalizeBlockingMs": 6,
+          "wallSinceSubmitMs": 6.1,
+          "asyncCompiled": false,
+          "finalizedByIdle": false,
+          "vertChars": 4636,
+          "fragChars": 6853,
+          "atMs": 2972.3
+        }
+      ]
+    },
+    "dispose": {
+      "alreadyDisposed": false,
+      "remainingVaos": 0,
+      "remainingBuffers": 0,
+      "remainingTextures": 0,
+      "remainingPrograms": 0,
+      "simulatedLeakBuffersRemaining": 0,
+      "totalRemainingHandles": 0,
+      "activeRafCount": 0,
+      "zeroLeak": true
+    },
+    "errors": {
+      "label": "check4_hud_fallbacks",
+      "console_errors": [],
+      "console_warnings_count": 0,
+      "page_errors": [],
+      "failed_requests": [],
+      "http_errors": [],
+      "gl_errors": [],
+      "unexpected_error_count": 0,
+      "clean": true
+    }
+  },
+  "gpu_bench_swiftshader": {
+    "passed": true,
+    "bench_wall_s": 233.347,
+    "bench_json_path": "exp_dyson_h8/deliverables/h8_gpu_bench_swiftshader.json",
+    "validation": {
+      "ok": true,
+      "reasons": []
+    },
+    "backendClassification": {
+      "backendClass": "software_swiftshader",
+      "classificationReason": "Matched software WebGL rasterizer signature (\"SwiftShader\").",
+      "isSoftwareBackend": true,
+      "hardwareGpuMeasured": false,
+      "hasDebugRendererInfo": true,
+      "unmaskedVendor": "Google Inc. (Google)",
+      "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "maskedVendor": "WebKit",
+      "maskedRenderer": "WebKit WebGL",
+      "effectiveVendor": "Google Inc. (Google)",
+      "effectiveRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "glslVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+      "timerQuerySupported": true,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "platform": "Linux x86_64",
+      "hardwareConcurrency": 2,
+      "devicePixelRatio": 1,
+      "canvasPhysicalWidth": 1280,
+      "canvasPhysicalHeight": 720,
+      "canvasPhysicalPx": "1280x720",
+      "canvasCssWidth": 1280,
+      "canvasCssHeight": 720
+    },
+    "realHardwareGpuTested": false,
+    "shaderCompileMs": {
+      "coldRecompilePipelines": [
+        {
+          "id": "dyson_star_bg",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 0.5,
+          "compileFragMs": 0.3,
+          "linkMs": 0.5,
+          "shaderCompileMs": 1.3,
+          "vertChars": 215,
+          "fragChars": 7048
+        },
+        {
+          "id": "dyson_collector_instanced",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 69,
+          "compileFragMs": 3.4,
+          "linkMs": 1.3,
+          "shaderCompileMs": 73.7,
+          "vertChars": 4636,
+          "fragChars": 6853
+        },
+        {
+          "id": "dyson_far_lod2_band",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 30.8,
+          "compileFragMs": 0.9,
+          "linkMs": 4,
+          "shaderCompileMs": 35.7,
+          "vertChars": 1087,
+          "fragChars": 6951
+        },
+        {
+          "id": "dyson_power_beam",
+          "ok": true,
+          "error": null,
+          "compileVertMs": 17.4,
+          "compileFragMs": 0.2,
+          "linkMs": 0.5,
+          "shaderCompileMs": 18.1,
+          "vertChars": 844,
+          "fragChars": 1947
+        }
+      ],
+      "coldRecompileTotalMs": 128.8,
+      "capturedPlayerBootPipelines": [
+        {
+          "label": "dyson_star_bg",
+          "compileAndLinkMs": 12.2,
+          "atMs": 493.3,
+          "vertChars": 215,
+          "fragChars": 7048
+        },
+        {
+          "label": "dyson_far_lod2_band",
+          "compileAndLinkMs": 10.4,
+          "atMs": 504,
+          "vertChars": 1087,
+          "fragChars": 6951
+        },
+        {
+          "label": "dyson_power_beam",
+          "compileAndLinkMs": 16.4,
+          "atMs": 520.5,
+          "vertChars": 844,
+          "fragChars": 1947
+        }
+      ],
+      "capturedPlayerBootTotalMs": 39,
+      "totalPipelinesMeasured": 4,
+      "zeroTempHandleLeak": true
+    },
+    "pairedViewA8192LodComparison": {
+      "viewId": "view_a_far",
+      "scaleTier": "S3_8192",
+      "activeInstances": 8192,
+      "lodOffTriangles": 1638544,
+      "lodOnTriangles": 2064,
+      "triangleReductionX": 793.87,
+      "drawCallsLodOff": 3,
+      "drawCallsLodOn": 4,
+      "rafLodOffP50Ms": 16.65,
+      "rafLodOnP50Ms": 16.65,
+      "rafSpeedupX": 1,
+      "syncLodOffP50Ms": 4457.4,
+      "syncLodOnP50Ms": 311.8,
+      "syncSavedMs": 4145.6,
+      "syncSavedPct": 93,
+      "syncSpeedupX": 14.3,
+      "gpuTimerLodOffP50Ms": null,
+      "gpuTimerLodOnP50Ms": null,
+      "gpuTimerSpeedupX": null
+    },
+    "singleSectorSubDataMicroBench": {
+      "s3_8192_sector0": {
+        "scaleTier": "S3_8192",
+        "sectorIdx": 0,
+        "iterations": 20,
+        "bytesPerUpdate": 32784,
+        "totalVboBytes": 393216,
+        "vboFractionPct": 8.3374,
+        "subDataCallsPerUpdate": 2,
+        "untouchedSectorsBytesTotal": 0,
+        "p50Ms": 0.1,
+        "p95Ms": 0.9,
+        "meanMs": 0.23,
+        "maxMs": 0.9,
+        "samplesMs": [
+          0.4,
+          0.9,
+          0.3,
+          0.6,
+          0.5,
+          0.9,
+          0,
+          0.1,
+          0,
+          0.1,
+          0,
+          0.1,
+          0,
+          0.1,
+          0,
+          0,
+          0.1,
+          0.4,
+          0.1,
+          0
+        ]
+      },
+      "s2_2048_sector0": {
+        "scaleTier": "S2_2048",
+        "sectorIdx": 0,
+        "iterations": 10,
+        "bytesPerUpdate": 24576,
+        "totalVboBytes": 393216,
+        "vboFractionPct": 6.25,
+        "subDataCallsPerUpdate": 1,
+        "untouchedSectorsBytesTotal": 0,
+        "p50Ms": 0.05,
+        "p95Ms": 0.31,
+        "meanMs": 0.09,
+        "maxMs": 0.4,
+        "samplesMs": [
+          0.1,
+          0,
+          0,
+          0.2,
+          0,
+          0,
+          0.1,
+          0,
+          0.1,
+          0.4
+        ]
+      },
+      "vboRebuildCountDelta": 0,
+      "vaoRebuildCountDelta": 0,
+      "handlesBefore": 19,
+      "handlesAfter": 19,
+      "zeroHandleGrowth": true,
+      "zeroRebuilds": true
+    },
+    "resourceBudgetChecks": {
+      "maxDrawCallsSeen": 4,
+      "drawCallBudgetMax": 8,
+      "drawCallBudgetPass": true,
+      "maxTextureUnitsSeen": 1,
+      "textureUnitBudgetMax": 16,
+      "textureUnitBudgetPass": true,
+      "vboRebuildCount": 0,
+      "vaoRebuildCount": 0
+    },
+    "frameIntervals_raf_continuous": [
+      {
+        "scenarioId": "dyson_s1_512_viewB",
+        "label": "S1 (512) · View B Mid (LOD1 Auto)",
+        "scaleTier": "S1_512",
+        "viewId": "view_b_mid",
+        "lodMode": "auto",
+        "activeLod": "LOD1_MID_INSTANCED",
+        "activeInstances": 512,
+        "trianglesRendered": 14480,
+        "drawCalls": 3,
+        "maxTextureUnitsUsed": 1,
+        "p50Ms": 16.65,
+        "p95Ms": 29.225,
+        "p99Ms": 32.565,
+        "meanMs": 19.433,
+        "estFpsP50": 60.06,
+        "cpuRenderP50Ms": 0.5,
+        "samplesMs": [
+          33.4,
+          16.6,
+          16.6,
+          16.7,
+          16.7,
+          16.6
+        ],
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 6,
+          "disjointDetected": false,
+          "gpuP50Ms": 275.095,
+          "gpuP95Ms": 375.13,
+          "gpuMeanMs": 300.755,
+          "samplesMs": [
+            316.485,
+            274.288,
+            275.902,
+            272.523,
+            270.651,
+            394.678
+          ]
+        }
+      },
+      {
+        "scenarioId": "dyson_s2_2048_viewB",
+        "label": "S2 (2,048) · View B Mid (LOD1 Auto)",
+        "scaleTier": "S2_2048",
+        "viewId": "view_b_mid",
+        "lodMode": "auto",
+        "activeLod": "LOD1_MID_INSTANCED",
+        "activeInstances": 2048,
+        "trianglesRendered": 57488,
+        "drawCalls": 3,
+        "maxTextureUnitsUsed": 1,
+        "p50Ms": 16.65,
+        "p95Ms": 16.775,
+        "p99Ms": 16.795,
+        "meanMs": 16.65,
+        "estFpsP50": 60.06,
+        "cpuRenderP50Ms": 0.3,
+        "samplesMs": [
+          16.6,
+          16.6,
+          16.8,
+          16.5,
+          16.7,
+          16.7
+        ],
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      {
+        "scenarioId": "dyson_s3_8192_viewA_lodOff",
+        "label": "S3 (8,192) · View A Far · LOD OFF (Full LOD0 Geo)",
+        "scaleTier": "S3_8192",
+        "viewId": "view_a_far",
+        "lodMode": "lod_off_full_geo",
+        "activeLod": "LOD0_HERO_INSTANCED",
+        "activeInstances": 8192,
+        "trianglesRendered": 1638544,
+        "drawCalls": 3,
+        "maxTextureUnitsUsed": 1,
+        "p50Ms": 16.65,
+        "p95Ms": 16.7,
+        "p99Ms": 16.7,
+        "meanMs": 16.65,
+        "estFpsP50": 60.06,
+        "cpuRenderP50Ms": 0.4,
+        "samplesMs": [
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.6
+        ],
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      {
+        "scenarioId": "dyson_s3_8192_viewA_lodOn",
+        "label": "S3 (8,192) · View A Far · LOD ON (LOD2 Merged Band)",
+        "scaleTier": "S3_8192",
+        "viewId": "view_a_far",
+        "lodMode": "auto",
+        "activeLod": "LOD2_FAR_BAND",
+        "activeInstances": 8192,
+        "trianglesRendered": 2064,
+        "drawCalls": 4,
+        "maxTextureUnitsUsed": 1,
+        "p50Ms": 16.65,
+        "p95Ms": 16.7,
+        "p99Ms": 16.7,
+        "meanMs": 16.65,
+        "estFpsP50": 60.06,
+        "cpuRenderP50Ms": 0.5,
+        "samplesMs": [
+          16.7,
+          16.6,
+          16.7,
+          16.6,
+          16.7,
+          16.6
+        ],
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      {
+        "scenarioId": "dyson_s3_8192_viewB_lodAuto",
+        "label": "S3 (8,192) · View B Mid (LOD1 Auto)",
+        "scaleTier": "S3_8192",
+        "viewId": "view_b_mid",
+        "lodMode": "auto",
+        "activeLod": "LOD1_MID_INSTANCED",
+        "activeInstances": 8192,
+        "trianglesRendered": 229520,
+        "drawCalls": 3,
+        "maxTextureUnitsUsed": 1,
+        "p50Ms": 16.65,
+        "p95Ms": 16.775,
+        "p99Ms": 16.795,
+        "meanMs": 16.667,
+        "estFpsP50": 60.06,
+        "cpuRenderP50Ms": 0.3,
+        "samplesMs": [
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          16.6
+        ],
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      {
+        "scenarioId": "dyson_s3_8192_viewC_hero",
+        "label": "S3 (8,192) · View C Hero Skim (LOD0 Auto)",
+        "scaleTier": "S3_8192",
+        "viewId": "view_c_hero",
+        "lodMode": "auto",
+        "activeLod": "LOD0_HERO_INSTANCED",
+        "activeInstances": 8192,
+        "trianglesRendered": 1638544,
+        "drawCalls": 3,
+        "maxTextureUnitsUsed": 1,
+        "p50Ms": 16.7,
+        "p95Ms": 29.15,
+        "p99Ms": 32.47,
+        "meanMs": 19.433,
+        "estFpsP50": 59.88,
+        "cpuRenderP50Ms": 0.4,
+        "samplesMs": [
+          33.3,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.6
+        ],
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      }
+    ],
+    "frameIntervals_readpixels_sync_h5b_matched": [
+      {
+        "scenarioId": "dyson_s1_512_viewB",
+        "label": "S1 (512) · View B Mid (LOD1 Auto)",
+        "scaleTier": "S1_512",
+        "viewId": "view_b_mid",
+        "lodMode": "auto",
+        "activeLod": "LOD1_MID_INSTANCED",
+        "activeInstances": 512,
+        "trianglesRendered": 14480,
+        "drawCalls": 3,
+        "p50Ms": 279.1,
+        "p95Ms": 314.2,
+        "meanMs": 284.26,
+        "estFpsP50": 3.58,
+        "samplesMs": [
+          273.1,
+          283.7,
+          302.3,
+          275.7,
+          272.7,
+          271.6,
+          285.5,
+          314.2,
+          284.7,
+          279.1
+        ]
+      },
+      {
+        "scenarioId": "dyson_s2_2048_viewB",
+        "label": "S2 (2,048) · View B Mid (LOD1 Auto)",
+        "scaleTier": "S2_2048",
+        "viewId": "view_b_mid",
+        "lodMode": "auto",
+        "activeLod": "LOD1_MID_INSTANCED",
+        "activeInstances": 2048,
+        "trianglesRendered": 57488,
+        "drawCalls": 3,
+        "p50Ms": 491.6,
+        "p95Ms": 509.4,
+        "meanMs": 494.72,
+        "estFpsP50": 2.03,
+        "samplesMs": [
+          509.4,
+          497.5,
+          491.6,
+          491.3,
+          486.4,
+          490.2,
+          489.7,
+          496.1,
+          496.6,
+          498.4
+        ]
+      },
+      {
+        "scenarioId": "dyson_s3_8192_viewA_lodOff",
+        "label": "S3 (8,192) · View A Far · LOD OFF (Full LOD0 Geo)",
+        "scaleTier": "S3_8192",
+        "viewId": "view_a_far",
+        "lodMode": "lod_off_full_geo",
+        "activeLod": "LOD0_HERO_INSTANCED",
+        "activeInstances": 8192,
+        "trianglesRendered": 1638544,
+        "drawCalls": 3,
+        "p50Ms": 4457.4,
+        "p95Ms": 4609.3,
+        "meanMs": 4441.69,
+        "estFpsP50": 0.22,
+        "samplesMs": [
+          4526.9,
+          4457.4,
+          4245.4,
+          4554.7,
+          4276.9,
+          4312.9,
+          4344.6,
+          4609.3,
+          4493.9,
+          4594.9
+        ]
+      },
+      {
+        "scenarioId": "dyson_s3_8192_viewA_lodOn",
+        "label": "S3 (8,192) · View A Far · LOD ON (LOD2 Merged Band)",
+        "scaleTier": "S3_8192",
+        "viewId": "view_a_far",
+        "lodMode": "auto",
+        "activeLod": "LOD2_FAR_BAND",
+        "activeInstances": 8192,
+        "trianglesRendered": 2064,
+        "drawCalls": 4,
+        "p50Ms": 311.8,
+        "p95Ms": 316.4,
+        "meanMs": 312.32,
+        "estFpsP50": 3.21,
+        "samplesMs": [
+          311.8,
+          310.5,
+          312.9,
+          316.4,
+          311.4,
+          309.3,
+          315.1,
+          313.3,
+          311.8,
+          310.7
+        ]
+      },
+      {
+        "scenarioId": "dyson_s3_8192_viewB_lodAuto",
+        "label": "S3 (8,192) · View B Mid (LOD1 Auto)",
+        "scaleTier": "S3_8192",
+        "viewId": "view_b_mid",
+        "lodMode": "auto",
+        "activeLod": "LOD1_MID_INSTANCED",
+        "activeInstances": 8192,
+        "trianglesRendered": 229520,
+        "drawCalls": 3,
+        "p50Ms": 1471,
+        "p95Ms": 1539.7,
+        "meanMs": 1484.75,
+        "estFpsP50": 0.68,
+        "samplesMs": [
+          1456.8,
+          1448.9,
+          1429.3,
+          1509.6,
+          1471,
+          1513.9,
+          1519.7,
+          1508.9,
+          1449.7,
+          1539.7
+        ]
+      },
+      {
+        "scenarioId": "dyson_s3_8192_viewC_hero",
+        "label": "S3 (8,192) · View C Hero Skim (LOD0 Auto)",
+        "scaleTier": "S3_8192",
+        "viewId": "view_c_hero",
+        "lodMode": "auto",
+        "activeLod": "LOD0_HERO_INSTANCED",
+        "activeInstances": 8192,
+        "trianglesRendered": 1638544,
+        "drawCalls": 3,
+        "p50Ms": 3504.9,
+        "p95Ms": 3721.4,
+        "meanMs": 3529.97,
+        "estFpsP50": 0.29,
+        "samplesMs": [
+          3495.2,
+          3456.2,
+          3445.8,
+          3544.9,
+          3504.9,
+          3469.2,
+          3528.3,
+          3565.9,
+          3721.4,
+          3567.9
+        ]
+      }
+    ],
+    "dispose": {
+      "alreadyDisposed": false,
+      "remainingVaos": 0,
+      "remainingBuffers": 0,
+      "remainingTextures": 0,
+      "remainingPrograms": 0,
+      "simulatedLeakBuffersRemaining": 0,
+      "totalRemainingHandles": 0,
+      "activeRafCount": 0,
+      "zeroLeak": true
+    },
+    "errors": {
+      "label": "solo_bench",
+      "console_errors": [],
+      "console_warnings_count": 4,
+      "page_errors": [],
+      "failed_requests": [],
+      "http_errors": [],
+      "gl_errors": [],
+      "unexpected_error_count": 0,
+      "clean": true
+    }
+  },
+  "zero_leak_dispose": {
+    "all_zero_leak": true,
+    "sessions": {
+      "check1": {
+        "alreadyDisposed": false,
+        "remainingVaos": 0,
+        "remainingBuffers": 0,
+        "remainingTextures": 0,
+        "remainingPrograms": 0,
+        "simulatedLeakBuffersRemaining": 0,
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true
+      },
+      "check2": {
+        "alreadyDisposed": false,
+        "remainingVaos": 0,
+        "remainingBuffers": 0,
+        "remainingTextures": 0,
+        "remainingPrograms": 0,
+        "simulatedLeakBuffersRemaining": 0,
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true
+      },
+      "check3": {
+        "alreadyDisposed": false,
+        "remainingVaos": 0,
+        "remainingBuffers": 0,
+        "remainingTextures": 0,
+        "remainingPrograms": 0,
+        "simulatedLeakBuffersRemaining": 0,
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true
+      },
+      "check4": {
+        "alreadyDisposed": false,
+        "remainingVaos": 0,
+        "remainingBuffers": 0,
+        "remainingTextures": 0,
+        "remainingPrograms": 0,
+        "simulatedLeakBuffersRemaining": 0,
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true
+      },
+      "bench": {
+        "alreadyDisposed": false,
+        "remainingVaos": 0,
+        "remainingBuffers": 0,
+        "remainingTextures": 0,
+        "remainingPrograms": 0,
+        "simulatedLeakBuffersRemaining": 0,
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true
+      }
+    }
+  },
+  "errors": {
+    "unexpected_errors_total": 0,
+    "per_session": [
+      {
+        "label": "check1_scale_subdata",
+        "console_errors": [],
+        "console_warnings_count": 0,
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "unexpected_error_count": 0,
+        "clean": true
+      },
+      {
+        "label": "check2_lod_shimmer",
+        "console_errors": [],
+        "console_warnings_count": 0,
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "unexpected_error_count": 0,
+        "clean": true
+      },
+      {
+        "label": "check3_nav_3round_leak",
+        "console_errors": [],
+        "console_warnings_count": 0,
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "unexpected_error_count": 0,
+        "clean": true
+      },
+      {
+        "label": "check4_hud_fallbacks",
+        "console_errors": [],
+        "console_warnings_count": 0,
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "unexpected_error_count": 0,
+        "clean": true
+      },
+      {
+        "label": "solo_bench",
+        "console_errors": [],
+        "console_warnings_count": 4,
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "unexpected_error_count": 0,
+        "clean": true
+      }
+    ]
+  },
+  "saved_frames": [
+    "h8_viewB_mid_s1_512.png",
+    "h8_viewB_mid_s2_2048.png",
+    "h8_viewB_mid_s3_8192.png",
+    "h8_viewC_hero_closeup.png",
+    "h8_viewB_mid_sector3_build50pct.png",
+    "h8_viewB_mid_sector0_ceramic_swap.png",
+    "h8_viewC_hero_ceramic_variant.png",
+    "h8_viewA_far_8192_lodOn.png",
+    "h8_viewA_far_8192_lodOff.png",
+    "h8_viewA_ce_h8_1_shimmer_noAA.png",
+    "h8_ui_hud_viewA_far.png",
+    "h8_ui_hud_viewB_sector_expand.png",
+    "h8_ui_hud_viewC_hero.png",
+    "h8_ui_hud_bench_results.png"
+  ],
+  "gate_summary": {
+    "passed": 14,
+    "total": 14,
+    "failed_gates": []
+  }
+}

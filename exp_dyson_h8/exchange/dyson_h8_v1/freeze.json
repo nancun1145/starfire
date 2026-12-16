@@ -1,0 +1,642 @@
+{
+  "schema_version": "1.0.0",
+  "version": "dyson_h8_v1",
+  "experiment_id": "H8_DYSON_SECTOR_AND_FAR_LOD",
+  "task_id": "04-H8-DysonSectorAndFarLod",
+  "status": "frozen_verified_pass_swiftshader_all_hw_gpus_untested_pending_human_review",
+  "generated_at_utc": "2026-12-16T16:00:49Z",
+  "pinned_inputs": {
+    "repository": "nancun1145/starfire",
+    "zero_duplication_policy": true,
+    "zero_external_extraction_required": true,
+    "upstream_group_count": 4,
+    "pinned_commit_shas": {
+      "exp_elevator_h4": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+      "exp_elevator_h5c": "a95d3435731c244cb71cd131955d0814a80cb621",
+      "exp_elevator_h5d": "c8627d99ee2c82716bdfc4f3986271e91c6f7755",
+      "exp_elevator_h5e": "7ef1871c059fd322dd755de389cd9bfd98ae966e"
+    },
+    "total_pinned_files": 11,
+    "verified_live_count": 11,
+    "all_verified_live": true,
+    "groups": {
+      "exp_elevator_h4": {
+        "pinned_commit_sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "file_count": 2,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+            "bytes": 519576,
+            "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+            "verified_live": true,
+            "role": "read_only_style_e_impasto_brush_texture_512"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/elevator_spec.json",
+            "bytes": 23353,
+            "sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+            "verified_live": true,
+            "role": "upstream_h4_spec_reference"
+          }
+        ]
+      },
+      "exp_elevator_h5c": {
+        "pinned_commit_sha": "a95d3435731c244cb71cd131955d0814a80cb621",
+        "file_count": 2,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h5c/h5c_gpu_coast_spec.json",
+            "bytes": 56798,
+            "sha256": "a3677f78a502e236ed7cfd3f7d7aaabb6ccdfb03953e7ac25b228536bb143d1a",
+            "verified_live": true,
+            "role": "upstream_h5c_bench_schema_reference"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5c/web/js/h5c_gpu_bench.js",
+            "bytes": 49500,
+            "sha256": "852adb6d38b829d66d7a92b12149ac777cd43bb3b7f3dfb3d03e26f3de926c38",
+            "verified_live": true,
+            "role": "read_only_h5c_gpu_bench_report_v1_harness"
+          }
+        ]
+      },
+      "exp_elevator_h5d": {
+        "pinned_commit_sha": "c8627d99ee2c82716bdfc4f3986271e91c6f7755",
+        "file_count": 2,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h5d/h5d_coast_sync_spec.json",
+            "bytes": 80229,
+            "sha256": "8d05f22f2f765ecd9dbe3d42ffca178f63c74ab8a9658d7f9a355ae5cb45b62a",
+            "verified_live": true,
+            "role": "upstream_h5d_spec_reference"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5d/web/js/h5d_bench_compare.js",
+            "bytes": 28110,
+            "sha256": "11de5f40aa28366bfeca73fc66c6f44f6816efedbbd1b570b0a69e31cea87344",
+            "verified_live": true,
+            "role": "read_only_bench_validator_and_antispoof_module"
+          }
+        ]
+      },
+      "exp_elevator_h5e": {
+        "pinned_commit_sha": "7ef1871c059fd322dd755de389cd9bfd98ae966e",
+        "file_count": 5,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h5e/HANDOFF.md",
+            "bytes": 10128,
+            "sha256": "b9be5e1b1cea686a268edc37ae46b597dc4a11f9e13abcfe9497f26ffc46a077",
+            "verified_live": true,
+            "role": "parent_h5e_handoff_md"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/REPORT.md",
+            "bytes": 24014,
+            "sha256": "7c22b8109f60e5eb4495e2eb16e49c26d9c50b50321037f0dfd3f09ca1147207",
+            "verified_live": true,
+            "role": "parent_h5e_final_report_md"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/exchange/elevator_h5e_v1/freeze.json",
+            "bytes": 74970,
+            "sha256": "4a05110aed9f573e7fc82093b5123e1ea96116a6eb74ecb39b6f42dc20eff2da",
+            "verified_live": true,
+            "role": "parent_h5e_frozen_exchange_manifest"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/web/index.html",
+            "bytes": 45705,
+            "sha256": "6730545c1b1a6edbffd410c870d89fc2d89dbca9af65de36829fde41f57fe86b",
+            "verified_live": true,
+            "role": "untouched_h5e_fallback_entry_html"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/web/js/h5e_parallel_compile.js",
+            "bytes": 18910,
+            "sha256": "6132817cf44cae1582b7ee5d7060269271b171ea61343785c996871d82c5046a",
+            "verified_live": true,
+            "role": "read_only_khr_parallel_shader_compile_helper"
+          }
+        ]
+      }
+    }
+  },
+  "upstream_restore_instructions": {
+    "zero_duplication": true,
+    "zero_external_extraction_required": true,
+    "in_repo_read_only_dirs": [
+      "exp_elevator_h4",
+      "exp_elevator_h5c",
+      "exp_elevator_h5d",
+      "exp_elevator_h5e"
+    ],
+    "verify_inputs_command": "python3 exp_dyson_h8/tools/verify_h8_inputs.py",
+    "live_server_command": "python3 exp_dyson_h8/web/serve.py --port 8200",
+    "real_device_bench_url": "http://127.0.0.1:8200/exp_dyson_h8/web/index.html?bench=1",
+    "fallback_h5e_entry_url": "/exp_elevator_h5e/web/index.html"
+  },
+  "entries_distinction": {
+    "standalone_offline_review_entry": {
+      "path": "exchange/dyson_h8_v1/review_page.html",
+      "requires_http_server": false,
+      "requires_upstream_repos": false,
+      "clean_dir_portable": true,
+      "description": "Self-contained offline review bundle (boards/, clips/, frames/, reports/, review_page.html); works via file:// in any isolated directory with zero external dependencies."
+    },
+    "repo_root_live_player_entry": {
+      "path": "exp_dyson_h8/web/index.html",
+      "server_command": "python3 exp_dyson_h8/web/serve.py --port 8200",
+      "url": "http://127.0.0.1:8200/exp_dyson_h8/web/index.html",
+      "bench_url": "http://127.0.0.1:8200/exp_dyson_h8/web/index.html?bench=1",
+      "requires_http_server": true,
+      "requires_external_extraction": false,
+      "in_repo_read_only_upstreams": [
+        "exp_elevator_h4",
+        "exp_elevator_h5c",
+        "exp_elevator_h5d",
+        "exp_elevator_h5e"
+      ],
+      "fallback_h5e_entry_url": "/exp_elevator_h5e/web/index.html"
+    }
+  },
+  "frame_coordinate_color_conventions": {
+    "coordinate_contract": "Star @ [0,0,0], R_star=1.0 AU_vis, R_swarm=3.2 ([3.02, 3.38], i in [-34, +34] deg), 12 sectors x 30 deg (shared with 05-line H8b)",
+    "instancing_vbo_contract": "Dense 2-band 384 KiB VBO (8,192 x 48 B): Base 6,144 + Exp 2,048; S1/S2 single-sector subData=24,576 B, S3=32,784/32,736 B (~8.33%), untouched=0 B, 0 rebuilds",
+    "style_e_palette": "bone_ceramic #ddd7c8, ochre_solar #c99235, thermal_core #b87c2a, radiator_cool_slate #2a3a52, deep_space_shadow_fill #26446e, power_beam_warm_gold #f2c86b (NO neon cyberpunk)",
+    "gpu_hardware_coverage_honesty": "Measured: SwiftShader CPU WebGL2 (1280x720) ONLY; Untested (未测): ALL real hardware GPUs for H8 (discrete GPU, integrated GPU, Apple Silicon, mobile GPU, non-Chromium browsers)",
+    "human_visual_review_status": "待真人反馈 (Pending Human Visual Sign-off)"
+  },
+  "summary_gates": {
+    "inputs_audit_overall_pass": true,
+    "eval_overall_pass": true,
+    "gpu_bench_swiftshader_recorded": true,
+    "shimmer_temporal_audit_recorded": true,
+    "real_hardware_gpu_tested": false,
+    "untested_hardware_classes": [
+      "discrete_gpu",
+      "integrated_gpu",
+      "apple_silicon",
+      "mobile_gpu",
+      "non_chromium_browsers"
+    ],
+    "clips_all_gates_passed": true,
+    "zero_leak_dispose_pass": null,
+    "review_page_links_verified": {
+      "total_links_checked": 29,
+      "unique_targets_verified": 27,
+      "broken_links": 0,
+      "external_links": 0,
+      "pass": true
+    },
+    "total_exp_h8_files_hashed": 73,
+    "exchange_bundle_files_hashed": 28,
+    "total_exp_h8_bytes": 53427974,
+    "partial_missing_inputs": []
+  },
+  "excluded_self": [
+    "exchange/dyson_h8_v1/freeze.json",
+    "exchange/dyson_h8_v1/freeze.json.sha256"
+  ],
+  "files": [
+    {
+      "rel_path": "HANDOFF.md",
+      "role": "experiment_h8_handoff_guide_md",
+      "bytes": 7170,
+      "sha256": "d8445f8256c2df2739b79a4b598d3e0e3ce7b57446f613a03a945dc51af11b39"
+    },
+    {
+      "rel_path": "REPORT.md",
+      "role": "experiment_h8_final_report_md",
+      "bytes": 24127,
+      "sha256": "bbdf8eb4b9dc54946278c5cb23485197adfbbc3142e6c6bb5e4a90f1f4b9220f"
+    },
+    {
+      "rel_path": "deliverables/boards/board_01_dyson_3views_and_scale_512_2048_8192.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 3116288,
+      "sha256": "5eab55d6e7656e337c4cb5251400ec0537d8b636526797970133ec4f1dc88424"
+    },
+    {
+      "rel_path": "deliverables/boards/board_02_single_sector_subdata_and_coating_build.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 1392280,
+      "sha256": "425576dd30f1847c55e89a4a5660a52eb25f42f185655ff3579599beb57aecc2"
+    },
+    {
+      "rel_path": "deliverables/boards/board_03_far_lod2_vs_fullgeo_and_shimmer_ce_h8_1.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 697024,
+      "sha256": "333e8b52b55665125e4cc1d609a7a4b617894e8d63bf119ef186e95189ef4751"
+    },
+    {
+      "rel_path": "deliverables/boards/board_04_gpu_bench_3round_zeroleak_and_hud.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 1318109,
+      "sha256": "a21f2a61e5c4ac77306e34ffc081ad5e8045cf27d73566ab3ff0adb11f6f3be4"
+    },
+    {
+      "rel_path": "deliverables/clips/clip_manifest.json",
+      "role": "deliverable_clip_capture_and_pyav_manifest_json",
+      "bytes": 20068,
+      "sha256": "a99897aad0676f187e1a082dabe1d3113c85bfbf9dd499f410dc16772fd49e6f"
+    },
+    {
+      "rel_path": "deliverables/clips/h8_dyson_sector_expand_and_orbit_720p30.mp4",
+      "role": "deliverable_h264_hero_clip_mp4",
+      "bytes": 8851563,
+      "sha256": "752afb21bb1170a52329396fcf418ce01278bcf9205df4c27cd5141db2fb03fe"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_ui_hud_bench_results.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 405064,
+      "sha256": "a0ac7e942c22eb17f58161fc8003e473c6b29356a9d014351352cc4f7e7182b0"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_ui_hud_viewA_far.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 404182,
+      "sha256": "65958778195a95cd5f75cbbb0f77c2709e31f537258af7259387815845e6aa32"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_ui_hud_viewB_sector_expand.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 955421,
+      "sha256": "c4f063ffe7b173a67453cea3241072a0d0cf77e731e239cd5b37363ef8f9868c"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_ui_hud_viewC_hero.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 1069477,
+      "sha256": "77a67afdc010c65d75814f5db78bf861ee9c4364e3ab35b1d5b141abd47db148"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_viewA_ce_h8_1_shimmer_noAA.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 441644,
+      "sha256": "7dfcc9172450fa6d114d05f8596b73c469720800745ccf6d3086bed2c9d4e517"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_viewA_far_8192_lodOff.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 417490,
+      "sha256": "3daadc6c6c4bf6c47d011e155f4b6767aa68f4f4ead8108ebfd9d9b58fa05bcf"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_viewA_far_8192_lodOn.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 303465,
+      "sha256": "d0bfc16650ddcb31e6f9d7a483d0a6f3602519676844a40951de5c71324a7e2d"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_viewB_mid_s1_512.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 383808,
+      "sha256": "b57175669d3c6470d4e6fc94cc20a4843982b10ef569f8b72dbca85cf8669bd4"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_viewB_mid_s2_2048.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 686933,
+      "sha256": "cb44ff4dba6d5bf981241bfa8ea4722ca6927e5cbcb0890457bb19e32566def1"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_viewB_mid_s3_8192.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 1223711,
+      "sha256": "cf0e3c4f140987ba516ed7fc3a59b2acace175e9976267ddf1ce7260798aec94"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_viewB_mid_sector0_ceramic_swap.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 1229531,
+      "sha256": "542f5f4604e94ec0c0d3e7d443a3a2e63a13ea793cd3fe1b12d62c6ce9511ad2"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_viewB_mid_sector3_build50pct.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 645193,
+      "sha256": "41fdb895a8860e2bdf748028fcfbf3d0535f951f1f3cf55de254e391da2c6610"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_viewC_hero_ceramic_variant.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 1372090,
+      "sha256": "7beaa1897ebe90afd2cd573bfb9de14b42c856d72675f9d7434c174bb6ccffe0"
+    },
+    {
+      "rel_path": "deliverables/frames/h8_viewC_hero_closeup.png",
+      "role": "deliverable_h8_live_capture_frame_png",
+      "bytes": 1367245,
+      "sha256": "d028cb37dc35c96d856a48e97f1504676d45ac8428fbbf2e6e83e25a8e3a746f"
+    },
+    {
+      "rel_path": "deliverables/h8_eval_report.json",
+      "role": "deliverable_qa_lod_subdata_and_counterexample_eval_json",
+      "bytes": 37642,
+      "sha256": "5eaa9c7d0d83c7b9bcc109f20d720a49adb01399de2e9e196b85edbe8378378b"
+    },
+    {
+      "rel_path": "deliverables/h8_gpu_bench_swiftshader.json",
+      "role": "deliverable_6scenario_dual_metric_swiftshader_bench_json",
+      "bytes": 18692,
+      "sha256": "5af67b7b85187131d53b1e956e30f1fde3409923e8b067f786388f745db9a158"
+    },
+    {
+      "rel_path": "deliverables/h8_inputs_audit.json",
+      "role": "deliverable_in_tree_inputs_and_vbo_math_audit_json",
+      "bytes": 9270,
+      "sha256": "263616919f02e87cb81b09fbdcf1a693831ea417f5683716f54d714c67142b59"
+    },
+    {
+      "rel_path": "deliverables/h8_shimmer_temporal_audit.json",
+      "role": "deliverable_24frame_temporal_shimmer_audit_json",
+      "bytes": 17558,
+      "sha256": "d20337b8bb2bff1accf6e9d6ac8ce09825eba4292deb342e29181baad200c496"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/boards/board_01_dyson_3views_and_scale_512_2048_8192.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 3116288,
+      "sha256": "5eab55d6e7656e337c4cb5251400ec0537d8b636526797970133ec4f1dc88424"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/boards/board_02_single_sector_subdata_and_coating_build.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 1392280,
+      "sha256": "425576dd30f1847c55e89a4a5660a52eb25f42f185655ff3579599beb57aecc2"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/boards/board_03_far_lod2_vs_fullgeo_and_shimmer_ce_h8_1.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 697024,
+      "sha256": "333e8b52b55665125e4cc1d609a7a4b617894e8d63bf119ef186e95189ef4751"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/boards/board_04_gpu_bench_3round_zeroleak_and_hud.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 1318109,
+      "sha256": "a21f2a61e5c4ac77306e34ffc081ad5e8045cf27d73566ab3ff0adb11f6f3be4"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/clips/clip_manifest.json",
+      "role": "frozen_clip_manifest_json",
+      "bytes": 20068,
+      "sha256": "a99897aad0676f187e1a082dabe1d3113c85bfbf9dd499f410dc16772fd49e6f"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/clips/h8_dyson_sector_expand_and_orbit_720p30.mp4",
+      "role": "frozen_h264_hero_clip_mp4",
+      "bytes": 8851563,
+      "sha256": "752afb21bb1170a52329396fcf418ce01278bcf9205df4c27cd5141db2fb03fe"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_ui_hud_bench_results.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 405064,
+      "sha256": "a0ac7e942c22eb17f58161fc8003e473c6b29356a9d014351352cc4f7e7182b0"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_ui_hud_viewA_far.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 404182,
+      "sha256": "65958778195a95cd5f75cbbb0f77c2709e31f537258af7259387815845e6aa32"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_ui_hud_viewB_sector_expand.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 955421,
+      "sha256": "c4f063ffe7b173a67453cea3241072a0d0cf77e731e239cd5b37363ef8f9868c"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_ui_hud_viewC_hero.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 1069477,
+      "sha256": "77a67afdc010c65d75814f5db78bf861ee9c4364e3ab35b1d5b141abd47db148"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_viewA_ce_h8_1_shimmer_noAA.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 441644,
+      "sha256": "7dfcc9172450fa6d114d05f8596b73c469720800745ccf6d3086bed2c9d4e517"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_viewA_far_8192_lodOff.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 417490,
+      "sha256": "3daadc6c6c4bf6c47d011e155f4b6767aa68f4f4ead8108ebfd9d9b58fa05bcf"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_viewA_far_8192_lodOn.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 303465,
+      "sha256": "d0bfc16650ddcb31e6f9d7a483d0a6f3602519676844a40951de5c71324a7e2d"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_viewB_mid_s1_512.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 383808,
+      "sha256": "b57175669d3c6470d4e6fc94cc20a4843982b10ef569f8b72dbca85cf8669bd4"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_viewB_mid_s2_2048.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 686933,
+      "sha256": "cb44ff4dba6d5bf981241bfa8ea4722ca6927e5cbcb0890457bb19e32566def1"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_viewB_mid_s3_8192.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 1223711,
+      "sha256": "cf0e3c4f140987ba516ed7fc3a59b2acace175e9976267ddf1ce7260798aec94"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_viewB_mid_sector0_ceramic_swap.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 1229531,
+      "sha256": "542f5f4604e94ec0c0d3e7d443a3a2e63a13ea793cd3fe1b12d62c6ce9511ad2"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_viewB_mid_sector3_build50pct.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 645193,
+      "sha256": "41fdb895a8860e2bdf748028fcfbf3d0535f951f1f3cf55de254e391da2c6610"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_viewC_hero_ceramic_variant.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 1372090,
+      "sha256": "7beaa1897ebe90afd2cd573bfb9de14b42c856d72675f9d7434c174bb6ccffe0"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/frames/h8_viewC_hero_closeup.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 1367245,
+      "sha256": "d028cb37dc35c96d856a48e97f1504676d45ac8428fbbf2e6e83e25a8e3a746f"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/reports/HANDOFF.md",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 7170,
+      "sha256": "d8445f8256c2df2739b79a4b598d3e0e3ce7b57446f613a03a945dc51af11b39"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/reports/REPORT.md",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 24127,
+      "sha256": "bbdf8eb4b9dc54946278c5cb23485197adfbbc3142e6c6bb5e4a90f1f4b9220f"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/reports/h8_dyson_sector_spec.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 21177,
+      "sha256": "526f8fbe75275f69c6b3463fd3c7b8ea570180ddcf358d2ed5ff4674772a54ab"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/reports/h8_eval_report.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 37642,
+      "sha256": "5eaa9c7d0d83c7b9bcc109f20d720a49adb01399de2e9e196b85edbe8378378b"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/reports/h8_gpu_bench_swiftshader.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 18692,
+      "sha256": "5af67b7b85187131d53b1e956e30f1fde3409923e8b067f786388f745db9a158"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/reports/h8_inputs_audit.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 9270,
+      "sha256": "263616919f02e87cb81b09fbdcf1a693831ea417f5683716f54d714c67142b59"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/reports/h8_shimmer_temporal_audit.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 17558,
+      "sha256": "d20337b8bb2bff1accf6e9d6ac8ce09825eba4292deb342e29181baad200c496"
+    },
+    {
+      "rel_path": "exchange/dyson_h8_v1/review_page.html",
+      "role": "standalone_offline_review_page_html",
+      "bytes": 38642,
+      "sha256": "d8d84ade40f196c955749df783bb1e09cfa4c1a8099773209b91126e79b03b60"
+    },
+    {
+      "rel_path": "h8_dyson_sector_spec.json",
+      "role": "canonical_h8_dyson_sector_spec_json",
+      "bytes": 21177,
+      "sha256": "526f8fbe75275f69c6b3463fd3c7b8ea570180ddcf358d2ed5ff4674772a54ab"
+    },
+    {
+      "rel_path": "tools/build_h8_boards_and_freeze.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 154335,
+      "sha256": "6acad49d1daf6d104a59ddea31694948c14b85dc1ea91e3ffc911187612a8217"
+    },
+    {
+      "rel_path": "tools/capture_h8_clips.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 50215,
+      "sha256": "4a99bef16b3e5837c259a6688848a12547d929c0dbf3a71a0f730d1e1e769213"
+    },
+    {
+      "rel_path": "tools/run_h8_eval.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 70828,
+      "sha256": "c5c3cba26c113b89ddec79acf2c2e7399bbbaa3d71ad3a48b955e22e7d296205"
+    },
+    {
+      "rel_path": "tools/verify_h8_inputs.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 24198,
+      "sha256": "80f82cef2fc8652c0d132b9e318d4517615644145df0955b57fd7244d2d4ca2e"
+    },
+    {
+      "rel_path": "web/index.html",
+      "role": "live_dyson_sector_and_far_lod_entry_html",
+      "bytes": 16269,
+      "sha256": "41f7760c6f53c6f40e4007c86484c4d922d824935a78e0bf3ba43c052febaebf"
+    },
+    {
+      "rel_path": "web/js/dyson_h8_app.js",
+      "role": "h8_dyson_math_mesh_renderer_bench_or_app_js",
+      "bytes": 24632,
+      "sha256": "19ac8bfe37d4cf4e21be9f66ea276e71727ffcb181388c4c6b69667f3eeab151"
+    },
+    {
+      "rel_path": "web/js/dyson_h8_bench.js",
+      "role": "h8_dyson_math_mesh_renderer_bench_or_app_js",
+      "bytes": 33591,
+      "sha256": "7b794241a204640973bf23aa2b4366d495458c10800e5fd8ac50906dbc5d953a"
+    },
+    {
+      "rel_path": "web/js/dyson_h8_math.js",
+      "role": "h8_dyson_math_mesh_renderer_bench_or_app_js",
+      "bytes": 20300,
+      "sha256": "117a5bd999ea01a271307fe0d1c17a4238a8cb6c67b977eaf6fc8da778ab7ea5"
+    },
+    {
+      "rel_path": "web/js/dyson_h8_mesh.js",
+      "role": "h8_dyson_math_mesh_renderer_bench_or_app_js",
+      "bytes": 18793,
+      "sha256": "1e9db2f2f22e65fb3f305725fe5234e91c0f7b4c7fe76616651e6038a97c9674"
+    },
+    {
+      "rel_path": "web/js/dyson_h8_renderer.js",
+      "role": "h8_dyson_math_mesh_renderer_bench_or_app_js",
+      "bytes": 54815,
+      "sha256": "a7d136e35116e7f9e61fd89e2efaa585488b1e1fb8d9066836b88b5fd3e7b2e9"
+    },
+    {
+      "rel_path": "web/serve.py",
+      "role": "multi_mount_static_server_with_delay_py",
+      "bytes": 19532,
+      "sha256": "84e089dc027e35ee180bbd95d55ab06811a019e8d957d5c4c169e171fcd7d31e"
+    },
+    {
+      "rel_path": "web/shaders/dyson_collector_instanced.frag.glsl",
+      "role": "h8_dyson_star_collector_lod2_or_beam_glsl",
+      "bytes": 6855,
+      "sha256": "9f1ffc84c5639f2aba5e6c782f4eeaa8ead02e1c3d00ee5f4b78d4119d25a87c"
+    },
+    {
+      "rel_path": "web/shaders/dyson_collector_instanced.vert.glsl",
+      "role": "h8_dyson_star_collector_lod2_or_beam_glsl",
+      "bytes": 4638,
+      "sha256": "243c7104490c527a97cb0b271258b006f8c6ae9036226d1e8d431ad21facf39a"
+    },
+    {
+      "rel_path": "web/shaders/dyson_far_lod2_band.frag.glsl",
+      "role": "h8_dyson_star_collector_lod2_or_beam_glsl",
+      "bytes": 6953,
+      "sha256": "5fb3ddbd0519c29281bf3074f1531f7c74ee2abd1bde116cb0c7586d8da9439b"
+    },
+    {
+      "rel_path": "web/shaders/dyson_far_lod2_band.vert.glsl",
+      "role": "h8_dyson_star_collector_lod2_or_beam_glsl",
+      "bytes": 1089,
+      "sha256": "83f9926f34b7b95dd4b46a19c6de0bf76635d1cb4834c86b9a2e4f7d183702f8"
+    },
+    {
+      "rel_path": "web/shaders/dyson_power_beam.frag.glsl",
+      "role": "h8_dyson_star_collector_lod2_or_beam_glsl",
+      "bytes": 1949,
+      "sha256": "38c785254351a2d271c3ed85be384a6872ce241f27006fb5c98c87f09e791513"
+    },
+    {
+      "rel_path": "web/shaders/dyson_power_beam.vert.glsl",
+      "role": "h8_dyson_star_collector_lod2_or_beam_glsl",
+      "bytes": 846,
+      "sha256": "512acaf7ac709dbd7f806de0559ddaa72c8b42f15d8c2c5a7a67ec5b4990e08d"
+    },
+    {
+      "rel_path": "web/shaders/dyson_star_bg.frag.glsl",
+      "role": "h8_dyson_star_collector_lod2_or_beam_glsl",
+      "bytes": 7050,
+      "sha256": "a8f85d04ddba9d233a77f4331881d99d91a0a6f06dd8a98701dccfa6a4128e10"
+    }
+  ]
+}

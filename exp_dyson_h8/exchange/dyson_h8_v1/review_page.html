@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>星火 H8 — 戴森球扇区增量实例化、三级 LOD 与远景反闪烁 · 独立离线审阅包 (dyson_h8_v1)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-sub: #1c222c;
+    --border: #30363d;
+    --txt: #f0f6fc;
+    --muted: #9eacbd;
+    --gold: #e3b341;
+    --blue: #58a6ff;
+    --ok: #3fb950;
+    --fail: #f85149;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace;
+    --sans: "Noto Sans CJK SC", "Noto Sans CJK JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--sans); line-height: 1.55; }
+  .wrap { max-width: 1560px; margin: 0 auto; padding: 24px 28px 64px; }
+  .hero {
+    background: linear-gradient(180deg, #131924 0%, #0d1117 100%);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+  }
+  .hero h1 { margin: 0 0 8px 0; font-size: 22px; color: var(--gold); }
+  .hero .lead { margin: 0 0 12px 0; color: var(--muted); font-size: 13.5px; }
+  .verdict-banner {
+    background: #141d2a;
+    border: 1px solid #354c6b;
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: 13px 16px;
+    font-size: 13.5px;
+    margin-bottom: 12px;
+  }
+  .verdict-banner p { margin: 5px 0; }
+  .epistemic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .ep-box {
+    background: rgba(13, 17, 23, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+  }
+  .doc-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .doc-link {
+    display: inline-block; padding: 4px 10px; background: var(--bg-sub);
+    border: 1px solid var(--border); border-radius: 6px; color: var(--blue);
+    text-decoration: none; font-family: var(--mono); font-size: 12px;
+  }
+  .doc-link:hover { border-color: var(--gold); color: var(--gold); }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; font-family: var(--mono); vertical-align: middle;
+  }
+  .pill-ok { background: rgba(63, 185, 80, 0.16); color: #56d364; border: 1px solid rgba(63, 185, 80, 0.45); }
+  .pill-fail { background: rgba(248, 81, 73, 0.16); color: #ff7b72; border: 1px solid rgba(248, 81, 73, 0.45); }
+  .pill-warn { background: rgba(227, 179, 65, 0.16); color: #e3b341; border: 1px solid rgba(227, 179, 65, 0.45); }
+  .pill-blue { background: rgba(88, 166, 255, 0.16); color: #79c0ff; border: 1px solid rgba(88, 166, 255, 0.45); }
+  .pill-muted { background: rgba(139, 148, 158, 0.16); color: #9eacbd; border: 1px solid rgba(139, 148, 158, 0.35); }
+  .entry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .entry-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .entry-card.offline { border-left: 4px solid var(--ok); }
+  .entry-card.live { border-left: 4px solid var(--blue); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .k-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .k-val { font-size: 18px; font-weight: 700; margin: 5px 0; }
+  .k-sub { font-size: 12px; color: var(--muted); }
+  h2 { font-size: 18px; color: var(--txt); margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 14.5px; color: var(--gold); margin: 0 0 8px 0; }
+  .mono { font-family: var(--mono); }
+  .small { font-size: 12px; }
+  .muted { color: var(--muted); }
+  .slider-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+  .slider-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tab-btn {
+    background: var(--bg-sub); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active, .tab-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(227, 179, 65, 0.10); }
+  .curtain-stage {
+    position: relative; width: 100%; max-width: 1280px; margin: 0 auto; aspect-ratio: 16 / 9;
+    overflow: hidden; border-radius: 8px; border: 1px solid var(--border); background: #05080f;
+    user-select: none; cursor: ew-resize;
+  }
+  .curtain-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+  .curtain-left-wrap { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); pointer-events: none; }
+  .curtain-line {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+    background: var(--gold); box-shadow: 0 0 8px rgba(227, 179, 65, 0.8); pointer-events: none;
+  }
+  .curtain-tag {
+    position: absolute; bottom: 10px; padding: 4px 10px; background: rgba(13, 17, 23, 0.88);
+    border: 1px solid var(--border); border-radius: 6px; font-size: 12px; font-family: var(--mono); font-weight: 700; pointer-events: none;
+  }
+  .tag-left { left: 12px; color: var(--blue); border-color: rgba(88, 166, 255, 0.5); }
+  .tag-right { right: 12px; color: var(--gold); border-color: rgba(227, 179, 65, 0.6); }
+  .slider-ctrl { display: flex; align-items: center; gap: 14px; max-width: 1280px; margin: 10px auto 0; }
+  .slider-ctrl input[type="range"] { flex: 1; accent-color: var(--gold); }
+  .board-fig { margin: 0 0 18px 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .board-fig img { width: 100%; height: auto; display: block; border-radius: 6px; cursor: zoom-in; }
+  .board-fig figcaption { margin-top: 8px; font-size: 13.5px; color: var(--txt); font-weight: 600; }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  .video-card video { width: 100%; max-width: 1120px; aspect-ratio: 16 / 9; background: #05080f; border-radius: 6px; border: 1px solid var(--border); display: block; }
+  .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid rgba(48, 54, 61, 0.7); text-align: left; }
+  th { background: var(--bg-sub); color: var(--gold); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .thumb-fig { margin: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+  .thumb-fig img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 5px; cursor: zoom-in; background: #05080f; }
+  .thumb-fig figcaption { margin-top: 6px; font-size: 11.5px; color: var(--muted); word-break: break-all; }
+  pre.cmd {
+    background: #080c12; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; font-family: var(--mono); font-size: 12px; color: #d7e6ff; overflow-x: auto; margin: 8px 0;
+  }
+  #lightbox {
+    position: fixed; inset: 0; z-index: 9999; display: none; flex-direction: column;
+    align-items: center; justify-content: center; background: rgba(5, 8, 14, 0.95); padding: 20px;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 96vw; max-height: 85vh; border-radius: 8px; border: 1px solid var(--gold); }
+  .lb-bar { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; }
+  .lb-btn { background: var(--bg-sub); color: var(--txt); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  .lb-btn:hover { border-color: var(--gold); color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>星火实验 H8 — 戴森球扇区增量实例化、近/中/远三级 LOD 与远景反闪烁 · 独立离线审阅包 (dyson_h8_v1)</h1>
+    <p class="lead">
+      100% 离线自包含审阅包（零外部链接 / 零 CDN / 仅相对路径 / 零复制任何上游 H4/H5c/H5d/H5e 文件 / 零外部 git archive 依赖） ·
+      以单预分配 <strong>384 KiB 双带紧致实例化 VBO</strong>（8,192 槽位 × 48 B）实现 S1(512) / S2(2,048) / S3(8,192) 零空洞绘制、单扇区局部 <code>gl.bufferSubData</code>（其余 11 扇区严格 <code>0 B</code>）、三视距自动 LOD（含远景 LOD2 合并解析壳层反闪烁）及 Style E 暖彩三阶着彩。
+    </p>
+    <div class="verdict-banner">
+      <p><strong>一页执行摘要（正常视口结论）：</strong>
+        <span class="pill pill-ok">PASS</span> 自动化 QA (14/14) + 4 组仓内只读上游审计 (11/11) + 1 段 4.000 s 无字幕 720p30 英雄视频 (PASS)。
+        全场景硬预算达标（<code>drawCalls=4 &le; 8</code>，<code>maxTextureUnits=1 &le; 16</code>）；
+        单扇区局部 <code>gl.bufferSubData</code> 仅上传 <code>24,576 B</code> (S1/S2) 或 <code>32,784 / 32,736 B</code> (S3, ~8.33%)，其余 11 扇区 <code>0 B</code>、<code>0</code> 次 VBO/VAO 重建；
+        远景 View A 8,192 启用 LOD2 合并带壳 + Distance AA 使三角形缩减 <strong>793.9x</strong>、Sync 提速 <strong>14.30x</strong>，并成功捕获反例 <code>CE-H8-1</code>（无 AA 闪烁）与 <code>CE-H8-2</code>（朴素重建泄漏）。
+      </p>
+      <p><strong>保留与舍弃：</strong>
+        <span class="pill pill-ok">保留</span> 单 384 KiB 双带紧致 VBO + 局部 <code>gl.bufferSubData</code> + 远/中/近三级 LOD（LOD2 合并解析带壳 + <code>fwidth/smoothstep</code> 距离抗闪烁）+ Style E 暖彩三阶着彩（只读挂载 H4 笔触贴图）+ <code>h5c_gpu_bench_report_v1</code> 兼容 6 场景压测 + 未改 H5e 回退入口；
+        <span class="pill pill-fail">舍弃</span> 每次扇区编辑全量重建 VBO/VAO、远景直接裸绘 8,192 亚像素全几何无抗闪烁、赛博朋克霓虹配色、拷贝任何上游文件进 <code>exp_dyson_h8/</code>、将 SwiftShader 数值外推为真机硬件 GPU 结论。
+      </p>
+      <p><strong>残余风险与诚实边界：</strong>
+        (1) <strong>H8 全部真机硬件 GPU（独立显卡 / 核显 / Apple Silicon / 移动端 GPU / 非 Chromium）均严格为【未测】</strong>（云端仅具备 SwiftShader CPU 1280&times;720，需真机访问 <code>?bench=1</code> 采集回传）；
+        (2) <strong>真人视觉签收为【待真人反馈】</strong>（含 Style E 集热帆三阶着彩观感、克制暖金光束比例、扇区 0%&rarr;100% 建造反馈与远景带壳融合度）。
+      </p>
+      <div class="epistemic-grid">
+        <div class="ep-box"><span class="pill pill-ok">实测 (Measured)</span><br/>4 组仓内只读上游 11/11 SHA-256、0 复制上游文件、双带 24 切片零重叠数学、Draws&le;8 / Tex&le;16、S2 24,576 B &amp; S3 32,784 B 单扇区 <code>bufferSubData</code>（0 B 其余扇区 / 0 重建）、View A 24 帧时域闪烁对比（LOD2 vs LOD OFF vs CE-H8-1）、CE-H8-2 泄漏捕获、6 场景 SwiftShader 双口径基准、3 轮零句柄增长与 <code>zeroLeak=true</code>、PyAV 解码 FPS。</div>
+        <div class="ep-box"><span class="pill pill-blue">估算 (Estimated)</span><br/>双带 VBO 384 KiB 显存占用与单扇区占比 (~8.33%)、共享 05 线 H8b 的归一化天体尺度 <code>R_star=1.0 / R_swarm=3.2 AU_vis</code>。</div>
+        <div class="ep-box"><span class="pill pill-muted">主观判断 (Subjective)</span><br/>Style E 暖彩工业配色与克制暖金光束的美术可读性、4.0 s 英雄视频三段镜头的节奏与构图平衡。</div>
+        <div class="ep-box"><span class="pill pill-warn">未测 / 待签收 (Untested)</span><br/><strong>H8 真机独立显卡 / 核显 / Apple Silicon / 移动端 / 非 Chromium:</strong> <span class="pill pill-warn">全部未测</span><br/><strong>真人视觉签收:</strong> <span class="pill pill-warn">待真人反馈</span></div>
+      </div>
+    </div>
+    <div class="doc-bar">
+      <a class="doc-link" href="reports/REPORT.md">REPORT.md</a>
+        <a class="doc-link" href="reports/HANDOFF.md">HANDOFF.md</a>
+        <a class="doc-link" href="reports/h8_dyson_sector_spec.json">h8_dyson_sector_spec.json</a>
+        <a class="doc-link" href="reports/h8_inputs_audit.json">h8_inputs_audit.json</a>
+        <a class="doc-link" href="reports/h8_eval_report.json">h8_eval_report.json</a>
+        <a class="doc-link" href="reports/h8_gpu_bench_swiftshader.json">h8_gpu_bench_swiftshader.json</a>
+        <a class="doc-link" href="reports/h8_shimmer_temporal_audit.json">h8_shimmer_temporal_audit.json</a>
+        <a class="doc-link" href="clips/clip_manifest.json">clip_manifest.json</a>
+    </div>
+  </header>
+
+  <section class="entry-grid">
+    <div class="entry-card offline">
+      <h3 style="color:#56d364;">入口 A · 独立离线审阅入口（Standalone Offline Review Entry）</h3>
+      <p class="small" style="margin:4px 0;">路径：<code class="mono">exchange/dyson_h8_v1/review_page.html</code>（即当前页面）</p>
+      <p class="small muted" style="margin:4px 0;">
+        可整体复制到任意干净目录直接通过 <code>file://</code> 打开，<strong>无需 HTTP 服务、无需上游仓库</strong>即可离线审阅全部 4 张审阅板、1 段 4.0 s 720p30 英雄视频、4 组交互卷帘、6 场景双口径基准、24 帧反闪烁表与完整 JSON 报告。
+      </p>
+    </div>
+    <div class="entry-card live">
+      <h3 style="color:#79c0ff;">入口 B · 仓库根目录实时交互 &amp; 真机压测入口（Repo-Root Live + <code>?bench=1</code>）</h3>
+      <p class="small" style="margin:4px 0;">路径：<code class="mono">exp_dyson_h8/web/index.html</code>（经由 <code class="mono">exp_dyson_h8/web/serve.py --port 8200</code>）</p>
+      <p class="small muted" style="margin:4px 0;">
+        <strong>零外部 <code>git archive</code> 依赖</strong>：全部只读依赖（<code>exp_elevator_h4/h5c/h5d/h5e</code>）均直接位于本仓库树内；内置未改 H5e 回退入口 <code>/exp_elevator_h5e/web/index.html</code>。
+      </p>
+    </div>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="k-lbl">硬预算与双带紧致 VBO</div>
+      <div class="k-val"><span class="pill pill-ok">Draws 4/8</span> <span class="pill pill-ok">Tex 1/16</span></div>
+      <div class="k-sub">单预分配 393,216 B (384 KiB) VBO · S1(512) / S2(2,048) / S3(8,192) 零空洞绘制</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">单扇区局部 gl.bufferSubData</div>
+      <div class="k-val"><span class="pill pill-ok">0 B 其余扇区</span> <span class="pill pill-ok">0 VBO 重建</span></div>
+      <div class="k-sub">S3 单扇区 32,784 B (~8.34%) p50=0.100 ms · CE-H8-2 泄漏自动捕获</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">远景 View A 8,192 LOD2 &amp; 反闪烁</div>
+      <div class="k-val"><span class="pill pill-ok">793.9x 三角缩减</span> <span class="pill pill-blue">14.30x Sync</span></div>
+      <div class="k-sub">24 帧时域闪烁量化 + CE-H8-1 (LOD OFF + No-AA) 自动捕获</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">3 轮零泄漏与仓内零复制</div>
+      <div class="k-val"><span class="pill pill-ok">ZERO LEAK</span> &nbsp; <span class="pill pill-ok">11/11</span></div>
+      <div class="k-sub">0 残留句柄/rAF · 未改 H5e 回退 HTTP 200 · 所有真机 GPU 对 H8 标为未测</div>
+    </div>
+  </section>
+
+  <h2>1. 交互式 A/B 对比卷帘（拖拽画面或拉动滑块；支持 4 组关键对照）</h2>
+  
+    <div class="slider-card">
+      <div class="slider-tabs">
+        <button type="button" class="tab-btn active" data-pair="0">1 · View A 远景 LOD ON (LOD2) vs LOD OFF (8,192 全几何)</button>
+        <button type="button" class="tab-btn" data-pair="1">2 · View A 远景 LOD ON vs CE-H8-1 无抗闪烁 (No-AA)</button>
+        <button type="button" class="tab-btn" data-pair="2">3 · View B 中景 S1 (512) vs S2 (2,048) 增量扩展</button>
+        <button type="button" class="tab-btn" data-pair="3">4 · View C 英雄近景 赭金涂层 vs 陶瓷散热变体</button>
+      </div>
+      <div class="curtain-stage" id="curtainStage">
+        <img id="curtainRight" src="frames/h8_viewA_far_8192_lodOff.png" alt="Right comparison frame" />
+        <div class="curtain-left-wrap" id="curtainLeftWrap">
+          <img id="curtainLeft" src="frames/h8_viewA_far_8192_lodOn.png" alt="Left comparison frame" />
+        </div>
+        <div class="curtain-line" id="curtainLine"></div>
+        <div class="curtain-tag tag-left" id="tagLeft">健康 LOD ON · LOD2 合并解析带壳 + Distance AA</div>
+        <div class="curtain-tag tag-right" id="tagRight">对比 LOD OFF · 8,192 全 LOD0 几何 + Distance AA</div>
+      </div>
+      <div class="slider-ctrl">
+        <span class="mono small muted">A / B 卷帘位置</span>
+        <input id="curtainRange" type="range" min="0" max="100" value="50" />
+        <span class="mono small" id="curtainPct">50%</span>
+      </div>
+      <p class="small muted" id="curtainMeta" style="margin:8px 0 0 0;">远景 Dist=14.0 启用 LOD2 合并带壳将三角形缩减 793.9x、Sync 提速 14.30x，同时保持明暗暖金/冷阴影带状叙事一致。</p>
+    </div>
+    
+
+  <h2>2. 戴森球扇区扩展与三视距轨飞英雄视频（4.000 s 720p30 无字幕；PyAV 解码 FPS 严格独立于 WebGL2）</h2>
+  <div class="card video-card">
+        <h3>Hero Clip — 戴森球扇区增量扩展与三视距 LOD 轨飞（View B S1→S2 扇区 3 建造 → View A 远景 LOD2 → View C 英雄近景 LOD0，4.000 s 720p30 无字幕）</h3>
+        <video controls preload="metadata" playsinline muted src="clips/h8_dyson_sector_expand_and_orbit_720p30.mp4"></video>
+        <p class="small muted" style="margin:8px 0 6px;">完整展示局部 gl.bufferSubData 驱动的 S1(512)→S2(2,048) 扇区 3 实时展开、View A 8,192 满壳 LOD2 合并带壳反闪烁环绕，以及 View C 1.2 AU_vis 掠飞 Style E 英雄集热器与克制暖金光束。</p>
+        <div class="mono small">
+          分辨率: 1,280&times;720 &middot;
+          帧数: 120f (4.000 s) &middot;
+          大小: 8.44 MB &middot;
+          faststart: True<br/>
+          <span class="pill pill-blue">PyAV CPU 解码吞吐: 133.9 fps</span>
+          <span class="muted">（纯视频解码吞吐，严格独立于 SwiftShader WebGL2 渲染耗时与未测真机 GPU 帧率）</span>
+        </div>
+      </div>
+
+  <h2>3. 四张 1:1 技术审阅板（点击任意审阅板全屏放大，支持键盘 Esc / &larr; / &rarr;）</h2>
+  <section>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_01_dyson_3views_and_scale_512_2048_8192.png" alt="Board 01 — 戴森球三视距全景（LOD 2/1/0）与 512 → 2,048 → 8,192 满壳规模阶梯" data-caption="Board 01 — 戴森球三视距全景（LOD 2/1/0）与 512 → 2,048 → 8,192 满壳规模阶梯" />
+        <figcaption>Board 01 — 戴森球三视距全景（LOD 2/1/0）与 512 → 2,048 → 8,192 满壳规模阶梯</figcaption>
+      </figure>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_02_single_sector_subdata_and_coating_build.png" alt="Board 02 — 单扇区局部 gl.bufferSubData 增量建造、涂层热切与 CE-H8-2 泄漏防线" data-caption="Board 02 — 单扇区局部 gl.bufferSubData 增量建造、涂层热切与 CE-H8-2 泄漏防线" />
+        <figcaption>Board 02 — 单扇区局部 gl.bufferSubData 增量建造、涂层热切与 CE-H8-2 泄漏防线</figcaption>
+      </figure>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_03_far_lod2_vs_fullgeo_and_shimmer_ce_h8_1.png" alt="Board 03 — 远景 View A 8,192 LOD2 vs 全几何、24 帧时域反闪烁表与 CE-H8-1 反例" data-caption="Board 03 — 远景 View A 8,192 LOD2 vs 全几何、24 帧时域反闪烁表与 CE-H8-1 反例" />
+        <figcaption>Board 03 — 远景 View A 8,192 LOD2 vs 全几何、24 帧时域反闪烁表与 CE-H8-1 反例</figcaption>
+      </figure>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_04_gpu_bench_3round_zeroleak_and_hud.png" alt="Board 04 — 实机 HUD、6 场景双口径 ?bench=1 基准、硬件覆盖诚实矩阵与 3 轮零泄漏释放" data-caption="Board 04 — 实机 HUD、6 场景双口径 ?bench=1 基准、硬件覆盖诚实矩阵与 3 轮零泄漏释放" />
+        <figcaption>Board 04 — 实机 HUD、6 场景双口径 ?bench=1 基准、硬件覆盖诚实矩阵与 3 轮零泄漏释放</figcaption>
+      </figure>
+  </section>
+
+  <h2>4. 六场景双口径 <code>?bench=1</code> 基准表（SwiftShader CPU 1280&times;720 实测；H8 全部真机硬件 GPU 均未测）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>场景（6 项戴森球配置）</th>
+          <th>Active LOD</th>
+          <th style="text-align:right;">实例 / 三角数</th>
+          <th style="text-align:right;">Draws (rAF/Sync)</th>
+          <th style="text-align:right;">Method A: rAF P50 / P95</th>
+          <th style="text-align:right;">Method B: Sync P50 / P95</th>
+          <th style="text-align:right;">真机硬件 GPU</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>S1 (512) · View B Mid (LOD1 Auto)</strong></td><td class="mono">LOD1_MID_INSTANCED</td><td class="num">512 / 14,480</td><td class="num">3 / 3</td><td class="num">16.6 / 29.2 ms (60.1 fps)</td><td class="num">279.1 / 314.2 ms (3.6 fps)</td><td class="num"><span class="pill pill-warn">未测</span></td></tr>
+        <tr><td><strong>S2 (2,048) · View B Mid (LOD1 Auto)</strong></td><td class="mono">LOD1_MID_INSTANCED</td><td class="num">2,048 / 57,488</td><td class="num">3 / 3</td><td class="num">16.6 / 16.8 ms (60.1 fps)</td><td class="num">491.6 / 509.4 ms (2.0 fps)</td><td class="num"><span class="pill pill-warn">未测</span></td></tr>
+        <tr><td><strong>S3 (8,192) · View A Far · LOD OFF (Full LOD0 Geo)</strong></td><td class="mono">LOD0_HERO_INSTANCED</td><td class="num">8,192 / 1,638,544</td><td class="num">3 / 3</td><td class="num">16.6 / 16.7 ms (60.1 fps)</td><td class="num">4457.4 / 4609.3 ms (0.2 fps)</td><td class="num"><span class="pill pill-warn">未测</span></td></tr>
+        <tr><td><strong>S3 (8,192) · View A Far · LOD ON (LOD2 Merged Band)</strong></td><td class="mono">LOD2_FAR_BAND</td><td class="num">8,192 / 2,064</td><td class="num">4 / 4</td><td class="num">16.6 / 16.7 ms (60.1 fps)</td><td class="num">311.8 / 316.4 ms (3.2 fps)</td><td class="num"><span class="pill pill-warn">未测</span></td></tr>
+        <tr><td><strong>S3 (8,192) · View B Mid (LOD1 Auto)</strong></td><td class="mono">LOD1_MID_INSTANCED</td><td class="num">8,192 / 229,520</td><td class="num">3 / 3</td><td class="num">16.6 / 16.8 ms (60.1 fps)</td><td class="num">1471.0 / 1539.7 ms (0.7 fps)</td><td class="num"><span class="pill pill-warn">未测</span></td></tr>
+        <tr><td><strong>S3 (8,192) · View C Hero Skim (LOD0 Auto)</strong></td><td class="mono">LOD0_HERO_INSTANCED</td><td class="num">8,192 / 1,638,544</td><td class="num">3 / 3</td><td class="num">16.7 / 29.1 ms (59.9 fps)</td><td class="num">3504.9 / 3721.4 ms (0.3 fps)</td><td class="num"><span class="pill pill-warn">未测</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>5. 远景 View A (8,192) 24 帧时域闪烁审计表（健康 LOD2+AA vs LOD OFF+AA vs CE-H8-1 No-AA）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>测试模式（View A Dist=14.0 · 24 连续轨道帧）</th>
+          <th>LOD / Distance AA</th>
+          <th style="text-align:right;">平均帧间差 Mean |&Delta;RGB|</th>
+          <th style="text-align:right;">高通拉普拉斯 RMS (HF Lap)</th>
+          <th style="text-align:right;">高频闪烁像素占比 (&gt;20)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. 健康默认 (LOD Auto + Distance AA ON)</strong></td>
+          <td class="mono">LOD2_FAR_BAND / AA=ON</td>
+          <td class="num" style="color:#56d364;">1.2991</td>
+          <td class="num">5.8149</td>
+          <td class="num">0.889%</td>
+        </tr>
+        <tr>
+          <td><strong>2. 全几何对照 (LOD OFF + Distance AA ON)</strong></td>
+          <td class="mono">LOD0_8192 / AA=ON</td>
+          <td class="num" style="color:#e3b341;">13.1907</td>
+          <td class="num">108.5231</td>
+          <td class="num">25.701%</td>
+        </tr>
+        <tr>
+          <td><strong>3. 反例 CE-H8-1 (LOD OFF + Distance AA OFF)</strong></td>
+          <td class="mono" style="color:#ff7b72;">LOD0_8192 / AA=OFF</td>
+          <td class="num" style="color:#ff7b72;"><strong>15.4088</strong></td>
+          <td class="num" style="color:#ff7b72;">116.6191</td>
+          <td class="num" style="color:#ff7b72;">30.847%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>6. 单扇区局部 <code>gl.bufferSubData</code> 双带紧致 VBO 微基准表</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>规模档位</th>
+          <th style="text-align:right;">活跃实例 / 槽位</th>
+          <th style="text-align:right;">单扇区 subData 字节</th>
+          <th style="text-align:right;">其余 11 扇区触碰</th>
+          <th style="text-align:right;">微基准 P50 / P95</th>
+          <th style="text-align:right;">VBO / VAO 重建</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Tier S1 (1 扇区) / S2 (4 扇区)</strong></td>
+          <td class="num">512 [0..511] / 2,048 [0..2047]</td>
+          <td class="num">24,576 B (1 call · 6.25%)</td>
+          <td class="num" style="color:#56d364;"><strong>0 B</strong></td>
+          <td class="num">0.050 / 0.310 ms</td>
+          <td class="num" style="color:#56d364;">0 / 0</td>
+        </tr>
+        <tr>
+          <td><strong>Tier S3 (12 扇区满壳)</strong></td>
+          <td class="num">8,192 [0..8191] (384 KiB)</td>
+          <td class="num">32,784 B (k&lt;8) / 32,736 B (k&ge;8) (2 calls · ~8.33%)</td>
+          <td class="num" style="color:#56d364;"><strong>0 B</strong></td>
+          <td class="num">0.100 / 0.900 ms</td>
+          <td class="num" style="color:#56d364;">0 / 0</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>7. 离线包关键帧画廊（共 14 张 H8 实时 PNG，点击全屏查看）</h2>
+  <section class="thumb-grid">
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_viewA_far_8192_lodOn.png" alt="h8_viewA_far_8192_lodOn.png" data-caption="h8_viewA_far_8192_lodOn.png" />
+        <figcaption class="mono">h8_viewA_far_8192_lodOn.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_viewA_far_8192_lodOff.png" alt="h8_viewA_far_8192_lodOff.png" data-caption="h8_viewA_far_8192_lodOff.png" />
+        <figcaption class="mono">h8_viewA_far_8192_lodOff.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_viewA_ce_h8_1_shimmer_noAA.png" alt="h8_viewA_ce_h8_1_shimmer_noAA.png" data-caption="h8_viewA_ce_h8_1_shimmer_noAA.png" />
+        <figcaption class="mono">h8_viewA_ce_h8_1_shimmer_noAA.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_viewB_mid_s1_512.png" alt="h8_viewB_mid_s1_512.png" data-caption="h8_viewB_mid_s1_512.png" />
+        <figcaption class="mono">h8_viewB_mid_s1_512.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_viewB_mid_s2_2048.png" alt="h8_viewB_mid_s2_2048.png" data-caption="h8_viewB_mid_s2_2048.png" />
+        <figcaption class="mono">h8_viewB_mid_s2_2048.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_viewB_mid_s3_8192.png" alt="h8_viewB_mid_s3_8192.png" data-caption="h8_viewB_mid_s3_8192.png" />
+        <figcaption class="mono">h8_viewB_mid_s3_8192.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_viewB_mid_sector3_build50pct.png" alt="h8_viewB_mid_sector3_build50pct.png" data-caption="h8_viewB_mid_sector3_build50pct.png" />
+        <figcaption class="mono">h8_viewB_mid_sector3_build50pct.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_viewB_mid_sector0_ceramic_swap.png" alt="h8_viewB_mid_sector0_ceramic_swap.png" data-caption="h8_viewB_mid_sector0_ceramic_swap.png" />
+        <figcaption class="mono">h8_viewB_mid_sector0_ceramic_swap.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_viewC_hero_closeup.png" alt="h8_viewC_hero_closeup.png" data-caption="h8_viewC_hero_closeup.png" />
+        <figcaption class="mono">h8_viewC_hero_closeup.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_viewC_hero_ceramic_variant.png" alt="h8_viewC_hero_ceramic_variant.png" data-caption="h8_viewC_hero_ceramic_variant.png" />
+        <figcaption class="mono">h8_viewC_hero_ceramic_variant.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_ui_hud_viewA_far.png" alt="h8_ui_hud_viewA_far.png" data-caption="h8_ui_hud_viewA_far.png" />
+        <figcaption class="mono">h8_ui_hud_viewA_far.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_ui_hud_viewB_sector_expand.png" alt="h8_ui_hud_viewB_sector_expand.png" data-caption="h8_ui_hud_viewB_sector_expand.png" />
+        <figcaption class="mono">h8_ui_hud_viewB_sector_expand.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_ui_hud_viewC_hero.png" alt="h8_ui_hud_viewC_hero.png" data-caption="h8_ui_hud_viewC_hero.png" />
+        <figcaption class="mono">h8_ui_hud_viewC_hero.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h8_ui_hud_bench_results.png" alt="h8_ui_hud_bench_results.png" data-caption="h8_ui_hud_bench_results.png" />
+        <figcaption class="mono">h8_ui_hud_bench_results.png</figcaption>
+      </figure>
+  </section>
+
+  <h2>8. 本地复现与真机 <code>?bench=1</code> 采集命令（零外部 git archive 依赖）</h2>
+  <div class="card">
+    <p class="small" style="margin-top:0;">
+      H8 不依赖任何外部 <code>git archive</code> 提取目录：全部 4 组只读上游（<code>exp_elevator_h4</code>、<code>h5c</code>、<code>h5d</code>、<code>h5e</code>）均直接位于本仓库树内，严格零复制。
+    </p>
+    <pre class="cmd"># 1. 校验 4 组仓内只读上游 (11/11 SHA-256)、双带 VBO 数学、零复制防线与 serve.py 烟雾测试
+python3 exp_dyson_h8/tools/verify_h8_inputs.py
+
+# 2. 启动 H8 多挂载只读静态服务器（默认端口 8200，支持 ?delay_ms=&lt;ms&gt;）
+python3 exp_dyson_h8/web/serve.py --port 8200
+# H8 戴森球实时交互入口        : http://127.0.0.1:8200/exp_dyson_h8/web/index.html
+# H8 真机 GPU 6 场景压测入口   : http://127.0.0.1:8200/exp_dyson_h8/web/index.html?bench=1
+# 未改 H5e 回退入口            : http://127.0.0.1:8200/exp_elevator_h5e/web/index.html
+
+# 3. 在独立离线审阅包目录内校验冻结清单哈希
+cd exp_dyson_h8/exchange/dyson_h8_v1 &amp;&amp; sha256sum -c freeze.json.sha256</pre>
+  </div>
+
+</div>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image Lightbox">
+  <img id="lbImg" src="" alt="" />
+  <div class="lb-bar">
+    <button type="button" class="lb-btn" id="lbPrev">&larr; 上一张</button>
+    <span id="lbCap"></span>
+    <button type="button" class="lb-btn" id="lbNext">下一张 &rarr;</button>
+    <button type="button" class="lb-btn" id="lbClose">关闭 (Esc)</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  // 1. 4-Tab Interactive A/B Curtain Slider
+  const pairs = [{"label": "1 · View A 远景 LOD ON (LOD2) vs LOD OFF (8,192 全几何)", "left": "frames/h8_viewA_far_8192_lodOn.png", "right": "frames/h8_viewA_far_8192_lodOff.png", "leftTag": "健康 LOD ON · LOD2 合并解析带壳 + Distance AA", "rightTag": "对比 LOD OFF · 8,192 全 LOD0 几何 + Distance AA", "meta": "远景 Dist=14.0 启用 LOD2 合并带壳将三角形缩减 793.9x、Sync 提速 14.30x，同时保持明暗暖金/冷阴影带状叙事一致。"}, {"label": "2 · View A 远景 LOD ON vs CE-H8-1 无抗闪烁 (No-AA)", "left": "frames/h8_viewA_far_8192_lodOn.png", "right": "frames/h8_viewA_ce_h8_1_shimmer_noAA.png", "leftTag": "健康 LOD2 + Distance AA ON (低时域抖动)", "rightTag": "反例 CE-H8-1 · LOD OFF + Distance AA OFF (亚像素闪烁)", "meta": "CE-H8-1 关闭 LOD2 与 fwidth/smoothstep 距离抗锯齿后，8,192 枚亚像素集热器在 24 帧轨道旋转中产生可量化高频时域闪烁并被 QA 自动捕获。"}, {"label": "3 · View B 中景 S1 (512) vs S2 (2,048) 增量扩展", "left": "frames/h8_viewB_mid_s1_512.png", "right": "frames/h8_viewB_mid_s2_2048.png", "leftTag": "Tier S1 · 单扇区起步 (512 实例 · 24,576 B)", "rightTag": "Tier S2 · 四扇区中群 (2,048 实例 · 98,304 B)", "meta": "双带紧致 VBO 保证 S1/S2/S3 均为 100% 连续紧致绘制（零空洞槽位），单扇区 gl.bufferSubData 仅触碰 24,576 B 且其余 11 扇区严格 0 B。"}, {"label": "4 · View C 英雄近景 赭金涂层 vs 陶瓷散热变体", "left": "frames/h8_viewC_hero_closeup.png", "right": "frames/h8_viewC_hero_ceramic_variant.png", "leftTag": "Style E 默认 · 赭金集热帆 (#c99235, coating=0)", "rightTag": "扇区涂层热切 · 骨白陶瓷散热 (#ddd7c8, coating=1)", "meta": "单扇区局部 gl.bufferSubData 实时热切涂层变体，0 次 VBO/VAO 重建，View A/B/C 三视距保持同一状态同一画面。"}];
+  const stage = document.getElementById('curtainStage');
+  const leftWrap = document.getElementById('curtainLeftWrap');
+  const leftImg = document.getElementById('curtainLeft');
+  const rightImg = document.getElementById('curtainRight');
+  const tagLeft = document.getElementById('tagLeft');
+  const tagRight = document.getElementById('tagRight');
+  const line = document.getElementById('curtainLine');
+  const range = document.getElementById('curtainRange');
+  const pctEl = document.getElementById('curtainPct');
+  const metaEl = document.getElementById('curtainMeta');
+  const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+
+  function setSplit(pct) {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (leftWrap) leftWrap.style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)';
+    if (line) line.style.left = p + '%';
+    if (range) range.value = String(Math.round(p));
+    if (pctEl) pctEl.textContent = Math.round(p) + '%';
+  }
+
+  if (range) range.addEventListener('input', () => setSplit(range.value));
+  if (stage) {
+    let dragging = false;
+    const updateFromClientX = (clientX) => {
+      const rect = stage.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      setSplit(((clientX - rect.left) / rect.width) * 100);
+    };
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      stage.setPointerCapture(e.pointerId);
+      updateFromClientX(e.clientX);
+    });
+    stage.addEventListener('pointermove', (e) => { if (dragging) updateFromClientX(e.clientX); });
+    stage.addEventListener('pointerup', () => { dragging = false; });
+    stage.addEventListener('pointercancel', () => { dragging = false; });
+  }
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-pair'));
+      const p = pairs[idx];
+      if (!p) return;
+      tabBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (leftImg) leftImg.src = p.left;
+      if (rightImg) rightImg.src = p.right;
+      if (tagLeft) tagLeft.textContent = p.leftTag;
+      if (tagRight) tagRight.textContent = p.rightTag;
+      if (metaEl) metaEl.textContent = p.meta;
+    });
+  });
+  setSplit(50);
+
+  // 2. Fullscreen Image Lightbox
+  const imgs = Array.from(document.querySelectorAll('img.lightbox-img'));
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCap = document.getElementById('lbCap');
+  let cur = -1;
+
+  function show(idx) {
+    if (!imgs.length) return;
+    cur = (idx + imgs.length) % imgs.length;
+    const el = imgs[cur];
+    lbImg.src = el.getAttribute('src');
+    lbImg.alt = el.getAttribute('alt') || '';
+    lbCap.textContent = (el.getAttribute('data-caption') || el.alt || '') + ' (' + (cur + 1) + '/' + imgs.length + ')';
+    lb.classList.add('open');
+  }
+  function close() {
+    lb.classList.remove('open');
+    lbImg.src = '';
+  }
+  imgs.forEach((el, idx) => el.addEventListener('click', () => show(idx)));
+  document.getElementById('lbPrev').addEventListener('click', (e) => { e.stopPropagation(); show(cur - 1); });
+  document.getElementById('lbNext').addEventListener('click', (e) => { e.stopPropagation(); show(cur + 1); });
+  document.getElementById('lbClose').addEventListener('click', (e) => { e.stopPropagation(); close(); });
+  lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>

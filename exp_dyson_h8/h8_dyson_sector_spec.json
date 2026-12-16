@@ -1,0 +1,413 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H8_DYSON_SECTOR_AND_FAR_LOD",
+  "task_id": "04-H8-DysonSectorAndFarLod",
+  "title": "星火 04 · 实时联调 ｜ H8 戴森球扇区增量实例化、近/中/远三级 LOD 与反闪烁验证",
+  "parent_baseline": {
+    "experiment_id": "H5E_COLDSTART_AND_LIVE_LAUNCH",
+    "task_id": "04-H5e-ColdStartAndLiveLaunch",
+    "pinned_commit_sha": "7ef1871c059fd322dd755de389cd9bfd98ae966e",
+    "spec_repo_rel_path": "exp_elevator_h5e/h5e_coldstart_launch_spec.json"
+  },
+  "zero_external_extraction_required": true,
+  "h8b_decoupling_note": "H8 shares the coordinate, radius, 12-sector longitude, and Style E palette contract with 05-line H8b without depending on H8b art assets; all read-only upstreams live directly inside this repository tree.",
+  "d_principle_adopted": "同一状态同一画面、查看不触发建设、扇区增量更新严格局部化 (Deterministic state-to-image across all 3 views & LOD levels; inspecting any view never mutates sector construction state; editing one sector updates ONLY that sector's gl.bufferSubData byte slice with 0 B touched in the other 11 sectors and zero VBO/VAO rebuilds).",
+  "fallback_entries": {
+    "h5e_realtime_player": "/exp_elevator_h5e/web/index.html"
+  },
+  "coordinate_and_scale_contract": {
+    "shared_with_05_line_h8b": true,
+    "handedness": "right-handed (+X/+Y/+Z, +Y ecliptic north pole, XZ equatorial reference plane)",
+    "units": "AU_vis (normalized visual units where R_star = 1.0)",
+    "star_center": [0.0, 0.0, 0.0],
+    "R_star": 1.0,
+    "R_swarm": 3.2,
+    "swarm_radius_range": [3.02, 3.38],
+    "inclination_deg_range": [-34.0, 34.0],
+    "inclination_rad_range": [-0.59341195, 0.59341195],
+    "sector_count": 12,
+    "sector_ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    "sector_arc_deg": 30.0,
+    "sector_arc_rad": 0.5235987755982988,
+    "sector_longitude_ranges_deg": [
+      { "sector": 0, "lon_start_deg": 0.0, "lon_end_deg": 30.0 },
+      { "sector": 1, "lon_start_deg": 30.0, "lon_end_deg": 60.0 },
+      { "sector": 2, "lon_start_deg": 60.0, "lon_end_deg": 90.0 },
+      { "sector": 3, "lon_start_deg": 90.0, "lon_end_deg": 120.0 },
+      { "sector": 4, "lon_start_deg": 120.0, "lon_end_deg": 150.0 },
+      { "sector": 5, "lon_start_deg": 150.0, "lon_end_deg": 180.0 },
+      { "sector": 6, "lon_start_deg": 180.0, "lon_end_deg": 210.0 },
+      { "sector": 7, "lon_start_deg": 210.0, "lon_end_deg": 240.0 },
+      { "sector": 8, "lon_start_deg": 240.0, "lon_end_deg": 270.0 },
+      { "sector": 9, "lon_start_deg": 270.0, "lon_end_deg": 300.0 },
+      { "sector": 10, "lon_start_deg": 300.0, "lon_end_deg": 330.0 },
+      { "sector": 11, "lon_start_deg": 330.0, "lon_end_deg": 360.0 }
+    ]
+  },
+  "instancing_and_incremental_vbo_contract": {
+    "max_instances": 8192,
+    "instance_stride_floats": 12,
+    "instance_stride_bytes": 48,
+    "total_instance_vbo_bytes": 393216,
+    "total_instance_vbo_kib": 384.0,
+    "gl_update_api": "gl.bufferSubData",
+    "zero_vbo_vao_rebuild_on_sector_edit": true,
+    "untouched_sectors_bytes": 0,
+    "dense_active_draws_zero_wasted_slots": true,
+    "attribute_layout": [
+      {
+        "name": "aInstOrbit0",
+        "type": "vec4",
+        "components": ["radius", "inclinationRad", "ascNodeRad", "phase0Rad"],
+        "float_offset": 0,
+        "byte_offset": 0,
+        "byte_size": 16,
+        "divisor": 1
+      },
+      {
+        "name": "aInstOrbit1",
+        "type": "vec4",
+        "components": ["angularSpeedRadS", "scale", "tiltRollRad", "sectorIdFloat"],
+        "float_offset": 4,
+        "byte_offset": 16,
+        "byte_size": 16,
+        "divisor": 1
+      },
+      {
+        "name": "aInstMeta",
+        "type": "vec4",
+        "components": ["buildStage", "coatingVariant", "activeFlag", "seedHash"],
+        "float_offset": 8,
+        "byte_offset": 32,
+        "byte_size": 16,
+        "divisor": 1
+      }
+    ],
+    "dense_2band_layout": {
+      "description": "Two contiguous bands (base ring 0..6143 + expansion ring 6144..8191) guarantee 100% dense active draws for S1 (512), S2 (2048), and S3 (8192) with ZERO wasted slots AND strictly localized single-sector gl.bufferSubData slices touching 0 B in the other 11 sectors.",
+      "base_band": {
+        "slot_start": 0,
+        "slot_end_exclusive": 6144,
+        "total_slots": 6144,
+        "sectors": 12,
+        "slots_per_sector": 512,
+        "bytes_per_sector": 24576,
+        "total_bytes": 294912
+      },
+      "expansion_band": {
+        "slot_start": 6144,
+        "slot_end_exclusive": 8192,
+        "total_slots": 2048,
+        "sectors_k0_to_7_count": 8,
+        "slots_per_sector_k0_to_7": 171,
+        "bytes_per_sector_k0_to_7": 8208,
+        "sectors_k8_to_11_count": 4,
+        "slots_per_sector_k8_to_11": 170,
+        "bytes_per_sector_k8_to_11": 8160,
+        "total_bytes": 98304
+      },
+      "per_sector_ranges": [
+        { "sector": 0, "base_slot_start": 0, "base_slot_count": 512, "base_byte_offset": 0, "base_byte_length": 24576, "exp_slot_start": 6144, "exp_slot_count": 171, "exp_byte_offset": 294912, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 1, "base_slot_start": 512, "base_slot_count": 512, "base_byte_offset": 24576, "base_byte_length": 24576, "exp_slot_start": 6315, "exp_slot_count": 171, "exp_byte_offset": 303120, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 2, "base_slot_start": 1024, "base_slot_count": 512, "base_byte_offset": 49152, "base_byte_length": 24576, "exp_slot_start": 6486, "exp_slot_count": 171, "exp_byte_offset": 311328, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 3, "base_slot_start": 1536, "base_slot_count": 512, "base_byte_offset": 73728, "base_byte_length": 24576, "exp_slot_start": 6657, "exp_slot_count": 171, "exp_byte_offset": 319536, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 4, "base_slot_start": 2048, "base_slot_count": 512, "base_byte_offset": 98304, "base_byte_length": 24576, "exp_slot_start": 6828, "exp_slot_count": 171, "exp_byte_offset": 327744, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 5, "base_slot_start": 2560, "base_slot_count": 512, "base_byte_offset": 122880, "base_byte_length": 24576, "exp_slot_start": 6999, "exp_slot_count": 171, "exp_byte_offset": 335952, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 6, "base_slot_start": 3072, "base_slot_count": 512, "base_byte_offset": 147456, "base_byte_length": 24576, "exp_slot_start": 7170, "exp_slot_count": 171, "exp_byte_offset": 344160, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 7, "base_slot_start": 3584, "base_slot_count": 512, "base_byte_offset": 172032, "base_byte_length": 24576, "exp_slot_start": 7341, "exp_slot_count": 171, "exp_byte_offset": 352368, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 8, "base_slot_start": 4096, "base_slot_count": 512, "base_byte_offset": 196608, "base_byte_length": 24576, "exp_slot_start": 7512, "exp_slot_count": 170, "exp_byte_offset": 360576, "exp_byte_length": 8160, "total_sector_slots": 682, "total_sector_bytes": 32736, "vbo_fraction_pct": 8.3252 },
+        { "sector": 9, "base_slot_start": 4608, "base_slot_count": 512, "base_byte_offset": 221184, "base_byte_length": 24576, "exp_slot_start": 7682, "exp_slot_count": 170, "exp_byte_offset": 368736, "exp_byte_length": 8160, "total_sector_slots": 682, "total_sector_bytes": 32736, "vbo_fraction_pct": 8.3252 },
+        { "sector": 10, "base_slot_start": 5120, "base_slot_count": 512, "base_byte_offset": 245760, "base_byte_length": 24576, "exp_slot_start": 7852, "exp_slot_count": 170, "exp_byte_offset": 376896, "exp_byte_length": 8160, "total_sector_slots": 682, "total_sector_bytes": 32736, "vbo_fraction_pct": 8.3252 },
+        { "sector": 11, "base_slot_start": 5632, "base_slot_count": 512, "base_byte_offset": 270336, "base_byte_length": 24576, "exp_slot_start": 8022, "exp_slot_count": 170, "exp_byte_offset": 385056, "exp_byte_length": 8160, "total_sector_slots": 682, "total_sector_bytes": 32736, "vbo_fraction_pct": 8.3252 }
+      ]
+    },
+    "scale_tiers": {
+      "S1": {
+        "id": "S1",
+        "label_zh": "S1 · 单扇区起步 (512 实例)",
+        "active_sectors": 1,
+        "sector_ids": [0],
+        "active_instances": 512,
+        "dense_slot_range": [0, 512],
+        "active_vbo_bytes": 24576,
+        "single_sector_subdata_bytes": 24576,
+        "single_sector_subdata_calls": 1,
+        "untouched_sectors_bytes": 0
+      },
+      "S2": {
+        "id": "S2",
+        "label_zh": "S2 · 四扇区中群 (2,048 实例)",
+        "active_sectors": 4,
+        "sector_ids": [0, 1, 2, 3],
+        "active_instances": 2048,
+        "dense_slot_range": [0, 2048],
+        "active_vbo_bytes": 98304,
+        "single_sector_subdata_bytes": 24576,
+        "single_sector_subdata_calls": 1,
+        "untouched_sectors_bytes": 0
+      },
+      "S3": {
+        "id": "S3",
+        "label_zh": "S3 · 十二扇区满壳 (8,192 实例)",
+        "active_sectors": 12,
+        "sector_ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        "active_instances": 8192,
+        "dense_slot_range": [0, 8192],
+        "active_vbo_bytes": 393216,
+        "single_sector_subdata_bytes_k0_7": 32784,
+        "single_sector_subdata_bytes_k8_11": 32736,
+        "single_sector_subdata_calls": 2,
+        "single_sector_vbo_pct_approx": 8.33,
+        "untouched_sectors_bytes": 0
+      }
+    }
+  },
+  "views_and_lod_contract": {
+    "views": {
+      "view_a_far": {
+        "id": "view_a_far",
+        "label_zh": "远景 View A · 全景反闪烁与 LOD2 合并壳层 (Dist=14.0)",
+        "label_en": "Far View A — Whole-Swarm Anti-Shimmer & LOD 2 Analytic Shell",
+        "dist": 14.0,
+        "fovDeg": 38.0,
+        "lod_auto_level": "LOD2",
+        "lod_auto_description": "Merged analytic band shell with fwidth/smoothstep distance anti-aliasing and sector progress modulation.",
+        "lod_off_override": "LOD0_full_8192_geo",
+        "lod_off_purpose": "A/B comparison & CE-H8-1 sub-pixel shimmer counterexample with full 8,192 LOD 0 geometry.",
+        "distance_aa_default": true
+      },
+      "view_b_mid": {
+        "id": "view_b_mid",
+        "label_zh": "中景 View B · 扇区实时增量建造 0%->100% (Dist=5.5)",
+        "label_en": "Mid View B — Live Sector Construction 0%->100% (LOD 1 Proxy)",
+        "dist": 5.5,
+        "fovDeg": 42.0,
+        "lod_auto_level": "LOD1",
+        "lod_auto_description": "Mid-distance instanced collector proxy geometry with live single-sector buildStage & coatingVariant gl.bufferSubData updates (0% -> 100%).",
+        "live_sector_construction_range": [0.0, 1.0],
+        "distance_aa_default": true
+      },
+      "view_c_hero": {
+        "id": "view_c_hero",
+        "label_zh": "近景 View C · 轨道掠飞英雄集热器与 Style E 三阶着彩 (Dist=1.2 @ R=3.2)",
+        "label_en": "Hero View C — Orbital Plane Skim & Style E 3-Tone Collector (LOD 0)",
+        "dist": 1.2,
+        "orbital_skim_radius": 3.2,
+        "fovDeg": 46.0,
+        "lod_auto_level": "LOD0",
+        "lod_auto_description": "Full Hero instanced collector mesh skimming R=3.2 orbital plane with Style E 3-tone shading (bone ceramic / ochre solar / cool slate radiator), read-only impasto brush texture, and restrained warm-gold power beams.",
+        "style_e_3tone_shading": true,
+        "restrained_warm_gold_power_beams": true,
+        "distance_aa_default": true
+      }
+    },
+    "lod_levels": {
+      "LOD0": {
+        "level": 0,
+        "name": "Hero Instanced Collector",
+        "default_view": "view_c_hero",
+        "uses_instancing": true
+      },
+      "LOD1": {
+        "level": 1,
+        "name": "Mid Instanced Proxy",
+        "default_view": "view_b_mid",
+        "uses_instancing": true
+      },
+      "LOD2": {
+        "level": 2,
+        "name": "Far Merged Analytic Band Shell",
+        "default_view": "view_a_far",
+        "uses_instancing": false,
+        "anti_shimmer_band_limiting": true
+      }
+    }
+  },
+  "style_e_palette_contract": {
+    "art_direction": "Starfire Style E — Warm Painterly Orbital Engineering (bone ceramic, ochre solar sails, cool slate radiators, deep cobalt space shadow fill, restrained warm-gold energy beams)",
+    "no_neon_cyberpunk": true,
+    "colors": {
+      "bone_ceramic": {
+        "hex": "#ddd7c8",
+        "rgb_srgb_255": [221, 215, 200],
+        "rgb_srgb_norm": [0.8667, 0.8431, 0.7843]
+      },
+      "ochre_solar": {
+        "hex": "#c99235",
+        "rgb_srgb_255": [201, 146, 53],
+        "rgb_srgb_norm": [0.7882, 0.5725, 0.2078]
+      },
+      "thermal_core": {
+        "hex": "#b87c2a",
+        "rgb_srgb_255": [184, 124, 42],
+        "rgb_srgb_norm": [0.7216, 0.4863, 0.1647]
+      },
+      "radiator_cool_slate": {
+        "hex": "#2a3a52",
+        "rgb_srgb_255": [42, 58, 82],
+        "rgb_srgb_norm": [0.1647, 0.2275, 0.3216]
+      },
+      "deep_space_shadow_fill": {
+        "hex": "#26446e",
+        "rgb_srgb_255": [38, 68, 110],
+        "rgb_srgb_norm": [0.149, 0.2667, 0.4314]
+      },
+      "power_beam_warm_gold": {
+        "hex": "#f2c86b",
+        "rgb_srgb_255": [242, 200, 107],
+        "rgb_srgb_norm": [0.949, 0.7843, 0.4196]
+      }
+    },
+    "brush_texture": {
+      "url": "/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+      "repo_rel_path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 519576,
+      "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+      "zero_copy_read_only": true
+    }
+  },
+  "hard_gates": {
+    "max_draw_calls": 8,
+    "max_texture_units_per_pass": 16,
+    "untouched_sector_subdata_bytes": 0,
+    "zero_vbo_vao_rebuild_on_sector_edit": true,
+    "three_round_zero_handle_growth": true,
+    "dispose_zero_leak": true,
+    "bench_schema_version": "h5c_gpu_bench_report_v1",
+    "unlabeled_720p30_4s_mp4": {
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "duration_s": 4.0,
+      "frames": 120,
+      "unlabeled_clean_canvas": true
+    }
+  },
+  "counterexamples": {
+    "CE-H8-1": {
+      "id": "CE-H8-1",
+      "name": "Far View A Sub-Pixel Temporal Shimmer (8,192 Instances LOD OFF + Distance AA OFF)",
+      "category": "subpixel_aliasing_and_temporal_shimmer",
+      "setup": "View A (Dist=14.0, fovDeg=38.0), Tier S3 (8,192 active instances), force LOD OFF (LOD 0 full geometry) + Distance AA OFF across consecutive orbit animation steps.",
+      "fault": "Without LOD 2 analytic shell replacement and fwidth/smoothstep distance band-limiting, sub-pixel collector triangles alias sharply frame-to-frame, producing measurable high-frequency temporal luminance shimmer.",
+      "healthy_behavior": "LOD Auto (LOD 2 merged analytic band shell) + Distance AA ON eliminates sub-pixel geometric aliasing with dramatically lower frame-to-frame temporal shimmer and draw/fragment cost.",
+      "expected_qa_detection": "PASS — CE-H8-1 measurably reproduces elevated temporal shimmer vs healthy LOD ON + Distance AA ON and is automatically flagged by H8 QA audit."
+    },
+    "CE-H8-2": {
+      "id": "CE-H8-2",
+      "name": "Naive Full-VBO Rebuild Leak Without Disposal on Sector Edit",
+      "category": "webgl2_buffer_vao_leak_on_edit",
+      "setup": "Diagnostic fault mode forcing naive full-VBO/VAO re-creation without gl.deleteBuffer/gl.deleteVertexArray during repeated single-sector construction edits.",
+      "fault": "Allocating fresh VBO/VAO handles on every sector edit without releasing prior buffers causes monotonic WebGL2 handle growth and fails post-dispose zero-leak verification.",
+      "healthy_behavior": "Normal H8 incremental mode reuses the single pre-allocated 384 KiB instance VBO via localized gl.bufferSubData (0 new handles created, 0 VBO/VAO rebuilds, disposeAndVerify().zeroLeak === true).",
+      "expected_qa_detection": "PASS — CE-H8-2 triggers handle-growth / leak alarm automatically while healthy mode proves 0 handle growth across 3 full rounds and 0 remaining handles post-dispose."
+    }
+  },
+  "pinned_upstream_inputs": {
+    "repository": "nancun1145/starfire",
+    "zero_duplication_policy": "All referenced upstream textures, JS modules, specs, and fallback pages are mounted read-only via exp_dyson_h8/web/serve.py and NEVER copied into exp_dyson_h8/.",
+    "exp_elevator_h4": {
+      "pinned_commit_sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+      "mount_prefix": "/exp_elevator_h4/",
+      "files": [
+        {
+          "repo_rel_path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+          "url": "/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+          "bytes": 519576,
+          "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+          "role": "read_only_style_e_impasto_brush_texture_512"
+        },
+        {
+          "repo_rel_path": "exp_elevator_h4/elevator_spec.json",
+          "url": "/exp_elevator_h4/elevator_spec.json",
+          "bytes": 23353,
+          "sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+          "role": "upstream_h4_spec_reference"
+        }
+      ]
+    },
+    "exp_elevator_h5c": {
+      "pinned_commit_sha": "a95d3435731c244cb71cd131955d0814a80cb621",
+      "mount_prefix": "/exp_elevator_h5c/",
+      "files": [
+        {
+          "repo_rel_path": "exp_elevator_h5c/web/js/h5c_gpu_bench.js",
+          "url": "/exp_elevator_h5c/web/js/h5c_gpu_bench.js",
+          "bytes": 49500,
+          "sha256": "852adb6d38b829d66d7a92b12149ac777cd43bb3b7f3dfb3d03e26f3de926c38",
+          "role": "read_only_h5c_gpu_bench_report_v1_harness"
+        },
+        {
+          "repo_rel_path": "exp_elevator_h5c/h5c_gpu_coast_spec.json",
+          "url": "/exp_elevator_h5c/h5c_gpu_coast_spec.json",
+          "bytes": 56798,
+          "sha256": "a3677f78a502e236ed7cfd3f7d7aaabb6ccdfb03953e7ac25b228536bb143d1a",
+          "role": "upstream_h5c_bench_schema_reference"
+        }
+      ]
+    },
+    "exp_elevator_h5d": {
+      "pinned_commit_sha": "c8627d99ee2c82716bdfc4f3986271e91c6f7755",
+      "mount_prefix": "/exp_elevator_h5d/",
+      "files": [
+        {
+          "repo_rel_path": "exp_elevator_h5d/web/js/h5d_bench_compare.js",
+          "url": "/exp_elevator_h5d/web/js/h5d_bench_compare.js",
+          "bytes": 28110,
+          "sha256": "11de5f40aa28366bfeca73fc66c6f44f6816efedbbd1b570b0a69e31cea87344",
+          "role": "read_only_bench_validator_and_antispoof_module"
+        },
+        {
+          "repo_rel_path": "exp_elevator_h5d/h5d_coast_sync_spec.json",
+          "url": "/exp_elevator_h5d/h5d_coast_sync_spec.json",
+          "bytes": 80229,
+          "sha256": "8d05f22f2f765ecd9dbe3d42ffca178f63c74ab8a9658d7f9a355ae5cb45b62a",
+          "role": "upstream_h5d_spec_reference"
+        }
+      ]
+    },
+    "exp_elevator_h5e": {
+      "pinned_commit_sha": "7ef1871c059fd322dd755de389cd9bfd98ae966e",
+      "mount_prefix": "/exp_elevator_h5e/",
+      "files": [
+        {
+          "repo_rel_path": "exp_elevator_h5e/web/js/h5e_parallel_compile.js",
+          "url": "/exp_elevator_h5e/web/js/h5e_parallel_compile.js",
+          "bytes": 18910,
+          "sha256": "6132817cf44cae1582b7ee5d7060269271b171ea61343785c996871d82c5046a",
+          "role": "read_only_khr_parallel_shader_compile_helper"
+        },
+        {
+          "repo_rel_path": "exp_elevator_h5e/web/index.html",
+          "url": "/exp_elevator_h5e/web/index.html",
+          "bytes": 45705,
+          "sha256": "6730545c1b1a6edbffd410c870d89fc2d89dbca9af65de36829fde41f57fe86b",
+          "role": "untouched_h5e_fallback_entry_html"
+        },
+        {
+          "repo_rel_path": "exp_elevator_h5e/REPORT.md",
+          "url": "/exp_elevator_h5e/REPORT.md",
+          "bytes": 24014,
+          "sha256": "7c22b8109f60e5eb4495e2eb16e49c26d9c50b50321037f0dfd3f09ca1147207",
+          "role": "parent_h5e_final_report_md"
+        },
+        {
+          "repo_rel_path": "exp_elevator_h5e/HANDOFF.md",
+          "url": "/exp_elevator_h5e/HANDOFF.md",
+          "bytes": 10128,
+          "sha256": "b9be5e1b1cea686a268edc37ae46b597dc4a11f9e13abcfe9497f26ffc46a077",
+          "role": "parent_h5e_handoff_md"
+        },
+        {
+          "repo_rel_path": "exp_elevator_h5e/exchange/elevator_h5e_v1/freeze.json",
+          "url": "/exp_elevator_h5e/exchange/elevator_h5e_v1/freeze.json",
+          "bytes": 74970,
+          "sha256": "4a05110aed9f573e7fc82093b5123e1ea96116a6eb74ecb39b6f42dc20eff2da",
+          "role": "parent_h5e_frozen_exchange_manifest"
+        }
+      ]
+    }
+  }
+}
