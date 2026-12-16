@@ -1,0 +1,442 @@
+{
+  "schema": "starfire.m7.handoff_freeze.v1",
+  "package_name": "harbor_m7_v1",
+  "branch": "exp/harbor-m7",
+  "parent_commit": "8bcb1cfe327f5b0cd400960ee34ef55ab4ce56e3",
+  "generated_at_utc": "2026-12-16T16:08:41.254388+00:00",
+  "manifest_self_excluded": true,
+  "fixed_inputs": {
+    "m6b_l3_to_l4_and_pack_e7": {
+      "commit": "8bcb1cfe327f5b0cd400960ee34ef55ab4ce56e3",
+      "freeze_path": "exp_harbor_m6b/exchange/harbor_m6b_v1/freeze.json",
+      "freeze_sha256": "c7e7c500babc7c260422e30adccadfb321cdc81d2b6fef6c10dee2752e4f09ea",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m6b/REPORT.md",
+        "exp_harbor_m6b/HANDOFF.md",
+        "exp_harbor_m6b/exchange/harbor_m6b_v1/freeze.json",
+        "exp_harbor_m6b/packs_e7/",
+        "exp_harbor_m6b/replay/m6b_pack_e7_index.js"
+      ]
+    },
+    "m5c_living_harbor": {
+      "commit": "3655a9c4e12fefa0d773c7f37915115ee091a0c3",
+      "freeze_path": "exp_harbor_m5c/exchange/harbor_m5c_v1/freeze.json",
+      "freeze_sha256": "f269ccb7cd4012b66a23258e47b6513b78666561cca17ef24f13eaee275ea1c3",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m5c/exchange/harbor_m5c_v1/freeze.json"
+      ]
+    },
+    "m5b_unified_harbor": {
+      "commit": "77c1b0eca674c5a0a2489f805d60e38bd49abcd4",
+      "freeze_path": "exp_harbor_m5b/exchange/harbor_m5b_v1/freeze.json",
+      "freeze_sha256": "1b2bcb287d68d4e2233359d025a18cd32e7479ab67daab2659e0528ea83fc765",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m5b/exchange/harbor_m5b_v1/freeze.json"
+      ]
+    },
+    "m3c_playback": {
+      "commit": "8a90dd9a31e2a86afe92fddc03d56600101b5556",
+      "freeze_path": "exp_harbor_m3c/exchange/harbor_m3c_v1/freeze.json",
+      "freeze_sha256": "9ab9f02d04fe09adf348da0966316dbdf797da825e50efe370890e3d584142cf",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m3c/exchange/harbor_m3c_v1/freeze.json"
+      ]
+    },
+    "m3b_pack_c_and_window": {
+      "commit": "ab4ad8cb577a515cbabdf0e9cc99353669fc0161",
+      "freeze_path": "exp_harbor_m3b/exchange/harbor_m3b_v1/freeze.json",
+      "freeze_sha256": "30b768ab570a2721cd75f90d7d58d5f1207a065155afe7d7bc552dfb6b0bd9a5",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m3b/packs_c/",
+        "exp_harbor_m3b/replay/state_gate_e2.js",
+        "exp_harbor_m3b/replay/m3b_asset_index.js",
+        "exp_harbor_m3b/replay/m3b_pack_c_index.js"
+      ]
+    },
+    "m3_dual_camera": {
+      "commit": "55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "freeze_path": "exp_harbor_m3/exchange/harbor_m3_v1/freeze.json",
+      "freeze_sha256": "b6b29c9f622ed6720f84eed3e5d9fff945c9e6caeff7c1177c21ed0c6cfd1516",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m3/layers/runtime/"
+      ]
+    },
+    "e8_l4_closeup_metal_b": {
+      "commit": "93e46b83be77733909c9702eac8a7205d739f52c",
+      "freeze_path": "exp_l4_closeup_metal_b/exchange/l4_closeup_metal_b_v1/freeze.json",
+      "freeze_sha256": "2607101d5c8136493a0dc17a4a6f87f55c8497eba68c9c140ab7f17fea5586a4",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_l4_closeup_metal_b/layers/bronze_static/l4_plate_with_bronze_base.png",
+        "exp_l4_closeup_metal_b/exchange/l4_closeup_metal_b_v1/masks/e8_l4_weathering_RGB_mask_rgba.png",
+        "exp_l4_closeup_metal_b/layers/tierB_runtime/"
+      ]
+    },
+    "g1_ocean_harbor": {
+      "commit": "b570cfcb24ae26cf4e65ca1cb717630f5206beb6",
+      "freeze_path": "exp_ocean_g1/exchange/ocean_g1_v1/freeze.json",
+      "freeze_sha256": "68e0e66c81b2c94a4683770c6b354b6df2b906c9e7f9e0998d4715063d7bd2e9",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_ocean_g1/static/g1_ocean_plate.png",
+        "exp_ocean_g1/static/g1_static_rg16_id.png",
+        "exp_ocean_g1/layers/g1_runtime/"
+      ]
+    },
+    "qa_verify_harness_pure_aquatic": {
+      "commit": "0170398634f01ff3ef1306e65706022320af0138",
+      "freeze_path": "exp_tech_lab/qa_verify_harness.py",
+      "freeze_sha256": "3cc432d7c1e3cc1715a73a0fb8c5859dfe1945607201d822b8fcb8b098d37b08",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_tech_lab/qa_verify_harness.py"
+      ]
+    },
+    "m6_l4_warehouse": {
+      "commit": "2374210fcade5dad5410082b6f59022c2d0733ec",
+      "freeze_path": "exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/freeze.json",
+      "freeze_sha256": "50e225d87370c2687437bb90b1ab16c1f896307b8c50e8a5cd8154147ef1d161",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/static/l4_warehouse_plate.png",
+        "exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/static/l4_static_rg16_id.png",
+        "exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/static/l4_floor_receiver_mask.png",
+        "exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/layers/l4_runtime/"
+      ]
+    },
+    "e7_second_profession": {
+      "commit": "e001a45e5ab84d235bfbec0609a9aa67d7845ce9",
+      "freeze_path": "exp_harbor_e7/exchange/harbor_e7_v1/freeze.json",
+      "freeze_sha256": "01c6ae913de15c0ca4eb628ece060b0a1a888d50da1e2a19320a1b891b9dec15",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_e7/layers/role2_work/",
+        "exp_harbor_e7/layers/role2_lookback/"
+      ]
+    },
+    "w4_bridge_facade": {
+      "commit": "706a028b41ff6991d1166d82213c5515560467dc",
+      "freeze_path": "exp_weathering_w4/exchange/weathering_w4_v1/freeze.json",
+      "freeze_sha256": "c30b073b84addce49502c6da5ce0299c2cb12d8c09913626b309e8aba40c4c12",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_C_mask_rgba.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_waterline_persist_l8.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_C_halfres_rgba.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_waterline_halfres_l8.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_B_writable_l8.png"
+      ]
+    },
+    "rtx3050_hw_baseline": {
+      "commit": "3532398ad996a6e9dfdecb7f10f42e7e4b6af09d",
+      "freeze_path": "exp_gpu_bench_hw/m5b_device_benchmark_hw.json",
+      "freeze_sha256": "1a13b22d10c8c62e61c232e085fb37f339d3c6b507fd2ba5ddcdd254b34d9646",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_gpu_bench_hw/m5b_device_benchmark_hw.json"
+      ]
+    },
+    "m5_editorial_cut": {
+      "commit": "4f3ab5e14198159aa823f7c2eb2ee277c08cce16",
+      "freeze_path": "exp_harbor_m5/exchange/harbor_m5_v1/freeze.json",
+      "freeze_sha256": "1e03d4d8ae0a5a696e831099a45649a38138df450181b7ab8d5a444ed078ac9e",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_cut_schedule.json",
+        "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_world_frame_table.json"
+      ]
+    },
+    "m4b_shelter_dynamic": {
+      "commit": "3ccf586e3d92759fc71463ee90e9e9c3a2a5ed58",
+      "freeze_path": "exp_harbor_m4b/exchange/shelter_m4b_v1/freeze.json",
+      "freeze_sha256": "6a9fe0580436f32956cf121d9f951ae55d66ca0660f6ba0b4e5cd35a5ab921ad",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_m4b/layers/runtime_m4b/"
+      ]
+    },
+    "m4_shelter_static": {
+      "commit": "63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "freeze_path": "exp_harbor_m4/exchange/shelter_m4_v1/freeze.json",
+      "freeze_sha256": "862e9a67fdacaf535ee9def206b35da44b308ca2c53c43f270184d3b55d628c1",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_m4/exchange/shelter_m4_v1/static/"
+      ]
+    },
+    "w2b_work_wetness": {
+      "commit": "e01107a2e837e45ab7fda5f01d2112c04e83ba93",
+      "freeze_path": "exp_weathering_w2b/exchange/weathering_w2b_v1/freeze.json",
+      "freeze_sha256": "188c73a602dd3673d889345d12658c0f00bde2734d9fa073ff3d51689fb78a2c",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w2b/exchange/weathering_w2b_v1/stone_quay_D_mask_rgba.png",
+        "exp_weathering_w2b/exchange/weathering_w2b_v1/wood_jetty_D_mask_rgba.png"
+      ]
+    },
+    "w3_dual_wetness": {
+      "commit": "e4194d08dae191f5b6bda5b6d730d36f7d1e70d7",
+      "freeze_path": "exp_weathering_w3/exchange/weathering_w3_v1/freeze.json",
+      "freeze_sha256": "46827bcdc9b258983b92624d6db8b7577540ee4f8ec541d0f95a0469a08facb1",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w3/exchange/weathering_w3_v1/m1_stone_quay_C_noG_mask_rgba.png",
+        "exp_weathering_w3/exchange/weathering_w3_v1/m1_wood_jetty_B_writable_l8.png"
+      ]
+    },
+    "w3b_shelter_wetness": {
+      "commit": "48b0f931953168ef03fc63da9ef0de5f9c8429be",
+      "freeze_path": "exp_weathering_w3b/exchange/weathering_w3b_v1/freeze.json",
+      "freeze_sha256": "68e2b575bd767ecac9073702cd8c97380c7dcea3fe30d3b1ffb7b09c952d6268",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w3b/exchange/weathering_w3b_v1/m4_stone_quay_B_mask_rgba.png",
+        "exp_weathering_w3b/exchange/weathering_w3b_v1/m4_wood_jetty_B_noG_mask_rgba.png",
+        "exp_weathering_w3b/exchange/weathering_w3b_v1/m1_stone_quay_w3b_synced_rgba.png"
+      ]
+    }
+  },
+  "entrypoints": {
+    "standalone_offline_review": [
+      "docs/REPORT.md",
+      "docs/HANDOFF.md",
+      "docs/README.md",
+      "qa_boards/m7_board1_dual_eco_and_e8_l4_audit.png",
+      "qa_boards/m7_board2_zero_refetch_and_dual_eco_perf.png",
+      "qa_captures/m7_l3_zero_refetch_work_f136.png",
+      "qa_captures/m7_l4_e8_tierB_bronzeB_f038_c2d.png",
+      "qa_captures/m7_l4_e8_tierB_bronzeB_f038_gl2.png",
+      "qa_captures/m7_g1_ocean_f008_coral_arch_c2d.png",
+      "qa_captures/m7_g1_ocean_f038_dock_gl2.png",
+      "qa_captures/m7_c01_ocean_blocked.png",
+      "meta/m7_parity_and_gates.json",
+      "meta/m7_dual_eco_benchmarks.json"
+    ],
+    "interactive_replay_requires_upstream_recovery": "exp_harbor_m7/replay/index.html",
+    "local_http_launch_cmd": "python3 -m http.server 8000",
+    "local_http_urls": {
+      "land_default": "http://127.0.0.1:8000/exp_harbor_m7/replay/index.html",
+      "l4_e8_bronze_b": "http://127.0.0.1:8000/exp_harbor_m7/replay/index.html?cam=Cam_L4_Warehouse&l4Frame=38&l4Lod=B&e8Preset=stateC_RGB",
+      "ocean_g1_cold_boot": "http://127.0.0.1:8000/exp_harbor_m7/replay/index.html?eco=ocean&oceanFrame=8"
+    }
+  },
+  "upstream_dependency_recovery": {
+    "in_tree_present_on_branch": [
+      "exp_harbor_m3/layers/runtime/",
+      "exp_harbor_m3b/packs_c/",
+      "exp_harbor_m3b/replay/state_gate_e2.js",
+      "exp_harbor_m3b/replay/m3b_asset_index.js",
+      "exp_harbor_m3b/replay/m3b_pack_c_index.js",
+      "exp_harbor_m6b/packs_e7/",
+      "exp_harbor_m6b/replay/m6b_pack_e7_index.js"
+    ],
+    "zero_copy_guarantee": "exp_harbor_m7/ contains ZERO copied PNGs or M3PK packs from M3, M4/M4b, W2b-W4, E7, M6-L4, E8-L4, or G1 Ocean.",
+    "external_sibling_git_archive_commands": [
+      "git archive 63673a19e58f0bb990455313e4ea4c377ebdd79e exp_harbor_m4/exchange/shelter_m4_v1/static | tar -x",
+      "git archive 3ccf586e3d92759fc71463ee90e9e9c3a2a5ed58 exp_harbor_m4b/layers/runtime_m4b | tar -x",
+      "git archive e01107a2e837e45ab7fda5f01d2112c04e83ba93 exp_weathering_w2b/exchange/weathering_w2b_v1/stone_quay_D_mask_rgba.png exp_weathering_w2b/exchange/weathering_w2b_v1/wood_jetty_D_mask_rgba.png | tar -x",
+      "git archive e4194d08dae191f5b6bda5b6d730d36f7d1e70d7 exp_weathering_w3/exchange/weathering_w3_v1/m1_stone_quay_C_noG_mask_rgba.png exp_weathering_w3/exchange/weathering_w3_v1/m1_wood_jetty_B_writable_l8.png | tar -x",
+      "git archive 48b0f931953168ef03fc63da9ef0de5f9c8429be exp_weathering_w3b/exchange/weathering_w3b_v1/m4_stone_quay_B_mask_rgba.png exp_weathering_w3b/exchange/weathering_w3b_v1/m4_wood_jetty_B_noG_mask_rgba.png exp_weathering_w3b/exchange/weathering_w3b_v1/m1_stone_quay_w3b_synced_rgba.png | tar -x",
+      "git archive 706a028b41ff6991d1166d82213c5515560467dc exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_C_mask_rgba.png exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_waterline_persist_l8.png exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_C_halfres_rgba.png exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_waterline_halfres_l8.png exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_B_writable_l8.png | tar -x",
+      "git archive 2374210fcade5dad5410082b6f59022c2d0733ec exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/static exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/layers/l4_runtime | tar -x",
+      "git archive e001a45e5ab84d235bfbec0609a9aa67d7845ce9 exp_harbor_e7/layers/role2_work exp_harbor_e7/layers/role2_lookback | tar -x",
+      "git archive 93e46b83be77733909c9702eac8a7205d739f52c exp_l4_closeup_metal_b/layers/bronze_static/l4_plate_with_bronze_base.png exp_l4_closeup_metal_b/exchange/l4_closeup_metal_b_v1/masks/e8_l4_weathering_RGB_mask_rgba.png exp_l4_closeup_metal_b/layers/tierB_runtime | tar -x",
+      "git archive b570cfcb24ae26cf4e65ca1cb717630f5206beb6 exp_ocean_g1/static/g1_ocean_plate.png exp_ocean_g1/static/g1_static_rg16_id.png exp_ocean_g1/layers/g1_runtime | tar -x"
+    ]
+  },
+  "conventions": {
+    "resolution": [
+      1344,
+      756
+    ],
+    "fps": 24,
+    "land_outdoor_frame_range": [
+      60,
+      161
+    ],
+    "land_l4_warehouse_frame_range": [
+      0,
+      59
+    ],
+    "ocean_g1_frame_range": [
+      0,
+      59
+    ],
+    "coordinate_origin": "top-left (0, 0), +x right, +y down; Blender Z-up right-handed world meters",
+    "color_space": "sRGB 8-bit plates/output; Linear Non-sRGB W3b/W4/W5 masks & RG16+ID depth; all blending in Linear Rec.709 with single final sRGB encode",
+    "m3_pack_lru_tuning": "MAX_PACK_BUFFERS = 4 + undecoded *_static_shared pack protection -> 0 M3 duplicate fetches in B_tail_work L3 (24,863,462 B / 23.712 MiB, saving 2,065,166 B / 1.970 MiB vs M6b)",
+    "e8_l4_w5_conventions": "Single RGBA8 mask (346,890 B, 1 sampler): R=dust/soot, G=damp/oil, B=3.33% cast-bronze oxidation (strictly 0 on non-metal), A=interior+bronze writable (0 on exterior+flame). Eval order R->B->G in Linear Rec.709; CPU uses IEEE-754 float32 (Math.fround) + banker's rint for 0 LSB vs E8-L4 numpy reference",
+    "g1_ocean_conventions": "Zero-copy mount of exp_ocean_g1/ (3,267,858 B / 3.116 MiB total: static plate + 0-AA RG16+ID + 60f tight-ROI actor/depth/pelagic seabed shadow). Depth step=0.003 m, eps=0.025 m, 3x3 min AA fringe fill, pelagic shadow tint=[0.020, 0.085, 0.135]; pure-aquatic threshold rRatio=1.15, rDiffMin=18.0, rMin=40.0 (warm=0.0000%, magenta=0 across all 60f C2D & GL2)",
+    "webgl2_5pass_d3d11_sampler_budget": {
+      "pass0_packMasks": 3,
+      "pass1_staticWeather": 6,
+      "pass2_dynamicComposite": 14,
+      "pass3_l4WarehouseE8": 7,
+      "pass4_g1Ocean": 5,
+      "max_per_pass": 14,
+      "d3d11_hard_limit": 16
+    },
+    "events": {
+      "land_shipment": "shipmentCount single-fire at Land Work f136",
+      "land_l4_store": "warehouseStoredCount single-fire at L4 f038",
+      "ocean_g1_dock": "oceanPodDockedCount single-fire at G1 f038 (reverse stays 1, replay resets 0, simDispatch=0)"
+    },
+    "memory_reclamation": "releaseL4Cache() frees all L4 Tier A/B + bronze + W5 CPU/VRAM to 0 B on leaving L4; releaseEcosystemCache() frees all non-active ecosystem CPU/VRAM to 0 B on Land<->Ocean switch while preserving Land clocks & event counts"
+  },
+  "file_count": 19,
+  "total_bytes": 7306558,
+  "files": [
+    {
+      "relative_path": "docs/REPORT.md",
+      "purpose": "M7 Chinese experiment report: normal-frame verdict, retained/dropped plans, Goal 1 M3 zero-refetch, Goal 2 E8-L4 close-up LOD + single-RGBA8 W5 Bronze B, Goal 3 G1 Ocean dual-eco isolation & 60f pure-aquatic proof, risks & untested items",
+      "bytes": 20357,
+      "sha256": "d14ce552c243e65ec0b0ec2fa9c7fc5a12110124f48ad283ce8e43deb3787f30"
+    },
+    {
+      "relative_path": "docs/HANDOFF.md",
+      "purpose": "M7 handoff guide: standalone offline review vs 10-command git-archive upstream recovery, interactive launch commands, and frame/coordinate/color/sampler conventions",
+      "bytes": 8544,
+      "sha256": "95b9b58e9ef435dfc51beaba23c841aef56d30269980bb740bdfc87bb6ec1e76"
+    },
+    {
+      "relative_path": "docs/README.md",
+      "purpose": "Quick index and launch guide for exp_harbor_m7",
+      "bytes": 2378,
+      "sha256": "5fbfea67d761671339a1db1e85dadcd68333b694583e22b078893df34814ce3e"
+    },
+    {
+      "relative_path": "meta/m7_parity_and_gates.json",
+      "purpose": "Step 1 complete 27/27 gate verification receipt (M3 zero-refetch, L0/L3 0 LSB vs M6b, E8-L4 0 LSB & B non-metal 0 LSB, G1 60f C2D & GL2 pure-aquatic scan, dual-eco 0 B isolation/reclamation, E2 ocean gates, 3-scene self-benchmark smoke)",
+      "bytes": 27126,
+      "sha256": "c6d083366c947c95b237abac0f9913dd73be09122526bd6b0c1560f56e599afc"
+    },
+    {
+      "relative_path": "meta/m7_dual_eco_benchmarks.json",
+      "purpose": "Step 2 controlled same-machine 3x Cold / 3x Warm Suite A & Suite B benchmark results (M6b vs M7 L3 zero-refetch, L4-E8 Tier B+W5 60f, G1 Ocean 60f)",
+      "bytes": 96032,
+      "sha256": "f8712ffd7a15904bd6b466cb6b4df2017b2258e54d19db03d7df101bae7b420f"
+    },
+    {
+      "relative_path": "qa_boards/m7_board1_dual_eco_and_e8_l4_audit.png",
+      "purpose": "Offline QA Board 1: Dual-Ecosystem showcase (Land L3 + E8-L4 + G1 Ocean), E8-L4 Tier A/B + W5 Bronze B & 0.75 polish, G1 C2D vs GL2 Pass 4 (5/16) 16x diff, 1:1 bronze patina & ID=52 coral arch zoom, and 27/27 gate ledger",
+      "bytes": 1778294,
+      "sha256": "9f1fdf270832dc471f9f4ad3345ee65b404e2cdcb406e9c9b6a1bddf9ccaa9da",
+      "dimensions": [
+        1920,
+        1520
+      ]
+    },
+    {
+      "relative_path": "qa_boards/m7_board2_zero_refetch_and_dual_eco_perf.png",
+      "purpose": "Offline QA Board 2: M6b vs M7 zero-refetch (-1.97 MiB) & dual-ecosystem (L3 / L4-E8 / G1-Ocean) Cold/Warm FPS bar chart, 14-row metrics table, wire/CPU/VRAM peak + 0 B reclamation chart, and RTX 3050 HW reference",
+      "bytes": 272011,
+      "sha256": "4728a5901d981c214b7e1288d150ac23fa22e3f222afbb6976edf0443d8340cc",
+      "dimensions": [
+        1920,
+        1340
+      ]
+    },
+    {
+      "relative_path": "qa_captures/m7_l3_zero_refetch_work_f136.png",
+      "purpose": "Offline browser screenshot: Land Cam_E0_Work f136 mid-sweep in L3 showing M3 dup=0, E7 dup=0, rPx=0, Ocean=0.0K (Canvas2D D+, 1280x720)",
+      "bytes": 911836,
+      "sha256": "54ca0e0381bb4b85f4e3e0a6f73e146221f9780834642289927a8216c1e67136",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_captures/m7_l4_e8_tierB_bronzeB_f038_c2d.png",
+      "purpose": "Offline browser screenshot: Cam_L4_Warehouse E8 Tier B + 3.33% Bronze + W5 C_RGB at f038 (Canvas2D D+, 0 LSB vs E8 ref, 1280x720)",
+      "bytes": 872732,
+      "sha256": "6af7e61dd8b6d9117730fc05c6ddcda7431bc905bef661b3f477d21a402f9641",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_captures/m7_l4_e8_tierB_bronzeB_f038_gl2.png",
+      "purpose": "Offline browser screenshot: Cam_L4_Warehouse E8 Tier B + 3.33% Bronze + W5 C_RGB at f038 rendered via WebGL2 Pass 3 (7/16 samplers, 1280x720)",
+      "bytes": 873844,
+      "sha256": "3d923d0464d3e1ad4a5068cda826d340cf11016fb632eeb21978f0e6bed91440",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_captures/m7_g1_ocean_f008_coral_arch_c2d.png",
+      "purpose": "Offline browser screenshot: Deep-Sea G1 Ocean Harbor f008 showing foreground coral arch ID=52 exact 2,157 px occlusion and 0.00M Land download (Canvas2D D+, 1280x720)",
+      "bytes": 834772,
+      "sha256": "6249990b2577b7b3c8a720b4b1c848a60b3b0505e08a04bec6304aa75acd0df0",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_captures/m7_g1_ocean_f038_dock_gl2.png",
+      "purpose": "Offline browser screenshot: Deep-Sea G1 Ocean Harbor f038 pod docked (oceanPodDockedCount=1) via WebGL2 Pass 4 (5/16 samplers, 0.00M Land, 1280x720)",
+      "bytes": 834814,
+      "sha256": "a2d08452944fbd43906551d0ba2f820c5fd37d3cb92c9139fcc6c678f7c60538",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_captures/m7_c01_ocean_blocked.png",
+      "purpose": "Offline browser screenshot: E2 state gate blocking C01_river_locked_s0 under ?eco=ocean (0 px, 0 req, 0 B, simDispatch=0, 1280x720)",
+      "bytes": 180147,
+      "sha256": "0b74517c73bea8c4835487a61903214005d87eade3da90c87f90234b4ab6a0ed",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "replay/index.html",
+      "purpose": "Unified M7 dual-ecosystem UI: topbar Land<->Ocean(G1) hot-switch, 4 Land cameras, E8-L4 A/B LOD + Bronze 3.33% + W5 B ON/OFF + maintenance 0..0.75 slider, 5-Pass <=14/16 badge, and 3-scene real-device benchmark export",
+      "bytes": 37047,
+      "sha256": "c9b0b415780c5af280ea4c013f674fd0184bae8e2b71ed6606637b1da431cdd6"
+    },
+    {
+      "relative_path": "replay/m7_config.js",
+      "purpose": "Locked M7 config extending M6b with zero-copy E8-L4 paths/W5 params/7 presets and zero-copy G1 Ocean paths/60f per-frame tight ROIs",
+      "bytes": 49292,
+      "sha256": "50d705c4d584c3c6445d49661d9e24c49d578119834464a23410ba848913d425"
+    },
+    {
+      "relative_path": "replay/m7_engine.js",
+      "purpose": "Unified dual-ecosystem Canvas2D D+ (WebCodecs ImageDecoder 0 rPx, exact float32 W5 CPU shader) & 5-Pass WebGL2 (3/6/14/7/5 <= 16 samplers) engine with MAX_PACK_BUFFERS=4 zero M3 refetch, E8-L4 hot-mount, G1 Ocean zero-copy mount, and 0 B releaseL4Cache()/releaseEcosystemCache()",
+      "bytes": 324168,
+      "sha256": "a580ac086f7a9e895474f5eaf962d3f117d3f9c820f68087c59670fda450df8c"
+    },
+    {
+      "relative_path": "scripts/step1_verify_m7_parity_and_gates.py",
+      "purpose": "Reproducible Step 1 27-gate verifier (zero-refetch, E8-L4 0 LSB & B honesty, 60f pure-aquatic C2D/GL2 scan, dual-eco 0 B isolation, E2 ocean gates, Board 1 & 6 browser captures)",
+      "bytes": 83415,
+      "sha256": "b0e27b99470f3cd2caf1667b2200391265180b00394a2db7a20dce4c1a6b398e"
+    },
+    {
+      "relative_path": "scripts/step2_benchmark_m7_dual_eco.py",
+      "purpose": "Reproducible Step 2 phased checkpointed 3x Cold / 3x Warm dual-ecosystem benchmark & Board 2 generator",
+      "bytes": 53189,
+      "sha256": "8c7e9c1efb5133012baea1526793d82ab220210ba97c5a8d455d13e7fc576b8b"
+    },
+    {
+      "relative_path": "scripts/step3_freeze_m7_handoff.py",
+      "purpose": "Reproducible Step 3 handoff freezer (19 upstream locks, self-excluding freeze.json, 10-archive clean-directory open check)",
+      "bytes": 46560,
+      "sha256": "7164e89a1526f83b1994503634f684e314430e2c09cd27211f5a7165178bdd80"
+    }
+  ]
+}

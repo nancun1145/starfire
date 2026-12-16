@@ -1,0 +1,71 @@
+{
+  "schema": "starfire.m7.clean_open_check.v1",
+  "checked_at_utc": "2026-12-16T16:08:55.477132+00:00",
+  "freeze_files_verified": 19,
+  "freeze_self_excluded": true,
+  "git_archive_10_external_deps_verified": true,
+  "check_a_land_l3_e8_dual_eco": {
+    "l3Dup": 0,
+    "l3WireBytes": 24863462,
+    "l3ReadPixels": 0,
+    "l3OceanBytes": 0,
+    "l3Shipment": 1,
+    "gl2Samplers": {
+      "pass0_packMasks": 3,
+      "pass1_staticWeather": 6,
+      "pass2_dynamicComposite": 14,
+      "pass3_l4WarehouseE8": 7,
+      "pass4_g1Ocean": 5
+    },
+    "gl2D3d11Pass": true,
+    "l4f0Occ43": 1916,
+    "l4f38Stored": 1,
+    "l4Nz": 1016064,
+    "afterL4Res": 0,
+    "oceanBeforeSwitch": 0,
+    "ocF8Occ52": 2157,
+    "ocF38Dock": 1,
+    "ocNz": 1016064,
+    "landResInOc": 0,
+    "ocResInLand": 0,
+    "clocksIntact": true,
+    "simDispatch": 0,
+    "console_errors": [],
+    "pass": true
+  },
+  "check_b_ocean_cold_boot": {
+    "landBytes": 0,
+    "landReqs": 0,
+    "f008Occ52": 2157,
+    "f038Dock": 1,
+    "pass4Samplers": 5,
+    "gl2Nz": 1016064,
+    "rPx": 0,
+    "simDispatch": 0,
+    "console_errors": [],
+    "pass": true
+  },
+  "check_c_e2_gates_ocean": {
+    "C01_river_locked_s0": {
+      "gateAllowed": false,
+      "canvasNonzeroPx": 0,
+      "netReq": 0,
+      "netBytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    },
+    "UNKNOWN_ID_999": {
+      "gateAllowed": false,
+      "canvasNonzeroPx": 0,
+      "netReq": 0,
+      "netBytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    }
+  },
+  "all_pass": true,
+  "freeze_json_sha256": "e7f827f0c05652fd057134f9f5f82184f181b9d6e3fef46281fd951fecdad348",
+  "elapsed_sec": 14.43
+}

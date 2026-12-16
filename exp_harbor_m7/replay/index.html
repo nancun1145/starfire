@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Starfire M7 · 陆海双生态统一实时引擎与 E8-L4 近景升级热接（零重拉 + GL2 &lt;=16 采样器）</title>
+<style>
+  :root {
+    --bg: #0b0f16; --panel: #121824; --card: #171f2f; --bd: #273349;
+    --fg: #e7eef8; --muted: #8fa3bf; --accent: #55b8ff; --ok: #5be3a2;
+    --warn: #f6b655; --err: #ff6b72; --wet: #62d4ff; --moss: #8be28b;
+    --role2: #d8a3ff; --l4: #ffab66; --e8: #6ce0b8; --ocean: #38d6f5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font: 11px/1.26 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif; overflow-x: hidden; }
+  body.pure-mode .chrome { display: none !important; }
+  body.pure-mode .wrap { grid-template-columns: 1fr; padding: 0; gap: 0; }
+  body.pure-mode .stage-box { border: none; border-radius: 0; height: 100vh; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 4px 10px; background: var(--panel); border-bottom: 1px solid var(--bd);
+  }
+  .title { font-size: 12px; font-weight: 700; color: #f4c66a; white-space: nowrap; }
+  .subtitle { font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-btns { display: flex; gap: 3.5px; flex-wrap: nowrap; align-items: center; }
+  .eco-pill { display: inline-flex; gap: 2px; padding: 1.5px; background: #0c121d; border: 1px solid #304260; border-radius: 6px; margin-right: 4px; }
+
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) 406px; gap: 7px;
+    padding: 5px 10px; max-width: 1760px; margin: 0 auto;
+  }
+  .left-col { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .stage-box {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 80px);
+    background: #06090e; border: 1px solid var(--bd); border-radius: 7px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stage-box canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #btnDoorL4 {
+    position: absolute; right: 2.5%; top: 38%; display: none;
+    background: rgba(18, 24, 36, 0.78); color: #ffd9a8;
+    border: 1px solid rgba(255, 171, 102, 0.85); border-radius: 14px;
+    padding: 3px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px);
+  }
+  #btnDoorL4:hover { background: rgba(54, 32, 14, 0.92); border-color: #ffd39b; color: #fff; }
+
+  #blockedBanner {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px; padding: 24px;
+    background: rgba(8, 11, 17, 0.96); text-align: center;
+  }
+  #blockedBanner .bh { font-size: 18px; font-weight: 700; color: var(--err); }
+  #blockedBanner .bp { font-size: 12px; color: #cbd8ec; max-width: 580px; }
+  #blockedMeta { font: 11px/1.4 monospace; color: var(--warn); }
+
+  .scrub-bar {
+    display: flex; align-items: center; gap: 5px; padding: 4px 9px;
+    background: var(--panel); border: 1px solid var(--bd); border-radius: 7px;
+  }
+  .scrub-bar input[type="range"] { flex: 1; accent-color: var(--ok); }
+  .frame-pill { font: 10.5px monospace; color: #cde1ff; min-width: 192px; text-align: right; white-space: nowrap; }
+
+  .side {
+    display: flex; flex-direction: column; gap: 4px;
+    max-height: calc(100vh - 46px); overflow-y: auto; padding-right: 2px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--bd); border-radius: 6px; padding: 4px 7px;
+  }
+  .card-h {
+    font-size: 10px; font-weight: 700; color: #f4c66a; margin: 0 0 2.5px;
+    display: flex; justify-content: space-between; align-items: center; gap: 4px;
+  }
+  .row { display: flex; gap: 2.5px; flex-wrap: wrap; align-items: center; }
+  .row + .row { margin-top: 2px; }
+
+  button, select {
+    background: var(--card); color: var(--fg); border: 1px solid var(--bd); border-radius: 4px;
+    padding: 1.5px 5px; font-size: 9.8px; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button.active { background: #1d3552; border-color: var(--accent); color: #fff; font-weight: 700; }
+  button.active-ok { background: #163b2d; border-color: var(--ok); color: #dcffef; font-weight: 700; }
+  button.active-wet { background: #13364b; border-color: var(--wet); color: #dcf7ff; font-weight: 700; }
+  button.active-moss { background: #1c3a25; border-color: var(--moss); color: #e2ffe5; font-weight: 700; }
+  button.active-role2 { background: #341d4a; border-color: var(--role2); color: #f4e6ff; font-weight: 700; }
+  button.active-warn { background: #3e2816; border-color: var(--warn); color: #ffe7c2; font-weight: 700; }
+  button.active-l4 { background: #442310; border-color: var(--l4); color: #ffebd6; font-weight: 700; }
+  button.active-e8 { background: #143d33; border-color: var(--e8); color: #d4fff0; font-weight: 700; }
+  button.active-ocean { background: #0c394d; border-color: var(--ocean); color: #d8f8ff; font-weight: 700; }
+  button:disabled { opacity: 0.36; cursor: not-allowed; border-color: #202939; }
+
+  .hud-grid { display: grid; grid-template-columns: 108px 1fr; row-gap: 1px; column-gap: 4px; font-size: 9.8px; }
+  .hud-k { color: var(--muted); }
+  .hud-v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; color: #dce9fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { font: 9.5px monospace; padding: 1px 4px; border-radius: 4px; border: 1px solid var(--bd); white-space: nowrap; }
+  .badge-sw { color: var(--warn); border-color: #6b4b1e; background: #261b0c; }
+  .badge-hw { color: var(--ok); border-color: #1f6345; background: #0e291d; }
+  .badge-err { color: var(--err); border-color: #78262b; background: #2c1013; }
+
+  .layers-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+  .layers-grid label {
+    display: flex; align-items: center; gap: 2px; font-size: 9px;
+    background: var(--card); border: 1px solid var(--bd); border-radius: 4px; padding: 1px 2.5px; cursor: pointer;
+  }
+  .slider-row { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 9.8px; }
+  .slider-row input[type="range"] { flex: 1; height: 11px; accent-color: var(--wet); }
+  .slider-row.w4 input[type="range"] { accent-color: var(--moss); }
+  .slider-row.e8 input[type="range"] { accent-color: var(--e8); }
+  .slider-lbl { color: var(--muted); min-width: 52px; }
+  .slider-val { font: 9.8px monospace; min-width: 40px; text-align: right; }
+  .chk-inline { font-weight: 400; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 2px; font-size: 9.5px; }
+  #benchStatus { font: 9.5px monospace; color: var(--accent); margin-top: 2px; min-height: 11px; word-break: break-all; }
+</style>
+</head>
+<body>
+  <div class="topbar chrome">
+    <div style="min-width:0">
+      <div class="title">Starfire M7 · 陆海双生态统一实时引擎 &amp; E8-L4 近景升级热接</div>
+      <div class="subtitle">1344×756 @ 24fps · M3 零重拉(MAX=4) · E8-L4 A/B近景LOD+单RGBA8青铜B · 深海G1零拷贝热切(0B互隔/全回收/纯水栖) · 5-Pass GL2 3/6/14/7/5 &lt;= 16</div>
+    </div>
+    <div class="top-btns">
+      <span class="eco-pill" title="顶栏双生态零拷贝热切：切换立即释放非当前生态全部 CPU/VRAM 至 0 B">
+        <button id="btnEcoLand">陆地青铜河港</button>
+        <button id="btnEcoOcean">深海洋流商港 (G1)</button>
+      </span>
+      <button id="btnCamWork">1.作业</button>
+      <button id="btnCamLookback">2.回望</button>
+      <button id="btnCamShelter" title="仅 f111–f161 可选">3.棚下</button>
+      <button id="btnCamL4" title="仓内 L4（支持 E8 近景 B 档 LOD 与青铜 B 通道，离场全回收 0 B）">4.仓内L4</button>
+      <button id="btnPure">F纯画</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="left-col">
+      <div class="stage-box">
+        <canvas id="c2d" width="1344" height="756"></canvas>
+        <canvas id="cgl" width="1344" height="756" style="display:none"></canvas>
+        <button id="btnDoorL4" class="chrome" title="按需进入 Cam_L4_Warehouse（不重置室外风化时钟）">仓库入口 → 仓内 L4</button>
+        <div id="blockedBanner">
+          <div class="bh" id="blockedTitle">状态闸门阻断（陆海双生态统一阻断 · 首帧零闪现零预取）</div>
+          <div class="bp" id="blockedReason">当前快照未通过 E2 状态闸门，已清空画布并彻底阻止陆地与深海（G1）全部网络请求与后台预取（simDispatch = 0）。</div>
+          <div id="blockedMeta"></div>
+        </div>
+      </div>
+
+      <div class="scrub-bar chrome">
+        <button id="btnPlay">▶ 播放</button>
+        <button id="btnReplay">↺ 重播</button>
+        <button id="btnPrev">◀</button>
+        <button id="btnNext">▶</button>
+        <input id="frameSlider" type="range" min="60" max="161" value="60" />
+        <div class="frame-pill" id="framePill">f060 · r2=17 (0/101)</div>
+      </div>
+    </div>
+
+    <div class="side chrome">
+      <div class="card">
+        <div class="card-h">
+          <span>路线、档位、后端与缓存回收</span>
+          <span style="display:flex;gap:3px;align-items:center">
+            <span id="samplerBadge" class="badge badge-hw">GL2 -/16</span>
+            <span id="gpuBadge" class="badge badge-sw">检测 GPU...</span>
+          </span>
+        </div>
+        <div class="row">
+          <button id="btnCutBtail">B_tail_work</button>
+          <button id="btnCutB2">Cut B2</button>
+          <button id="btnCutL3L4">L3→L4(108f)</button>
+          <button id="btnCutA">Cut A</button>
+          <button id="btnRendC2D">C2D D+</button>
+          <button id="btnRendGL2">WebGL2</button>
+          <button id="btnSchedC">C基线</button>
+        </div>
+        <div class="row">
+          <button data-tier="L0">L0</button>
+          <button data-tier="L1">L1+湿</button>
+          <button data-tier="L2">L2+桥</button>
+          <button data-tier="L3">L3满载</button>
+          <button id="btnRole2Toggle">木匠:关</button>
+          <button id="btnRelL4" title="释放 L4+E8 全部 CPU/VRAM 至 0 B">释仓内</button>
+          <button id="btnRelEco" title="释放非当前生态全部 CPU/VRAM 至 0 B">释非当前生态</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <span style="color:var(--e8)">E8-L4 仓内近景 LOD &amp; W5 单张 RGBA8 青铜 B</span>
+          <span id="e8StatusBadge" style="font:9.5px monospace;color:var(--muted)">A档 · 清底</span>
+        </div>
+        <div class="row">
+          <button id="btnL4LodA">A档 M6-L4基线</button>
+          <button id="btnL4LodB">B档 E8近景LOD</button>
+          <button id="btnL4Bronze">青铜3.33%:关</button>
+          <button id="btnL4W5">W5遮罩:关</button>
+          <button id="btnL4W5B">B通道:ON</button>
+        </div>
+        <div class="row">
+          <button data-e8p="clean">清底</button>
+          <button data-e8p="bronze_clean">青铜清</button>
+          <button data-e8p="stateC_RGB">C全RGB</button>
+          <button data-e8p="stateC_Boff">C B关</button>
+          <button data-e8p="stateC_Bonly">纯B铜锈</button>
+          <button data-e8p="stateM75_RGB">擦亮0.75</button>
+        </div>
+        <div class="slider-row e8">
+          <span class="slider-lbl">青铜擦亮</span>
+          <input id="w5MaintSlider" type="range" min="0" max="0.75" step="0.01" value="0" />
+          <span id="w5MaintVal" class="slider-val">0.00</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <span>W3b 地表 + W4 石桥双风化（跨 L4 / 跨生态保留时钟）</span>
+          <label class="chk-inline"><input type="checkbox" id="chkM1Sync" /> M1同步</label>
+        </div>
+        <div class="row">
+          <button data-wp="S0_off">S0晴</button>
+          <button data-wp="S1_dry">S1干</button>
+          <button data-wp="S2_just_stopped">S2 0m</button>
+          <button data-wp="S3_partial_damp">S3 28m</button>
+          <button data-wp="S4_dried">S4 90m</button>
+          <button id="btnW4Toggle">石桥W4:关</button>
+          <button data-w4p="T2_Aged_Dry">T2老</button>
+          <button data-w4p="T_Joint_S3_28m">联28m</button>
+        </div>
+        <div class="slider-row">
+          <span class="slider-lbl">共享干燥</span>
+          <input id="drySlider" type="range" min="0" max="90" step="1" value="0" />
+          <span id="dryVal" class="slider-val">OFF</span>
+        </div>
+        <div class="slider-row w4">
+          <span class="slider-lbl">年代/维护</span>
+          <input id="w4AgeSlider" type="range" min="0" max="1" step="0.01" value="0" title="W4 立面年代" />
+          <span id="w4AgeVal" class="slider-val" style="min-width:28px">0.00</span>
+          <input id="w4MaintSlider" type="range" min="0" max="1" step="0.01" value="0" title="W4 人工维护" />
+          <span id="w4MaintVal" class="slider-val" style="min-width:28px">0.00</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>实时遥测（零重拉 / 互隔 / 回收）</span><span id="hudClock" style="font:9.5px monospace;color:var(--ok)">sim=0</span></div>
+        <div class="hud-grid">
+          <div class="hud-k">生态 / 机位 / 后端</div><div class="hud-v" id="hMode">-</div>
+          <div class="hud-k">帧 / 箱 / 仓 / 海停靠</div><div class="hud-v" id="hFrame">-</div>
+          <div class="hud-k">本帧(解/合) · 回读</div><div class="hud-v" id="hCommit">-</div>
+          <div class="hud-k">遮挡(柱43/拱52) / GL2</div><div class="hud-v" id="hGlPhase">-</div>
+          <div class="hud-k">M3包(复/退) · E7包</div><div class="hud-v" id="hPacks">-</div>
+          <div class="hud-k">流量(总/陆/海G1/E8)</div><div class="hud-v" id="hBytes">-</div>
+          <div class="hud-k">常驻(陆 / 仓L4 / 海G1)</div><div class="hud-v" id="hEcoMem">-</div>
+          <div class="hud-k">CPU峰 / 估算VRAM峰</div><div class="hud-v" id="hMem">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>图层开关、状态闸门与双生态关键帧</span></div>
+        <div class="layers-grid">
+          <label><input type="checkbox" data-layer="bg" checked />底图</label>
+          <label><input type="checkbox" data-layer="wetness" checked />湿润</label>
+          <label><input type="checkbox" data-layer="w4" checked />桥风化</label>
+          <label><input type="checkbox" data-layer="shadow" checked />阴影</label>
+          <label><input type="checkbox" data-layer="water" checked />水</label>
+          <label><input type="checkbox" data-layer="ship" checked />船</label>
+          <label><input type="checkbox" data-layer="worker" checked />搬运</label>
+          <label><input type="checkbox" data-layer="role2" checked />木匠</label>
+          <label><input type="checkbox" data-layer="crate" checked />箱</label>
+          <label><input type="checkbox" data-layer="l4Actor" checked />仓人</label>
+          <label><input type="checkbox" data-layer="oceanActor" checked />海体</label>
+        </div>
+        <div class="row" style="margin-top:2.5px">
+          <select id="selSample" style="flex:1">
+            <option value="C13_wonder_100pct_complete">C13_wonder_100pct_complete（满建允许）</option>
+            <option value="C01_river_locked_s0">C01_river_locked_s0（未建阻断 · 陆海同阻）</option>
+            <option value="UNKNOWN_ID_999">UNKNOWN_ID_999（陌生ID阻断 · 陆海同阻）</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:2px" id="kfRow">
+          <button data-kf="60">f060</button>
+          <button data-kf="96">f096切</button>
+          <button data-kf="136">f136箱</button>
+          <button data-kf="161">f161</button>
+          <button data-l4kf="3" style="border-color:#6b4423">L4:f003柱</button>
+          <button data-l4kf="38" style="border-color:#6b4423">L4:f038库</button>
+          <button data-g1kf="0" style="border-color:#1f6f8b">G1:f000</button>
+          <button data-g1kf="8" style="border-color:#1f6f8b">G1:f008拱</button>
+          <button data-g1kf="38" style="border-color:#1f6f8b">G1:f038靠</button>
+          <button data-g1kf="54" style="border-color:#1f6f8b">G1:f054</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <span>真机硬件 GPU 一键基准导出</span>
+          <span style="display:flex;gap:4px">
+            <label class="chk-inline"><input type="checkbox" id="chkBenchL3" checked /> L3</label>
+            <label class="chk-inline"><input type="checkbox" id="chkBenchL4E8" checked /> L4-E8</label>
+            <label class="chk-inline"><input type="checkbox" id="chkBenchG1" checked /> G1-Ocean</label>
+            <label class="chk-inline"><input type="checkbox" id="chkBenchL0" /> L0</label>
+          </span>
+        </div>
+        <div class="row">
+          <button id="btnSelfBench" style="flex:1;border-color:#2d6a4f;background:#132a20;color:#b7f7d8">▶ 运行真机 D+ vs GL2 基准并导出 JSON</button>
+        </div>
+        <div id="benchStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upstream read-only indices & hardened E2 state gate (ZERO-COPY!) -->
+  <script src="../../exp_harbor_m3b/replay/state_gate_e2.js"></script>
+  <script src="../../exp_harbor_m3b/replay/m3b_asset_index.js"></script>
+  <script src="../../exp_harbor_m3b/replay/m3b_pack_c_index.js"></script>
+  <script src="../../exp_harbor_m6b/replay/m6b_pack_e7_index.js"></script>
+  <!-- M7 dual-ecosystem config & unified playback engine -->
+  <script src="./m7_config.js"></script>
+  <script src="./m7_engine.js"></script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const mb = (b) => (b / 1048576).toFixed(2) + "M";
+      const kb = (b) => b >= 1048576 ? mb(b) : (b / 1024).toFixed(1) + "K";
+      const p3 = (n) => String(n).padStart(3, "0");
+
+      const engine = window.createM7Engine({
+        canvas2d: $("c2d"),
+        canvasGl: $("cgl"),
+        blockedBanner: $("blockedBanner"),
+        blockedMeta: $("blockedMeta"),
+        onHudUpdate: updateHud,
+      });
+      window.__M7_REPLAY__ = engine;
+
+      function detectActiveTier(st) {
+        if (!st.wetEnabled && !st.w4Enabled && !st.role2Enabled) return "L0";
+        if (st.weatherPreset === "S3_partial_damp" && !st.w4Enabled && !st.role2Enabled) return "L1";
+        if (st.weatherPreset === "S3_partial_damp" && st.w4Enabled && st.w4Preset === "T_Joint_S3_28m" && !st.role2Enabled) return "L2";
+        if (st.weatherPreset === "S3_partial_damp" && st.w4Enabled && st.w4Preset === "T_Joint_S3_28m" && st.role2Enabled) return "L3";
+        return null;
+      }
+
+      function updateHud() {
+        const st = engine.getState();
+        const t = st.telemetry;
+        const ph = t.lastPhaseMs;
+        const isOcean = st.ecosystem === "ocean";
+        const isL4 = !isOcean && st.camera === "Cam_L4_Warehouse";
+        const isSeq = !isOcean && st.cutId === "L3_to_L4" && !st.manualCamera;
+
+        const bdg = $("gpuBadge");
+        const sbdg = $("samplerBadge");
+        if (!st.glInfo.available) {
+          bdg.textContent = "无 WebGL2"; bdg.className = "badge badge-sw";
+          sbdg.textContent = "GL2 N/A"; sbdg.className = "badge badge-sw";
+        } else {
+          if (st.glInfo.isSoftwareRenderer) {
+            const shortR = /swiftshader/i.test(st.glInfo.unmaskedRenderer) ? "SwiftShader" : st.glInfo.unmaskedRenderer.slice(0, 14);
+            bdg.textContent = "软端 " + shortR; bdg.className = "badge badge-sw";
+          } else {
+            bdg.textContent = "硬GPU " + st.glInfo.unmaskedRenderer.slice(0, 15); bdg.className = "badge badge-hw";
+          }
+          const maxU = st.glInfo.maxSamplersUsedPerPass;
+          const limU = st.glInfo.maxTextureUnits;
+          const sp = st.glInfo.samplersPerPass;
+          sbdg.textContent = `采样${maxU}/${limU}`;
+          sbdg.className = st.glInfo.d3d11TextureRedlinePass ? "badge badge-hw" : "badge badge-err";
+          sbdg.title = `P0=${sp.pass0_packMasks}, P1=${sp.pass1_staticWeather}, P2=${sp.pass2_dynamicComposite}, P3(L4+E8)=${sp.pass3_l4WarehouseE8}, P4(G1)=${sp.pass4_g1Ocean} | max=${maxU} <= 16 (D3D11) | device maxTextureUnits=${limU}`;
+        }
+        bdg.title = `${st.glInfo.unmaskedVendor} | ${st.glInfo.unmaskedRenderer} | rec=${st.glInfo.recommendedRenderer}`;
+
+        $("btnEcoLand").className = !isOcean ? "active-warn" : "";
+        $("btnEcoOcean").className = isOcean ? "active-ocean" : "";
+
+        $("btnCamWork").className = (!isOcean && st.camera === "Cam_E0_Work") ? "active" : "";
+        $("btnCamLookback").className = (!isOcean && st.camera === "Cam_M1_Lookback") ? "active" : "";
+        $("btnCamShelter").className = (!isOcean && st.camera === "Cam_M4_Shelter") ? "active-warn" : "";
+        $("btnCamShelter").disabled = isOcean || !st.shelterAllowed;
+        $("btnCamL4").className = isL4 ? "active-l4" : "";
+
+        $("btnDoorL4").style.display = (!isOcean && st.gateAllowed && !engine.state.pureMode && st.camera === "Cam_E0_Work") ? "block" : "none";
+
+        $("btnCutBtail").className = (!isOcean && !st.manualCamera && st.cutId === "B_tail_work") ? "active-ok" : "";
+        $("btnCutB2").className = (!isOcean && !st.manualCamera && st.cutId === "Cut_B2") ? "active-ok" : "";
+        $("btnCutL3L4").className = isSeq ? "active-l4" : "";
+        $("btnCutA").className = (!isOcean && !st.manualCamera && st.cutId === "Cut_A") ? "active-ok" : "";
+
+        $("btnRendC2D").className = (st.renderer === "canvas2d" && st.scheduleMode === "D+") ? "active" : "";
+        $("btnRendGL2").className = (st.renderer === "webgl2") ? "active-ok" : "";
+        $("btnRendGL2").disabled = !st.glInfo.available;
+        $("btnSchedC").className = (st.renderer === "canvas2d" && st.scheduleMode === "C") ? "active-warn" : "";
+
+        const activeTier = detectActiveTier(st);
+        document.querySelectorAll("button[data-tier]").forEach((b) => {
+          b.className = (!isOcean && activeTier === b.dataset.tier) ? "active-ok" : "";
+        });
+
+        const r2Btn = $("btnRole2Toggle");
+        const r2ActiveNow = !isOcean && engine.isRole2ActiveForCam(st.camera);
+        r2Btn.textContent = st.role2Enabled ? (isOcean ? "木匠:陆保" : (isL4 ? "木匠:外保" : (st.camera === "Cam_M4_Shelter" ? "木匠:棚隐" : "木匠:开"))) : "木匠:关";
+        r2Btn.className = st.role2Enabled ? (r2ActiveNow ? "active-role2" : "active-warn") : "";
+
+        // E8-L4 close-up LOD & W5 Bronze B controls
+        $("btnL4LodA").className = st.l4LodTier === "A" ? "active" : "";
+        $("btnL4LodB").className = st.l4LodTier === "B" ? "active-e8" : "";
+        $("btnL4Bronze").textContent = st.l4BronzeEnabled ? "青铜3.33%:开" : "青铜3.33%:关";
+        $("btnL4Bronze").className = st.l4BronzeEnabled ? "active-l4" : "";
+        $("btnL4W5").textContent = st.l4W5Enabled ? "W5遮罩:开" : "W5遮罩:关";
+        $("btnL4W5").className = st.l4W5Enabled ? "active-e8" : "";
+        $("btnL4W5B").textContent = st.l4W5EnableB ? "B通道:ON" : "B通道:OFF";
+        $("btnL4W5B").className = (st.l4W5Enabled && st.l4W5EnableB) ? "active-e8" : "";
+        document.querySelectorAll("button[data-e8p]").forEach((b) => {
+          b.className = (st.l4W5Preset === b.dataset.e8p) ? "active-e8" : "";
+        });
+        $("w5MaintSlider").value = String(st.l4W5Maint.toFixed(2));
+        $("w5MaintVal").textContent = st.l4W5Maint.toFixed(2);
+        $("e8StatusBadge").textContent = `${st.l4LodTier}档 · ${st.l4BronzeEnabled ? (st.l4W5Enabled ? (st.l4W5EnableB ? "W5 B:ON" : "W5 B:OFF") : "青铜清底") : "清底"}`;
+
+        document.querySelectorAll("button[data-wp]").forEach((b) => {
+          b.className = (st.weatherPreset === b.dataset.wp) ? "active-wet" : "";
+        });
+        $("drySlider").value = String(Math.round(st.dryTimeMin));
+        const anyRain = (st.wetEnabled || st.w4Enabled) && st.rainWetness > 1e-6;
+        $("dryVal").textContent = anyRain ? `${Math.round(st.dryTimeMin)}m` : "OFF";
+        $("chkM1Sync").checked = !!st.m1SyncedMask;
+
+        const w4Btn = $("btnW4Toggle");
+        w4Btn.textContent = st.w4Enabled ? "石桥W4:开" : "石桥W4:关";
+        w4Btn.className = st.w4Enabled ? "active-moss" : "";
+        document.querySelectorAll("button[data-w4p]").forEach((b) => {
+          b.className = (st.w4Preset === b.dataset.w4p) ? "active-moss" : "";
+        });
+        $("w4AgeSlider").value = String(st.w4Age.toFixed(2));
+        $("w4AgeVal").textContent = st.w4Age.toFixed(2);
+        $("w4MaintSlider").value = String(st.w4Maint.toFixed(2));
+        $("w4MaintVal").textContent = st.w4Maint.toFixed(2);
+
+        const sl = $("frameSlider");
+        if (isOcean) {
+          sl.min = "0"; sl.max = "59"; sl.value = String(st.oceanFrame);
+          $("framePill").textContent = `G1 f${p3(st.oceanFrame)}/059 · 停靠=${st.oceanPodDockedCount}`;
+          $("btnPlay").textContent = st.playing ? "⏸ 暂停" : "▶ 播放 (G1 60f)";
+        } else if (isSeq) {
+          sl.min = "0"; sl.max = "107"; sl.value = String(st.l3ToL4SeqIdx);
+          const tag = isL4 ? `L4 f${p3(st.l4Frame)}` : `Work f${p3(st.worldFrame)}`;
+          $("framePill").textContent = `seq ${p3(st.l3ToL4SeqIdx)}/107 · ${tag}`;
+          $("btnPlay").textContent = st.playing ? "⏸ 暂停" : "▶ 播放 (108f)";
+        } else if (isL4) {
+          sl.min = "0"; sl.max = "59"; sl.value = String(st.l4Frame);
+          $("framePill").textContent = `L4-${st.l4LodTier} f${p3(st.l4Frame)}/059 · 入库=${st.warehouseStoredCount}`;
+          $("btnPlay").textContent = st.playing ? "⏸ 暂停" : "▶ 播放 (60f)";
+        } else {
+          sl.min = "60"; sl.max = "161"; sl.value = String(st.worldFrame);
+          $("framePill").textContent = `f${p3(st.worldFrame)} · r2=${String(st.role2Frame).padStart(2, "0")} (${st.worldFrame - 60}/101)`;
+          $("btnPlay").textContent = st.playing ? "⏸ 暂停" : "▶ 播放 (102f)";
+        }
+
+        $("selSample").value = ["C13_wonder_100pct_complete", "C01_river_locked_s0", "UNKNOWN_ID_999"].includes(st.buildState)
+          ? st.buildState : "UNKNOWN_ID_999";
+
+        const camShort = isOcean ? "G1深海"
+          : (st.camera === "Cam_E0_Work" ? "Work" : (st.camera === "Cam_M1_Lookback" ? "Lookback" : (st.camera === "Cam_M4_Shelter" ? "Shelter" : `L4-${st.l4LodTier}`)));
+        const rendShort = st.renderer === "webgl2" ? "GL2" : `C2D-${st.scheduleMode}`;
+        $("hMode").textContent = `${isOcean ? "深海G1" : "陆地"} · ${camShort} · ${rendShort}`;
+        const fTag = isOcean ? `G1:f${p3(st.oceanFrame)}` : (isL4 ? `L4:f${p3(st.l4Frame)}` : `f${p3(st.worldFrame)}`);
+        $("hFrame").textContent = `${fTag} | 箱${st.shipmentCount} / 仓${st.warehouseStoredCount} / 海${st.oceanPodDockedCount}`;
+        $("hCommit").textContent = `${ph.totalCommitMs}ms (解${ph.decodeReadyMs}/合${ph.compositeMs}) · rPx=${t.readerGlReadPixelsCount}`;
+        $("hGlPhase").textContent = st.renderer === "webgl2"
+          ? `传${ph.glUploadMs}/draw${ph.glDrawSubmitMs}/栏${ph.glFenceMs}ms`
+          : (isOcean ? `ID52拱遮=${st.lastG1CoralArch52OccludedPx}px | put ${ph.putImageMs}ms`
+            : (isL4 ? `ID43柱遮=${st.lastL4Id43OccludedPx}px | put ${ph.putImageMs}ms`
+              : `put ${ph.putImageMs}ms · ${st.imgDecEnabled ? "ImgDec(0rPx)" : "Atlas"}`));
+        $("hPacks").textContent = `M3:${t.packFetchCount}(复${t.packDuplicateFetchCount}/退${t.packFallbackCount}) · E7:${t.e7PackFetchCount}(复${t.e7PackDuplicateFetchCount}/退${t.e7PackFallbackCount})`;
+        $("hBytes").textContent = `${mb(t.networkBytesTotal)} (陆${mb(t.landNetworkBytes)} 海${kb(t.oceanNetworkBytes)} E8:${kb(t.e8NetworkBytes)})`;
+        const landRes = t.landResidentCpuBytes + t.landResidentGpuBytes;
+        const l4Res = t.l4ResidentCpuBytes + t.l4ResidentGpuBytes;
+        const ocRes = t.oceanResidentCpuBytes + t.oceanResidentGpuBytes;
+        $("hEcoMem").textContent = `陆${kb(landRes)} / 仓${kb(l4Res)} / 海${kb(ocRes)}`;
+        $("hMem").textContent = `CPU峰${mb(t.simultaneousCpuMemoryBytesPeak)} | VRAM峰${mb(t.gpuTextureBytesPeak)}`;
+        $("hudClock").textContent = `sim=${st.simDispatch} | ${st.gateAllowed ? "OK" : st.gateVerdict}`;
+      }
+
+      $("btnEcoLand").onclick = () => engine.setEcosystem("land");
+      $("btnEcoOcean").onclick = () => engine.setEcosystem("ocean");
+
+      $("btnCamWork").onclick = () => engine.setCamera("Cam_E0_Work", true);
+      $("btnCamLookback").onclick = () => engine.setCamera("Cam_M1_Lookback", true);
+      $("btnCamShelter").onclick = () => engine.setCamera("Cam_M4_Shelter", true);
+      $("btnCamL4").onclick = () => engine.setCamera("Cam_L4_Warehouse", true);
+      $("btnDoorL4").onclick = () => engine.setCamera("Cam_L4_Warehouse", true);
+      $("btnPure").onclick = () => engine.setPureMode(!engine.state.pureMode);
+
+      $("btnCutBtail").onclick = () => engine.setCut("B_tail_work");
+      $("btnCutB2").onclick = () => engine.setCut("Cut_B2");
+      $("btnCutL3L4").onclick = () => engine.setCut("L3_to_L4");
+      $("btnCutA").onclick = () => engine.setCut("Cut_A");
+
+      $("btnRendC2D").onclick = async () => { await engine.setScheduleMode("D+"); await engine.setRenderer("canvas2d"); };
+      $("btnRendGL2").onclick = async () => { await engine.setScheduleMode("D+"); await engine.setRenderer("webgl2"); };
+      $("btnSchedC").onclick = async () => { await engine.setRenderer("canvas2d"); await engine.setScheduleMode("C"); };
+      $("btnRelL4").onclick = () => engine.releaseL4Cache();
+      $("btnRelEco").onclick = () => engine.releaseEcosystemCache();
+
+      document.querySelectorAll("button[data-tier]").forEach((b) => {
+        b.onclick = () => engine.setTier(b.dataset.tier);
+      });
+      $("btnRole2Toggle").onclick = () => engine.setRole2Enabled(!engine.state.role2Enabled);
+
+      $("btnL4LodA").onclick = () => engine.setL4LodTier("A");
+      $("btnL4LodB").onclick = () => engine.setL4LodTier("B");
+      $("btnL4Bronze").onclick = () => engine.setL4BronzeEnabled(!engine.state.l4BronzeEnabled);
+      $("btnL4W5").onclick = () => engine.setL4W5Enabled(!engine.state.l4W5Enabled);
+      $("btnL4W5B").onclick = () => engine.setL4W5EnableB(!engine.state.l4W5EnableB);
+      document.querySelectorAll("button[data-e8p]").forEach((b) => {
+        b.onclick = () => engine.setL4E8Preset(b.dataset.e8p);
+      });
+      $("w5MaintSlider").oninput = (e) => engine.setL4W5Maint(Number(e.target.value));
+
+      document.querySelectorAll("button[data-wp]").forEach((b) => {
+        b.onclick = () => engine.setWeatherPreset(b.dataset.wp);
+      });
+      $("drySlider").oninput = (e) => engine.setDryTimeMin(Number(e.target.value));
+      $("chkM1Sync").onchange = (e) => engine.setM1SyncedMask(e.target.checked);
+
+      $("btnW4Toggle").onclick = () => engine.setW4Enabled(!engine.state.w4Enabled);
+      document.querySelectorAll("button[data-w4p]").forEach((b) => {
+        b.onclick = () => engine.setW4Preset(b.dataset.w4p);
+      });
+      $("w4AgeSlider").oninput = (e) => engine.setW4Age(Number(e.target.value));
+      $("w4MaintSlider").oninput = (e) => engine.setW4Maint(Number(e.target.value));
+
+      document.querySelectorAll("input[data-layer]").forEach((chk) => {
+        chk.onchange = () => engine.setLayers({ [chk.dataset.layer]: chk.checked });
+      });
+      $("selSample").onchange = (e) => engine.setSample(e.target.value);
+
+      $("btnPlay").onclick = () => engine.state.playing ? engine.stopPlay() : engine.startPlay();
+      $("btnReplay").onclick = () => engine.replayFromStart();
+      $("btnPrev").onclick = () => {
+        engine.stopPlay();
+        if (engine.state.ecosystem === "ocean") {
+          engine.setOceanFrame(Math.max(0, engine.state.oceanFrame - 1), { streamContinue: false });
+        } else if (engine.state.cutId === "L3_to_L4" && !engine.state.manualCamera) {
+          engine.setSequenceIndex(Math.max(0, engine.state.l3ToL4SeqIdx - 1), { streamContinue: false });
+        } else if (engine.state.camera === "Cam_L4_Warehouse") {
+          engine.setL4Frame(Math.max(0, engine.state.l4Frame - 1), { streamContinue: false });
+        } else {
+          engine.setWorldFrame(Math.max(60, engine.state.worldFrame - 1), { streamContinue: false });
+        }
+      };
+      $("btnNext").onclick = () => {
+        engine.stopPlay();
+        if (engine.state.ecosystem === "ocean") {
+          engine.setOceanFrame(Math.min(59, engine.state.oceanFrame + 1), { streamContinue: false });
+        } else if (engine.state.cutId === "L3_to_L4" && !engine.state.manualCamera) {
+          engine.setSequenceIndex(Math.min(107, engine.state.l3ToL4SeqIdx + 1), { streamContinue: false });
+        } else if (engine.state.camera === "Cam_L4_Warehouse") {
+          engine.setL4Frame(Math.min(59, engine.state.l4Frame + 1), { streamContinue: false });
+        } else {
+          engine.setWorldFrame(Math.min(161, engine.state.worldFrame + 1), { streamContinue: false });
+        }
+      };
+      $("frameSlider").oninput = (e) => {
+        engine.stopPlay();
+        const v = Number(e.target.value);
+        if (engine.state.ecosystem === "ocean") {
+          engine.setOceanFrame(v, { streamContinue: false });
+        } else if (engine.state.cutId === "L3_to_L4" && !engine.state.manualCamera) {
+          engine.setSequenceIndex(v, { streamContinue: false });
+        } else if (engine.state.camera === "Cam_L4_Warehouse") {
+          engine.setL4Frame(v, { streamContinue: false });
+        } else {
+          engine.setWorldFrame(v, { streamContinue: false });
+        }
+      };
+      document.querySelectorAll("#kfRow button[data-kf]").forEach((b) => {
+        b.onclick = async () => {
+          engine.stopPlay();
+          if (engine.state.ecosystem === "ocean" || engine.state.camera === "Cam_L4_Warehouse") {
+            await engine.setCamera("Cam_E0_Work", false);
+          }
+          await engine.setWorldFrame(Number(b.dataset.kf), { streamContinue: false });
+        };
+      });
+      document.querySelectorAll("#kfRow button[data-l4kf]").forEach((b) => {
+        b.onclick = () => {
+          engine.stopPlay();
+          engine.setL4Frame(Number(b.dataset.l4kf), { streamContinue: false, manual: true });
+        };
+      });
+      document.querySelectorAll("#kfRow button[data-g1kf]").forEach((b) => {
+        b.onclick = () => {
+          engine.stopPlay();
+          engine.setOceanFrame(Number(b.dataset.g1kf), { streamContinue: false });
+        };
+      });
+
+      $("btnSelfBench").onclick = async () => {
+        const cases = [];
+        if ($("chkBenchL3").checked) cases.push("L3_packed");
+        if ($("chkBenchL4E8").checked) cases.push("L4_E8_60f");
+        if ($("chkBenchG1").checked) cases.push("G1_Ocean_60f");
+        if ($("chkBenchL0").checked) cases.push("L0");
+        if (!cases.length) { $("benchStatus").textContent = "请至少勾选一项测试 (L3 / L4-E8 / G1-Ocean / L0)"; return; }
+        const btn = $("btnSelfBench");
+        btn.disabled = true;
+        $("benchStatus").textContent = `开始真机基准测试 (${cases.join("+")})...`;
+        try {
+          const rep = await engine.runSelfBenchmark((msg) => { $("benchStatus").textContent = msg; }, { cases });
+          const blob = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `m7_device_benchmark_${rep.device.webgl2.isSoftwareRenderer ? "sw" : "hw"}.json`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+          const s = rep.results.map((r) => {
+            const sa = r.suiteA_forced_60f || r.suiteA_forced_102f;
+            return `${r.renderer}/${r.caseId}: ${sa.effectiveFps}fps p95=${sa.steadyCommitP95Ms}ms`;
+          }).join(" | ");
+          $("benchStatus").textContent = `已导出 JSON (采样${rep.device.maxSamplersUsedPerPass}/${rep.device.maxTextureUnits}) · ` + s;
+        } catch (err) {
+          $("benchStatus").textContent = "基准失败: " + String(err);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "f" || e.key === "F") engine.setPureMode(!engine.state.pureMode);
+        else if (e.key === " ") { e.preventDefault(); engine.state.playing ? engine.stopPlay() : engine.startPlay(); }
+      });
+
+      engine.boot();
+    })();
+  </script>
+</body>
+</html>
