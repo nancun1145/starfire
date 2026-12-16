@@ -1,0 +1,462 @@
+{
+  "version": "elevator_h6b_v1",
+  "status": "frozen_verified_pass_offline_cpu_human_review_pending",
+  "generated_at_utc": "2026-12-16T02:48:59Z",
+  "manifest_self_excluded": true,
+  "inputs": {
+    "upstream_repository": "nancun1145/starfire",
+    "parent_commit_h6": "630eb63e81153818761e1b19c8844dd74c87fa14",
+    "pinned_h4_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+    "reference_h4d_commit_read_only_not_merged": "e248d8eeb1046095da2cfc28f8657a604e52fd97",
+    "dependency_recovery_commands": [
+      "git checkout 630eb63e81153818761e1b19c8844dd74c87fa14 -- exp_elevator_h6/ exp_elevator_h4/",
+      "python3 exp_elevator_h6b/tools/extract_fg_cliff_mask_h6b.py",
+      "blender --background --python-exit-code 1 --python exp_elevator_h6b/tools/build_and_render_h6b.py -- --mode build_and_guides",
+      "blender --background --python-exit-code 1 --python exp_elevator_h6b/tools/build_and_render_h6b.py -- --mode render_passes --shot shot1",
+      "blender --background --python-exit-code 1 --python exp_elevator_h6b/tools/build_and_render_h6b.py -- --mode render_passes --shot shot2",
+      "blender --background --python-exit-code 1 --python exp_elevator_h6b/tools/build_and_render_h6b.py -- --mode composite_b",
+      "python3 exp_elevator_h6b/tools/build_tier_c_controlled_f2.py",
+      "python3 exp_elevator_h6b/tools/audit_and_boards_h6b.py",
+      "blender --background --python-exit-code 1 --python exp_elevator_h6b/tools/build_and_render_h6b.py -- --mode hero_1080p",
+      "python3 exp_elevator_h6b/tools/build_tier_c_controlled_f2.py",
+      "python3 exp_elevator_h6b/tools/package_h6b_v1.py"
+    ],
+    "zero_upstream_binary_duplication_policy": "Zero upstream GLB/video/H5/matte duplication; ONLY the 2 Tier A baseline 720p PNGs are included in exchange/media/frames/ so the offline blind A/B/C switcher works cleanly in an isolated directory.",
+    "external_read_only_dependencies_count": 12,
+    "external_read_only_dependencies": [
+      {
+        "path": "exp_elevator_h6/h6_coast_spec.json",
+        "pinned_commit": "630eb63e81153818761e1b19c8844dd74c87fa14",
+        "bytes": 7112,
+        "sha256": "653faa79259d98f1f92c43d65904f20aa32540a7fcd1a0afa95eb3a3bbdf8101",
+        "role": "Immutable H6 locked cameras, sun, site & coordinate contract"
+      },
+      {
+        "path": "exp_elevator_h6/assets/scenes/h6_coast_anchor_station.blend",
+        "pinned_commit": "630eb63e81153818761e1b19c8844dd74c87fa14",
+        "bytes": 5900295,
+        "sha256": "806d4748e46d104a9b5d10b06ef9ef85f51836cb006adb5b4c0ef5b732ce134a",
+        "role": "Read-only H6 baseline parametric scene"
+      },
+      {
+        "path": "exp_elevator_h6/assets/mattes/h6_shot1_oil_coast_matte.png",
+        "pinned_commit": "630eb63e81153818761e1b19c8844dd74c87fa14",
+        "bytes": 1822109,
+        "sha256": "565a82c9350c5ee88547f5a7f209e4f545d689cf6d00eb0dcb4c9b7d0222a6d7",
+        "role": "Immutable read-only Shot 1 elevator-free oil matte plate"
+      },
+      {
+        "path": "exp_elevator_h6/assets/mattes/h6_shot2_oil_coast_matte.png",
+        "pinned_commit": "630eb63e81153818761e1b19c8844dd74c87fa14",
+        "bytes": 1770531,
+        "sha256": "2d9a2d3057ba488a1267839ec2060ec59419e8c500903f8f6ece4023819984c9",
+        "role": "Immutable read-only Shot 2 elevator-free oil matte plate"
+      },
+      {
+        "path": "exp_elevator_h6/deliverables/frames/h6_shot1_final_unmarked_720p.png",
+        "pinned_commit": "630eb63e81153818761e1b19c8844dd74c87fa14",
+        "bytes": 1683140,
+        "sha256": "659b0c4e838efb629a7cbc3499a337697e455152fe4f37896daecabea6f00298",
+        "role": "Read-only Tier A baseline (Shot 1 720p)"
+      },
+      {
+        "path": "exp_elevator_h6/deliverables/frames/h6_shot2_final_unmarked_720p.png",
+        "pinned_commit": "630eb63e81153818761e1b19c8844dd74c87fa14",
+        "bytes": 1627766,
+        "sha256": "b0d9853786255fbd07855b77b5a5a7c50efe30fdb072da1366bcb21167813e78",
+        "role": "Read-only Tier A baseline (Shot 2 720p)"
+      },
+      {
+        "path": "exp_elevator_h6/deliverables/concept/h6_concept_optA_high_coast.jpg",
+        "pinned_commit": "630eb63e81153818761e1b19c8844dd74c87fa14",
+        "bytes": 1018968,
+        "sha256": "d89b2d2ae695a9bada6bc246b2a4d14a14ac9cdf50d9e017846ca861ad10f400",
+        "role": "Art-direction concept reference Option A"
+      },
+      {
+        "path": "exp_elevator_h6/deliverables/concept/h6_concept_optB_low_waterfront.jpg",
+        "pinned_commit": "630eb63e81153818761e1b19c8844dd74c87fa14",
+        "bytes": 847334,
+        "sha256": "0e67e4178137d6dcdd37ceecfc633041edd344831aea89f1da4c65b6d096d82d",
+        "role": "Art-direction concept reference Option B"
+      },
+      {
+        "path": "exp_elevator_h4/assets/meshes/tether_core.glb",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 1073572,
+        "sha256": "795685b70361fce6fc770c99925b84d78b6e6d586e0c0d594d186b2371ed3eff",
+        "role": "Canonical 1.30 m continuous vertical carbon tether"
+      },
+      {
+        "path": "exp_elevator_h4/assets/meshes/coupling_ring.glb",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 796040,
+        "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+        "role": "Canonical 24.8 m octagonal tension collar reused at y=+38 m"
+      },
+      {
+        "path": "exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 1501288,
+        "sha256": "52565bf6056e2a9823a7424d24bd127f706c44c661ab5db42b468acb95ce1aa4",
+        "role": "Canonical open dark-graphite central guide truss"
+      },
+      {
+        "path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 519576,
+        "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+        "role": "Canonical H4 impasto oil brushstroke texture"
+      }
+    ]
+  },
+  "clean_directory_boundary": {
+    "standalone_from_exchange_dir": [
+      "review_page.html (full blind A/B/C normal-window switcher, per-channel toggles, 1080p Tier B/C heroes, 1:1 4-defect crop board, and Shot 1 painted mask overlay load cleanly from an isolated copy of exchange/elevator_h6b_v1/ with 0 external requests)",
+      "REPORT.md, HANDOFF.md, spec/h6b_coast_polish_spec.json, reports/h6b_polish_audit.json, reports/h6b_tierC_f2_audit.json, reports/shot1_fg_mask_audit.json"
+    ],
+    "requires_experiment_root_or_upstream_repo": [
+      "exp_elevator_h6b/assets/scenes/h6b_coast_anchor_station_styleE.blend, assets/masks/, assets/f2_raw/, and deliverables/passes/",
+      "Re-running scripts requires repo root with read-only exp_elevator_h6/ and exp_elevator_h4/assets/"
+    ],
+    "experiment_root_editable_sources": [
+      {
+        "path": "exp_elevator_h6b/assets/scenes/h6b_coast_anchor_station_styleE.blend",
+        "bytes": 13185139,
+        "sha256": "b8390794081bca4b2fbb851b9bf2d379fc8082ad5b6d139d0169879c05b7c5a3",
+        "role": "Editable Blender 4.0.2 Style E coastal anchor scene (6 piers, 68 riprap boulders, piled jetty+workboat, detailed kiosk/truck/handrails/Warren truss, tidal shaders)"
+      },
+      {
+        "path": "exp_elevator_h6b/assets/masks/shot1_fg_painted_foliage_mask_720p.png",
+        "bytes": 12134,
+        "sha256": "bd9f955b04e9b4d56413a0d2cefdfab0b19f55004398a786af64c58e282bc844",
+        "role": "Pixel-accurate painted palm/bush foreground occlusion mask (720p)"
+      },
+      {
+        "path": "exp_elevator_h6b/assets/masks/shot1_fg_painted_foliage_mask_1080p.png",
+        "bytes": 22017,
+        "sha256": "9ddb52333d9d45fa4100338f73e0ce9fea9e1297d82e57f8f854c6793e0d2dfe",
+        "role": "Pixel-accurate painted palm/bush foreground occlusion mask (1080p)"
+      },
+      {
+        "path": "exp_elevator_h6b/index.html",
+        "bytes": 21134,
+        "sha256": "864f4479c5d516dcf21d6c155c7685ebe06582b8b81a19628e815b3d8ed41570",
+        "role": "Experiment-root blind A/B/C & channel reviewer"
+      }
+    ]
+  },
+  "conventions": {
+    "coordinate_system": "Right-handed meters; Starfire (X,Y,Z) -> Blender (X,-Z,Y); anchor_eq_coast_01 @ [0,0,0], sea y=-4.2 m, +Y vertical zenith tether",
+    "locked_cameras_and_sun": {
+      "shot1_coast_establish": {
+        "id": "Cam_H6_Shot1_CoastEstablish",
+        "pos_sf_m": [
+          -82.0,
+          46.0,
+          178.0
+        ],
+        "tgt_sf_m": [
+          -14.0,
+          46.5,
+          0.0
+        ],
+        "fov_v_deg": 42.0
+      },
+      "shot2_local_upward": {
+        "id": "Cam_H6_Shot2_LocalUpward",
+        "pos_sf_m": [
+          -28.0,
+          9.0,
+          104.0
+        ],
+        "tgt_sf_m": [
+          2.0,
+          26.0,
+          0.0
+        ],
+        "fov_v_deg": 45.0
+      }
+    },
+    "sun_dir_world_sf": [
+      0.780146,
+      0.340064,
+      0.525098
+    ],
+    "color_management": "Blender 4.0.2 Cycles AgX (Medium High Contrast, exposure 0.14) for Style E 3D passes + deterministic sRGB F1 compositor (Tier B) + strict alpha/waterline/tether mask-locked local F2 overpaint (Tier C); PNG 8-bit lossless sRGB",
+    "frame_resolutions": {
+      "gate_and_blind_tiers": "1280x720 unmarked",
+      "hero_shot1_only": "1920x1080 unmarked (both Tier B deterministic & Tier C mask-locked F2 hero)"
+    }
+  },
+  "summary_gates": {
+    "overall_h6b_gate_pass": true,
+    "tier_c_enabled": true,
+    "shot1_right_minus_left_lum_A_B_C": [
+      11.85,
+      27.77,
+      21.9
+    ],
+    "shot2_right_minus_left_lum_A_B_C": [
+      -0.18,
+      12.06,
+      9.02
+    ],
+    "waterline_darkening_gain_vs_h6_lum": [
+      16.73,
+      10.46
+    ],
+    "reflection_visibility_gain_vs_h6_rgb": [
+      13.02,
+      16.97
+    ],
+    "shot1_fg_mask_sand_leak_pct_h6_vs_h6b": [
+      28.52,
+      1.161
+    ],
+    "local_edit_8m_oil_bg_leak_px_tierB_and_tierC": {
+      "shot1_tierB": 0,
+      "shot2_tierB": 0,
+      "shot1_tierC": 0,
+      "shot2_tierC": 0,
+      "tierC_delta_locked_unmoved_drift_px": [
+        0,
+        0
+      ],
+      "tierC_naive_full_f2_unmoved_drift_px": [
+        20445,
+        41145
+      ]
+    },
+    "clean_directory_chromium_verify": {
+      "isolated_temp_dir_tested": true,
+      "interactive_and_blind_buttons_exercised": 23,
+      "http_404_count": 0,
+      "failed_requests": [],
+      "console_errors": [],
+      "page_errors": [],
+      "images_checked": 8,
+      "broken_images": [],
+      "pass": true
+    },
+    "frozen_file_count": 35,
+    "frozen_total_bytes": 35425374
+  },
+  "untested_or_pending": {
+    "human_blind_review": "待真人使用盲切页对 A/B/C 三档做主观盲评与最终风格定档",
+    "realtime_engine_hw_gpu_perf": "未测（本轮严格为离线 Cycles CPU + 分层合成 / 受控局部 F2 对比，未接实时引擎或动态运镜帧间一致性测试）",
+    "structural_and_canon": "未测（防波堤块石、高架引桥与带桩栈桥为亚公里级美术补充设计，非海洋结构力学仿真或世界观正史定稿）"
+  },
+  "files": [
+    {
+      "path": "HANDOFF.md",
+      "role": "H6b handoff boundary & reproduction guide",
+      "bytes": 5707,
+      "sha256": "b4bb80492711e4b7a6552fe236bbee0cb83903f960f8d4e9ec458899e8051827"
+    },
+    {
+      "path": "REPORT.md",
+      "role": "Main Chinese H6b polish report, A/B/C verdict, Style E minimum steps & cost",
+      "bytes": 22368,
+      "sha256": "bdb6793ca6716e405509c107bffae7528e4c88a022fa830029d6941b9318fbf6"
+    },
+    {
+      "path": "media/boards/board_01_tiers_A_B_C_720p_overview.png",
+      "role": "Board 1: Full-frame 720p Tier A vs Tier B vs Tier C comparison",
+      "bytes": 1322283,
+      "sha256": "6475b98d6402e248a56bfec0046e0c834d0b25cc8cddd7d25e7aa0f88753192c"
+    },
+    {
+      "path": "media/boards/board_02_1to1_detail_crops_4_defects.png",
+      "role": "Board 2: Mandatory 1:1 detail crops on all 4 R13 regions (A vs B vs C)",
+      "bytes": 1826589,
+      "sha256": "e9e361ee5036d1352ceb1312c5d7cafba28d43316ee7a161bc4874f68b68ebbd"
+    },
+    {
+      "path": "media/boards/board_03_waterline_contact_shadow_and_reflection.png",
+      "role": "Board 3: Contact Shadow OFF vs ON + 3D waterline mask & Z-clipped reflection",
+      "bytes": 1167499,
+      "sha256": "74570714fad23b6e683b339e47cacd249d13465e87a375f04355768ecc766b38"
+    },
+    {
+      "path": "media/boards/board_04_local_edit_deck_shift_8m_cost.png",
+      "role": "Board 4: +8.0 m maint_deck_01 local edit isolation (0 px oil bg leak)",
+      "bytes": 1100402,
+      "sha256": "a7a1c281cdba7f7d76502f53af4ad44f9eb3d1941c57cf66dd8af58d3dcb1329"
+    },
+    {
+      "path": "media/boards/h6b_shot1_fg_cliff_mask_overlay_verify.png",
+      "role": "Shot 1 foreground painted palm contour vs old H6 ellipsoid overlay verification",
+      "bytes": 525921,
+      "sha256": "d46f35a3e80cb5f2f66cf87556cf37f9a9803124868c66c4faafc457807a3e66"
+    },
+    {
+      "path": "media/frames/h6b_shot1_tierB_localEdit_deckUp8m_720p.png",
+      "role": "Shot 1 Tier B +8.0 m local edit comparison",
+      "bytes": 1705929,
+      "sha256": "49bbf6fdb741f457c75320e2ce852cc96460519445432000ad17e721c67d0be6"
+    },
+    {
+      "path": "media/frames/h6b_shot1_tierB_shadowOFF_720p.png",
+      "role": "Shot 1 Tier B contact shadow OFF comparison",
+      "bytes": 1704534,
+      "sha256": "e1854e0a46c2b6fdf30276b34f8fece16991716c0b9b0a034cdfc5df5c4ebcf6"
+    },
+    {
+      "path": "media/frames/h6b_shot1_tierB_unmarked_1080p.png",
+      "role": "Shot 1 Tier B 1080p hero unmarked",
+      "bytes": 3345838,
+      "sha256": "2c0d8c0a7d90137054fe1eb426d3269f4dfef765b757e4824599015bdc9a263f"
+    },
+    {
+      "path": "media/frames/h6b_shot1_tierB_unmarked_720p.png",
+      "role": "Shot 1 Tier B (pure 3D + Style E F1) 720p unmarked",
+      "bytes": 1703869,
+      "sha256": "9c2c74de4e5d38ea24fe918aa7a3af2354d3d368d3ee2756385d86155bd00ec6"
+    },
+    {
+      "path": "media/frames/h6b_shot1_tierC_controlledF2_1080p.png",
+      "role": "Shot 1 Tier C 1080p hero unmarked (final visual winner, 0 px outer bg leak)",
+      "bytes": 3351055,
+      "sha256": "daa131201808e0f03a18134e80ecb5b7ecd872128a71a632ab46310eaa069abd"
+    },
+    {
+      "path": "media/frames/h6b_shot1_tierC_controlledF2_720p.png",
+      "role": "Shot 1 Tier C (controlled local F2 mask-locked) 720p unmarked",
+      "bytes": 1727244,
+      "sha256": "4c20b2569432ff07df176607f8da29de2f13d29e6a8bc0d618921a8137eed7ac"
+    },
+    {
+      "path": "media/frames/h6b_shot1_tierC_localEdit_deckUp8m_720p.png",
+      "role": "Shot 1 Tier C +8.0 m delta-locked local edit comparison",
+      "bytes": 1722048,
+      "sha256": "a5139874388370520e8183b2d05f2ca3dc8f67403ff1c8349f09b9027d9e8e4d"
+    },
+    {
+      "path": "media/frames/h6b_shot2_tierB_localEdit_deckUp8m_720p.png",
+      "role": "Shot 2 Tier B +8.0 m local edit comparison",
+      "bytes": 1692680,
+      "sha256": "94e74050fe359ebb0d02c6980aacee198cd696687a291a91fb0b6b1679ac8d36"
+    },
+    {
+      "path": "media/frames/h6b_shot2_tierB_shadowOFF_720p.png",
+      "role": "Shot 2 Tier B contact shadow OFF comparison",
+      "bytes": 1688168,
+      "sha256": "d8e894573563086999c207432b6b1235dd23d2af0433fe70a2db31748e61a976"
+    },
+    {
+      "path": "media/frames/h6b_shot2_tierB_unmarked_720p.png",
+      "role": "Shot 2 Tier B (pure 3D + Style E F1) 720p unmarked",
+      "bytes": 1689624,
+      "sha256": "bfaa62455f993a9bd06eff29664501d22b05952fbfee851572983039d788e7be"
+    },
+    {
+      "path": "media/frames/h6b_shot2_tierC_controlledF2_720p.png",
+      "role": "Shot 2 Tier C (controlled local F2 mask-locked) 720p unmarked",
+      "bytes": 1742293,
+      "sha256": "561bb9b611ef0e5d42ae8f856c0cce44585892fea3cb06749f2b3a76bc75a505"
+    },
+    {
+      "path": "media/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png",
+      "role": "Shot 2 Tier C +8.0 m delta-locked local edit comparison",
+      "bytes": 1726787,
+      "sha256": "ce204e605ea238d16174179d974b1549515129ea1357e4c7511b261a9e84ff64"
+    },
+    {
+      "path": "media/frames/shot1_proxy_clay_720p.png",
+      "role": "Shot 1 H6b upgraded 3D parametric clay proxy",
+      "bytes": 1025669,
+      "sha256": "bc4882a5ab1d1f7344664ef498805485ae7106e2456702e4562aeedd394e6321"
+    },
+    {
+      "path": "media/frames/shot2_proxy_clay_720p.png",
+      "role": "Shot 2 H6b upgraded 3D parametric clay proxy",
+      "bytes": 1091750,
+      "sha256": "d52ff91eb225883139c86697c95ef420cc15b6a0a6ac61348b71fe4d9b651820"
+    },
+    {
+      "path": "media/frames/tierA_h6_shot1_720p.png",
+      "role": "Read-only Tier A baseline (H6 Shot 1 720p) bundled solely for standalone offline blind A/B/C comparison",
+      "bytes": 1683140,
+      "sha256": "659b0c4e838efb629a7cbc3499a337697e455152fe4f37896daecabea6f00298"
+    },
+    {
+      "path": "media/frames/tierA_h6_shot2_720p.png",
+      "role": "Read-only Tier A baseline (H6 Shot 2 720p) bundled solely for standalone offline blind A/B/C comparison",
+      "bytes": 1627766,
+      "sha256": "b0d9853786255fbd07855b77b5a5a7c50efe30fdb072da1366bcb21167813e78"
+    },
+    {
+      "path": "reports/h6b_polish_audit.json",
+      "role": "Quantitative gate audit (chiaroscuro, waterline darkening, reflection gain, +8m edit leak)",
+      "bytes": 6515,
+      "sha256": "e5fd09510bc0d1b7c023bff778013534fa9bf1fd16d7fa1c021d0f30a2b620a0"
+    },
+    {
+      "path": "reports/h6b_tierC_f2_audit.json",
+      "role": "Tier C controlled F2 mask-lock & delta-locked vs naive edit drift audit",
+      "bytes": 1852,
+      "sha256": "9a0e3d875b79e27fd3c00e0862313b163b09152c475493cc6606c3cbac1af057"
+    },
+    {
+      "path": "reports/render_hero_1080p_timing.json",
+      "role": "Measured CPU wall time for Shot 1 1080p hero passes",
+      "bytes": 82,
+      "sha256": "f395a8db6f1f7691c5e22e3c5b90709c5fcf1070fc82339c3043a817622701be"
+    },
+    {
+      "path": "reports/render_passes_720p_timing.json",
+      "role": "Measured CPU wall time for H6b 720p passes",
+      "bytes": 207,
+      "sha256": "2c7a50d1e64f1623aa6e3132562f3f3cfc54879e2ecb1c268e188d076c5e0d43"
+    },
+    {
+      "path": "reports/shot1_fg_mask_audit.json",
+      "role": "Shot 1 painted palm contour mask vs old H6 ellipsoid sand-leak audit",
+      "bytes": 1177,
+      "sha256": "230d4e14ca87a783d01c960298eb13ee4fac778133c0f12a407997e3556bb57f"
+    },
+    {
+      "path": "review_page.html",
+      "role": "Standalone offline HTML blind A/B/C & per-channel reviewer (verified from isolated clean directory)",
+      "bytes": 20795,
+      "sha256": "70b357b73e0eafd537ec73b644b1bd0c59569e46883aabdbc0f010c62e832fd4"
+    },
+    {
+      "path": "spec/h6b_coast_polish_spec.json",
+      "role": "Canonical H6b locked contracts & R13 defect fix spec",
+      "bytes": 4500,
+      "sha256": "94853278f9339db7ec0261862e586c3735c3f7783ca3c025d31ce02e75290d1d"
+    },
+    {
+      "path": "tools/audit_and_boards_h6b.py",
+      "role": "Reproducible H6b quantitative audit & 1:1 boards generator",
+      "bytes": 24817,
+      "sha256": "c57cf71231dcb6fef2b4630b89500ccfccd418d69569f6e464e5ee9eb625cadf"
+    },
+    {
+      "path": "tools/build_and_render_h6b.py",
+      "role": "Reproducible Style E Blender 4.0.2 builder, pass renderer & Tier B compositor",
+      "bytes": 91547,
+      "sha256": "da2c16143045b3c4712b9cfaa339f3137b8c1cd35ac0cf0519698f0ca473c4b8"
+    },
+    {
+      "path": "tools/build_tier_c_controlled_f2.py",
+      "role": "Reproducible Tier C strict mask-locked F2 compositor & delta-edit auditor",
+      "bytes": 12135,
+      "sha256": "ac56bfb991241447aad655bda6ff5a899bfb950fa9901572cf5739648e67e087"
+    },
+    {
+      "path": "tools/extract_fg_cliff_mask_h6b.py",
+      "role": "Reproducible Shot 1 painted foliage contour mask extractor",
+      "bytes": 11144,
+      "sha256": "bea84b49ed089e425e316ae85bd0a1e41fe2c73de30c8c4b045d874c9c60fa07"
+    },
+    {
+      "path": "tools/package_h6b_v1.py",
+      "role": "Reproducible H6b blind review portal, packager, Chromium verifier & freeze.json writer",
+      "bytes": 51440,
+      "sha256": "12b50650f5da791a1c82a512769ac96394e7f7c9626e050563e46231421d2a95"
+    }
+  ]
+}

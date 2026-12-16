@@ -1,0 +1,51 @@
+{
+  "shots": {
+    "shot1": {
+      "baseline_tierC": {
+        "out": "deliverables/frames/h6b_shot1_tierC_controlledF2_720p.png",
+        "size": [
+          1280,
+          720
+        ],
+        "controlled_mask_px": 128274,
+        "pure_oil_bg_leak_px": 0
+      },
+      "local_edit_8m_tierC": {
+        "delta_locked_out": "deliverables/frames/h6b_shot1_tierC_localEdit_deckUp8m_720p.png",
+        "pure_oil_bg_leak_px": 0,
+        "delta_locked_unmoved_fac_drift_px": 0,
+        "naive_full_f2_unmoved_fac_drift_px_gt10": 20445,
+        "naive_full_f2_unmoved_fac_mean_diff": 18.82,
+        "rework_cost_note": "Moving maint_deck_01 +8.0 m in Tier C requires re-rendering Tier B 3D passes (~55s) PLUS 1 local F2 overpaint call (~15-20s) + delta-mask lock to eliminate unmoved-facility brush flicker."
+      }
+    },
+    "shot2": {
+      "baseline_tierC": {
+        "out": "deliverables/frames/h6b_shot2_tierC_controlledF2_720p.png",
+        "size": [
+          1280,
+          720
+        ],
+        "controlled_mask_px": 244531,
+        "pure_oil_bg_leak_px": 0
+      },
+      "local_edit_8m_tierC": {
+        "delta_locked_out": "deliverables/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png",
+        "pure_oil_bg_leak_px": 0,
+        "delta_locked_unmoved_fac_drift_px": 0,
+        "naive_full_f2_unmoved_fac_drift_px_gt10": 41145,
+        "naive_full_f2_unmoved_fac_mean_diff": 25.4,
+        "rework_cost_note": "Moving maint_deck_01 +8.0 m in Tier C requires re-rendering Tier B 3D passes (~55s) PLUS 1 local F2 overpaint call (~15-20s) + delta-mask lock to eliminate unmoved-facility brush flicker."
+      }
+    }
+  },
+  "shot1_hero_1080p_tierC": {
+    "out": "deliverables/frames/h6b_shot1_tierC_controlledF2_1080p.png",
+    "size": [
+      1920,
+      1080
+    ],
+    "controlled_mask_px": 287040,
+    "pure_oil_bg_leak_px": 0
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H6B_COAST_POLISH_STYLE_E",
+  "tier_c_enabled": true,
+  "overall_h6b_gate_pass": true,
+  "shot1_fg_painted_mask_vs_h6_ellipsoid": {
+    "schema_version": "1.0.0",
+    "source_matte": "exp_elevator_h6/assets/mattes/h6_shot1_oil_coast_matte.png",
+    "h6_old_ellipsoid_mask_720p": {
+      "total_px": 48892,
+      "bright_sand_or_surf_leak_px": 13943,
+      "bright_sand_leak_ratio_pct": 28.52
+    },
+    "h6b_exact_painted_contour_720p": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "foreground_foliage_px": 27209,
+      "bbox_xyxy_px": [
+        0,
+        516,
+        277,
+        719
+      ],
+      "inside_mean_rgb": [
+        77.4,
+        79.0,
+        41.2
+      ],
+      "inside_mean_lum": 74.2,
+      "exterior_ring_mean_lum": 150.4,
+      "boundary_lum_contrast_out_minus_in": 76.2,
+      "bright_sand_or_surf_leak_px": 316,
+      "bright_sand_leak_ratio_pct": 1.161
+    },
+    "h6b_exact_painted_contour_1080p": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "foreground_foliage_px": 61200,
+      "bbox_xyxy_px": [
+        0,
+        774,
+        416,
+        1079
+      ],
+      "inside_mean_rgb": [
+        77.0,
+        78.7,
+        40.8
+      ],
+      "inside_mean_lum": 73.9,
+      "exterior_ring_mean_lum": 151.7,
+      "boundary_lum_contrast_out_minus_in": 77.9,
+      "bright_sand_or_surf_leak_px": 558,
+      "bright_sand_leak_ratio_pct": 0.912
+    }
+  },
+  "ground_visibility_842km_10seg_720p_fov42": {
+    "total_480m_px": 0.5346,
+    "single_48m_seg_px": 0.0535,
+    "strictly_invisible": true
+  },
+  "shots": {
+    "shot1": {
+      "tether_geometry_720p": {
+        "mean_width_px": 6.0,
+        "center_x_px": 702.5,
+        "vertical_tilt_deg": 0.0
+      },
+      "shadow_cast_offset_x_px": -57.7,
+      "shadow_cast_leftward_verified": true,
+      "chiaroscuro_tierA_h6": {
+        "left_shadow_mean_lum": 89.03,
+        "right_sunlit_mean_lum": 100.89,
+        "right_minus_left_lum": 11.85,
+        "right_brighter_than_left": true
+      },
+      "chiaroscuro_tierB_h6b": {
+        "left_shadow_mean_lum": 76.08,
+        "right_sunlit_mean_lum": 103.85,
+        "right_minus_left_lum": 27.77,
+        "right_brighter_than_left": true
+      },
+      "waterline_and_reflection_tierA_h6": {
+        "wet_waterline_mean_lum": 98.37,
+        "upper_dry_base_mean_lum": 93.74,
+        "tidal_darkening_delta_lum": -4.63,
+        "water_reflection_zone_px": 23692,
+        "water_reflection_mean_rgb_delta": 31.57
+      },
+      "waterline_and_reflection_tierB_h6b": {
+        "wet_waterline_mean_lum": 73.78,
+        "upper_dry_base_mean_lum": 85.88,
+        "tidal_darkening_delta_lum": 12.1,
+        "water_reflection_zone_px": 23692,
+        "water_reflection_mean_rgb_delta": 44.59
+      },
+      "waterline_darkening_gain_vs_h6_lum": 16.73,
+      "reflection_visibility_gain_vs_h6_rgb": 13.02,
+      "contact_shadow_off_vs_on_tierB": {
+        "changed_px_gt8": 29217,
+        "max_rgb_diff": 186,
+        "verified": true
+      },
+      "local_edit_deck_up_8m_tierB": {
+        "total_3d_and_reflection_changed_px": 11637,
+        "pure_oil_sky_cliff_bg_px": 537325,
+        "pure_oil_bg_changed_px": 0,
+        "pure_oil_bg_max_rgb_diff": 0,
+        "zero_bg_leak_verified": true
+      },
+      "tierC_controlledF2": {
+        "chiaroscuro": {
+          "left_shadow_mean_lum": 84.25,
+          "right_sunlit_mean_lum": 106.15,
+          "right_minus_left_lum": 21.9,
+          "right_brighter_than_left": true
+        },
+        "waterline_and_reflection": {
+          "wet_waterline_mean_lum": 71.63,
+          "upper_dry_base_mean_lum": 92.74,
+          "tidal_darkening_delta_lum": 21.1,
+          "water_reflection_zone_px": 23692,
+          "water_reflection_mean_rgb_delta": 52.7
+        },
+        "painted_pixels_diff_vs_tierB_gt6": 84325,
+        "pure_oil_bg_leak_px": 0,
+        "strict_zero_outside_bg_leak": true,
+        "local_edit_deck_up_8m_bg_leak_px": 0,
+        "local_edit_deck_up_8m_3d_changed_px": 32619
+      }
+    },
+    "shot2": {
+      "tether_geometry_720p": {
+        "mean_width_px": 9.82,
+        "center_x_px": 624.84,
+        "vertical_tilt_deg": -0.44
+      },
+      "shadow_cast_offset_x_px": -110.4,
+      "shadow_cast_leftward_verified": true,
+      "chiaroscuro_tierA_h6": {
+        "left_shadow_mean_lum": 100.37,
+        "right_sunlit_mean_lum": 100.19,
+        "right_minus_left_lum": -0.18,
+        "right_brighter_than_left": false
+      },
+      "chiaroscuro_tierB_h6b": {
+        "left_shadow_mean_lum": 88.87,
+        "right_sunlit_mean_lum": 100.94,
+        "right_minus_left_lum": 12.06,
+        "right_brighter_than_left": true
+      },
+      "waterline_and_reflection_tierA_h6": {
+        "wet_waterline_mean_lum": 84.77,
+        "upper_dry_base_mean_lum": 92.33,
+        "tidal_darkening_delta_lum": 7.56,
+        "water_reflection_zone_px": 45701,
+        "water_reflection_mean_rgb_delta": 34.59
+      },
+      "waterline_and_reflection_tierB_h6b": {
+        "wet_waterline_mean_lum": 71.17,
+        "upper_dry_base_mean_lum": 89.19,
+        "tidal_darkening_delta_lum": 18.02,
+        "water_reflection_zone_px": 45701,
+        "water_reflection_mean_rgb_delta": 51.56
+      },
+      "waterline_darkening_gain_vs_h6_lum": 10.46,
+      "reflection_visibility_gain_vs_h6_rgb": 16.97,
+      "contact_shadow_off_vs_on_tierB": {
+        "changed_px_gt8": 60394,
+        "max_rgb_diff": 212,
+        "verified": true
+      },
+      "local_edit_deck_up_8m_tierB": {
+        "total_3d_and_reflection_changed_px": 20651,
+        "pure_oil_sky_cliff_bg_px": 567894,
+        "pure_oil_bg_changed_px": 0,
+        "pure_oil_bg_max_rgb_diff": 0,
+        "zero_bg_leak_verified": true
+      },
+      "tierC_controlledF2": {
+        "chiaroscuro": {
+          "left_shadow_mean_lum": 94.43,
+          "right_sunlit_mean_lum": 103.45,
+          "right_minus_left_lum": 9.02,
+          "right_brighter_than_left": true
+        },
+        "waterline_and_reflection": {
+          "wet_waterline_mean_lum": 56.73,
+          "upper_dry_base_mean_lum": 94.05,
+          "tidal_darkening_delta_lum": 37.32,
+          "water_reflection_zone_px": 45701,
+          "water_reflection_mean_rgb_delta": 55.2
+        },
+        "painted_pixels_diff_vs_tierB_gt6": 200480,
+        "pure_oil_bg_leak_px": 0,
+        "strict_zero_outside_bg_leak": true,
+        "local_edit_deck_up_8m_bg_leak_px": 0,
+        "local_edit_deck_up_8m_3d_changed_px": 62060
+      }
+    }
+  }
+}

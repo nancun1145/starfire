@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "source_matte": "exp_elevator_h6/assets/mattes/h6_shot1_oil_coast_matte.png",
+  "h6_old_ellipsoid_mask_720p": {
+    "total_px": 48892,
+    "bright_sand_or_surf_leak_px": 13943,
+    "bright_sand_leak_ratio_pct": 28.52
+  },
+  "h6b_exact_painted_contour_720p": {
+    "resolution": [
+      1280,
+      720
+    ],
+    "foreground_foliage_px": 27209,
+    "bbox_xyxy_px": [
+      0,
+      516,
+      277,
+      719
+    ],
+    "inside_mean_rgb": [
+      77.4,
+      79.0,
+      41.2
+    ],
+    "inside_mean_lum": 74.2,
+    "exterior_ring_mean_lum": 150.4,
+    "boundary_lum_contrast_out_minus_in": 76.2,
+    "bright_sand_or_surf_leak_px": 316,
+    "bright_sand_leak_ratio_pct": 1.161
+  },
+  "h6b_exact_painted_contour_1080p": {
+    "resolution": [
+      1920,
+      1080
+    ],
+    "foreground_foliage_px": 61200,
+    "bbox_xyxy_px": [
+      0,
+      774,
+      416,
+      1079
+    ],
+    "inside_mean_rgb": [
+      77.0,
+      78.7,
+      40.8
+    ],
+    "inside_mean_lum": 73.9,
+    "exterior_ring_mean_lum": 151.7,
+    "boundary_lum_contrast_out_minus_in": 77.9,
+    "bright_sand_or_surf_leak_px": 558,
+    "bright_sand_leak_ratio_pct": 0.912
+  }
+}

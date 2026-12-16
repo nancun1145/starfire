@@ -1,0 +1,14 @@
+{
+  "shot1": {
+    "tag": "shot1_720p",
+    "width": 1280,
+    "height": 720,
+    "wall_s": 384.29
+  },
+  "shot2": {
+    "tag": "shot2_720p",
+    "width": 1280,
+    "height": 720,
+    "wall_s": 328.86
+  }
+}

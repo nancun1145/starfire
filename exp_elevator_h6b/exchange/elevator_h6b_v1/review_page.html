@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>星火 05 · H6b 海岸锚站悬浮感消除与 Style E 油画质感弥合审片台</title>
+  <style>
+    :root {
+      --bg: #0b0f18;
+      --panel: #121826;
+      --panel-2: #172033;
+      --border: #2c3b57;
+      --text: #ecf1f8;
+      --muted: #9fb2ce;
+      --blue: #48a8f6;
+      --ochre: #e0a63e;
+      --green: #4ec686;
+      --red: #ec5656;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1460px; margin: 0 auto; padding: 22px 20px 64px; }
+    header {
+      background: linear-gradient(135deg, #131c2e 0%, #0e1422 100%);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 24px; margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(224, 166, 62, 0.16); color: #ffd98a;
+      border: 1px solid rgba(224, 166, 62, 0.42); margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 8px; font-size: 25px; }
+    h2 { margin: 26px 0 10px; font-size: 19px; border-left: 4px solid var(--ochre); padding-left: 10px; }
+    h3 { margin: 12px 0 6px; font-size: 15px; color: var(--blue); }
+    p, li { color: var(--muted); font-size: 14px; }
+    strong { color: var(--text); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .nav-links a {
+      color: var(--text); text-decoration: none; font-size: 13px;
+      padding: 6px 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px;
+    }
+    .nav-links a:hover { border-color: var(--blue); color: var(--blue); }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin: 14px 0 22px;
+    }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 13px 15px;
+    }
+    .kpi .k { font-size: 12px; color: var(--muted); }
+    .kpi .v { font-size: 19px; font-weight: 700; margin-top: 4px; }
+    .pass { color: var(--green); }
+    .warn { color: var(--ochre); }
+    .fail { color: var(--red); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 20px;
+    }
+    .split-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 16px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; align-items: center; }
+    button.sw {
+      cursor: pointer; background: var(--panel-2); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 7px 12px; font-size: 13px; font-weight: 600;
+    }
+    button.sw.active {
+      background: rgba(224, 166, 62, 0.22); color: #ffe2a4; border-color: var(--ochre);
+    }
+    button.sw.blind-btn.active {
+      background: rgba(72, 168, 246, 0.22); color: #cceaff; border-color: var(--blue);
+    }
+    button.sw:hover { border-color: var(--blue); color: var(--text); }
+    .reveal-box {
+      margin-top: 10px; padding: 10px 14px; border-radius: 8px;
+      background: #0e1626; border: 1px dashed var(--border); font-size: 13px; color: var(--muted);
+    }
+    figure {
+      margin: 0; background: #080b12; border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+    }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption {
+      padding: 10px 12px; font-size: 13px; color: var(--muted);
+      background: #0f1522; border-top: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { padding: 9px 10px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--panel-2); color: var(--text); }
+    td { color: var(--muted); }
+    code {
+      background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 4px;
+      color: #d6e6ff; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">独立冻结交接包 · exchange/elevator_h6b_v1（100% 离线可独立打开 · 含 A/B/C 盲切台）</div>
+    <h1>星火 05 · H6b 消除海岸锚站悬浮感并弥合油画质感断层（A / B / C 三档对照）</h1>
+    <p>
+      <strong>严守不可变契约</strong>：锁定 H6 站点 <code>anchor_eq_coast_01</code>、<code>+Y</code> 垂直主缆、太阳 <code>[+0.7801, +0.3401, +0.5251]</code>、双机位与两张只读无电梯油画底板像素，零重画底板、零改机位。定点修复 R13 审出的水陆悬浮感、镜 1 椭球软切穿帮与素模油画断层，实测对照 <strong>A 档（旧 H6） / B 档（纯确定性 3D+Style E F1） / C 档（受控局部 F2 遮罩锁死）</strong>。
+    </p>
+    <div class="nav-links">
+      <a href="#blind-ab">1. A/B/C 正常画幅盲切台</a>
+      <a href="#channel-ab">2. 明牌逐通道审片台</a>
+      <a href="#crops-1to1">3. 4 处必查 1:1 局部放大</a>
+      <a href="#fg-mask">4. 镜 1 实绘椰林遮罩核验</a>
+      <a href="#waterline">5. 接触影 / 3D 水线 / 反射</a>
+      <a href="#local-edit">6. +8m 局部改动与 B vs C 成本</a>
+      <a href="REPORT.md">REPORT.md</a>
+      <a href="HANDOFF.md">HANDOFF.md</a>
+      <a href="freeze.json">freeze.json</a>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="k">H6b 量化门禁总检</div>
+      <div class="v pass">PASS (全项过关 → 已补主镜 1080p)</div>
+    </div>
+    <div class="kpi">
+      <div class="k">镜 2 向阳右 − 背阴左亮度</div>
+      <div class="v pass">A -0.2 → B +12.1 / C +9.0</div>
+    </div>
+    <div class="kpi">
+      <div class="k">水线湿暗对比度提升（相对 H6）</div>
+      <div class="v pass">镜1 +16.7 / 镜2 +10.5 lum</div>
+    </div>
+    <div class="kpi">
+      <div class="k">水面反射可见度提升（相对 H6）</div>
+      <div class="v pass">镜1 +13.0 / 镜2 +17.0 RGB</div>
+    </div>
+    <div class="kpi">
+      <div class="k">镜 1 遮罩沙滩泄漏占比</div>
+      <div class="v pass">H6 28.52% → H6b 1.161%</div>
+    </div>
+    <div class="kpi">
+      <div class="k">+8.0 m 改动纯油画背景泄漏</div>
+      <div class="v pass">B 档 0 px / C 档 0 px</div>
+    </div>
+  </div>
+
+  <section id="blind-ab" class="card">
+    <h2>1. 三档正常画幅 720p 盲切审片台（先盲看观感，再一键揭晓 A / B / C）</h2>
+    <p>为避免先入为主，下方将 <strong>A 档（旧 H6）</strong>、<strong>B 档（纯 3D + Style E F1）</strong> 与 <strong>C 档（受控局部 F2）</strong> 打乱编号为 <code>样本 1 / 2 / 3</code>（同机位 720p 无字成片），点击切换并盲判水陆接地感与油画融合度，最后点击“揭晓盲测编号”。</p>
+    <div class="btn-row">
+      <button id="btnBlindShot1" class="sw blind-btn active" onclick="setBlindShot('shot1', this)">当前镜头：镜 1（海岸建立镜）</button>
+      <button id="btnBlindShot2" class="sw blind-btn" onclick="setBlindShot('shot2', this)">当前镜头：镜 2（临水仰看镜）</button>
+      <span style="margin:0 6px;color:var(--border)">|</span>
+      <button id="btnBlind1" class="sw active" onclick="setBlindSample(0, this)">样本 1</button>
+      <button id="btnBlind2" class="sw" onclick="setBlindSample(1, this)">样本 2</button>
+      <button id="btnBlind3" class="sw" onclick="setBlindSample(2, this)">样本 3</button>
+      <button id="btnBlindReveal" class="sw" style="margin-left:auto;border-color:var(--green);color:#8cf2b8;" onclick="toggleBlindReveal()">揭晓盲测编号</button>
+    </div>
+    <figure>
+      <img id="img_blind" src="media/frames/h6b_shot1_tierB_unmarked_720p.png" alt="Blind A/B/C Frame" />
+      <figcaption id="cap_blind">盲切模式 · 镜 1 · 当前查看：样本 1（档位已隐藏，点击右上“揭晓盲测编号”查看真实身份）</figcaption>
+    </figure>
+    <div id="blindRevealBox" class="reveal-box" style="display:none;">
+      <strong>盲测揭晓</strong>：
+      镜 1：样本 1 = <strong>B 档（纯 3D + Style E F1）</strong> ｜ 样本 2 = <strong>A 档（旧 H6 基线）</strong> ｜ 样本 3 = <strong>C 档（受控局部 F2 遮罩锁死）</strong>；
+      镜 2：样本 1 = <strong>C 档（受控局部 F2 遮罩锁死）</strong> ｜ 样本 2 = <strong>B 档（纯 3D + Style E F1）</strong> ｜ 样本 3 = <strong>A 档（旧 H6 基线）</strong>。
+    </div>
+  </section>
+
+  <section id="channel-ab" class="card">
+    <h2>2. 明牌双镜逐通道对照台（720p / 主镜 1080p / 接触影 OFF / +8.0 m 改动 / 3D 白模）</h2>
+    <div class="split-2">
+      <div>
+        <h3>镜 1 · 海岸建立镜（同机位切换 A / B / C / 1080p / 局部改动）</h3>
+        <div class="btn-row">
+          <button id="btnS1A" class="sw" onclick="setCh('s1','media/frames/tierA_h6_shot1_720p.png','镜 1 · A 档（旧 H6 基线 720p：左下椭球软切 + 左侧无桩窄条）',this)">A 档旧 H6</button>
+          <button id="btnS1B" class="sw" onclick="setCh('s1','media/frames/h6b_shot1_tierB_unmarked_720p.png','镜 1 · B 档（纯确定性 3D + Style E F1 720p：精确椰林遮罩 + 入水桥墩 + 护岸块石 + 带桩栈桥）',this)">B 档 720p</button>
+          <button id="btnS1C" class="sw active" onclick="setCh('s1','media/frames/h6b_shot1_tierC_controlledF2_720p.png','镜 1 · C 档（受控局部 F2 遮罩锁死 720p：设施与水线厚涂笔触融合，外围油画底板 0 px 变动）',this)">C 档 720p</button>
+          <button id="btnS1B1080" class="sw" onclick="setCh('s1','media/frames/h6b_shot1_tierB_unmarked_1080p.png','镜 1 · B 档 1080p 高清（纯 3D+F1 确定性成品）',this)">B 档 1080p</button>
+          <button id="btnS1C1080" class="sw" onclick="setCh('s1','media/frames/h6b_shot1_tierC_controlledF2_1080p.png','镜 1 · C 档 1080p 高清主成品（双镜 720p 过关后补渲，0 px 背景泄漏）',this)">C 档 1080p 主成品</button>
+          <button id="btnS1ShOff" class="sw" onclick="setCh('s1','media/frames/h6b_shot1_tierB_shadowOFF_720p.png','镜 1 · B 档接触影 OFF（同机位对比）',this)">接触影 OFF</button>
+          <button id="btnS1BEdit" class="sw" onclick="setCh('s1','media/frames/h6b_shot1_tierB_localEdit_deckUp8m_720p.png','镜 1 · B 档局部改动：平台 +8.0 m（自动重渲 3D/影/水影，背景 0 px 变动）',this)">B 档 +8m</button>
+          <button id="btnS1CEdit" class="sw" onclick="setCh('s1','media/frames/h6b_shot1_tierC_localEdit_deckUp8m_720p.png','镜 1 · C 档局部改动：平台 +8.0 m（差异遮罩锁死，背景 0 px 且未动设施 0 px 漂移）',this)">C 档 +8m</button>
+          <button id="btnS1Clay" class="sw" onclick="setCh('s1','media/frames/shot1_proxy_clay_720p.png','镜 1 · H6b 升级后真三维白模代理（6 对桥墩 + 68 块块石 + 钢护栏 + 细化建筑）',this)">3D 白模</button>
+        </div>
+        <figure>
+          <img id="img_s1" src="media/frames/h6b_shot1_tierC_controlledF2_720p.png" alt="H6b Shot 1" />
+          <figcaption id="cap_s1">镜 1 · C 档（受控局部 F2 遮罩锁死 720p：设施与水线厚涂笔触融合，外围油画底板 0 px 变动）</figcaption>
+        </figure>
+      </div>
+      <div>
+        <h3>镜 2 · 临水仰看镜（同机位切换 A / B / C / 接触影 / 局部改动）</h3>
+        <div class="btn-row">
+          <button id="btnS2A" class="sw" onclick="setCh('s2','media/frames/tierA_h6_shot2_720p.png','镜 2 · A 档（旧 H6 基线 720p：无桥墩悬浮 + 上墙白边 + 明暗偏平 R-L=-0.2）',this)">A 档旧 H6</button>
+          <button id="btnS2B" class="sw" onclick="setCh('s2','media/frames/h6b_shot2_tierB_unmarked_720p.png','镜 2 · B 档（纯确定性 3D + Style E F1 720p：2 对可见入水桥墩 + 68 块护岸石 + R-L=+12.1）',this)">B 档 720p</button>
+          <button id="btnS2C" class="sw active" onclick="setCh('s2','media/frames/h6b_shot2_tierC_controlledF2_720p.png','镜 2 · C 档（受控局部 F2 遮罩锁死 720p：礁石/堤坝/陶瓷厚涂融合 + 水线湿暗 37.3 lum + 0 px 外围泄漏）',this)">C 档 720p</button>
+          <button id="btnS2ShOff" class="sw" onclick="setCh('s2','media/frames/h6b_shot2_tierB_shadowOFF_720p.png','镜 2 · B 档接触影 OFF（同机位对比，实测差值 60,394 px）',this)">接触影 OFF</button>
+          <button id="btnS2BEdit" class="sw" onclick="setCh('s2','media/frames/h6b_shot2_tierB_localEdit_deckUp8m_720p.png','镜 2 · B 档局部改动：平台 +8.0 m（背景 0 px 变动）',this)">B 档 +8m</button>
+          <button id="btnS2CEdit" class="sw" onclick="setCh('s2','media/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png','镜 2 · C 档局部改动：平台 +8.0 m（差异遮罩锁死，背景 0 px 且未动设施 0 px 漂移）',this)">C 档 +8m</button>
+          <button id="btnS2Clay" class="sw" onclick="setCh('s2','media/frames/shot2_proxy_clay_720p.png','镜 2 · H6b 升级后真三维白模代理（细化卡车/控制亭/桁架/护栏/桥墩）',this)">3D 白模</button>
+        </div>
+        <figure>
+          <img id="img_s2" src="media/frames/h6b_shot2_tierC_controlledF2_720p.png" alt="H6b Shot 2" />
+          <figcaption id="cap_s2">镜 2 · C 档（受控局部 F2 遮罩锁死 720p：礁石/堤坝/陶瓷厚涂融合 + 水线湿暗 37.3 lum + 0 px 外围泄漏）</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="crops-1to1" class="card">
+    <h2>3. 全图 A/B/C 总览与四处必查局部 1:1 放大对照板</h2>
+    <div style="display:grid;gap:16px;">
+      <figure>
+        <img src="media/boards/board_01_tiers_A_B_C_720p_overview.png" alt="Board 01 A vs B vs C 720p" />
+        <figcaption>Board 01：同机位 A 档（旧 H6） vs B 档（纯 3D + Style E F1） vs C 档（受控局部 F2）全画幅对照。</figcaption>
+      </figure>
+      <figure>
+        <img src="media/boards/board_02_1to1_detail_crops_4_defects.png" alt="Board 02 1:1 Mandatory Crops" />
+        <figcaption>Board 02（4 处必查 1:1 放大）：① 镜 1 左下接岸引桥与椰林实绘遮罩；② 镜 2 沉箱水线块石/湿暗/碎浪与入水桥墩；③ 镜 2 右侧向阳与左侧背阴明暗分组；④ 勤务车/控制亭/护栏/码头吊机细节。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="fg-mask" class="card">
+    <h2>4. 镜 1 精确前景椰林/灌木遮罩叠画核验（废除旧椭球软切穿帮）</h2>
+    <figure>
+      <img src="media/boards/h6b_shot1_fg_cliff_mask_overlay_verify.png" alt="Shot 1 Painted Foliage Mask Verification" />
+      <figcaption>旧 H6 椭球遮罩吞噬沙滩/浪花达 <strong>28.52%</strong>（<code>13,943 px</code>）；H6b 改从只读油画底板精准提取椰叶与灌木实绘轮廓，沙滩泄漏降至 <strong>1.161%</strong>（仅绿叶内部高光点），边界亮度跃变达 <strong>+76.2 lum</strong>。</figcaption>
+    </figure>
+  </section>
+
+  <section id="waterline" class="card">
+    <h2>5. 3D 波浪海面切片、真 3D 水线浸泡蒙版、Z 裁剪平面反射与接触影</h2>
+    <figure>
+      <img src="media/boards/board_03_waterline_contact_shadow_and_reflection.png" alt="Waterline and Contact Shadow Board" />
+      <figcaption>Board 03：Cycles 3D 波浪海面 Holdout 物理切平水下几何，真 3D 水线蒙版（青色）严格锁在海面 0–1.25 m（彻底消灭 H6 上墙假白边），水下 <code>Z &lt; -4.2 m</code> 裁剪使水面反射完整呈现沉箱、桥墩、陶瓷斜撑与赭金平台。</figcaption>
+    </figure>
+  </section>
+
+  <section id="local-edit" class="card">
+    <h2>6. 平台 +8.0 m 局部改动验证与 B 档 vs C 档真实改型成本对比</h2>
+    <figure>
+      <img src="media/boards/board_04_local_edit_deck_shift_8m_cost.png" alt="Local Edit +8.0m Board" />
+      <figcaption>Board 04：将 <code>Root_maint_deck_01</code> 抬升 <code>+8.0 m</code> 后，B 档纯油画背景变动严格 <strong>0 px</strong>（镜 1 设施/水影变动 <code>11,637 px</code>，镜 2 <code>20,651 px</code>）。</figcaption>
+    </figure>
+    <table>
+      <thead>
+        <tr>
+          <th>管线方案</th>
+          <th>正常画幅 / 1:1 视觉表现</th>
+          <th>结构改型（如平台 +8.0 m）追加成本（实测）</th>
+          <th>适用阶段建议</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>B 档（纯确定性 3D + Style E F1）</strong></td>
+          <td>彻底消灭悬浮、软切穿帮与明暗偏平（镜 2 R−L <code>+12.1</code>）；近看 1:1 时低面数块石三角面与素洁平面仍略带 3D 感</td>
+          <td><strong>零 AI 返工</strong>：改 <code>.blend</code> → 重渲 3D 通道（单镜 ~55–120 s CPU）→ 自动合成；纯油画背景泄漏 <strong>0 px</strong>，未动 3D 设施漂移 <strong>0 px</strong></td>
+          <td>日常方案迭代、机位与建筑评审、结构高频修改期（管线主力）</td>
+        </tr>
+        <tr>
+          <td><strong>C 档（B 档 + 受控局部 F2 遮罩锁死）</strong></td>
+          <td><strong>达到 Style E 成品油画融合水准</strong>：块石、沉箱砖缝、碎浪、陶瓷与卡车均获得一致的厚涂油画笔触；严格遮罩保证外围油画底板 <strong>0 px</strong> 变动且主缆几何零弯曲</td>
+          <td><strong>需追加局部精绘 + 差异遮罩锁死</strong>：除重渲 B 档 3D 外，每镜需补跑 1 次局部 F2（~15–20 s）并用 <code>|B_edit − B_base|</code> 差异遮罩局部回填（若不加差异遮罩而直接全设施重绘，实测会在未动部位产生 <strong>20,445 / 41,145 px</strong> 笔触漂移；加差异遮罩后未动设施漂移 <strong>0 px</strong>、背景泄漏 <strong>0 px</strong>）</td>
+          <td>最终定稿出图、宣传主视觉、对 1:1 油画质感有严格要求的静态/关键帧交付</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+<script>
+  const BLIND_MAP = {
+    shot1: [
+      { src: "media/frames/h6b_shot1_tierB_unmarked_720p.png", real: "B 档（纯 3D + Style E F1）" },
+      { src: "media/frames/tierA_h6_shot1_720p.png", real: "A 档（旧 H6 基线）" },
+      { src: "media/frames/h6b_shot1_tierC_controlledF2_720p.png", real: "C 档（受控局部 F2 遮罩锁死）" }
+    ],
+    shot2: [
+      { src: "media/frames/h6b_shot2_tierC_controlledF2_720p.png", real: "C 档（受控局部 F2 遮罩锁死）" },
+      { src: "media/frames/h6b_shot2_tierB_unmarked_720p.png", real: "B 档（纯 3D + Style E F1）" },
+      { src: "media/frames/tierA_h6_shot2_720p.png", real: "A 档（旧 H6 基线）" }
+    ]
+  };
+  let blindShot = "shot1";
+  let blindIdx = 0;
+  let blindRevealed = false;
+
+  function renderBlind() {
+    const item = BLIND_MAP[blindShot][blindIdx];
+    document.getElementById("img_blind").src = item.src;
+    const shotName = blindShot === "shot1" ? "镜 1（海岸建立镜）" : "镜 2（临水仰看镜）";
+    const idTxt = blindRevealed ? ("真实身份：" + item.real) : "档位已隐藏，点击右上“揭晓盲测编号”查看真实身份";
+    document.getElementById("cap_blind").textContent = "盲切模式 · " + shotName + " · 当前查看：样本 " + (blindIdx + 1) + "（" + idTxt + "）";
+  }
+  function setBlindShot(s, btn) {
+    blindShot = s;
+    document.getElementById("btnBlindShot1").classList.toggle("active", s === "shot1");
+    document.getElementById("btnBlindShot2").classList.toggle("active", s === "shot2");
+    renderBlind();
+  }
+  function setBlindSample(idx, btn) {
+    blindIdx = idx;
+    ["btnBlind1","btnBlind2","btnBlind3"].forEach((id, i) => document.getElementById(id).classList.toggle("active", i === idx));
+    renderBlind();
+  }
+  function toggleBlindReveal() {
+    blindRevealed = !blindRevealed;
+    document.getElementById("blindRevealBox").style.display = blindRevealed ? "block" : "none";
+    document.getElementById("btnBlindReveal").textContent = blindRevealed ? "隐藏盲测编号" : "揭晓盲测编号";
+    renderBlind();
+  }
+  function setCh(shot, src, cap, btn) {
+    document.getElementById("img_" + shot).src = src;
+    document.getElementById("cap_" + shot).textContent = cap;
+    Array.from(btn.parentElement.querySelectorAll("button.sw")).forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+</script>
+</body>
+</html>

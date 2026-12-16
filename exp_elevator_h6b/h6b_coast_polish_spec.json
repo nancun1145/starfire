@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H6B_COAST_POLISH_STYLE_E",
+  "task_id": "05-H6b-CoastPolish",
+  "title": "星火 05 · 离线渲染 ｜ H6b 消除海岸锚站悬浮感并弥合油画质感断层",
+  "inherited_immutable_contract_from_h6": {
+    "parent_h6_commit": "630eb63e81153818761e1b19c8844dd74c87fa14",
+    "pinned_h4_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+    "reference_h4d_commit_read_only": "e248d8eeb1046095da2cfc28f8657a604e52fd97",
+    "h6_spec_source": "exp_elevator_h6/h6_coast_spec.json",
+    "h6_blend_source_read_only": "exp_elevator_h6/assets/scenes/h6_coast_anchor_station.blend",
+    "oil_mattes_immutable_read_only": [
+      "exp_elevator_h6/assets/mattes/h6_shot1_oil_coast_matte.png",
+      "exp_elevator_h6/assets/mattes/h6_shot2_oil_coast_matte.png"
+    ],
+    "tier_a_baseline_read_only": [
+      "exp_elevator_h6/deliverables/frames/h6_shot1_final_unmarked_720p.png",
+      "exp_elevator_h6/deliverables/frames/h6_shot2_final_unmarked_720p.png"
+    ],
+    "facility_id": "sf_orbital_elevator_eq01",
+    "anchor_id": "anchor_eq_coast_01",
+    "ground_datum_y_m": 0.0,
+    "sea_level_y_m": -4.2,
+    "sun_dir_world_sf": [0.780146, 0.340064, 0.525098],
+    "cameras_locked_identical_to_h6": {
+      "shot1_coast_establish": {
+        "id": "Cam_H6_Shot1_CoastEstablish",
+        "pos_sf_m": [-82.0, 46.0, 178.0],
+        "tgt_sf_m": [-14.0, 46.5, 0.0],
+        "fov_v_deg": 42.0
+      },
+      "shot2_local_upward": {
+        "id": "Cam_H6_Shot2_LocalUpward",
+        "pos_sf_m": [-28.0, 9.0, 104.0],
+        "tgt_sf_m": [2.0, 26.0, 0.0],
+        "fov_v_deg": 45.0
+      }
+    }
+  },
+  "r13_defect_fixes": {
+    "defect_1_water_land_grounding": [
+      "True 3D wavy ocean surface holdout (y=-4.2m +-0.22m) slicing submerged caisson, riprap boulders, bridge piers, and jetty pilings physically at sea level.",
+      "Underwater Z < -4.2m shader clip during planar water reflection pass so reflected upper seawall, piers, ceramic legs, and ochre deck plunge cleanly down from exact waterline without submerged bottom-cap occlusion.",
+      "True 3D waterline immersion mask pass (y_sf in [-4.35, -3.15 m] strictly on sea-contact structures) driving impasto coastal surf foam & dark wet contact shadow, completely eliminating H6 upper-structure horizon halo.",
+      "Shot 1: replaced smooth 3D ellipsoid mask (28.52% sand leak) with pixel-accurate painted palm/bush foliage silhouette mask (1.16% internal leaf highlights, 0% sandy beach dissolution) + 3D coastal stone shore abutment & riprap revetment.",
+      "Shot 1 & Shot 2: upgraded solid hovering causeway into elevated marine viaduct bridge with 6 pairs of submerged concrete piers + flared waterline pile caps; upgraded bare floating left jetty strip into pile-supported marine boat-landing wharf + moored harbor workboat; added faceted wet volcanic basalt riprap armor boulders (68-slot caisson ring + 36 pier-foot + 20 shore abutment boulders)."
+    ],
+    "defect_2_style_e_npr_and_detail": [
+      "Upgraded architecture: steel safety handrails & stanchions along causeway/quay, stone masonry courses & rubber harbor fenders, layered buttress H-beam side rails & gusset/hydraulic shoe details, open Warren diagonal truss under maint_deck_01, detailed port kiosk (shade roof, rafters, window mullions, warm interior glow, stairs, radar dish), detailed utility truck (hood, cab, bumper, tires, cargo bed), and lattice pier crane.",
+      "Upgraded Style E F1 lighting & shaders: warm golden key sun (8.4) vs cool deep cobalt sky fill (0.38) + directional seaward bounce (0.40); dual-scale object-space f3_impasto_brush_512.png paint strokes + physical Cycles AO crevice darkening + Pointiness edge wear + height-driven 0-1.7 m wet dark/algae/salt tidal band; directional F1 light/shadow grouping restoring right_lum > left_lum on BOTH Shot 1 and Shot 2 while keeping cast contact shadows strictly leftward (-X/-Z)."
+    ],
+    "defect_3_three_tier_comparison_and_edit_isolation": [
+      "Tier A: untouched H6 720p frames.",
+      "Tier B: pure deterministic Blender 4.0.2 Cycles + Style E F1 shader & compositor upgrade (zero AI repaint).",
+      "Tier C: controlled local F2 impasto brush overpaint strictly masked inside Tier B facility alpha + waterline surf buffer (keeping external oil matte 0 px changed and preserving exact +Y tether & structural silhouette), empirically compared against Tier B on 1:1 visual fusion AND +8.0 m maint_deck_01 edit rework cost."
+    ]
+  }
+}
