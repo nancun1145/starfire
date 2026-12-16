@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>星火 H5c — 真机 GPU 基准套件与赤道海岸四层实时播放器 · 独立离线审阅包 (elevator_h5c_v1)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-sub: #1c222c;
+    --border: #30363d;
+    --txt: #f0f6fc;
+    --muted: #9eacbd;
+    --gold: #e3b341;
+    --blue: #58a6ff;
+    --ok: #3fb950;
+    --fail: #f85149;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace;
+    --sans: "Noto Sans CJK SC", "Noto Sans CJK JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--sans); line-height: 1.55; }
+  .wrap { max-width: 1540px; margin: 0 auto; padding: 24px 28px 64px; }
+  .hero {
+    background: linear-gradient(180deg, #131924 0%, #0d1117 100%);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+  }
+  .hero h1 { margin: 0 0 8px 0; font-size: 22px; color: var(--gold); }
+  .hero .lead { margin: 0 0 12px 0; color: var(--muted); font-size: 13.5px; }
+  .verdict-banner {
+    background: #141d2a;
+    border: 1px solid #354c6b;
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: 13px 16px;
+    font-size: 13.5px;
+    margin-bottom: 12px;
+  }
+  .verdict-banner p { margin: 5px 0; }
+  .epistemic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .ep-box {
+    background: rgba(13, 17, 23, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+  }
+  .doc-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .doc-link {
+    display: inline-block; padding: 4px 10px; background: var(--bg-sub);
+    border: 1px solid var(--border); border-radius: 6px; color: var(--blue);
+    text-decoration: none; font-family: var(--mono); font-size: 12px;
+  }
+  .doc-link:hover { border-color: var(--gold); color: var(--gold); }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; font-family: var(--mono); vertical-align: middle;
+  }
+  .pill-ok { background: rgba(63, 185, 80, 0.16); color: #56d364; border: 1px solid rgba(63, 185, 80, 0.45); }
+  .pill-fail { background: rgba(248, 81, 73, 0.16); color: #ff7b72; border: 1px solid rgba(248, 81, 73, 0.45); }
+  .pill-warn { background: rgba(227, 179, 65, 0.16); color: #e3b341; border: 1px solid rgba(227, 179, 65, 0.45); }
+  .pill-blue { background: rgba(88, 166, 255, 0.16); color: #79c0ff; border: 1px solid rgba(88, 166, 255, 0.45); }
+  .pill-muted { background: rgba(139, 148, 158, 0.16); color: #9eacbd; border: 1px solid rgba(139, 148, 158, 0.35); }
+  .entry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .entry-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .entry-card.offline { border-left: 4px solid var(--ok); }
+  .entry-card.live { border-left: 4px solid var(--blue); }
+  .guide-card {
+    background: #121a27; border: 1px solid #355070; border-left: 4px solid var(--gold);
+    border-radius: 10px; padding: 15px 18px; margin-bottom: 20px;
+  }
+  .step-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-top: 10px; }
+  .step-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; font-size: 12.5px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .k-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .k-val { font-size: 19px; font-weight: 700; margin: 5px 0; }
+  .k-sub { font-size: 12px; color: var(--muted); }
+  h2 { font-size: 18px; color: var(--txt); margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 14.5px; color: var(--gold); margin: 0 0 8px 0; }
+  .mono { font-family: var(--mono); }
+  .small { font-size: 12px; }
+  .muted { color: var(--muted); }
+  .slider-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+  .slider-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tab-btn {
+    background: var(--bg-sub); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active, .tab-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(227, 179, 65, 0.10); }
+  .curtain-stage {
+    position: relative; width: 100%; max-width: 1280px; margin: 0 auto; aspect-ratio: 16 / 9;
+    overflow: hidden; border-radius: 8px; border: 1px solid var(--border); background: #05080f;
+    user-select: none; cursor: ew-resize;
+  }
+  .curtain-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+  .curtain-left-wrap { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); pointer-events: none; }
+  .curtain-line {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+    background: var(--gold); box-shadow: 0 0 8px rgba(227, 179, 65, 0.8); pointer-events: none;
+  }
+  .curtain-tag {
+    position: absolute; bottom: 10px; padding: 4px 10px; background: rgba(13, 17, 23, 0.88);
+    border: 1px solid var(--border); border-radius: 6px; font-size: 12px; font-family: var(--mono); font-weight: 700; pointer-events: none;
+  }
+  .tag-left { left: 12px; color: var(--blue); border-color: rgba(88, 166, 255, 0.5); }
+  .tag-right { right: 12px; color: var(--gold); border-color: rgba(227, 179, 65, 0.6); }
+  .slider-ctrl { display: flex; align-items: center; gap: 14px; max-width: 1280px; margin: 10px auto 0; }
+  .slider-ctrl input[type="range"] { flex: 1; accent-color: var(--gold); }
+  .board-fig { margin: 0 0 18px 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .board-fig img { width: 100%; height: auto; display: block; border-radius: 6px; cursor: zoom-in; }
+  .board-fig figcaption { margin-top: 8px; font-size: 13.5px; color: var(--txt); font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .video-card video { width: 100%; aspect-ratio: 16 / 9; background: #05080f; border-radius: 6px; border: 1px solid var(--border); display: block; }
+  .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid rgba(48, 54, 61, 0.7); text-align: left; }
+  th { background: var(--bg-sub); color: var(--gold); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .thumb-fig { margin: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+  .thumb-fig img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 5px; cursor: zoom-in; background: #05080f; }
+  .thumb-fig figcaption { margin-top: 6px; font-size: 11.5px; color: var(--muted); word-break: break-all; }
+  pre.cmd {
+    background: #080c12; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; font-family: var(--mono); font-size: 12px; color: #d7e6ff; overflow-x: auto; margin: 8px 0;
+  }
+  #lightbox {
+    position: fixed; inset: 0; z-index: 9999; display: none; flex-direction: column;
+    align-items: center; justify-content: center; background: rgba(5, 8, 14, 0.95); padding: 20px;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 96vw; max-height: 85vh; border-radius: 8px; border: 1px solid var(--gold); }
+  .lb-bar { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; }
+  .lb-btn { background: var(--bg-sub); color: var(--txt); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  .lb-btn:hover { border-color: var(--gold); color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>星火实验 H5c — 真机 GPU 基准测试套件 &amp; 赤道海岸锚站四层实时播放器 · 独立离线审阅包 (elevator_h5c_v1)</h1>
+    <p class="lead">
+      100% 离线自包含审阅包（零外部链接 / 零 CDN / 仅相对路径 / 零复制任何上游 H4·H4b·H4c·H4d·H5·H5b·H6 二进制） ·
+      在完整继承未改 H5b/H4d 的单 WebGL2 上下文中无缝接入 Tier 0 赤道海岸锚站（H6 占位稿可零代码替换 H6b 精修资产）与双方法论真机 GPU 基准套件（<code>?bench=1</code>）。
+    </p>
+    <div class="verdict-banner">
+      <p><strong>一页执行摘要（正常视口结论）：</strong>
+        <span class="pill pill-ok">PASS</span> 自动化 QA (11/11) + 7 上游输入审计 (58/58) + 2 段无字幕 720p30 视频 (PASS)。
+        首屏冷开仍严格保持 <strong>141 KB / 0 GLB / 0 H6 PNG / 0 H4c</strong>；点击 Tier 1 母星赤道锚点热点进入 Tier 0 海岸双镜仅按需加载 H6 无字 720p 底板（<strong>0 B 轨道 GLB</strong>）；
+        内置 <code>?bench=1</code> 双方法论真机基准套件（Method A <code>raf_continuous</code> + 可选 <code>EXT_disjoint_timer_query_webgl2</code> vs Method B <code>readpixels_sync_h5b_matched</code>）自动识别后端类别并支持一键导出标准化 JSON。
+      </p>
+      <p><strong>保留与舍弃：</strong>
+        <span class="pill pill-ok">保留</span> 单 WebGL2 上下文 + 8 挂载零复制服务 + Tier 0 海岸清单可替换契约（<code>setCoastAssetPack</code>）+ 6 步四层渐进加载 + <code>navigationToken</code> 过期加载防劫持 + H5 勘误 <code>eye_y=455 m</code> 对齐 + 未改 H5b/H4d 独立回退入口；
+        <span class="pill pill-fail">舍弃</span> 拷贝 H6 PNG 进本目录、把 SwiftShader 软件渲染包装成真机 GPU FPS、在海岸天空中虚假绘制 842 km 轨道塔（实为 0.53 px 不可见）、修改任何历史实验目录。
+      </p>
+      <p><strong>残余风险与边界：</strong>
+        (1) 本云端沙箱无物理 GPU，当前基准报告为 <code>software_swiftshader</code>（<code>ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)</code>），<strong>真实硬件 GPU 帧率必须由真机按下方 3 步指南采集回传</strong>；
+        (2) Tier 0 当前使用 H6 工程布局与空间验证占位稿（2D 无字 720p 底板，非实时 3D 海岸地形），已按契约预留零代码无缝替换 H6b 精修资产；
+        (3) 尚待真人审阅四层衔接观感与 H6b 美术定级反馈。
+      </p>
+      <div class="epistemic-grid">
+        <div class="ep-box"><span class="pill pill-ok">实测 (Measured)</span><br/>7 上游 58/58 文件 SHA-256、0 复制二进制、6 步加载字节 (141KB→+1.68MB→+1.63MB→+4.74MB→+3.12MB→+322KB)、Tier 0 零 GLB、往返海岸 <code>max_rgb_diff=0</code>、慢网 T1→T0/T0→T3 留帧与 <code>CE-H5C-1</code> 捕获、SwiftShader 双方法论耗时、PyAV 解码 FPS。</div>
+        <div class="ep-box"><span class="pill pill-blue">估算 (Estimated)</span><br/>842 km LEO 480 m 终端地表张角 0.0327° = 0.5346 px @ 720p（单段 0.0535 px）、赤道贴图采样 39.13 km/texel、56 m 攀爬占比 11.67% / 0.00665% / 0.000156%。</div>
+        <div class="ep-box"><span class="pill pill-muted">主观判断 (Subjective)</span><br/>Tier 0 海岸油画底板与 Tier 1–3 实时 WebGL2 轨道画面的叙事衔接观感、占位稿空间比例辨识度。</div>
+        <div class="ep-box"><span class="pill pill-warn">未测 / 待签收 (Untested)</span><br/><strong>真实硬件 GPU:</strong> <span class="pill pill-warn">未测</span> &nbsp; <strong>真人视觉签收:</strong> <span class="pill pill-warn">待真人反馈</span></div>
+      </div>
+    </div>
+    <div class="doc-bar">
+      <a class="doc-link" href="reports/REPORT.md">REPORT.md</a>
+        <a class="doc-link" href="reports/HANDOFF.md">HANDOFF.md</a>
+        <a class="doc-link" href="reports/h5c_gpu_coast_spec.json">h5c_gpu_coast_spec.json</a>
+        <a class="doc-link" href="reports/h5c_inputs_audit.json">h5c_inputs_audit.json</a>
+        <a class="doc-link" href="reports/h5c_eval_report.json">h5c_eval_report.json</a>
+        <a class="doc-link" href="reports/h5c_gpu_bench_swiftshader.json">h5c_gpu_bench_swiftshader.json</a>
+        <a class="doc-link" href="clips/clip_manifest.json">clip_manifest.json</a>
+    </div>
+  </header>
+
+  <section class="entry-grid">
+    <div class="entry-card offline">
+      <h3 style="color:#56d364;">入口 A · 独立离线审阅入口（Standalone Offline Review Entry）</h3>
+      <p class="small" style="margin:4px 0;">路径：<code class="mono">exchange/elevator_h5c_v1/review_page.html</code>（即当前页面）</p>
+      <p class="small muted" style="margin:4px 0;">
+        可整体复制到任意干净目录直接通过 <code>file://</code> 打开，<strong>无需 HTTP 服务、无需上游仓库</strong>即可离线审阅全部 4 张审阅板、2 段 720p30 无字幕视频、4 组交互卷帘与完整 JSON 报告。
+      </p>
+    </div>
+    <div class="entry-card live">
+      <h3 style="color:#79c0ff;">入口 B · 仓库根目录实时交互 &amp; 真机基准入口（Repo-Root Live + <code>?bench=1</code>）</h3>
+      <p class="small" style="margin:4px 0;">路径：<code class="mono">exp_elevator_h5c/web/index.html</code>（经由 <code class="mono">exp_elevator_h5c/web/serve.py --port 8170</code>）</p>
+      <p class="small muted" style="margin:4px 0;">
+        8 挂载只读服务零复制读取 7 个上游（H4/H4b/H4c/H4d/H5/H5b/H6），保留未改回退入口 <code>/exp_elevator_h5b/web/index.html</code> 与 <code>/exp_elevator_h4d/web/index.html</code>。
+      </p>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h3 style="margin-top:0;">真机硬件 GPU 基准采集与 JSON 回传指南（&le;3 步完成）</h3>
+    <div class="step-grid">
+      <div class="step-box">
+        <strong>第 1 步 · 启动本地 8 挂载服务</strong><br/>
+        确认已只读提取 H4c / H5 / H6 至 <code>../upstream_refs/</code>，在仓库根目录运行：<br/>
+        <code class="mono" style="color:#79c0ff;">python3 exp_elevator_h5c/web/serve.py --port 8170</code>
+      </div>
+      <div class="step-box">
+        <strong>第 2 步 · 真机浏览器打开 <code>?bench=1</code> 自动压测</strong><br/>
+        在配备独显/核显的 Chrome / Edge / Safari / Firefox 打开：<br/>
+        <code class="mono" style="color:#79c0ff;">http://127.0.0.1:8170/exp_elevator_h5c/web/index.html?bench=1</code><br/>
+        右侧 HUD 将自动显示 <span class="pill pill-ok">HARDWARE GPU</span> 并串行跑完全部 4 层双方法论场景。
+      </div>
+      <div class="step-box">
+        <strong>第 3 步 · 一键下载并回传标准化 JSON</strong><br/>
+        完成后点击右侧 HUD <strong>Download Benchmark JSON</strong>（或 Copy JSON），将 <code>h5c_gpu_bench_hardware_gpu_*.json</code> 回传至 <code>exp_elevator_h5c/deliverables/</code> 即可完成真机性能闭环。
+      </div>
+    </div>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="k-lbl">7 上游钉死与零复制审计</div>
+      <div class="k-val"><span class="pill pill-ok">PASS</span> 58 / 58</div>
+      <div class="k-sub">H4/H4b/H4c/H4d/H5/H5b/H6 全量 SHA-256 通过 · 0 复制二进制 · 故障图 HTTP 403 拦截</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">6 步四层加载与海岸零 GLB</div>
+      <div class="k-val">141 KB &rarr; 11.09 MB <span class="pill pill-ok">Coast 0 B GLB</span></div>
+      <div class="k-sub">Tier 0 双镜按需加载且零轨道 GLB · 3 轮 4 层复用 +0 B · 峰值/常驻句柄 298/298</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">双方法论基准 &amp; 后端分级</div>
+      <div class="k-val"><span class="pill pill-warn">真实硬件 GPU: 未测</span></div>
+      <div class="k-sub">当前后端 software_swiftshader · 冷编译 476.7 ms · 0 临时句柄泄漏</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">慢网保护、CE-H5C-1 与跨页释放</div>
+      <div class="k-val"><span class="pill pill-ok">CE 已捕获</span> &nbsp; <span class="pill pill-ok">ZERO LEAK</span></div>
+      <div class="k-sub">慢网 T1→T0 &amp; T0→T3 均保持上一帧 (diff=0) · 海岸 404/SHA 安全降级 · H5b/H4d 回退 200 OK</div>
+    </div>
+  </section>
+
+  <h2>1. 交互式 A/B 对比卷帘（拖拽画面或拉动滑块；支持 4 组关键对照）</h2>
+  
+    <div class="slider-card">
+      <div class="slider-tabs">
+        <button type="button" class="tab-btn active" data-pair="0">1 · Tier 0 Shot 1 vs Shot 2</button>
+        <button type="button" class="tab-btn" data-pair="1">2 · Slow-Net T1→T0 Hold vs Landed</button>
+        <button type="button" class="tab-btn" data-pair="2">3 · Slow-Net T0→T3 Hold vs Landed</button>
+        <button type="button" class="tab-btn" data-pair="3">4 · Mid-Crossing T3↔T0 Before vs After</button>
+      </div>
+      <div class="curtain-stage" id="curtainStage">
+        <img id="curtainRight" src="frames/h5c_t0_coast_shot2.jpg" alt="Right comparison frame" />
+        <div class="curtain-left-wrap" id="curtainLeftWrap">
+          <img id="curtainLeft" src="frames/h5c_t0_coast_shot1.jpg" alt="Left comparison frame" />
+        </div>
+        <div class="curtain-line" id="curtainLine"></div>
+        <div class="curtain-tag tag-left" id="tagLeft">Shot 1 · 海岸建立镜 (Cam_H6_Shot1)</div>
+        <div class="curtain-tag tag-right" id="tagRight">Shot 2 · 临水仰看镜 (Cam_H6_Shot2)</div>
+      </div>
+      <div class="slider-ctrl">
+        <span class="mono small muted">A / B 卷帘位置</span>
+        <input id="curtainRange" type="range" min="0" max="100" value="50" />
+        <span class="mono small" id="curtainPct">50%</span>
+      </div>
+      <p class="small muted" id="curtainMeta" style="margin:8px 0 0 0;">H6 赤道海岸锚站双机位（UV 0.50,0.50 | +Y 主缆直出天顶 | 0 B 轨道 GLB | H6 占位稿可零代码替换 H6b 精修资产）。</p>
+    </div>
+    
+
+  <h2>2. 两段无字幕 720p30 验证视频（PyAV CPU 解码 FPS 严格独立于 WebGL2 渲染耗时）</h2>
+  <section class="grid2">
+    <div class="card video-card">
+        <h3>Clip 1 — 四层海岸至近环接力（Tier 0 双镜 → Tier 1 → Tier 2 → Tier 3 Ring-0，4.000 s 720p30 无字幕）</h3>
+        <video controls preload="metadata" playsinline muted src="clips/h5c_4tier_coast_to_ring_relay_720p30.mp4"></video>
+        <p class="small muted" style="margin:8px 0 6px;">展示赤道海岸锚站双机位（建立镜 + 临水仰看镜）衔接母星全景、10 段中距逼近及 RingAuto 1.0x 近环穿越的统一单 WebGL2 连续体验。</p>
+        <div class="mono small">
+          分辨率: 1,280&times;720 &middot;
+          帧数: 120f (4.000 s) &middot;
+          大小: 1.83 MB &middot;
+          faststart: True<br/>
+          <span class="pill pill-blue">PyAV CPU 解码吞吐: 247.1 fps</span>
+          <span class="muted">（纯视频解码速率，严格独立于 WebGL2 实时渲染与真机 GPU 帧率）</span>
+        </div>
+      </div>
+    <div class="card video-card">
+        <h3>Clip 2 — 穿越中途切至海岸往返（Tier 3 → Tier 0 Coast → Tier 3，2.000 s 720p30 无字幕）</h3>
+        <video controls preload="metadata" playsinline muted src="clips/h5c_midcross_coast_roundtrip_720p30.mp4"></video>
+        <p class="small muted" style="margin:8px 0 6px;">验证穿越 ring_0 中途切往海岸锚站时，解耦运输时钟持续推进（5.07→5.70 s），返回 Tier 3 后攀爬器自然越环且 climber_body=1 零重置。</p>
+        <div class="mono small">
+          分辨率: 1,280&times;720 &middot;
+          帧数: 60f (2.000 s) &middot;
+          大小: 1.33 MB &middot;
+          faststart: True<br/>
+          <span class="pill pill-blue">PyAV CPU 解码吞吐: 220.4 fps</span>
+          <span class="muted">（纯视频解码速率，严格独立于 WebGL2 实时渲染与真机 GPU 帧率）</span>
+        </div>
+      </div>
+  </section>
+
+  <h2>3. 四张 1:1 技术审阅板（点击任意审阅板全屏放大，支持键盘 Esc / &larr; / &rarr;）</h2>
+  <section>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_01_4tier_overview_and_coast_contract.png" alt="Board 01 — 四层统一视图全景 &amp; H6 赤道海岸锚站坐标 / 可替换 H6b 资产包契约" data-caption="Board 01 — 四层统一视图全景 &amp; H6 赤道海岸锚站坐标 / 可替换 H6b 资产包契约" />
+        <figcaption>Board 01 — 四层统一视图全景 &amp; H6 赤道海岸锚站坐标 / 可替换 H6b 资产包契约</figcaption>
+      </figure>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_02_gpu_benchmark_suite_and_backend_audit.png" alt="Board 02 — 双方法论真机 GPU 基准套件 (`?bench=1`)、后端自动分级与冷编译耗时" data-caption="Board 02 — 双方法论真机 GPU 基准套件 (`?bench=1`)、后端自动分级与冷编译耗时" />
+        <figcaption>Board 02 — 双方法论真机 GPU 基准套件 (`?bench=1`)、后端自动分级与冷编译耗时</figcaption>
+      </figure>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_03_4tier_loading_zero_glb_and_roundtrip.png" alt="Board 03 — 6 步四层渐进加载（海岸 0 B GLB）、3 轮复用零泄漏与穿越中途往返海岸" data-caption="Board 03 — 6 步四层渐进加载（海岸 0 B GLB）、3 轮复用零泄漏与穿越中途往返海岸" />
+        <figcaption>Board 03 — 6 步四层渐进加载（海岸 0 B GLB）、3 轮复用零泄漏与穿越中途往返海岸</figcaption>
+      </figure>
+    <figure class="board-fig">
+        <img class="lightbox-img" src="boards/board_04_slownet_ce_h5c1_and_safe_fallbacks.png" alt="Board 04 — 慢网 900 ms 原子留帧（T1→T0 &amp; T0→T3）、CE-H5C-1 捕获与安全降级回退" data-caption="Board 04 — 慢网 900 ms 原子留帧（T1→T0 &amp; T0→T3）、CE-H5C-1 捕获与安全降级回退" />
+        <figcaption>Board 04 — 慢网 900 ms 原子留帧（T1→T0 &amp; T0→T3）、CE-H5C-1 捕获与安全降级回退</figcaption>
+      </figure>
+  </section>
+
+  <h2>4. 四层尺度、H6 赤道海岸锚站契约与解耦时钟对照表</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>层级 / 对象</th>
+          <th>真实坐标、尺度与资产契约</th>
+          <th>生效范围与约束</th>
+          <th>诚实边界与上游对齐</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Tier 0 · 赤道海岸地表锚站</strong></td>
+          <td class="mono">anchor_eq_coast_01 @ 0 km · datum=0.0 m, sea=-4.2 m, +Y 天顶 · UV=(0.50,0.50)</td>
+          <td>H6 双无字 720p 底板（Shot 1 建立镜 + Shot 2 临水仰看镜），0 B 轨道 GLB</td>
+          <td>39.13 km/texel 宏观陆海（+Z/+X 海、-X/-Z 陆），亚公里岸线属补充设计；<code>h6_coast_anchor_v1_placeholder</code> 可零代码替换 H6b。</td>
+        </tr>
+        <tr>
+          <td><strong>地表仰视 842 km 可见性真相</strong></td>
+          <td class="mono">480 m 终端 @ 842 km → 0.0327° = 0.5346 px @ 720p (单段 0.0535 px / 环 0.0276 px)</td>
+          <td>严格亚像素不可分辨，绝不在海岸天空中虚假绘制轨道塔结构</td>
+          <td>与 <code>exp_elevator_h6/exchange/elevator_h6_v1/reports/h6_coast_audit.json</code> 数学完全一致。</td>
+        </tr>
+        <tr>
+          <td><strong>Tier 1 · 母星全景 (Global L0)</strong></td>
+          <td class="mono">R_eq=6,378 km (is_canon=false) · [0,0,0] Rp 锚点实时投影至屏幕热点</td>
+          <td>首屏冷开 141 KB (0 GLB / 0 H6 PNG)；点击赤道锚点直达 Tier 0 海岸</td>
+          <td>sun_dir=[0.780146, 0.340064, 0.525098] (+19.88°) 与 H6 / H5 / H4b / H4d 四层锁定一致。</td>
+        </tr>
+        <tr>
+          <td><strong>Tier 2 · 中距逼近 (842 km LEO)</strong></td>
+          <td class="mono">真物理母星 R=6,378,000 m @ [0,-7,220,000,0] · eye_end=[351.0, 455.0, 764.0]</td>
+          <td>按需加载 4 塔体 GLB (+4.74 MB)；1.30 m 缆索 1 px 阈值位于 D=1,241 m</td>
+          <td>遵循 H6 <code>ERRATA_H5.md</code> Method A (-1.5 px 大气晕衔接)，拒绝旧版 v1 草案 <code>eye_y=440.5 m</code>。</td>
+        </tr>
+        <tr>
+          <td><strong>Tier 3 · 局部近环与解耦运输</strong></td>
+          <td class="mono">480 m 十段 / 9 环 · trip_h4b_seg0_to_seg1_local56m (-28→+28 m, 10.0 s)</td>
+          <td>未改 H4d 渲染器 + RingAuto 懒加载 (+322 KB / +0 Draw Call)；9.2–10.0 s 夹紧停靠</td>
+          <td>56 m 仅占 480 m 终端 11.67%、842 km LEO 0.00665%、35,786 km GEO 0.000156%；查看 Tier 0 海岸不重置传输时钟。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>5. 6 步四层渐进加载 &amp; 双方法论基准账本（真实硬件 GPU = 未测）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>场景（1280&times;720）</th>
+          <th style="text-align:right;">Draw (Tot/Main)</th>
+          <th style="text-align:right;">Method A: raf_continuous (P50/P95/P99 &amp; FPS)</th>
+          <th>EXT_disjoint_timer_query_webgl2</th>
+          <th style="text-align:right;">Method B: readpixels_sync (P50/P95 &amp; FPS)</th>
+          <th>真实硬件 GPU</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Tier 0 Coast · Shot 1 Establishing</strong></td><td class="num">1 / 0</td><td class="num">16.7 / 16.7 / 16.7 ms (59.88 fps)</td><td>YES (0/6 flushed on SwiftShader)</td><td class="num">145.9 / 151.9 ms (6.85 fps)</td><td><span class="pill pill-warn">未测 (Untested)</span></td></tr>
+        <tr><td><strong>Tier 1 Global L0 · u=0.0 Display</strong></td><td class="num">1 / 0</td><td class="num">16.7 / 29.1 / 32.5 ms (59.88 fps)</td><td>YES (0/6 flushed on SwiftShader)</td><td class="num">660.0 / 705.9 ms (1.52 fps)</td><td><span class="pill pill-warn">未测 (Untested)</span></td></tr>
+        <tr><td><strong>Tier 2 Approach · D=1800 m Display</strong></td><td class="num">11 / 9</td><td class="num">83.4 / 112.5 / 115.8 ms (11.99 fps)</td><td>YES (0/6 flushed on SwiftShader)</td><td class="num">1268.0 / 1346.4 ms (0.79 fps)</td><td><span class="pill pill-warn">未测 (Untested)</span></td></tr>
+        <tr><td><strong>Tier 3 Local Overview · t=1.0 s RingAuto w=0</strong></td><td class="num">22 / 20</td><td class="num">33.4 / 1270.7 / 1547.3 ms (29.99 fps)</td><td>YES (0/6 flushed on SwiftShader)</td><td class="num">621.8 / 643.1 ms (1.61 fps)</td><td><span class="pill pill-warn">未测 (Untested)</span></td></tr>
+        <tr><td><strong>Tier 3 Crossing · t=4.8 s RingOff</strong></td><td class="num">22 / 20</td><td class="num">16.7 / 16.7 / 16.7 ms (59.88 fps)</td><td>YES (0/6 flushed on SwiftShader)</td><td class="num">3082.3 / 3152.0 ms (0.32 fps)</td><td><span class="pill pill-warn">未测 (Untested)</span></td></tr>
+        <tr><td><strong>Tier 3 Crossing · t=4.8 s RingAuto w=1.0</strong></td><td class="num">22 / 20</td><td class="num">16.7 / 16.7 / 16.7 ms (59.88 fps)</td><td>YES (0/6 flushed on SwiftShader)</td><td class="num">3144.3 / 3200.2 ms (0.32 fps)</td><td><span class="pill pill-warn">未测 (Untested)</span></td></tr>
+        <tr><td><strong>Tier 3 Docked Hold · t=9.6 s RingAuto</strong></td><td class="num">22 / 20</td><td class="num">16.7 / 16.7 / 16.7 ms (59.88 fps)</td><td>YES (0/6 flushed on SwiftShader)</td><td class="num">1299.3 / 1352.0 ms (0.77 fps)</td><td><span class="pill pill-warn">未测 (Untested)</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>冷编译管线 (shaderCompileMs · 临时句柄零泄漏)</th>
+          <th style="text-align:right;">Vert Compile</th>
+          <th style="text-align:right;">Frag Compile</th>
+          <th style="text-align:right;">Link</th>
+          <th style="text-align:right;">shaderCompileMs</th>
+          <th>状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono"><strong>planet_orbit_h5b</strong></td><td class="num">0.80 ms</td><td class="num">3.60 ms</td><td class="num">1.10 ms</td><td class="num"><strong>5.50 ms</strong></td><td><span class="pill pill-ok">PASS</span></td></tr>
+        <tr><td class="mono"><strong>coast_plate_h5c</strong></td><td class="num">466.90 ms</td><td class="num">3.60 ms</td><td class="num">0.60 ms</td><td class="num"><strong>471.20 ms</strong></td><td><span class="pill pill-ok">PASS</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>6. 离线包关键帧画廊（共 16 张 H5c 实时帧，点击全屏查看）</h2>
+  <section class="thumb-grid">
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_t0_coast_shot1.jpg" alt="h5c_t0_coast_shot1.jpg" data-caption="h5c_t0_coast_shot1.jpg" />
+        <figcaption class="mono">h5c_t0_coast_shot1.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_t0_coast_shot2.jpg" alt="h5c_t0_coast_shot2.jpg" data-caption="h5c_t0_coast_shot2.jpg" />
+        <figcaption class="mono">h5c_t0_coast_shot2.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_t1_global_anchor.png" alt="h5c_t1_global_anchor.png" data-caption="h5c_t1_global_anchor.png" />
+        <figcaption class="mono">h5c_t1_global_anchor.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_t2_approach_1800m.png" alt="h5c_t2_approach_1800m.png" data-caption="h5c_t2_approach_1800m.png" />
+        <figcaption class="mono">h5c_t2_approach_1800m.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_t3_cross_t48.png" alt="h5c_t3_cross_t48.png" data-caption="h5c_t3_cross_t48.png" />
+        <figcaption class="mono">h5c_t3_cross_t48.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_t3_dock_t96.png" alt="h5c_t3_dock_t96.png" data-caption="h5c_t3_dock_t96.png" />
+        <figcaption class="mono">h5c_t3_dock_t96.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_midcross_before.png" alt="h5c_midcross_before.png" data-caption="h5c_midcross_before.png" />
+        <figcaption class="mono">h5c_midcross_before.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_midcross_after.png" alt="h5c_midcross_after.png" data-caption="h5c_midcross_after.png" />
+        <figcaption class="mono">h5c_midcross_after.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_slownet_t1_to_t0_hold.png" alt="h5c_slownet_t1_to_t0_hold.png" data-caption="h5c_slownet_t1_to_t0_hold.png" />
+        <figcaption class="mono">h5c_slownet_t1_to_t0_hold.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_slownet_t1_to_t0_landed.jpg" alt="h5c_slownet_t1_to_t0_landed.jpg" data-caption="h5c_slownet_t1_to_t0_landed.jpg" />
+        <figcaption class="mono">h5c_slownet_t1_to_t0_landed.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_slownet_t0_to_t3_hold.jpg" alt="h5c_slownet_t0_to_t3_hold.jpg" data-caption="h5c_slownet_t0_to_t3_hold.jpg" />
+        <figcaption class="mono">h5c_slownet_t0_to_t3_hold.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_slownet_t0_to_t3_landed.png" alt="h5c_slownet_t0_to_t3_landed.png" data-caption="h5c_slownet_t0_to_t3_landed.png" />
+        <figcaption class="mono">h5c_slownet_t0_to_t3_landed.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_ce_h5c1_hijacked.jpg" alt="h5c_ce_h5c1_hijacked.jpg" data-caption="h5c_ce_h5c1_hijacked.jpg" />
+        <figcaption class="mono">h5c_ce_h5c1_hijacked.jpg</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_ui_hud_tier1_anchor.png" alt="h5c_ui_hud_tier1_anchor.png" data-caption="h5c_ui_hud_tier1_anchor.png" />
+        <figcaption class="mono">h5c_ui_hud_tier1_anchor.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_ui_hud_tier0_coast.png" alt="h5c_ui_hud_tier0_coast.png" data-caption="h5c_ui_hud_tier0_coast.png" />
+        <figcaption class="mono">h5c_ui_hud_tier0_coast.png</figcaption>
+      </figure>
+    <figure class="thumb-fig">
+        <img class="lightbox-img" src="frames/h5c_ui_hud_bench_done.png" alt="h5c_ui_hud_bench_done.png" data-caption="h5c_ui_hud_bench_done.png" />
+        <figcaption class="mono">h5c_ui_hud_bench_done.png</figcaption>
+      </figure>
+  </section>
+
+  <h2>7. 7 上游只读还原与本地复现命令（含 H4c / H5 / H6，严格零二进制复制）</h2>
+  <div class="card">
+    <p class="small" style="margin-top:0;">
+      H5c 严格遵循零复制策略：不向 <code>exp_elevator_h5c/</code> 内复制任何上游 <code>.glb</code>、<code>.webp</code>、H4c 贴图、H5 离线帧/视频或 H6 海岸 PNG。
+      在仓库根目录运行 4 层实时播放器或 <code>?bench=1</code> 基准套件前，按如下只读命令还原外部引用目录 <code>../upstream_refs/</code> 中的 H4c (<code>c73b071f</code>)、H5 (<code>f2287c4c</code>) 与 <strong>H6 (<code>630eb63e</code>)</strong>：
+    </p>
+    <pre class="cmd"># 1. 只读提取 H4c (c73b071fcded3661580b9f635198a4b949b66d66) 到 ../upstream_refs/h4c_c73b071/
+mkdir -p ../upstream_refs/h4c_c73b071 &amp;&amp; git archive c73b071fcded3661580b9f635198a4b949b66d66 exp_elevator_h4c | tar -x -C ../upstream_refs/h4c_c73b071
+
+# 2. 只读提取 H5 (f2287c4c03595564b7e9e4a31e2e83c40dddcf3d) 到 ../upstream_refs/h5_f2287c4/
+mkdir -p ../upstream_refs/h5_f2287c4 &amp;&amp; git archive f2287c4c03595564b7e9e4a31e2e83c40dddcf3d exp_elevator_h5 | tar -x -C ../upstream_refs/h5_f2287c4
+
+# 3. 只读提取 H6 (630eb63e81153818761e1b19c8844dd74c87fa14) 到 ../upstream_refs/h6_630eb63/
+mkdir -p ../upstream_refs/h6_630eb63 &amp;&amp; git archive 630eb63e81153818761e1b19c8844dd74c87fa14 exp_elevator_h6 | tar -x -C ../upstream_refs/h6_630eb63
+
+# 4. 校验全部 7 个上游共 58 个文件的字节数、SHA-256、H6 锚点契约、Tier 1 投影与 serve.py 烟雾测试
+python3 exp_elevator_h5c/tools/verify_h5c_inputs.py
+
+# 5. 启动 H5c 8 挂载只读静态服务器（默认端口 8170，HTTP 403 拦截故障图，支持 ?delay_ms=&lt;ms&gt;）
+python3 exp_elevator_h5c/web/serve.py --port 8170
+# 四层实时播放器       : http://127.0.0.1:8170/exp_elevator_h5c/web/index.html
+# 真机 GPU 基准 (?bench): http://127.0.0.1:8170/exp_elevator_h5c/web/index.html?bench=1
+# 未改 H5b 回退入口    : http://127.0.0.1:8170/exp_elevator_h5b/web/index.html
+# 未改 H4d 回退入口    : http://127.0.0.1:8170/exp_elevator_h4d/web/index.html
+
+# 6. 在离线包目录内校验冻结清单哈希
+cd exp_elevator_h5c/exchange/elevator_h5c_v1 &amp;&amp; sha256sum -c freeze.json.sha256</pre>
+  </div>
+
+</div>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image Lightbox">
+  <img id="lbImg" src="" alt="" />
+  <div class="lb-bar">
+    <button type="button" class="lb-btn" id="lbPrev">&larr; 上一张</button>
+    <span id="lbCap"></span>
+    <button type="button" class="lb-btn" id="lbNext">下一张 &rarr;</button>
+    <button type="button" class="lb-btn" id="lbClose">关闭 (Esc)</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  // 1. 4-Tab Interactive A/B Curtain Slider
+  const pairs = [{"label": "1 · Tier 0 Shot 1 vs Shot 2", "left": "frames/h5c_t0_coast_shot1.jpg", "right": "frames/h5c_t0_coast_shot2.jpg", "leftTag": "Shot 1 · 海岸建立镜 (Cam_H6_Shot1)", "rightTag": "Shot 2 · 临水仰看镜 (Cam_H6_Shot2)", "meta": "H6 赤道海岸锚站双机位（UV 0.50,0.50 | +Y 主缆直出天顶 | 0 B 轨道 GLB | H6 占位稿可零代码替换 H6b 精修资产）。"}, {"label": "2 · Slow-Net T1→T0 Hold vs Landed", "left": "frames/h5c_slownet_t1_to_t0_hold.png", "right": "frames/h5c_slownet_t1_to_t0_landed.jpg", "leftTag": "T1→T0 慢网加载中 (保持 T1 有效帧)", "rightTag": "T1→T0 原子提交落地 (Tier 0 海岸)", "meta": "模拟 900 ms 慢网拉取 H6 Shot 1 PNG 时全程保持 Tier 1 有效画面（零黑屏闪烁），完成后单帧原子切入海岸建立镜。"}, {"label": "3 · Slow-Net T0→T3 Hold vs Landed", "left": "frames/h5c_slownet_t0_to_t3_hold.jpg", "right": "frames/h5c_slownet_t0_to_t3_landed.png", "leftTag": "T0→T3 慢网加载中 (保持海岸有效帧)", "rightTag": "T0→T3 原子提交落地 (Tier 3 近环)", "meta": "从海岸锚站切往轨道终端拉取 7 个 GLB 时全程保持海岸画面，下载上传完成后单帧原子切入 Tier 3 轨道近景。"}, {"label": "4 · Mid-Crossing T3↔T0 Before vs After", "left": "frames/h5c_midcross_before.png", "right": "frames/h5c_midcross_after.png", "leftTag": "往返前 · Tier 3 (t=4.60 s)", "rightTag": "切海岸返回后 · Tier 3 (t=4.60 s)", "meta": "D-原则验证：穿越中途往返 Tier 0 海岸再返回 Tier 3，像素差 max_rgb_diff=0，攀爬器实例数=1 零重置。"}];
+  const stage = document.getElementById('curtainStage');
+  const leftWrap = document.getElementById('curtainLeftWrap');
+  const leftImg = document.getElementById('curtainLeft');
+  const rightImg = document.getElementById('curtainRight');
+  const tagLeft = document.getElementById('tagLeft');
+  const tagRight = document.getElementById('tagRight');
+  const line = document.getElementById('curtainLine');
+  const range = document.getElementById('curtainRange');
+  const pctEl = document.getElementById('curtainPct');
+  const metaEl = document.getElementById('curtainMeta');
+  const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+
+  function setSplit(pct) {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (leftWrap) leftWrap.style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)';
+    if (line) line.style.left = p + '%';
+    if (range) range.value = String(Math.round(p));
+    if (pctEl) pctEl.textContent = Math.round(p) + '%';
+  }
+
+  if (range) range.addEventListener('input', () => setSplit(range.value));
+  if (stage) {
+    let dragging = false;
+    const updateFromClientX = (clientX) => {
+      const rect = stage.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      setSplit(((clientX - rect.left) / rect.width) * 100);
+    };
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      stage.setPointerCapture(e.pointerId);
+      updateFromClientX(e.clientX);
+    });
+    stage.addEventListener('pointermove', (e) => { if (dragging) updateFromClientX(e.clientX); });
+    stage.addEventListener('pointerup', () => { dragging = false; });
+    stage.addEventListener('pointercancel', () => { dragging = false; });
+  }
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-pair'));
+      const p = pairs[idx];
+      if (!p) return;
+      tabBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (leftImg) leftImg.src = p.left;
+      if (rightImg) rightImg.src = p.right;
+      if (tagLeft) tagLeft.textContent = p.leftTag;
+      if (tagRight) tagRight.textContent = p.rightTag;
+      if (metaEl) metaEl.textContent = p.meta;
+    });
+  });
+  setSplit(50);
+
+  // 2. Fullscreen Image Lightbox
+  const imgs = Array.from(document.querySelectorAll('img.lightbox-img'));
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCap = document.getElementById('lbCap');
+  let cur = -1;
+
+  function show(idx) {
+    if (!imgs.length) return;
+    cur = (idx + imgs.length) % imgs.length;
+    const el = imgs[cur];
+    lbImg.src = el.getAttribute('src');
+    lbImg.alt = el.getAttribute('alt') || '';
+    lbCap.textContent = (el.getAttribute('data-caption') || el.alt || '') + ' (' + (cur + 1) + '/' + imgs.length + ')';
+    lb.classList.add('open');
+  }
+  function close() {
+    lb.classList.remove('open');
+    lbImg.src = '';
+  }
+  imgs.forEach((el, idx) => el.addEventListener('click', () => show(idx)));
+  document.getElementById('lbPrev').addEventListener('click', (e) => { e.stopPropagation(); show(cur - 1); });
+  document.getElementById('lbNext').addEventListener('click', (e) => { e.stopPropagation(); show(cur + 1); });
+  document.getElementById('lbClose').addEventListener('click', (e) => { e.stopPropagation(); close(); });
+  lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>
