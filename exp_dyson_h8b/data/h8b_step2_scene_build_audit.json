@@ -1,0 +1,35 @@
+{
+  "schema": "starfire.h8b.step2_scene_build_audit.v2",
+  "elapsed_sec": 0.97,
+  "blend_path_rel": "assets/scenes/h8b_dyson_swarm_styleE.blend",
+  "blend_bytes": 11989832,
+  "total_instanced_hex_sails": 4299,
+  "band_sail_counts": {
+    "Band_A_Eq": 1587,
+    "Band_B_IncP24": 1056,
+    "Band_C_IncM28": 1056,
+    "Band_D_PolarP52": 480
+  },
+  "hero_sail_bank_count": 120,
+  "hero_truss_verts": 18144,
+  "hero_truss_polys": 9072,
+  "cameras": {
+    "Cam_H8b_Shot1_SystemEstablishing": {
+      "location": [
+        5.95,
+        -6.15,
+        2.22
+      ],
+      "lens_mm": 33.0
+    },
+    "Cam_H8b_Shot2_HeroSectorCloseUp": {
+      "location": [
+        3.55,
+        -1.55,
+        -0.45
+      ],
+      "lens_mm": 30.0
+    }
+  },
+  "preview_timings_sec": {}
+}

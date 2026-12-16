@@ -1,0 +1,64 @@
+{
+  "schema": "starfire.h8b.step2c_tierC_controlled_f2_audit.v1",
+  "generated_at_utc": "2026-12-16T15:32:29.218390+00:00",
+  "elapsed_sec": 5.83,
+  "outputs": {
+    "shot1_tierC_1080p": {
+      "rel": "dyson_stills/h8b_shot1_tierC_controlledF2_1080p.png",
+      "bytes": 2991817,
+      "sha256": "696e6165a64a70d42efc97febded23e3afca4a85e961bcb5df9a5c7eda0271a5",
+      "resolution": "1920x1080",
+      "raw_f2_phase_shift_px": [
+        0.01,
+        -0.044
+      ],
+      "phase_corr_response": 0.8496,
+      "star_centroid_drift_px": [
+        -0.224,
+        -2.236
+      ],
+      "star_radius_delta_px": -10.949,
+      "swarm_edge_correlation": 0.9858,
+      "swarm_sharpness_ratio_C_over_B": 1.0121,
+      "mean_abs_rgb_diff_C_vs_B": 6.19
+    },
+    "shot1_tierC_720p": {
+      "rel": "dyson_stills/h8b_shot1_tierC_controlledF2_720p.png",
+      "bytes": 1515166,
+      "sha256": "0b2ce10fa3baf2ccd2d44c471834ef1d6d2af92eb388ccbe2f2c131cbe4bea11",
+      "resolution": "1280x720",
+      "raw_f2_phase_shift_px": [
+        0.002,
+        -0.006
+      ],
+      "phase_corr_response": 0.9342,
+      "star_centroid_drift_px": [
+        -0.211,
+        -1.39
+      ],
+      "star_radius_delta_px": -7.217,
+      "swarm_edge_correlation": 0.9892,
+      "swarm_sharpness_ratio_C_over_B": 1.0594,
+      "mean_abs_rgb_diff_C_vs_B": 6.01
+    },
+    "shot2_tierC_720p": {
+      "rel": "dyson_stills/h8b_shot2_tierC_controlledF2_720p.png",
+      "bytes": 1736255,
+      "sha256": "e9853f7320c0bac4e2750db417be550cac2b78bad669249fb69f6dd0b4a90218",
+      "resolution": "1280x720",
+      "raw_f2_phase_shift_px": [
+        0.032,
+        -0.085
+      ],
+      "phase_corr_response": 0.9438,
+      "star_centroid_drift_px": [
+        -17.685,
+        -43.698
+      ],
+      "star_radius_delta_px": -39.189,
+      "swarm_edge_correlation": 0.9726,
+      "swarm_sharpness_ratio_C_over_B": 1.1268,
+      "mean_abs_rgb_diff_C_vs_B": 8.0
+    }
+  }
+}

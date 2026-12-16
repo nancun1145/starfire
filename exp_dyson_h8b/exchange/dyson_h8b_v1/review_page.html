@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starfire 05 · H8b 戴森群 Style E 双机位标杆、T9 细线抗闪与 H6b 镜 2 补修离线审片台</title>
+<style>
+  :root {
+    --bg: #0c1018;
+    --panel: #141a26;
+    --panel2: #1b2333;
+    --border: #2a354b;
+    --text: #e8eef7;
+    --muted: #98a7bf;
+    --gold: #f0b956;
+    --mint: #5de4a8;
+    --sky: #74c2f8;
+    --coral: #f88274;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 28px 60px;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", "PingFang SC", sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1460px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #131c2e 0%, #1d2638 60%, #241e18 100%);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 26px; margin-bottom: 20px;
+  }
+  h1 { margin: 0 0 8px; font-size: 22px; color: #fff; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .verdict-box {
+    background: rgba(93,228,168,0.08); border: 1px solid rgba(93,228,168,0.35);
+    border-radius: 10px; padding: 12px 16px; font-size: 14px;
+  }
+  .verdict-box strong { color: var(--mint); }
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px; margin-top: 14px;
+  }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 14px;
+  }
+  .kpi .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .v { font-size: 18px; font-weight: 700; color: var(--gold); margin-top: 2px; }
+  .kpi .v.mint { color: var(--mint); }
+  .kpi .v.sky { color: var(--sky); }
+  section {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 22px; margin-bottom: 20px;
+  }
+  h2 { margin: 0 0 6px; font-size: 17px; color: #fff; }
+  .sec-note { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  button:hover { border-color: var(--sky); }
+  button.active { background: #223552; border-color: var(--mint); color: var(--mint); }
+  button.gold.active { background: #3b2d14; border-color: var(--gold); color: var(--gold); }
+  button.coral.active { background: #3b1c1a; border-color: var(--coral); color: var(--coral); }
+  .video-stage {
+    background: #070a10; border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; position: relative;
+  }
+  video { width: 100%; max-height: 620px; display: block; background: #000; }
+  .dual-video { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .dual-video.hidden { display: none; }
+  .tag-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; background: #101622; font-size: 12px; color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+  .still-stage {
+    background: #070a10; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .still-stage img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+  .crop-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .crop-card {
+    background: #0a0e16; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .crop-card .chdr {
+    padding: 7px 12px; font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--border);
+    background: #121826;
+  }
+  .crop-card img {
+    width: 100%; height: auto; display: block; image-rendering: pixelated; cursor: zoom-in;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; background: #111724; }
+  td.num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .boards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .board-card {
+    background: #0d121c; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .board-card .bh { padding: 9px 12px; font-size: 13px; font-weight: 700; color: var(--sky); border-bottom: 1px solid var(--border); }
+  .board-card img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+  code { background: #1b2436; padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--sky); }
+  .lightbox {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(5,8,14,0.94); padding: 24px; overflow: auto;
+    align-items: center; justify-content: center; flex-direction: column;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 88vh; border: 1px solid var(--border); border-radius: 6px; }
+  .lightbox .cap { color: var(--text); margin-top: 10px; font-size: 13px; }
+  @media (max-width: 960px) { .dual-video, .crop-grid, .boards-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>星火 05 · H8b 戴森群 Style E 双机位标杆、T9 细线抗闪与 H6b 镜 2 补修 — 离线交互审片台</h1>
+    <p class="sub">
+      独立交接包 <code>exchange/dyson_h8b_v1/</code> ｜ 共享坐标系：恒星中心 <code>[0,0,0]</code> · <code>R_star=1.0</code> · <code>R_swarm=3.2</code> · 12 经度扇区 · 4,299 实例化六角赭金集热帆
+    </p>
+    <div class="verdict-box">
+      <strong>主对话裁决：任务一 0-px 闭环热替换；任务二 Style E 双机位定调，T9 细线抗闪推荐保留 O2（O1 为零风险回退）</strong> — H6b 镜 2 升位甲板蓝天淡出由 85.9% 降至 14.3%（外泄 0 px、锚座漂移 0 px）；戴森群 4,299 枚实例化集热帆双机位 B/C 与 1080p 定稿锁定；镜 2 96 帧公转中 O1 源头治理降方差 82.1% 且消除 19.4% 断续，O2（T9）在 0 LSB 背景/退遮挡重影与 97.25% 锐度保留下再降 53.7% 细杆方差，值得保留。
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k">任务一 H6b 镜 2 泄漏 / 漂移</div><div class="v mint">0 px / 0 px</div></div>
+      <div class="kpi"><div class="k">H6b 甲板蓝天淡出修复</div><div class="v mint">85.9% → 14.3%</div></div>
+      <div class="kpi"><div class="k">静态恒星/深空静底漂移</div><div class="v mint">0 / 0 / 0 LSB</div></div>
+      <div class="kpi"><div class="k">细杆运动补偿方差 (O0→O1→O2)</div><div class="v">1140.9 → 204.7 → 94.9</div></div>
+      <div class="kpi"><div class="k">O2 边缘锐度保留 / 退遮挡重影</div><div class="v sky">97.25% / 0 LSB</div></div>
+    </div>
+  </header>
+
+  <section id="sec-video">
+    <h2>1. 镜 2（Shot 2）4.00 秒扇区公转原速无字对照（96 帧 @ 24 fps，PyAV 独立核验）</h2>
+    <p class="sec-note">同源场景、锁定机位、冻结恒星深空静底（0 LSB）。可一键切换 O0 / O1 / O2（保持当前时间轴同步），或开启并排对照与 0.5x 慢速逐细节检查。</p>
+    <div class="toolbar">
+      <button id="btn-v-O0" class="coral" onclick="switchVideo('O0')">O0 未治理细杆基线 (2 spp)</button>
+      <button id="btn-v-O1" class="gold" onclick="switchVideo('O1')">O1 源头治理 (8 spp, seed=0)</button>
+      <button id="btn-v-O2" class="active" onclick="switchVideo('O2')">O2 = O1 + T9 深度/ID/矢量稳定</button>
+      <button id="btn-v-dual" onclick="toggleDualVideo()">切换 O1 vs O2 双屏同步对照</button>
+      <button id="btn-v-rate" onclick="toggleRate()">播放倍速: 1.0x</button>
+    </div>
+    <div id="single-video-wrap" class="video-stage">
+      <video id="main-video" controls loop muted playsinline preload="metadata" src="movies/h8b_shot2_orbit_O2_T9_720p24_unmarked.mp4"></video>
+      <div class="tag-bar">
+        <span id="video-label">当前：O2 = O1 + T9 深度/ID/前后向运动矢量离线稳定（1280×720, 24 fps, 96f, 4.00 s, 无字）</span>
+        <span id="video-meta">SHA-256: 5162848f37a517a1… ｜ 6,589,668 B</span>
+      </div>
+    </div>
+    <div id="dual-video-wrap" class="dual-video hidden">
+      <div class="video-stage">
+        <video id="dual-v1" controls loop muted playsinline preload="metadata" src="movies/h8b_shot2_orbit_O1_720p24_unmarked.mp4"></video>
+        <div class="tag-bar"><span>左：O1 源头治理版（8 spp, seed=0）</span><span>Truss Var 204.7</span></div>
+      </div>
+      <div class="video-stage">
+        <video id="dual-v2" controls loop muted playsinline preload="metadata" src="movies/h8b_shot2_orbit_O2_T9_720p24_unmarked.mp4"></video>
+        <div class="tag-bar"><span>右：O2 = O1 + T9 离线稳定</span><span>Truss Var 94.9 (97.2% 锐度)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-stepper">
+    <h2>2. 细桁架 1:1 连续 6 帧步进检查（f040..f045，同坐标像素放大）</h2>
+    <p class="sec-note">直接对比 O0（亚像素断续与高光闪烁）、O1（最小截面与确定性采样消除断续）、O2（T9 稳定后是否吞线或重影）。点击任意局部图可全屏 1:1 放大。</p>
+    <div class="toolbar">
+      <button onclick="stepFrame(-1)">◀ 上一帧</button>
+      <button id="btn-f-40" onclick="setFrame(40)">f040</button>
+      <button id="btn-f-41" onclick="setFrame(41)">f041</button>
+      <button id="btn-f-42" class="active" onclick="setFrame(42)">f042</button>
+      <button id="btn-f-43" onclick="setFrame(43)">f043</button>
+      <button id="btn-f-44" onclick="setFrame(44)">f044</button>
+      <button id="btn-f-45" onclick="setFrame(45)">f045</button>
+      <button onclick="stepFrame(1)">下一帧 ▶</button>
+      <button id="btn-auto" onclick="toggleAutoStep()">自动慢步进 (4 fps)</button>
+    </div>
+    <div class="crop-grid">
+      <div class="crop-card">
+        <div class="chdr" style="color:var(--coral)">O0 未治理基线 ｜ <span class="fnum">f042</span>（断续率 19.4%）</div>
+        <img id="crop-O0" src="media/orbit_crops/crop1to1_f042_O0.png" alt="O0 1:1 crop" onclick="openLightbox(this.src, 'O0 1:1 细杆局部')">
+      </div>
+      <div class="crop-card">
+        <div class="chdr" style="color:var(--gold)">O1 源头治理 ｜ <span class="fnum">f042</span>（方差 -82.1%）</div>
+        <img id="crop-O1" src="media/orbit_crops/crop1to1_f042_O1.png" alt="O1 1:1 crop" onclick="openLightbox(this.src, 'O1 1:1 细杆局部')">
+      </div>
+      <div class="crop-card">
+        <div class="chdr" style="color:var(--mint)">O2 = O1 + T9 ｜ <span class="fnum">f042</span>（相对 O1 再降 -53.7%）</div>
+        <img id="crop-O2" src="media/orbit_crops/crop1to1_f042_O2.png" alt="O2 1:1 crop" onclick="openLightbox(this.src, 'O2 1:1 细杆局部')">
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>实测指标（96 帧全量统计）</th>
+          <th>O0 未治理低采样基线</th>
+          <th>O1 源头治理（最小线宽+确定性采样）</th>
+          <th>O2（O1 + T9 深度/ID/矢量稳定）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>静态恒星/深空底板最大漂移（215,017 px）</td><td class="num">0 LSB</td><td class="num">0 LSB</td><td class="num">0 LSB</td></tr>
+        <tr><td>英雄细桁架（ID=31）空间断续/漏空率</td><td class="num">19.38%</td><td class="num">0.00%</td><td class="num">0.00%</td></tr>
+        <tr><td>英雄细桁架运动补偿帧间亮度方差（越低越稳）</td><td class="num">1140.88</td><td class="num">204.73 (-82.1%)</td><td class="num">94.86 (-53.7% vs O1)</td></tr>
+        <tr><td>英雄细桁架运动补偿 RGB MAE / |ΔL|&gt;15 闪跳率</td><td class="num">21.32 / 46.83%</td><td class="num">9.21 / 22.25%</td><td class="num">6.20 / 10.78%</td></tr>
+        <tr><td>高光像素（L&gt;165）运动补偿亮度方差 / p99</td><td class="num">1055.81 / 128.9</td><td class="num">147.93 / 44.6</td><td class="num">69.97 / 30.8</td></tr>
+        <tr><td>细桁架 Sobel 边缘锐度均值 / 对比度保留率</td><td class="num">191.54</td><td class="num">172.28 (100.0%)</td><td class="num">167.54 (97.25% / 对比度 97.30%)</td></tr>
+        <tr><td>新露出背景 / 双侧拒绝区重影最大差值</td><td class="num">—</td><td class="num">基线</td><td class="num">0 LSB / 0 LSB</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-stills">
+    <h2>3. 戴森群 Style E 双机位视觉标杆（无字静帧切换 + Shot 1 1080p 定稿）</h2>
+    <p class="sec-note">纯确定性 Cycles Style E F1+F3（B 档）vs 几何锁定受控局部 F2（C 档）。Shot 1 相位偏移 [0.01, -0.044] px、边缘相关性 r=0.9858；点击大图可全分辨率查看。</p>
+    <div class="toolbar">
+      <button id="btn-s-s1c1080" class="active" onclick="switchStill('s1c1080')">Shot 1 远景 · C 档 1080p 定稿</button>
+      <button id="btn-s-s1b1080" class="gold" onclick="switchStill('s1b1080')">Shot 1 远景 · B 档 1080p 原片</button>
+      <button id="btn-s-s1c720" onclick="switchStill('s1c720')">Shot 1 远景 · C 档 720p</button>
+      <button id="btn-s-s1b720" class="gold" onclick="switchStill('s1b720')">Shot 1 远景 · B 档 720p</button>
+      <button id="btn-s-s2c720" onclick="switchStill('s2c720')">Shot 2 近景 · C 档 720p</button>
+      <button id="btn-s-s2b720" class="gold" onclick="switchStill('s2b720')">Shot 2 近景 · B 档 720p</button>
+    </div>
+    <div class="still-stage">
+      <img id="still-img" src="media/dyson_stills/h8b_shot1_tierC_controlledF2_1080p.png" alt="Dyson Still" onclick="openLightbox(this.src, document.getElementById('still-cap').textContent)">
+      <div class="tag-bar">
+        <span id="still-cap">Shot 1 恒星系远景建立镜 · Tier C 受控局部 F2 1080p 无字定稿（1920×1080）</span>
+        <span id="still-sha">SHA-256: 696e6165a64a70d4… ｜ 2,991,817 B</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-h6b">
+    <h2>4. 任务一：H6b 镜 2（+8.0 m 平台升位）C 档过柔瑕疵热替换定稿</h2>
+    <p class="sec-note">
+      根因定位：旧 H6b 镜 2 升位 raw F2 发生 <code>-73.3 px</code> 垂直错位，导致 3D 实体遮罩内 85.9% 采样成纯蓝天。本次修复严守：外部天空/海浪/崖壁泄漏 <code>0 px</code>、未动锚座漂移 <code>0 px</code>、实体赭金甲板与古典厚涂笔触重新融合。<br>
+      热替换文件：<code>h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png</code> ｜ 字节：<code>1,744,808 B</code> ｜ SHA-256：<code>b529a763f85b0cf0e2d82cd0b51c1f4615113eda9dcb81d1297c3bc085a544f2</code>
+    </p>
+    <div class="still-stage">
+      <img src="media/h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png" alt="H6b Shot 2 Fixed 720p" onclick="openLightbox(this.src, 'H6b 镜 2 +8.0m 修复无字成片 (1280×720)')">
+      <div class="tag-bar">
+        <span>H8b 修复 C 档无字成片（1280×720，直接供 H5d/H5e 热替换）</span>
+        <span>Sky Leak: 0 px ｜ Anchor Drift: 0 px ｜ Blue Fade: 85.9% → 14.3%</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-boards">
+    <h2>5. 全套 1:1 审片与量化核验图板（点击放大原分辨率）</h2>
+    <div class="boards-grid">
+      <div class="board-card">
+        <div class="bh">图板 01 ｜ H6b 镜 2 (+8.0 m) 旧 C / B 档 / 修复 C 档 1:1 三列对照与 4x 差值</div>
+        <img src="boards/board_01_h6b_shot2_fix_1to1.png" alt="Board 01" onclick="openLightbox(this.src, '图板 01：H6b 镜 2 修复 1:1 对照')">
+      </div>
+      <div class="board-card">
+        <div class="bh">图板 02 ｜ 戴森群 Style E 双机位 B/C 对照与 1080p 主镜 1:1 细节</div>
+        <img src="boards/board_02_dyson_dualcam_B_vs_C_and_1080p.png" alt="Board 02" onclick="openLightbox(this.src, '图板 02：戴森群双机位 B/C 与 1080p 细节')">
+      </div>
+      <div class="board-card">
+        <div class="bh">图板 03 ｜ T9 细线抗闪连续 6 帧（f040..f045）1:1 切片与 6x |O2-O1| 差值</div>
+        <img src="boards/board_03_t9_thin_line_O0_O1_O2_6f_1to1.png" alt="Board 03" onclick="openLightbox(this.src, '图板 03：T9 连续 6 帧 1:1 切片')">
+      </div>
+      <div class="board-card">
+        <div class="bh">图板 04 ｜ Depth / Object ID / 4-ch Motion Vector / T9 拒绝门与 0-LSB 静底门禁</div>
+        <img src="boards/board_04_t9_depth_id_mv_and_0lsb_gates.png" alt="Board 04" onclick="openLightbox(this.src, '图板 04：辅助通道与 0-LSB 门禁')">
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+  <img id="lb-img" src="" alt="Preview">
+  <div id="lb-cap" class="cap"></div>
+</div>
+
+<script>
+const P = "";
+const VIDEOS = {
+  O0: { src: P + "movies/h8b_shot2_orbit_O0_720p24_unmarked.mp4", label: "当前：O0 未治理低采样细杆基线（2 spp, r=0.00042, 尖峰高光, 无字）", meta: "SHA-256: fc38e31b77a3d735… ｜ 13,882,930 B" },
+  O1: { src: P + "movies/h8b_shot2_orbit_O1_720p24_unmarked.mp4", label: "当前：O1 源头治理版（8 spp, seed=0, r=0.00145, 限幅高光, 无字）", meta: "SHA-256: 79d263337014052e… ｜ 9,148,413 B" },
+  O2: { src: P + "movies/h8b_shot2_orbit_O2_T9_720p24_unmarked.mp4", label: "当前：O2 = O1 + T9 深度/ID/前后向运动矢量离线稳定（1280×720, 24 fps, 96f, 4.00 s, 无字）", meta: "SHA-256: 5162848f37a517a1… ｜ 6,589,668 B" }
+};
+const STILLS = {
+  s1c1080: { src: P + "media/dyson_stills/h8b_shot1_tierC_controlledF2_1080p.png", cap: "Shot 1 恒星系远景 · Tier C 受控局部 F2 1080p 无字定稿（1920×1080）", sha: "SHA-256: 696e6165a64a70d4… ｜ 2,991,817 B" },
+  s1b1080: { src: P + "media/dyson_stills/h8b_shot1_tierB_1080p.png", cap: "Shot 1 恒星系远景 · Tier B 纯 Cycles Style E F1+F3 1080p 原片（1920×1080）", sha: "1920×1080 确定性 16 spp seed=0" },
+  s1c720:  { src: P + "media/dyson_stills/h8b_shot1_tierC_controlledF2_720p.png", cap: "Shot 1 恒星系远景 · Tier C 受控局部 F2 720p 无字版（1280×720）", sha: "SHA-256: 0b2ce10fa3baf2cc… ｜ 1,515,166 B" },
+  s1b720:  { src: P + "media/dyson_stills/h8b_shot1_tierB_720p.png", cap: "Shot 1 恒星系远景 · Tier B 纯 Cycles Style E F1+F3 720p（1280×720）", sha: "1280×720 确定性 16 spp seed=0" },
+  s2c720:  { src: P + "media/dyson_stills/h8b_shot2_tierC_controlledF2_720p.png", cap: "Shot 2 英雄扇区近景 · Tier C 受控局部 F2 720p 无字版（1280×720）", sha: "SHA-256: e9853f7320c0bac4… ｜ 1,736,255 B" },
+  s2b720:  { src: P + "media/dyson_stills/h8b_shot2_tierB_720p.png", cap: "Shot 2 英雄扇区近景 · Tier B 纯 Cycles Style E F1+F3 720p（1280×720）", sha: "1280×720 确定性 16 spp seed=0" }
+};
+
+let curRate = 1.0, dualMode = false, curFrame = 42, autoTimer = null;
+
+function switchVideo(k) {
+  const v = document.getElementById('main-video');
+  const t = v.currentTime || 0;
+  const wasPlaying = !v.paused;
+  v.src = VIDEOS[k].src;
+  v.playbackRate = curRate;
+  v.onloadedmetadata = () => { v.currentTime = Math.min(t, v.duration || t); if (wasPlaying) v.play().catch(()=>{}); };
+  document.getElementById('video-label').textContent = VIDEOS[k].label;
+  document.getElementById('video-meta').textContent = VIDEOS[k].meta;
+  ['O0','O1','O2'].forEach(id => document.getElementById('btn-v-' + id).classList.toggle('active', id === k));
+}
+function toggleDualVideo() {
+  dualMode = !dualMode;
+  document.getElementById('single-video-wrap').style.display = dualMode ? 'none' : 'block';
+  document.getElementById('dual-video-wrap').classList.toggle('hidden', !dualMode);
+  document.getElementById('btn-v-dual').classList.toggle('active', dualMode);
+  if (dualMode) {
+    const v1 = document.getElementById('dual-v1'), v2 = document.getElementById('dual-v2');
+    v1.currentTime = 0; v2.currentTime = 0;
+    v1.playbackRate = curRate; v2.playbackRate = curRate;
+    v1.play().catch(()=>{}); v2.play().catch(()=>{});
+  }
+}
+function toggleRate() {
+  curRate = curRate === 1.0 ? 0.5 : 1.0;
+  document.getElementById('btn-v-rate').textContent = '播放倍速: ' + curRate.toFixed(1) + 'x';
+  ['main-video','dual-v1','dual-v2'].forEach(id => { const el = document.getElementById(id); if (el) el.playbackRate = curRate; });
+}
+function setFrame(f) {
+  curFrame = f;
+  const tag = 'f0' + f;
+  ['O0','O1','O2'].forEach(k => {
+    document.getElementById('crop-' + k).src = P + 'media/orbit_crops/crop1to1_' + tag + '_' + k + '.png';
+  });
+  document.querySelectorAll('.fnum').forEach(el => el.textContent = tag);
+  for (let i = 40; i <= 45; i++) document.getElementById('btn-f-' + i).classList.toggle('active', i === f);
+}
+function stepFrame(d) {
+  let nf = curFrame + d;
+  if (nf > 45) nf = 40;
+  if (nf < 40) nf = 45;
+  setFrame(nf);
+}
+function toggleAutoStep() {
+  const btn = document.getElementById('btn-auto');
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; btn.classList.remove('active'); }
+  else { autoTimer = setInterval(() => stepFrame(1), 250); btn.classList.add('active'); }
+}
+function switchStill(k) {
+  const s = STILLS[k];
+  document.getElementById('still-img').src = s.src;
+  document.getElementById('still-cap').textContent = s.cap;
+  document.getElementById('still-sha').textContent = s.sha;
+  Object.keys(STILLS).forEach(id => document.getElementById('btn-s-' + id).classList.toggle('active', id === k));
+}
+function openLightbox(src, cap) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lb-cap').textContent = cap + '（点击任意处或按 Esc 关闭）';
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "schema": "starfire.h8b.step2b_tierB_stills_audit.v1",
+  "elapsed_sec": 270.22,
+  "hero_frame": 42,
+  "samples": 16,
+  "ao_samples": 4,
+  "timings_sec": {
+    "shot1_tierB_720p": 36.09,
+    "shot1_tierB_1080p": 79.83,
+    "shot2_tierB_720p": 56.92,
+    "shot2_static_star_space_plate_720p": 33.68,
+    "shot1_star_space_only_720p": 14.03,
+    "shot1_swarm_rgba_720p": 7.6,
+    "shot1_swarm_rgba_1080p": 17.92,
+    "shot2_swarm_rgba_720p": 19.56
+  }
+}

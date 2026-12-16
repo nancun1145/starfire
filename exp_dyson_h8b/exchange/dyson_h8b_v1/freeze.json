@@ -1,0 +1,424 @@
+{
+  "schema": "starfire.h8b.freeze_manifest.v1",
+  "self_excluded": true,
+  "generated_at_utc": "2026-12-16T16:20:38.609117+00:00",
+  "experiment_id": "exp_dyson_h8b",
+  "handoff_dir_rel": "exp_dyson_h8b/exchange/dyson_h8b_v1",
+  "branch": "exp/dyson-h8b",
+  "parent_commit": "587c8df6a4baff3595868e462d60ae3bd49516cf",
+  "fixed_upstream_inputs": [
+    {
+      "name": "exp_elevator_h6b (read-only tree inheritance)",
+      "commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+      "inherited_via_parent": "587c8df6a4baff3595868e462d60ae3bd49516cf",
+      "used_files": [
+        "exp_elevator_h6b/deliverables/frames/h6b_shot2_tierB_localEdit_deckUp8m_720p.png",
+        "exp_elevator_h6b/deliverables/frames/h6b_shot2_tierC_controlledF2_720p.png",
+        "exp_elevator_h6b/deliverables/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png",
+        "exp_elevator_h6b/deliverables/passes/shot2_720p_facility_rgba.png",
+        "exp_elevator_h6b/deliverables/passes/shot2_720p_localEdit_facility_rgba.png"
+      ]
+    },
+    {
+      "name": "exp_elevator_h4 f3_impasto_brush_512.png (read-only recovery + packed inside .blend)",
+      "commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+      "rel_path": "exp_elevator_h4/assets/f3_impasto_brush_512.png",
+      "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+      "restore_command": "git show d9bd17eeecd9cb7d17a48611d119a113ccb64d72:exp_elevator_h4/assets/f3_impasto_brush_512.png > exp_dyson_h8b/cache/f3_impasto_brush_512.png"
+    },
+    {
+      "name": "exp_elevator_h7 temporal stability audit methodology",
+      "commit": "587c8df6a4baff3595868e462d60ae3bd49516cf"
+    }
+  ],
+  "coordinate_frame_and_color_conventions": {
+    "shared_dyson_coords": {
+      "star_center_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "R_star": 1.0,
+      "R_swarm": 3.2,
+      "longitude_sectors": 12
+    },
+    "shot2_orbit_timing": {
+      "fps": 24,
+      "frames": 96,
+      "frame_range": [
+        0,
+        95
+      ],
+      "duration_sec": 4.0
+    },
+    "color_management": "Blender 4.0.2 Filmic / Medium High Contrast -> 8-bit sRGB PNG & yuv420p CRF 18 H.264 MP4; 32-bit float linear Multilayer EXR for Depth/IndexOB/Vector",
+    "cycles_vector_sign_empirically_verified": {
+      "prev_sign_xy": [
+        1,
+        -1
+      ],
+      "prev_id30_mae": 8.142,
+      "next_sign_xy": [
+        -1,
+        1
+      ],
+      "next_id30_mae": 8.14
+    }
+  },
+  "entrypoints": {
+    "standalone_offline_review": "exchange/dyson_h8b_v1/review_page.html (runs directly in any browser from an isolated copy of exchange/dyson_h8b_v1/, zero upstream restore required)",
+    "repo_root_review": "exp_dyson_h8b/index.html",
+    "upstream_dependent_regeneration": "Requires exp_elevator_h6b/ (present on branch) + restoring exp_dyson_h8b/cache/f3_impasto_brush_512.png via git show (or using texture already packed inside h8b_dyson_swarm_styleE.blend)"
+  },
+  "summary_counts": {
+    "exchange_file_count_excl_freeze": 47,
+    "exchange_total_bytes_excl_freeze": 57671111,
+    "host_path_leaks": 0
+  },
+  "exchange_files": [
+    {
+      "rel_path": "HANDOFF.md",
+      "purpose": "Chinese handoff & reproduction guide distinguishing standalone offline review vs upstream-restored regeneration",
+      "bytes": 7077,
+      "sha256": "7baeac9bc2861e015e7ae714f594270ca448f82d54798946c24b0671953ea357"
+    },
+    {
+      "rel_path": "REPORT.md",
+      "purpose": "Chinese technical & visual review report (conclusions, kept/dropped, O0/O1/O2 T9 verdict, H6b Shot 2 fix)",
+      "bytes": 17289,
+      "sha256": "cfcecdf8e8e7879a1c71f462134853519cb6329025a80700bb00f26c46f14bb4"
+    },
+    {
+      "rel_path": "boards/board_01_h6b_shot2_fix_1to1.png",
+      "purpose": "High-resolution 1:1 visual & quantitative QA verification board",
+      "bytes": 815764,
+      "sha256": "ec5b4aadf26df18f882d4924ec2ff806fb31769beb4ba4ff467914f081a483bf"
+    },
+    {
+      "rel_path": "boards/board_02_dyson_dualcam_B_vs_C_and_1080p.png",
+      "purpose": "High-resolution 1:1 visual & quantitative QA verification board",
+      "bytes": 2189274,
+      "sha256": "e17f04189330240cb4eff111051e659d7992ed4bb6054f5ccfb7af5f2b66944c"
+    },
+    {
+      "rel_path": "boards/board_03_t9_thin_line_O0_O1_O2_6f_1to1.png",
+      "purpose": "High-resolution 1:1 visual & quantitative QA verification board",
+      "bytes": 2448767,
+      "sha256": "d6df78b009fd593fb6bdfc394706e4ac7fea6d1cfa5b4cd4ee61a5c841c44b15"
+    },
+    {
+      "rel_path": "boards/board_04_t9_depth_id_mv_and_0lsb_gates.png",
+      "purpose": "High-resolution 1:1 visual & quantitative QA verification board",
+      "bytes": 917303,
+      "sha256": "29cdc56489ddfc5c0aa4d91c047e1bd99f9b5ef91716c87b336682eedf904411"
+    },
+    {
+      "rel_path": "data/h8b_step1_h6b_fix_audit.json",
+      "purpose": "Structured JSON quantitative measurement & gate audit record",
+      "bytes": 1157,
+      "sha256": "4437dbac5fb91ab81b81a3a611f8ec185f7d16bc65dd220c2704320d042d84b8"
+    },
+    {
+      "rel_path": "data/h8b_step2_scene_build_audit.json",
+      "purpose": "Structured JSON quantitative measurement & gate audit record",
+      "bytes": 763,
+      "sha256": "c091e9e4deff3991662d6433959d9ca72e14809e88a943c9f9ae6ad33eb7ce8e"
+    },
+    {
+      "rel_path": "data/h8b_step2b_tierB_stills_audit.json",
+      "purpose": "Structured JSON quantitative measurement & gate audit record",
+      "bytes": 454,
+      "sha256": "9108a567d8ce024141e989c5260e31f68b67b49c03d83099dfb59d0cb779099d"
+    },
+    {
+      "rel_path": "data/h8b_step2c_tierC_controlled_f2_audit.json",
+      "purpose": "Structured JSON quantitative measurement & gate audit record",
+      "bytes": 1934,
+      "sha256": "ba405362d66295c4f2eda6cc4f698aaebf5b6b879a21c6723439021cfe7b4090"
+    },
+    {
+      "rel_path": "data/h8b_step3_render_O0_audit.json",
+      "purpose": "Structured JSON quantitative measurement & gate audit record",
+      "bytes": 374,
+      "sha256": "c691b19b911e0e48362aec94f3c531aed4b220cb5849ed7b0e6222f0e72b9484"
+    },
+    {
+      "rel_path": "data/h8b_step3_render_O1_audit.json",
+      "purpose": "Structured JSON quantitative measurement & gate audit record",
+      "bytes": 570,
+      "sha256": "6d6552e93448a895bcd1824c6ef96dbcf055679abc32e1c50fea77ff7d9acda0"
+    },
+    {
+      "rel_path": "data/h8b_step4_t9_antiflicker_audit.json",
+      "purpose": "Structured JSON quantitative measurement & gate audit record",
+      "bytes": 4437,
+      "sha256": "afdd136dbd76cf4fbd78fa634c5d0eeb81a1cc4e47971c7824fa160a7bbf4b0f"
+    },
+    {
+      "rel_path": "h8b_dyson_spec.json",
+      "purpose": "Shared Dyson Swarm coordinate system, 4 orbital bands, Style E palette, and O0/O1/O2 parameters",
+      "bytes": 3120,
+      "sha256": "0d8d15205011b8e0cb7c32a2612327c8485a8b504b50c020cb8ce13343292dfc"
+    },
+    {
+      "rel_path": "media/dyson_stills/h8b_shot1_tierB_1080p.png",
+      "purpose": "Task 2 Dyson Swarm Style E dual-camera unmarked still (Tier B / Tier C / 1080p master)",
+      "bytes": 2806839,
+      "sha256": "ca27e65b858d519eb113f77bc1f4c5ce4b8bb164934198f3fa7728491d3b458a"
+    },
+    {
+      "rel_path": "media/dyson_stills/h8b_shot1_tierB_720p.png",
+      "purpose": "Task 2 Dyson Swarm Style E dual-camera unmarked still (Tier B / Tier C / 1080p master)",
+      "bytes": 1322912,
+      "sha256": "ea047f42cc5ef060b53baf394cd5d79b3ae5ed6f65be5e2f0aa190fcaf026b4a"
+    },
+    {
+      "rel_path": "media/dyson_stills/h8b_shot1_tierC_controlledF2_1080p.png",
+      "purpose": "Task 2 Dyson Swarm Style E dual-camera unmarked still (Tier B / Tier C / 1080p master)",
+      "bytes": 2991817,
+      "sha256": "696e6165a64a70d42efc97febded23e3afca4a85e961bcb5df9a5c7eda0271a5"
+    },
+    {
+      "rel_path": "media/dyson_stills/h8b_shot1_tierC_controlledF2_720p.png",
+      "purpose": "Task 2 Dyson Swarm Style E dual-camera unmarked still (Tier B / Tier C / 1080p master)",
+      "bytes": 1515166,
+      "sha256": "0b2ce10fa3baf2ccd2d44c471834ef1d6d2af92eb388ccbe2f2c131cbe4bea11"
+    },
+    {
+      "rel_path": "media/dyson_stills/h8b_shot2_tierB_720p.png",
+      "purpose": "Task 2 Dyson Swarm Style E dual-camera unmarked still (Tier B / Tier C / 1080p master)",
+      "bytes": 1642380,
+      "sha256": "cd6520f2e823155ff2a8b42b86a17eb3baa0b2c2199120716960f7b40c8e9a9f"
+    },
+    {
+      "rel_path": "media/dyson_stills/h8b_shot2_tierC_controlledF2_720p.png",
+      "purpose": "Task 2 Dyson Swarm Style E dual-camera unmarked still (Tier B / Tier C / 1080p master)",
+      "bytes": 1736255,
+      "sha256": "e9853f7320c0bac4e2750db417be550cac2b78bad669249fb69f6dd0b4a90218"
+    },
+    {
+      "rel_path": "media/h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png",
+      "purpose": "Task 1 drop-in fixed H6b Shot 2 +8.0 m deck-up Tier C unmarked 720p PNG for H5d/H5e hot-swap",
+      "bytes": 1744808,
+      "sha256": "b529a763f85b0cf0e2d82cd0b51c1f4615113eda9dcb81d1297c3bc085a544f2"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f040_O0.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 118309,
+      "sha256": "ea98de374cb5ba949cec2fcc66d7898d8901d72c5ac7d65a45fdd5949722aa6d"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f040_O1.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 121869,
+      "sha256": "fe54808a702e7a461adcb880bddc944863ef7f007bd60e7542c84ebd4de9fce1"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f040_O2.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 117290,
+      "sha256": "4a5b04ab2f33803a362666ddceb43b83a0df2719692ab4792c8e24feada2f47d"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f041_O0.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 118245,
+      "sha256": "18c37c2ae11752efbde10ceaae5a9bb4b3765663b70cfe025d095f95908db1fa"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f041_O1.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 121713,
+      "sha256": "056446affe382227639d5f389782a11adb4650981a2083530e023ee3b85a52bb"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f041_O2.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 117142,
+      "sha256": "a3a6e3ddfd2df8aa8e0c9b9e6f808bb8ed957b81ff8644fdd869c37ee45ecb81"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f042_O0.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 118208,
+      "sha256": "c8e028bbab2d34b26d235fbcbffda16dae0f857ef71ca7e807f9453da419baf2"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f042_O1.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 121542,
+      "sha256": "5c453744a2e9e5ad49d0a253a89149c5508b474053e76f37160be3e5eb3e0a6d"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f042_O2.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 117088,
+      "sha256": "5708ada6eec6469ba4946a2c1573e26d1506ec38b16855b4424983e49bd89d68"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f043_O0.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 118165,
+      "sha256": "7182c68830215c0cfae6445229f8f91342953b0bcd8209508f01aee9da6c0ae6"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f043_O1.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 121610,
+      "sha256": "9dbcdbe67c1f375542334af0eaeda33ed920f077eaa43441ad157d208c73b0cc"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f043_O2.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 117235,
+      "sha256": "175041cdf50d1d82a75b56d6b965d23599f0a8febd032fdc1ed2f18d36fdbb80"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f044_O0.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 118316,
+      "sha256": "2a8ba889eba9786cddc2186445d2b8ba13f6943d19b5895446177e734b40d87a"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f044_O1.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 121551,
+      "sha256": "36a46cf1e702707994d3d4e21fed6f36bad51c7a355c055c4d0eace6057dd0e4"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f044_O2.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 117276,
+      "sha256": "69d95e07f891b123c06eceaedacd7aea3a1007b1dc15c61a9ecec12f8e4ea122"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f045_O0.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 117592,
+      "sha256": "7a6ff549b1acb545d5bba47f2e7b755b3d9de4d5fe7e2704fa0a83fab3253141"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f045_O1.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 121485,
+      "sha256": "9763e9185b4cad463f59ed2f400dc962ec87e1c57850c1dbb9ee047b9a1a1de9"
+    },
+    {
+      "rel_path": "media/orbit_crops/crop1to1_f045_O2.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 117024,
+      "sha256": "2c674b2eb6da97b02a82b3712d545149fd822f23328785a981b7fa30e8224e04"
+    },
+    {
+      "rel_path": "media/orbit_crops/h8b_shot2_star_space_plate_720p.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 928995,
+      "sha256": "10b7a5dd6f63550454014a19db926e6f6da6418e5ded41d1841e73c1b0f8e348"
+    },
+    {
+      "rel_path": "media/orbit_crops/shot2_f042_O0_720p.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 1629696,
+      "sha256": "4c2dedcf47555920d1bf0867d31af4e771a201fd29a4027b7e865fdbbcef2257"
+    },
+    {
+      "rel_path": "media/orbit_crops/shot2_f042_O1_720p.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 1608838,
+      "sha256": "f714ceec717147e733e8d57d1fd2df092c95801bc278cb01d60dbe0830280307"
+    },
+    {
+      "rel_path": "media/orbit_crops/shot2_f042_O2_720p.png",
+      "purpose": "Shot 2 frozen static star+space plate or f040..f045 1:1 thin-strut temporal slice still",
+      "bytes": 1550251,
+      "sha256": "d030093b3272c542bbdad33b603d63d3fd6b0a92d53d9ea4016ca31d556374be"
+    },
+    {
+      "rel_path": "movies/h8b_shot2_orbit_O0_720p24_unmarked.mp4",
+      "purpose": "Unmarked 720p24 (96f, 4.00 s) Shot 2 sector orbit MP4, PyAV-verified",
+      "bytes": 13882930,
+      "sha256": "fc38e31b77a3d7357aa8d551a21478ce27f563af62f369aba4e2fb4350578a6f"
+    },
+    {
+      "rel_path": "movies/h8b_shot2_orbit_O1_720p24_unmarked.mp4",
+      "purpose": "Unmarked 720p24 (96f, 4.00 s) Shot 2 sector orbit MP4, PyAV-verified",
+      "bytes": 9148413,
+      "sha256": "79d263337014052eeaa45a7511f9fcbde2ea39ec89374498fbd2d86d79e28128"
+    },
+    {
+      "rel_path": "movies/h8b_shot2_orbit_O2_T9_720p24_unmarked.mp4",
+      "purpose": "Unmarked 720p24 (96f, 4.00 s) Shot 2 sector orbit MP4, PyAV-verified",
+      "bytes": 6589668,
+      "sha256": "5162848f37a517a1a648f20f7e3eb051e2fa24fb094cf418ddf3bfc0e871c60a"
+    },
+    {
+      "rel_path": "review_page.html",
+      "purpose": "Standalone offline interactive review portal (can be opened from any clean copy of exchange/dyson_h8b_v1/)",
+      "bytes": 22200,
+      "sha256": "9bbc06c99855ff5e109a178ffea327e9462861b104350ce114380802512cd0a4"
+    }
+  ],
+  "editable_sources_in_exp_dyson_h8b": [
+    {
+      "rel_path_from_exp_dyson_h8b": "assets/scenes/h8b_dyson_swarm_styleE.blend",
+      "purpose": "Editable Blender 4.0.2 Cycles Style E Dyson Swarm scene (4,299 instanced sails, packed F3 brush, 2 locked cameras)",
+      "bytes": 11989832,
+      "sha256": "c74198223cab0d167c3973fa1f2bc0e2f15796fdefdb3bc5ed4e85e4a50daa4c"
+    },
+    {
+      "rel_path_from_exp_dyson_h8b": "h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png",
+      "purpose": "Primary Task 1 hot-swap deliverable at exp_dyson_h8b/h6b_shot2_fix/",
+      "bytes": 1744808,
+      "sha256": "b529a763f85b0cf0e2d82cd0b51c1f4615113eda9dcb81d1297c3bc085a544f2"
+    },
+    {
+      "rel_path_from_exp_dyson_h8b": "tools/step1_fix_h6b_shot2_deck_up8m.py",
+      "purpose": "Task 1 H6b Shot 2 +8.0 m deck-up surgical fix & 3-gate verifier",
+      "bytes": 18731,
+      "sha256": "05cccaee8baedb1a0835da74c8e2575232bc742375945069860494284cc5beac"
+    },
+    {
+      "rel_path_from_exp_dyson_h8b": "tools/step2_build_dyson_swarm_scene.py",
+      "purpose": "Task 2 parametric Style E Dyson Swarm Blender scene builder",
+      "bytes": 60374,
+      "sha256": "921bd5c840dd97cbcb656fc95843a6c0f1baab185443cd9b4e27f2aa423eebd1"
+    },
+    {
+      "rel_path_from_exp_dyson_h8b": "tools/step2b_render_stills_tierB.py",
+      "purpose": "Task 2 Shot 1 (720p/1080p) & Shot 2 (720p) Tier B + static plate + mask renderer",
+      "bytes": 5763,
+      "sha256": "e276522efa8afc1b6b42a745d843c5cd495ce267c76a1bd93468b903a8b66ff3"
+    },
+    {
+      "rel_path_from_exp_dyson_h8b": "tools/step2c_build_tierC_controlled_f2.py",
+      "purpose": "Task 2 geometry-locked Controlled Local F2 Tier C fusion & board 02 builder",
+      "bytes": 13536,
+      "sha256": "ba9237434ac5e36b443fd7747bdf2b697ae064d9e9699ab1f4c1b85d15de83c8"
+    },
+    {
+      "rel_path_from_exp_dyson_h8b": "tools/step3_render_shot2_96f_O0_O1.py",
+      "purpose": "Task 2 96f Shot 2 O0/O1 + native 4-channel Depth/IndexOB/Vector EXR renderer",
+      "bytes": 8637,
+      "sha256": "41cfce2af7f0fd628fe6f4dbf95066928476438980c2eb32c2f805ca68ebcccc"
+    },
+    {
+      "rel_path_from_exp_dyson_h8b": "tools/step4_t9_stabilize_and_quantify.py",
+      "purpose": "Task 2 T9 bidirectional Depth/ID/Vector stabilization (O2), 96f audit, MP4 encoder & boards 03/04",
+      "bytes": 36366,
+      "sha256": "838206e09ba2d62fc2fcc82a61272a85f6c526d4befeae6410d5d166f4bcde19"
+    },
+    {
+      "rel_path_from_exp_dyson_h8b": "tools/step5_package_and_review_portal.py",
+      "purpose": "Offline handoff packager, interactive portal builder & freeze.json generator",
+      "bytes": 37369,
+      "sha256": "a108cdda750845c5e6197b15204daff6dab42b8691967ae94f8a5e37a1ad1684"
+    },
+    {
+      "rel_path_from_exp_dyson_h8b": "index.html",
+      "purpose": "Root entry page inside exp_dyson_h8b/ redirecting/embedding the interactive review portal",
+      "bytes": 22486,
+      "sha256": "26d8e6eb23fc77f6bc139b0cdfe4907955ed82f7c1404780483874dd87e74385"
+    }
+  ]
+}

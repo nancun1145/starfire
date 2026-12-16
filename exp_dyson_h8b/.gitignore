@@ -1,0 +1,14 @@
+cache/
+scratch/
+raw_renders/
+*.blend1
+*.blend2
+__pycache__/
+*.pyc
+.DS_Store
+dyson_orbit_96f/raw_exr/
+dyson_orbit_96f/O0_rgba/
+dyson_orbit_96f/O1_rgba/
+dyson_orbit_96f/O0_frames/
+dyson_orbit_96f/O1_frames/
+dyson_orbit_96f/O2_frames/

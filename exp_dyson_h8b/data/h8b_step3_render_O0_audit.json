@@ -1,0 +1,17 @@
+{
+  "schema": "starfire.h8b.step3_render_O0_audit.v1",
+  "variant": "O0",
+  "frame_start": 0,
+  "frame_end": 95,
+  "frame_count": 96,
+  "samples": 2,
+  "ao_samples_per_primary": 1,
+  "use_animated_seed": true,
+  "seed": 0,
+  "filter_width": 0.65,
+  "r_fine": 0.00042,
+  "r_chord": 0.002,
+  "elapsed_sec": 506.46,
+  "avg_sec_per_frame": 5.25,
+  "exr_passes_exported": false
+}

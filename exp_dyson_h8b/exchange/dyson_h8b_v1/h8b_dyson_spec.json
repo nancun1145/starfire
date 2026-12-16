@@ -1,0 +1,81 @@
+{
+  "schema": "starfire.h8b.dyson_spec.v1",
+  "experiment_id": "exp_dyson_h8b",
+  "target_branch": "exp/dyson-h8b",
+  "parent_commit": "587c8df6a4baff3595868e462d60ae3bd49516cf",
+  "shared_coordinate_system": {
+    "description": "Shared with Track 04 H8 real-time Dyson Swarm",
+    "star_center_xyz": [0.0, 0.0, 0.0],
+    "r_star": 1.0,
+    "r_swarm": 3.2,
+    "longitude_sectors": 12,
+    "orbital_bands": [
+      {"name": "Band_A_Eq", "radius": 3.20, "inclination_deg": 0.0, "phase_offset_deg": 0.0, "sectors": 12, "orbit_delta_rad_96f": 0.075},
+      {"name": "Band_B_IncP24", "radius": 3.06, "inclination_deg": 24.0, "phase_offset_deg": 15.0, "sectors": 12, "orbit_delta_rad_96f": 0.088},
+      {"name": "Band_C_IncM28", "radius": 3.36, "inclination_deg": -28.0, "phase_offset_deg": -12.0, "sectors": 12, "orbit_delta_rad_96f": 0.064},
+      {"name": "Band_D_PolarP52", "radius": 3.16, "inclination_deg": 52.0, "phase_offset_deg": 7.5, "sectors": 12, "orbit_delta_rad_96f": 0.052}
+    ]
+  },
+  "animation": {
+    "fps": 24,
+    "frame_start": 0,
+    "frame_end": 95,
+    "frame_count": 96,
+    "duration_sec": 4.0,
+    "hero_still_frame": 42
+  },
+  "color_and_style": {
+    "style_family": "Style E (Classical Oil-Painted Space Opera — F1 + F3 + Controlled Local F2)",
+    "brush_texture_source": "exp_elevator_h4/assets/f3_impasto_brush_512.png",
+    "brush_texture_sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+    "palette_anchors": {
+      "bone_white_ceramic_srgb": [0.87, 0.84, 0.77],
+      "ochre_gold_sail_srgb": [0.86, 0.58, 0.16],
+      "dark_truss_graphite_srgb": [0.22, 0.24, 0.29],
+      "solar_core_srgb": [1.0, 0.91, 0.68],
+      "solar_corona_amber_srgb": [0.96, 0.52, 0.14],
+      "cosmic_shadow_cobalt_srgb": [0.06, 0.13, 0.27]
+    }
+  },
+  "t9_variants": {
+    "O0": {
+      "label": "Ungoverned Thin-Line Low-Sampling Baseline",
+      "fine_strut_radius": 0.00038,
+      "chord_strut_radius": 0.0024,
+      "truss_roughness": 0.08,
+      "sail_frame_roughness": 0.10,
+      "samples": 2,
+      "use_animated_seed": true,
+      "filter_width": 0.75
+    },
+    "O1": {
+      "label": "Root-Cause Governed (Min Strut Width + Clamped Roughness + Deterministic Seed=0)",
+      "fine_strut_radius": 0.00115,
+      "chord_strut_radius": 0.0036,
+      "truss_roughness": 0.38,
+      "sail_frame_roughness": 0.34,
+      "samples": 8,
+      "use_animated_seed": false,
+      "seed": 0,
+      "filter_width": 1.50
+    },
+    "O2": {
+      "label": "O1 + T9 Offline Depth/ID/Vector Motion-Compensated Temporal Stabilization",
+      "base_variant": "O1",
+      "depth_rel_threshold": 0.015,
+      "require_exact_object_id": true,
+      "variance_clamp_sigma": 1.15,
+      "max_history_weight": 0.30
+    }
+  },
+  "object_id_map": {
+    "10": "Band_A_Eq_Spine_and_Sails",
+    "11": "Band_B_IncP24_Spine_and_Sails",
+    "12": "Band_C_IncM28_Spine_and_Sails",
+    "13": "Band_D_PolarP52_Spine_and_Sails",
+    "30": "Hero_Sector_Ceramic_Spine",
+    "31": "Hero_Sector_Fine_Truss_Struts",
+    "32": "Hero_Sector_Hex_Sail_Banks",
+    "33": "Hero_Sector_Energy_Focusing_Nodes"
+  }
+}

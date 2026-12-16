@@ -1,0 +1,156 @@
+{
+  "schema": "starfire.h8b.step4_t9_antiflicker_audit.v1",
+  "generated_at_utc": "2026-12-16T16:16:22.485515+00:00",
+  "elapsed_sec": 499.28,
+  "frame_count": 96,
+  "fps": 24,
+  "duration_sec": 4.0,
+  "vector_sign_calibration": {
+    "prev_sign_xy": [
+      1,
+      -1
+    ],
+    "prev_id30_mae": 8.142,
+    "next_sign_xy": [
+      -1,
+      1
+    ],
+    "next_id30_mae": 8.14
+  },
+  "t9_parameters": {
+    "depth_rel_threshold": 0.015,
+    "require_exact_object_id": true,
+    "neighborhood_variance_clamp_sigma": 1.15,
+    "symmetric_neighbor_weight": 0.22
+  },
+  "static_separation": {
+    "static_outside_96f_union_px": 215017,
+    "static_outside_pct": 23.33,
+    "O0_max_lsb_drift": 0,
+    "O1_max_lsb_drift": 0,
+    "O2_max_lsb_drift": 0
+  },
+  "variants_summary": {
+    "O0": {
+      "static_bg_max_lsb_drift": 0,
+      "truss_mc_mae_rgb": 21.325,
+      "truss_mc_luma_var": 1140.88,
+      "truss_mc_luma_p95": 74.27,
+      "truss_mc_luma_p99": 116.93,
+      "truss_temporal_flicker_gt15_pct": 46.83,
+      "truss_spatial_dropout_pct": 19.38,
+      "spec_highlight_mc_luma_var": 1055.81,
+      "spec_highlight_mc_luma_p99": 128.88,
+      "swarm_mc_mae_rgb": 12.977,
+      "truss_edge_sobel_mean": 191.54,
+      "truss_contrast_p95_p05": 169.74
+    },
+    "O1": {
+      "static_bg_max_lsb_drift": 0,
+      "truss_mc_mae_rgb": 9.211,
+      "truss_mc_luma_var": 204.73,
+      "truss_mc_luma_p95": 30.28,
+      "truss_mc_luma_p99": 47.0,
+      "truss_temporal_flicker_gt15_pct": 22.25,
+      "truss_spatial_dropout_pct": 0.0,
+      "spec_highlight_mc_luma_var": 147.93,
+      "spec_highlight_mc_luma_p99": 44.65,
+      "swarm_mc_mae_rgb": 6.286,
+      "truss_edge_sobel_mean": 172.28,
+      "truss_contrast_p95_p05": 115.86
+    },
+    "O2": {
+      "static_bg_max_lsb_drift": 0,
+      "truss_mc_mae_rgb": 6.197,
+      "truss_mc_luma_var": 94.86,
+      "truss_mc_luma_p95": 20.35,
+      "truss_mc_luma_p99": 32.44,
+      "truss_temporal_flicker_gt15_pct": 10.78,
+      "truss_spatial_dropout_pct": 0.0,
+      "spec_highlight_mc_luma_var": 69.97,
+      "spec_highlight_mc_luma_p99": 30.8,
+      "swarm_mc_mae_rgb": 4.062,
+      "truss_edge_sobel_mean": 167.54,
+      "truss_contrast_p95_p05": 112.73
+    }
+  },
+  "deltas_and_retention": {
+    "truss_luma_var_reduction_O0_to_O1_pct": 82.06,
+    "truss_luma_var_reduction_O1_to_O2_pct": 53.67,
+    "spec_luma_var_reduction_O0_to_O1_pct": 85.99,
+    "spec_luma_var_reduction_O1_to_O2_pct": 52.7,
+    "O2_over_O1_truss_sharpness_retention": 0.9725,
+    "O2_over_O1_truss_contrast_retention": 0.973
+  },
+  "disocclusion_and_ghosting_gates": {
+    "static_bg_newly_uncovered_max_diff_lsb": 0,
+    "dyn_both_rejected_max_diff_lsb": 0,
+    "prev_valid_pct": 93.66,
+    "next_valid_pct": 94.21,
+    "both_rejected_pct": 0.54,
+    "one_sided_edge_p99_diff_mean": 12.11,
+    "one_sided_edge_max_diff": 32
+  },
+  "preliminary_gate_flags": {
+    "zero_ghost_gates_pass": true,
+    "no_line_eating_gate_pass": true,
+    "o2_net_temporal_gain_ge_10pct": true,
+    "recommended_tier_pending_visual_review": "O2 (O1 + T9)"
+  },
+  "movies_pyav_verified": {
+    "O0": {
+      "rel": "movies/h8b_shot2_orbit_O0_720p24_unmarked.mp4",
+      "bytes": 13882930,
+      "sha256": "fc38e31b77a3d7357aa8d551a21478ce27f563af62f369aba4e2fb4350578a6f",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "decoded_frames": 96,
+      "duration_sec": 4.0,
+      "sample_frame_rgb_stds": [
+        62.31,
+        63.54,
+        63.36,
+        65.44,
+        66.96
+      ],
+      "pyav_pass": true
+    },
+    "O1": {
+      "rel": "movies/h8b_shot2_orbit_O1_720p24_unmarked.mp4",
+      "bytes": 9148413,
+      "sha256": "79d263337014052eeaa45a7511f9fcbde2ea39ec89374498fbd2d86d79e28128",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "decoded_frames": 96,
+      "duration_sec": 4.0,
+      "sample_frame_rgb_stds": [
+        60.25,
+        61.58,
+        61.36,
+        63.41,
+        65.22
+      ],
+      "pyav_pass": true
+    },
+    "O2": {
+      "rel": "movies/h8b_shot2_orbit_O2_T9_720p24_unmarked.mp4",
+      "bytes": 6589668,
+      "sha256": "5162848f37a517a1a648f20f7e3eb051e2fa24fb094cf418ddf3bfc0e871c60a",
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "decoded_frames": 96,
+      "duration_sec": 4.0,
+      "sample_frame_rgb_stds": [
+        60.15,
+        61.37,
+        61.16,
+        63.22,
+        65.12
+      ],
+      "pyav_pass": true
+    }
+  }
+}

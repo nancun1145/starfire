@@ -1,0 +1,25 @@
+{
+  "schema": "starfire.h8b.step3_render_O1_audit.v1",
+  "variant": "O1",
+  "frame_start": 0,
+  "frame_end": 95,
+  "frame_count": 96,
+  "samples": 8,
+  "ao_samples_per_primary": 1,
+  "use_animated_seed": false,
+  "seed": 0,
+  "filter_width": 1.5,
+  "r_fine": 0.00145,
+  "r_chord": 0.0038,
+  "chunk_timings_sec": {
+    "f000_004_est": 77.5,
+    "f005_027": 419.22,
+    "f028_050": 329.46,
+    "f051_073": 321.28,
+    "f074_095": 299.92
+  },
+  "elapsed_sec_total": 1447.38,
+  "avg_sec_per_frame": 15.08,
+  "exr_passes_exported": true,
+  "raw_exr_total_bytes": 1564696282
+}

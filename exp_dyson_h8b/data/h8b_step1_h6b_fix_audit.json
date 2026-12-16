@@ -1,0 +1,34 @@
+{
+  "schema": "starfire.h8b.step1_h6b_shot2_fix_audit.v1",
+  "generated_at_utc": "2026-12-16T15:12:50.785320+00:00",
+  "elapsed_sec": 2.96,
+  "fixed_frame_rel": "h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png",
+  "fixed_frame_bytes": 1744808,
+  "fixed_frame_sha256": "b529a763f85b0cf0e2d82cd0b51c1f4615113eda9dcb81d1297c3bc085a544f2",
+  "root_cause_forensics": {
+    "h6b_raw_f2_vertical_shift_px": -73.3,
+    "solid_raised_deck_px": 5567,
+    "old_h6b_tierC_sky_blue_fade_px": 4784,
+    "old_h6b_tierC_sky_blue_fade_pct": 85.93,
+    "tierB_baseline_sky_blue_px": 809,
+    "tierB_baseline_sky_blue_pct": 14.53,
+    "fixed_tierC_sky_blue_px": 795,
+    "fixed_tierC_sky_blue_pct": 14.28,
+    "solid_deck_mae_vs_tierB_old": 81.55,
+    "solid_deck_mae_vs_tierB_fixed": 4.34,
+    "calibrated_ochre_linear_gain_rgb": [
+      0.9839,
+      0.9389,
+      0.9581
+    ]
+  },
+  "hard_gates": {
+    "pure_sky_sea_cliff_leak_px": 0,
+    "outside_deck_bbox_leak_px": 0,
+    "unmoved_anchor_body_drift_px": 0,
+    "active_patch_px": 17934,
+    "vacated_old_deck_restored_px": 6044,
+    "new_raised_deck_painted_px": 7146,
+    "all_gates_pass": true
+  }
+}
