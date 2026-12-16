@@ -1,0 +1,25 @@
+{
+  "schema": "starfire.ocean.g1.movies_manifest.v1",
+  "generated_at_utc": "2026-12-16T12:56:26Z",
+  "elapsed_sec": 25.87,
+  "codec": "libx264 (yuv420p, crf=17, preset=slow, +faststart)",
+  "movies": [
+    {
+      "file": "g1_ocean_harbor_swimmer_f000_059_720p_unmarked.mp4",
+      "rel_path": "movies/g1_ocean_harbor_swimmer_f000_059_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "decoded_frames": 60,
+      "duration_sec": 2.5,
+      "unmarked": true,
+      "decoded_max_warm_px": 0,
+      "decoded_max_magenta_px": 0,
+      "pure_aquatic_pass": true,
+      "bytes": 422369,
+      "sha256": "eefc28bd827ac4a4e6acf9710953fc73592beaf7883b73257c9d93b0e7415710"
+    }
+  ]
+}

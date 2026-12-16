@@ -1,0 +1,100 @@
+{
+  "schema": "starfire_camera_v1",
+  "name": "Cam_G1_OceanHarbor",
+  "biome": "deep_sea_current_harbor_L3",
+  "resolution": [
+    1344,
+    756
+  ],
+  "fps": 24,
+  "focal_length_mm": 28.0,
+  "sensor_width_mm": 36.0,
+  "sensor_height_mm": 20.25,
+  "hfov_deg": 65.47,
+  "vfov_deg": 39.761,
+  "intrinsics_K": [
+    [
+      1045.3333,
+      0.0,
+      672.0
+    ],
+    [
+      0.0,
+      1045.3333,
+      378.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "location_world_m": [
+    -9.8,
+    -11.4,
+    4.45
+  ],
+  "target_world_m": [
+    0.4,
+    1.8,
+    2.55
+  ],
+  "rotation_euler_xyz_rad": [
+    1.457388,
+    0.0,
+    -0.657889
+  ],
+  "matrix_world": [
+    [
+      0.791285,
+      0.0691947,
+      -0.6075197,
+      -9.8000002
+    ],
+    [
+      -0.6114475,
+      0.0895459,
+      -0.7862019,
+      -11.3999996
+    ],
+    [
+      -1e-07,
+      0.9935762,
+      0.1131652,
+      4.4499998
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "matrix_world_inv": [
+    [
+      0.791285,
+      -0.6114476,
+      -1e-07,
+      0.7840917
+    ],
+    [
+      0.0691947,
+      0.0895459,
+      0.9935762,
+      -2.7224834
+    ],
+    [
+      -0.6075197,
+      -0.786202,
+      0.1131652,
+      -15.419981
+    ],
+    [
+      -0.0,
+      0.0,
+      -0.0,
+      1.0
+    ]
+  ],
+  "coordinate_convention": "Independent Deep-Sea Z-up metric world (trench channel Z~-1.5m, mooring platform top Z=+1.55m, docking cradle Z=+1.92m, surface refracted light dir=(0.28,-0.22,0.934))."
+}

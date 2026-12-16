@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>星火 G1 · 深海洋流商港 L3 与非类人海生搬运体离线审片台</title>
+<style>
+  :root {
+    --bg: #07131c; --panel: #0c1d2a; --border: #1d3c52;
+    --text: #e2f5f8; --muted: #82b3c4; --accent: #52e0ea;
+    --ok: #4de0a8; --bad: #ff6b72; --cyan: #6ce8f5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; height: 100%; }
+  body.pure-mode header, body.pure-mode .sidebar, body.pure-mode .transport, body.pure-mode .tabs, body.pure-mode .hud-badge { display: none !important; }
+  body.pure-mode .main { padding: 0; overflow: hidden; }
+  body.pure-mode .stage-wrap { border: none; border-radius: 0; width: 100vw; height: 100vh; max-height: 100vh !important; aspect-ratio: auto; background: #000; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 12px; }
+  header h1 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+  header .sub { color: var(--muted); font-size: 12px; }
+  .tabs { display: flex; gap: 6px; padding: 6px 14px; background: #0a1824; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .tab-btn { background: #122838; color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 5px 11px; cursor: pointer; font-size: 12px; }
+  .tab-btn.active { background: #193b52; border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .layout { display: grid; grid-template-columns: 1fr 340px; height: calc(100vh - 86px); }
+  body.pure-mode .layout { grid-template-columns: 1fr; height: 100vh; }
+  .main { display: flex; flex-direction: column; padding: 10px 14px; gap: 8px; overflow: auto; }
+  .stage-wrap { position: relative; background: #040c12; border: 1px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16/9; max-height: 72vh; overflow: hidden; }
+  canvas#stage { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .hud-badge { position: absolute; top: 10px; left: 10px; background: rgba(7,19,28,0.86); border: 1px solid var(--border); border-radius: 5px; padding: 4px 9px; font-size: 12px; pointer-events: none; color: var(--cyan); }
+  .hud-badge.blocked { border-color: var(--bad); color: var(--bad); }
+  .hud-badge.trap { border-color: var(--bad); color: #ffb3b8; }
+  .transport { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; flex-wrap: wrap; }
+  button.ctrl { background: #132c3d; color: var(--text); border: 1px solid #26506b; border-radius: 4px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+  button.ctrl.active { border-color: var(--accent); color: var(--accent); background: #193f56; }
+  button.ctrl.danger.active { border-color: var(--bad); color: var(--bad); background: #3b1c22; }
+  input[type=range] { flex: 1; min-width: 150px; accent-color: var(--accent); }
+  .sidebar { background: var(--panel); border-left: 1px solid var(--border); padding: 10px 12px; overflow: auto; display: flex; flex-direction: column; gap: 9px; }
+  .card { background: #091722; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+  .card h3 { margin: 0 0 6px 0; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .kv { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; border-bottom: 1px dashed #173144; gap: 8px; }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; text-align: right; }
+  .v.ok { color: var(--ok); } .v.bad { color: var(--bad); } .v.cyan { color: var(--cyan); }
+  .btn-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .panel-view { display: none; }
+  .panel-view.active { display: block; }
+  .movie-card { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px; max-width: 960px; }
+  .movie-card video { width: 100%; border-radius: 4px; background: #000; }
+  .boards-grid { display: flex; flex-direction: column; gap: 14px; }
+  .board-card { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+  .board-card img { width: 100%; height: auto; border-radius: 4px; display: block; }
+  table.cost { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  table.cost th, table.cost td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.cost th { background: #122c3f; color: var(--accent); }
+  ul.mig-list { margin: 5px 0 0 18px; padding: 0; font-size: 12px; color: var(--text); }
+  ul.mig-list li { margin-bottom: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>星火 G1 · 深海洋流商港 L3 与非类人海生搬运体离线审片台</h1>
+    <div class="sub">第二生态首验 · 14 骨非类人海生骨架 · 纯水栖硬红线 warm_pct=0.0000% &amp; magenta=0 · 0-AA RG16+ID 珊瑚拱遮挡</div>
+  </div>
+  <div class="btn-row">
+    <button id="btnPure" class="ctrl" title="快捷键 F">纯净审片 (F)</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="interactive">交互逐帧审片与门控</button>
+  <button class="tab-btn" data-tab="movies">无字 720p 短片 (MP4)</button>
+  <button class="tab-btn" data-tab="boards">静态 QA 对照板 (Boards 1–4)</button>
+  <button class="tab-btn" data-tab="migration">陆地→深海第二生态迁移账本</button>
+</div>
+
+<div class="layout">
+  <div class="main">
+    <!-- TAB 1: Interactive Canvas Stage -->
+    <div id="tab-interactive" class="panel-view active">
+      <div class="stage-wrap">
+        <canvas id="stage" width="1280" height="720"></canvas>
+        <div id="hudBadge" class="hud-badge">加载中...</div>
+      </div>
+      <div class="transport">
+        <button id="btnPlay" class="ctrl">播放</button>
+        <button id="btnPrev" class="ctrl">−1f</button>
+        <button id="btnNext" class="ctrl">+1f</button>
+        <input id="scrubber" type="range" min="0" max="59" value="11" />
+        <span id="frameLabel" style="font-family:monospace;min-width:128px;text-align:right">f011 / 059</span>
+      </div>
+    </div>
+
+    <!-- TAB 2: Unmarked 720p MP4 -->
+    <div id="tab-movies" class="panel-view">
+      <div class="movie-card">
+        <h3 style="margin:0 0 8px;color:var(--accent)">G1 深海洋流商港 L3 · 14 骨非类人搬运体立体游动与系泊对接（60f / 2.50s, 720p24 无字原片）</h3>
+        <video id="vidG1" controls loop muted playsinline preload="auto" src="movies/g1_ocean_harbor_swimmer_f000_059_720p_unmarked.mp4"></video>
+      </div>
+    </div>
+
+    <!-- TAB 3: Static QA Boards -->
+    <div id="tab-boards" class="panel-view">
+      <div class="boards-grid">
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 1 · 深海洋流商港 L3 代理、指数深度雾与 Style E 纯水栖清底对齐</h3><img src="boards/g1_board1_ocean_proxy_and_pure_aquatic_plate.png" alt="Board 1" /></div>
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 2 · 14 骨非类人海生搬运体灰模四视图剪影与 3D 触腕/托架接触审计</h3><img src="boards/g1_board2_gray_silhouette_and_rig_audit.png" alt="Board 2" /></div>
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 3 · 60 帧三维浮力航线、珊瑚拱遮挡、深度雾曲线与 2× 接触放大</h3><img src="boards/g1_board3_swimmer_motion_fog_and_contacts.png" alt="Board 3" /></div>
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 4 · 纯水栖 0.0000% 红线、0 LSB 关层还原与两例机检拦截反例</h3><img src="boards/g1_board4_aquatic_redline_and_error_traps.png" alt="Board 4" /></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Land -> Deep-Sea Migration Cost Ledger -->
+    <div id="tab-migration" class="panel-view">
+      <div class="card">
+        <h3>陆地河港 L3 (E5/E7/M6-L4) vs 深海洋流商港 L3 (G1) 第二生态真实迁移账本</h3>
+        <div id="migrationHost">加载中...</div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="card">
+      <h3>图层与反例切换</h3>
+      <div class="btn-row" style="margin-bottom:6px">
+        <button id="btnLayersOn" class="ctrl active">动态层开 (合成)</button>
+        <button id="btnLayersOff" class="ctrl">动态层关 (0 LSB)</button>
+      </div>
+      <div class="btn-row">
+        <button id="trapNone" class="ctrl active">正常 PASS</button>
+        <button id="trap1" class="ctrl danger">反例1: 暖色泄露</button>
+        <button id="trap2" class="ctrl danger">反例2: 缺拱深度</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>E2 状态门控 (复用 state_gate_e2.js)</h3>
+      <div class="btn-row" style="margin-bottom:6px">
+        <button id="gateC13" class="ctrl active">C13 放行</button>
+        <button id="gateC01" class="ctrl danger">C01 阻断</button>
+        <button id="gateMissing" class="ctrl danger">missing-id</button>
+      </div>
+      <div class="kv"><span class="k">门控决议</span><span id="kvGate" class="v ok">ALLOWED (C13)</span></div>
+      <div class="kv"><span class="k">simDispatch</span><span id="kvSim" class="v ok">0</span></div>
+    </div>
+
+    <div class="card">
+      <h3>当前帧实时遥测 (Cam_G1_OceanHarbor)</h3>
+      <div class="kv"><span class="k">动作阶段</span><span id="kvPhase" class="v cyan">—</span></div>
+      <div class="kv"><span class="k">单次对接事件</span><span id="kvDockCnt" class="v ok">0 (f038)</span></div>
+      <div class="kv"><span class="k">纯水栖红线</span><span id="kvWarm" class="v ok">0.0000% / mag=0</span></div>
+      <div class="kv"><span class="k">离底浮力高度</span><span id="kvAlt" class="v cyan">—</span></div>
+      <div class="kv"><span class="k">深度雾距 / 均亮</span><span id="kvFogLuma" class="v cyan">—</span></div>
+      <div class="kv"><span class="k">珊瑚拱 ID52 遮挡</span><span id="kvArchOcc" class="v ok">—</span></div>
+      <div class="kv"><span class="k">柔影模糊 σ</span><span id="kvShadow" class="v">—</span></div>
+    </div>
+
+    <div class="card">
+      <h3>全 60 帧硬门禁实测摘要</h3>
+      <div id="auditSummary">加载中...</div>
+    </div>
+  </aside>
+</div>
+
+<script src="state_gate_e2.js"></script>
+<script>
+(() => {
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const hud = document.getElementById("hudBadge");
+  const scrubber = document.getElementById("scrubber");
+  const frameLabel = document.getElementById("frameLabel");
+
+  const state = {
+    frame: 11,
+    playing: false,
+    layersOn: true,
+    trap: "none",        // "none" | "trap1" | "trap2"
+    gateSample: "C13",   // "C13" | "C01" | "missing-id"
+    simDispatch: 0,
+    dockEventFired: false,
+    dockEventCount: 0,
+    audit: null,
+    migration: null,
+    e2Samples: null,
+    plateImg: null,
+    trap1Img: null,
+    trap2Img: null,
+    imgCache: new Map(),
+    lastDrawMs: 0,
+  };
+
+  function pad3(n) { return String(n).padStart(3, "0"); }
+
+  function loadImg(src) {
+    if (state.imgCache.has(src)) return state.imgCache.get(src);
+    const p = new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error("Failed to load " + src));
+      im.src = src;
+    });
+    state.imgCache.set(src, p);
+    return p;
+  }
+
+  function evaluateGate() {
+    if (typeof window.resolveE2Sample === "function" && state.e2Samples) {
+      const targetId = state.gateSample === "C13" ? "E2-13" : (state.gateSample === "C01" ? "E2-01" : "__MISSING_ID__");
+      const sample = state.e2Samples.samples ? state.e2Samples.samples.find(s => s.id === targetId) : null;
+      if (!sample) return { allowed: false, reason: "MISSING_ID_BLOCKED", label: "BLOCKED (missing-id)" };
+      const res = window.resolveE2Sample(sample);
+      const ok = !!(res && res.allowed !== false && sample.stage === "C13");
+      return { allowed: ok, reason: ok ? "OK" : (res.reason || "STAGE_BLOCKED"), label: ok ? "ALLOWED (C13)" : ("BLOCKED (" + state.gateSample + ")") };
+    }
+    const ok = (state.gateSample === "C13");
+    return { allowed: ok, reason: ok ? "OK" : "BLOCKED_" + state.gateSample, label: ok ? "ALLOWED (C13)" : ("BLOCKED (" + state.gateSample + ")") };
+  }
+
+  function setActiveBtn(ids, activeId) {
+    ids.forEach(id => document.getElementById(id).classList.toggle("active", id === activeId));
+  }
+
+  async function renderFrame() {
+    const t0 = performance.now();
+    const g = evaluateGate();
+    document.getElementById("kvGate").textContent = g.label;
+    document.getElementById("kvGate").className = "v " + (g.allowed ? "ok" : "bad");
+    document.getElementById("kvSim").textContent = String(state.simDispatch);
+
+    scrubber.value = String(state.frame);
+    frameLabel.textContent = "f" + pad3(state.frame) + " / 059";
+
+    if (!g.allowed) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hud.textContent = "E2 门控阻断清画: " + g.label + " | alpha=0 | simDispatch=0";
+      hud.className = "hud-badge blocked";
+      state.lastDrawMs = performance.now() - t0;
+      return;
+    }
+
+    // Single-fire OCEAN_POD_DOCKED event at f038 (idempotent across scrubbing!)
+    if (state.frame === 38 && state.layersOn && state.trap === "none" && !state.dockEventFired) {
+      state.dockEventFired = true;
+      state.dockEventCount += 1;
+    }
+    document.getElementById("kvDockCnt").textContent =
+      state.dockEventCount + (state.dockEventFired ? " (f038 单次触发锁定)" : " (待 f038 触发)");
+
+    let imgToDraw = null;
+    let badgeTxt = "";
+    let badgeCls = "hud-badge";
+    const peakArchF = state.audit ? state.audit.peak_coral_arch_occlusion_frame : 11;
+
+    if (state.trap === "trap1") {
+      imgToDraw = state.trap1Img;
+      const t1 = state.audit.error_traps.trap1_ocean_warm_color_leak;
+      badgeTxt = "FAIL_REJECT 反例 1 (f038 ocean_warm_color_leak): 暖色像素=" + t1.composited_warm_px + " (" + t1.composited_warm_pct + "%)";
+      badgeCls = "hud-badge trap";
+      document.getElementById("kvWarm").textContent = t1.composited_warm_pct + "% REJECT";
+      document.getElementById("kvWarm").className = "v bad";
+    } else if (state.trap === "trap2") {
+      imgToDraw = state.trap2Img;
+      const t2 = state.audit.error_traps.trap2_coral_arch_depth_missing;
+      badgeTxt = "FAIL_REJECT 反例 2 (f" + pad3(peakArchF) + " coral_arch_depth_missing): 穿拱像素=" + t2.trap_arch_clip_px + " px";
+      badgeCls = "hud-badge trap";
+      document.getElementById("kvWarm").textContent = "0.0000% (但穿拱拦截)";
+      document.getElementById("kvWarm").className = "v bad";
+    } else if (!state.layersOn) {
+      imgToDraw = state.plateImg;
+      badgeTxt = "G1 深海静态清底还原 (Layers OFF · 0 LSB · warm_pct=0.0000%)";
+      document.getElementById("kvWarm").textContent = "0.0000% / mag=0";
+      document.getElementById("kvWarm").className = "v ok";
+    } else {
+      imgToDraw = await loadImg("frames/g1_ocean/f" + pad3(state.frame) + ".jpg");
+      const rec = state.audit && state.audit.frames[state.frame];
+      badgeTxt = "Cam_G1_OceanHarbor | f" + pad3(state.frame) + " (" + (state.frame / 24).toFixed(2) + "s) | warm_pct=0.0000%" + (rec && rec.occluded_by_coral_arch_52_px > 200 ? (" | 珊瑚拱遮挡 " + rec.occluded_by_coral_arch_52_px + "px") : "");
+      document.getElementById("kvWarm").textContent = "0.0000% / mag=0";
+      document.getElementById("kvWarm").className = "v ok";
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (imgToDraw) ctx.drawImage(imgToDraw, 0, 0, canvas.width, canvas.height);
+    hud.textContent = badgeTxt;
+    hud.className = badgeCls;
+
+    if (state.audit && state.audit.frames[state.frame]) {
+      const r = state.audit.frames[state.frame];
+      document.getElementById("kvPhase").textContent = r.phase;
+      document.getElementById("kvAlt").textContent = r.altitude_above_seabed_m.toFixed(2) + " m";
+      document.getElementById("kvFogLuma").textContent = r.carrier_cam_dist_m.toFixed(1) + "m / " + r.carrier_mean_luma_srgb.toFixed(1);
+      document.getElementById("kvArchOcc").textContent = r.occluded_by_coral_arch_52_px + " px";
+      document.getElementById("kvShadow").textContent = "σ=" + r.shadow_sigma_px.toFixed(1) + "px (α=" + r.shadow_peak_alpha.toFixed(2) + ")";
+    }
+    ctx.getImageData(0, 0, 1, 1);
+    state.lastDrawMs = performance.now() - t0;
+  }
+
+  let rafTimer = null;
+  function tickPlay() {
+    if (!state.playing) return;
+    state.frame = (state.frame + 1) % 60;
+    renderFrame();
+    rafTimer = setTimeout(tickPlay, 1000 / 24);
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel-view").forEach(v => v.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  document.getElementById("btnPure").addEventListener("click", () => document.body.classList.toggle("pure-mode"));
+  window.addEventListener("keydown", e => {
+    if (e.key === "f" || e.key === "F") document.body.classList.toggle("pure-mode");
+    if (e.key === " ") { e.preventDefault(); document.getElementById("btnPlay").click(); }
+  });
+  document.getElementById("btnPlay").addEventListener("click", () => {
+    state.playing = !state.playing;
+    document.getElementById("btnPlay").textContent = state.playing ? "暂停" : "播放";
+    if (state.playing) tickPlay(); else clearTimeout(rafTimer);
+  });
+  document.getElementById("btnPrev").addEventListener("click", () => { state.frame = (state.frame + 59) % 60; renderFrame(); });
+  document.getElementById("btnNext").addEventListener("click", () => { state.frame = (state.frame + 1) % 60; renderFrame(); });
+  scrubber.addEventListener("input", () => { state.frame = parseInt(scrubber.value, 10) || 0; renderFrame(); });
+
+  document.getElementById("btnLayersOn").addEventListener("click", () => { state.layersOn = true; state.trap = "none"; setActiveBtn(["btnLayersOn", "btnLayersOff"], "btnLayersOn"); setActiveBtn(["trapNone", "trap1", "trap2"], "trapNone"); renderFrame(); });
+  document.getElementById("btnLayersOff").addEventListener("click", () => { state.layersOn = false; state.trap = "none"; setActiveBtn(["btnLayersOn", "btnLayersOff"], "btnLayersOff"); setActiveBtn(["trapNone", "trap1", "trap2"], "trapNone"); renderFrame(); });
+  document.getElementById("trapNone").addEventListener("click", () => { state.trap = "none"; setActiveBtn(["trapNone", "trap1", "trap2"], "trapNone"); renderFrame(); });
+  document.getElementById("trap1").addEventListener("click", () => { state.trap = "trap1"; state.layersOn = true; state.frame = 38; setActiveBtn(["btnLayersOn", "btnLayersOff"], "btnLayersOn"); setActiveBtn(["trapNone", "trap1", "trap2"], "trap1"); renderFrame(); });
+  document.getElementById("trap2").addEventListener("click", () => { state.trap = "trap2"; state.layersOn = true; state.frame = state.audit ? state.audit.peak_coral_arch_occlusion_frame : 11; setActiveBtn(["btnLayersOn", "btnLayersOff"], "btnLayersOn"); setActiveBtn(["trapNone", "trap1", "trap2"], "trap2"); renderFrame(); });
+  document.getElementById("gateC13").addEventListener("click", () => { state.gateSample = "C13"; setActiveBtn(["gateC13", "gateC01", "gateMissing"], "gateC13"); renderFrame(); });
+  document.getElementById("gateC01").addEventListener("click", () => { state.gateSample = "C01"; setActiveBtn(["gateC13", "gateC01", "gateMissing"], "gateC01"); renderFrame(); });
+  document.getElementById("gateMissing").addEventListener("click", () => { state.gateSample = "missing-id"; setActiveBtn(["gateC13", "gateC01", "gateMissing"], "gateMissing"); renderFrame(); });
+
+  function renderAuditSummary(au) {
+    const g = au.gates;
+    const tp = g.contacts_3d.tentacle_to_pod_sdf_mm_f000_038;
+    const pd = g.contacts_3d.pod_to_dock_cradle_gap_mm_f038_059;
+    const t1 = au.error_traps.trap1_ocean_warm_color_leak;
+    const t2 = au.error_traps.trap2_coral_arch_depth_missing;
+    document.getElementById("auditSummary").innerHTML = `
+      <div class="kv"><span class="k">静态清底纯水栖</span><span class="v ok">${g.static_plate_warm_pct.toFixed(4)}% / mag=${g.static_plate_magenta_px}</span></div>
+      <div class="kv"><span class="k">清底轮廓中位/p90</span><span class="v ok">${g.static_plate_contour_median_px.toFixed(2)} / ${g.static_plate_contour_p90_px.toFixed(2)} px</span></div>
+      <div class="kv"><span class="k">60f 动态&amp;合成纯水栖</span><span class="v ok">0.0000% (0 px) / mag=0</span></div>
+      <div class="kv"><span class="k">关层净底最大差</span><span class="v ok">${g.layer_off_60f_max_lsb} LSB</span></div>
+      <div class="kv"><span class="k">珊瑚拱 ID52 峰值遮挡</span><span class="v ok">${g.coral_arch_52_peak_occluded_px} px (@f${pad3(au.peak_coral_arch_occlusion_frame)})</span></div>
+      <div class="kv"><span class="k">触腕-货囊 SDF (L/R)</span><span class="v ok">+${tp.left_median_mm} / +${tp.right_median_mm} mm</span></div>
+      <div class="kv"><span class="k">对接托架间隙</span><span class="v ok">${pd.max_gap_mm.toFixed(3)} mm</span></div>
+      <div class="kv"><span class="k">相邻帧均亮波动</span><span class="v cyan">med=${g.carrier_luma_adj_delta_median_srgb} / max=${g.carrier_luma_adj_delta_max_srgb}</span></div>
+      <div class="kv"><span class="k">反例 1 (暖色泄露)</span><span class="v bad">${t1.composited_warm_px} px (${t1.composited_warm_pct}%) CAUGHT</span></div>
+      <div class="kv"><span class="k">反例 2 (缺珊瑚拱深)</span><span class="v bad">${t2.trap_arch_clip_px} px CAUGHT</span></div>
+    `;
+  }
+
+  function renderMigrationLedger(ml) {
+    const land = ml.land_harbor_l3_baseline_e5_e7_m6;
+    const sea = ml.deep_sea_harbor_l3_g1_measured;
+    const est = ml.honest_labor_and_followup_reuse_estimates;
+    const reusedLis = ml.infrastructure_100pct_reused_across_biomes.map(x => `<li>${x}</li>`).join("");
+    const newLis = ml.second_biome_first_piece_built_from_scratch.map(x => `<li>${x}</li>`).join("");
+    document.getElementById("migrationHost").innerHTML = `
+      <p style="margin:0 0 8px;color:var(--cyan)"><b>核心结论：</b>${ml.headline_verdict}</p>
+      <table class="cost">
+        <thead><tr><th>对比维度</th><th>陆地河港 L3 基线 (E5/E7/M6-L4)</th><th>深海洋流商港 L3 首验 (G1)</th></tr></thead>
+        <tbody>
+          <tr><td>场景 3D 代理规模</td><td>L3 棚下 +${land.l3_shelter_proxy_verts_faces[0]}v / L4 仓内 +${land.l4_warehouse_proxy_verts_faces[0]}v (继承陆地河港母体)</td><td><b>从零搭建</b> ${sea.harbor_proxy_verts_faces[0]}v / ${sea.harbor_proxy_verts_faces[1]}f (海沟+珊瑚拱+浮桩+系泊台)</td></tr>
+          <tr><td>角色骨架与体型</td><td>${land.land_biped_rig} (E7 二职业复用 100% 骨架 + 100% 基体)</td><td><b>独立从零</b> ${sea.aquatic_rig} (${sea.aquatic_actor_verts_faces[0]}v / ${sea.aquatic_actor_verts_faces[1]}f)</td></tr>
+          <tr><td>AI 清底生成与纯水栖校色</td><td>1–2 次调用 (无零暖色红线限制)</td><td><b>${sea.ai_image_gen_calls} 次直出</b> (${sea.local_inpaint_fixes} 局部修补, 0 废片, 首帧即 0.0000% 暖色)</td></tr>
+          <tr><td>静态底图 + RG16+ID 体积</td><td>${(land.l3_shelter_plate_plus_rg16_bytes / 1048576).toFixed(2)} MiB</td><td><b>${(sea.plate_plus_rg16_bytes / 1048576).toFixed(2)} MiB</b></td></tr>
+          <tr><td>60f 动态层运行时体积</td><td>E7 单机位 ${land.e7_60f_single_cam_runtime_mib} MiB / M6-L4 仓内 ${land.l4_warehouse_60f_dynamic_runtime_mib} MiB</td><td><b>${sea.dynamic_60f_runtime_mib} MiB</b> (均 ${(sea.avg_dynamic_bytes_per_frame / 1024).toFixed(1)} KiB/f，含柔化散射海底影)</td></tr>
+          <tr><td>人时估算 (首件 vs 复用)</td><td>陆地增量 L3: ${land.land_estimated_person_hours_l3_module}；同骨架二职业: ${land.land_estimated_person_hours_e7_role2}</td><td>第二生态首件: <b>${est.second_biome_first_piece_estimated_person_hours}</b>；同深海后续模块: <b>${est.same_biome_followup_unit_estimates.new_deep_sea_l3_harbor_module_reusing_optics_and_rig}</b></td></tr>
+        </tbody>
+      </table>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
+        <div class="card"><h3 style="color:var(--ok)">100% 跨生态直接复用基建</h3><ul class="mig-list">${reusedLis}</ul></div>
+        <div class="card"><h3 style="color:var(--cyan)">第二生态首件必须从零新增</h3><ul class="mig-list">${newLis}</ul></div>
+      </div>
+    `;
+  }
+
+  window.__G1_QA__ = {
+    ready: false,
+    getState: () => ({
+      frame: state.frame, layersOn: state.layersOn, trap: state.trap,
+      gateSample: state.gateSample, simDispatch: state.simDispatch,
+      dockEventCount: state.dockEventCount, lastDrawMs: state.lastDrawMs,
+    }),
+    setView: async (opts) => {
+      if (opts.frame !== undefined) state.frame = opts.frame;
+      if (opts.layersOn !== undefined) state.layersOn = opts.layersOn;
+      if (opts.trap !== undefined) state.trap = opts.trap;
+      if (opts.gateSample !== undefined) state.gateSample = opts.gateSample;
+      if (opts.pure !== undefined) document.body.classList.toggle("pure-mode", !!opts.pure);
+      await renderFrame();
+      return window.__G1_QA__.getState();
+    },
+    getAlphaStats: () => {
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let nonZeroA = 0, maxA = 0;
+      for (let i = 3; i < d.length; i += 4) { if (d[i] > 0) nonZeroA++; if (d[i] > maxA) maxA = d[i]; }
+      return { nonZeroAlphaPixels: nonZeroA, maxAlpha: maxA };
+    },
+    compareCanvasToPlateLsb: () => {
+      const tmp = document.createElement("canvas");
+      tmp.width = canvas.width; tmp.height = canvas.height;
+      const tctx = tmp.getContext("2d");
+      tctx.drawImage(state.plateImg, 0, 0, tmp.width, tmp.height);
+      const a = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const b = tctx.getImageData(0, 0, tmp.width, tmp.height).data;
+      let maxD = 0;
+      for (let i = 0; i < a.length; i++) { const df = Math.abs(a[i] - b[i]); if (df > maxD) maxD = df; }
+      return maxD;
+    },
+    sampleCanvasHash: () => {
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < d.length; i += 64) { h ^= d[i]; h = Math.imul(h, 16777619) >>> 0; }
+      return h >>> 0;
+    },
+  };
+
+  async function init() {
+    const [au, ml, e2s, plate, t1] = await Promise.all([
+      fetch("data/g1_full_audit.json").then(r => r.json()),
+      fetch("data/g1_migration_cost_ledger.json").then(r => r.json()),
+      fetch("e2_samples.json").then(r => r.json()),
+      loadImg("static/g1_ocean_plate_720p.png"),
+      loadImg("traps/trap1_ocean_warm_color_leak_f038.jpg"),
+    ]);
+    const pk = au.peak_coral_arch_occlusion_frame;
+    const t2 = await loadImg("traps/trap2_coral_arch_depth_missing_f" + pad3(pk) + ".jpg");
+    state.audit = au; state.migration = ml; state.e2Samples = e2s;
+    state.plateImg = plate; state.trap1Img = t1; state.trap2Img = t2;
+    state.frame = pk;
+    renderAuditSummary(au);
+    renderMigrationLedger(ml);
+    await renderFrame();
+    window.__G1_QA__.ready = true;
+  }
+  init().catch(err => { hud.textContent = "Init Error: " + err.message; hud.className = "hud-badge blocked"; console.error(err); });
+})();
+</script>
+</body>
+</html>

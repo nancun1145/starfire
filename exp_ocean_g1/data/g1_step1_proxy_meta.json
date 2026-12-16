@@ -1,0 +1,176 @@
+{
+  "schema": "starfire.ocean.g1.proxy_step1.v1",
+  "generated_at_utc": "2026-12-16T12:21:48Z",
+  "mode": "full",
+  "elapsed_sec": 251.95,
+  "harbor_proxy": {
+    "total_added_verts": 5216,
+    "total_added_faces": 4539,
+    "objects": {
+      "G1_Basalt_Trench": {
+        "pass_index": 51,
+        "verts": 2512,
+        "faces": 2375
+      },
+      "G1_Foreground_Coral_Arch": {
+        "pass_index": 52,
+        "verts": 568,
+        "faces": 510
+      },
+      "G1_Mooring_Platform": {
+        "pass_index": 53,
+        "verts": 184,
+        "faces": 120
+      },
+      "G1_Floating_Pylons": {
+        "pass_index": 54,
+        "verts": 360,
+        "faces": 264
+      },
+      "G1_BioKelp_Buoys": {
+        "pass_index": 55,
+        "verts": 1208,
+        "faces": 956
+      },
+      "G1_Distant_Reef_Spires": {
+        "pass_index": 56,
+        "verts": 384,
+        "faces": 314
+      }
+    },
+    "platform_center_world": [
+      -3.6,
+      0.75,
+      1.55
+    ],
+    "dock_cradle_world": [
+      -3.35,
+      0.85,
+      1.92
+    ],
+    "coral_arch_crown_world": [
+      2.1,
+      -3.55,
+      6.25
+    ],
+    "ocean_light_dir": [
+      0.28012,
+      -0.22009,
+      0.93439
+    ],
+    "fog_params": {
+      "start_m": 6.5,
+      "beta": 0.052,
+      "fog_color_linear": [
+        0.045,
+        0.165,
+        0.245
+      ]
+    }
+  },
+  "landmarks_projection": {
+    "Mooring_Platform_Ctr": {
+      "world": [
+        -3.6,
+        0.75,
+        1.55
+      ],
+      "u_1344": 478.74,
+      "v_756": 482.51,
+      "depth_m": 13.647,
+      "in_frame": true
+    },
+    "Dock_Cradle_Seat": {
+      "world": [
+        -3.35,
+        0.85,
+        1.92
+      ],
+      "u_1344": 491.7,
+      "v_756": 451.32,
+      "depth_m": 13.836,
+      "in_frame": true
+    },
+    "Coral_Arch_LeftFoot": {
+      "world": [
+        -0.3,
+        -2.5,
+        0.0
+      ],
+      "u_1344": 835.45,
+      "v_756": 611.69,
+      "depth_m": 13.272,
+      "in_frame": true
+    },
+    "Coral_Arch_Crown": {
+      "world": [
+        2.1,
+        -3.55,
+        6.25
+      ],
+      "u_1344": 1037.65,
+      "v_756": 115.45,
+      "depth_m": 13.197,
+      "in_frame": true
+    },
+    "Coral_Arch_RightFoot": {
+      "world": [
+        4.8,
+        -4.4,
+        0.0
+      ],
+      "u_1344": 1183.02,
+      "v_756": 573.65,
+      "depth_m": 14.877,
+      "in_frame": true
+    },
+    "Current_Channel_Deep": {
+      "world": [
+        5.2,
+        14.0,
+        2.8
+      ],
+      "u_1344": 541.23,
+      "v_756": 318.25,
+      "depth_m": 29.269,
+      "in_frame": true
+    }
+  },
+  "render_stats": {
+    "timings_sec": {
+      "geometry_0aa_1spp": 9.62,
+      "lit_color_guide_36spp": 175.13,
+      "white_model_20spp": 66.71
+    },
+    "id_distribution": {
+      "0": {
+        "pixels": 166371,
+        "pct": 16.374
+      },
+      "51": {
+        "pixels": 380093,
+        "pct": 37.408
+      },
+      "52": {
+        "pixels": 112003,
+        "pct": 11.023
+      },
+      "53": {
+        "pixels": 60983,
+        "pct": 6.002
+      },
+      "54": {
+        "pixels": 14729,
+        "pct": 1.45
+      },
+      "55": {
+        "pixels": 37072,
+        "pct": 3.649
+      },
+      "56": {
+        "pixels": 244813,
+        "pct": 24.094
+      }
+    }
+  }
+}

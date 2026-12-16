@@ -1,0 +1,79 @@
+{
+  "camera": "Cam_G1_OceanHarbor",
+  "resolution": [
+    1344,
+    756
+  ],
+  "raw_candidate_orig_size": [
+    1344,
+    756
+  ],
+  "plate_path": "static/g1_ocean_plate.png",
+  "plate_bytes": 1488025,
+  "check_ocean_warm_formula": {
+    "source": "exp_tech_lab/qa_verify_harness.py@0170398634f01ff3ef1306e65706022320af0138",
+    "rRatio": 1.15,
+    "rDiffMin": 18.0,
+    "rMin": 40.0,
+    "magenta_rule": "R>=140 & B>=140 & G<=min(R,B)*0.55",
+    "hard_redline": "warm_pct == 0.0000% AND magenta_px == 0"
+  },
+  "raw_ai_color_audit": {
+    "total_pixels": 1016064,
+    "warm_px": 0,
+    "warm_pct": 0.0,
+    "magenta_px": 0,
+    "max_r_over_max_gb": 0.9375,
+    "max_r_minus_max_gb": -2.0,
+    "pass": true
+  },
+  "surgical_gamut_clamp_applied": false,
+  "surgical_gamut_clamped_px": 0,
+  "final_plate_color_audit": {
+    "total_pixels": 1016064,
+    "warm_px": 0,
+    "warm_pct": 0.0,
+    "magenta_px": 0,
+    "max_r_over_max_gb": 0.9375,
+    "max_r_minus_max_gb": -2.0,
+    "pass": true
+  },
+  "contour_alignment": {
+    "edge_sobel_p82_threshold": 57.31,
+    "interactive_all_52_53_54": {
+      "count": 7648,
+      "median_px": 0.0,
+      "p90_px": 1.0,
+      "mean_px": 0.31,
+      "within_2px_pct": 97.69
+    },
+    "coral_arch_52": {
+      "count": 3674,
+      "median_px": 0.0,
+      "p90_px": 1.0,
+      "mean_px": 0.404,
+      "within_2px_pct": 96.54
+    },
+    "mooring_platform_53": {
+      "count": 1965,
+      "median_px": 0.0,
+      "p90_px": 1.0,
+      "mean_px": 0.227,
+      "within_2px_pct": 98.27
+    },
+    "floating_pylons_54": {
+      "count": 2009,
+      "median_px": 0.0,
+      "p90_px": 1.0,
+      "mean_px": 0.217,
+      "within_2px_pct": 99.2
+    },
+    "gate_median_le_2px_pass": true
+  },
+  "mean_rgb_srgb": [
+    47.05,
+    100.91,
+    118.89
+  ],
+  "mean_luma_srgb": 90.76
+}

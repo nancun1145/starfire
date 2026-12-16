@@ -1,0 +1,70 @@
+{
+  "schema": "starfire.ocean.g1.browser_qa.v1",
+  "generated_at_utc": "2026-12-16T13:01:26Z",
+  "elapsed_sec": 8.38,
+  "replay_dir": "/home/antigravity/starfire_ocean_g1/exp_ocean_g1/replay",
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "viewport_720p_overflow": {
+    "sw": 1280,
+    "cw": 1280
+  },
+  "viewport_1080p_overflow": {
+    "sw": 1920,
+    "cw": 1920
+  },
+  "layer_off_lsb_diff": 0,
+  "single_fire_dock_event_count": 1,
+  "e2_gate_c01_clear": {
+    "alpha": {
+      "nonZeroAlphaPixels": 0,
+      "maxAlpha": 0
+    },
+    "simDispatch": 0
+  },
+  "e2_gate_missing_id_clear": {
+    "alpha": {
+      "nonZeroAlphaPixels": 0,
+      "maxAlpha": 0
+    },
+    "simDispatch": 0
+  },
+  "pure_mode_720p_rect": {
+    "w": 1280,
+    "h": 720,
+    "headerDisp": "none"
+  },
+  "unmarked_mp4_meta": {
+    "w": 1280,
+    "h": 720,
+    "dur": 2.5,
+    "rs": 4
+  },
+  "boards_loaded": [
+    [
+      "Board 1",
+      2160,
+      1340
+    ],
+    [
+      "Board 2",
+      2160,
+      1280
+    ],
+    [
+      "Board 3",
+      2160,
+      1440
+    ],
+    [
+      "Board 4",
+      2160,
+      1340
+    ]
+  ],
+  "migration_table_rows": 6,
+  "avg_draw_ms": 40.43,
+  "max_draw_ms": 60.7,
+  "pass": true
+}

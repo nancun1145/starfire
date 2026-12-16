@@ -1,0 +1,22 @@
+{
+  "schema": "starfire.ocean.g1.render_step3.v1",
+  "generated_at_utc": "2026-12-16T12:53:56Z",
+  "elapsed_sec": 334.87,
+  "actor_union_roi_xywh": [
+    332,
+    152,
+    696,
+    344
+  ],
+  "shadow_roi_xywh": [
+    292,
+    238,
+    776,
+    518
+  ],
+  "timings_sec": {
+    "actor_rgba_60f_4spp": 94.02,
+    "actor_geo_60f_0aa_1spp": 92.16,
+    "shadow_r01_60f_6spp": 146.86
+  }
+}

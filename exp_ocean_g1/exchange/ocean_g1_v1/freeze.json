@@ -1,0 +1,713 @@
+{
+  "schema": "starfire.ocean.g1.freeze.v1",
+  "experiment": "G1 — Deep-Sea Trench Current Harbor L3 & Non-Humanoid Aquatic Carrier First Verification",
+  "branch": "exp/ocean-g1",
+  "generated_at_utc": "2026-12-16T13:04:38Z",
+  "fixed_inputs_and_upstream_baselines": {
+    "base_commit_m6_l4": "2374210fcade5dad5410082b6f59022c2d0733ec",
+    "e7_role_reuse_baseline": "e001a45e5ab84d235bfbec0609a9aa67d7845ce9",
+    "ocean_warm_color_gate_source": "0170398634f01ff3ef1306e65706022320af0138:exp_tech_lab/qa_verify_harness.py",
+    "land_biped_e2_rig_reused": false,
+    "land_harbor_terrain_reused": false
+  },
+  "dependency_restoration": {
+    "standalone_offline_review": "Zero upstream checkout required! Serve `exchange/ocean_g1_v1/replay/` (or `exp_ocean_g1/replay/`) via `python3 exp_ocean_g1/scripts/serve_replay.py --dir exp_ocean_g1/exchange/ocean_g1_v1/replay --port 8765` and open `http://127.0.0.1:8765/index.html`.",
+    "full_pipeline_reproduction": "Run from repository root on branch `exp/ocean-g1` (which inherits read-only M6-L4 & E7 baseline JSONs for the migration ledger; zero upstream mesh/rig files are needed to reproduce G1 3D proxy, 14-bone aquatic rig, 60f render, compositing, MP4, or QA)."
+  },
+  "frame_coordinate_and_color_conventions": {
+    "camera": "Cam_G1_OceanHarbor",
+    "camera_loc_m": [
+      -9.8,
+      -11.4,
+      4.45
+    ],
+    "camera_target_m": [
+      0.4,
+      1.8,
+      2.55
+    ],
+    "camera_lens_mm": 28.0,
+    "render_resolution": [
+      1344,
+      756
+    ],
+    "review_video_resolution": [
+      1280,
+      720
+    ],
+    "fps": 24,
+    "frame_range": "f000..f059 (60 frames, 2.50s)",
+    "dock_event_frame": 38,
+    "depth_encoding": "0-AA RG16+ID (16-bit big-endian depth in R,G with depthStepM=0.003m, semantic ID in B)",
+    "semantic_ids": {
+      "51": "G1_Basalt_Trench",
+      "52": "G1_Foreground_Coral_Arch",
+      "53": "G1_Mooring_Platform",
+      "54": "G1_Floating_Pylons",
+      "55": "G1_BioKelp_Buoys",
+      "56": "G1_Distant_Reef_Spires",
+      "111..115": "G1_Swimmer_* (Mantle, Wings, TailFluke, VentralCradle, Tentacles)",
+      "201": "G1_Biolum_CargoPod"
+    },
+    "color_space": "Rec.709 sRGB <-> Linear-Light compositing, straight alpha",
+    "pure_aquatic_hard_redline": {
+      "formula": "rRatio=1.15, rDiffMin=18.0, rMin=40.0; magenta: R>=140 & B>=140 & G<=min(R,B)*0.55",
+      "requirement": "warm_pct == 0.0000% AND magenta_px == 0 across static plate, all 60 dynamic RGBA frames, all 60 composited frames, and decoded 720p MP4"
+    },
+    "underwater_optics": {
+      "ocean_light_dir": [
+        0.2683,
+        -0.2108,
+        0.94
+      ],
+      "exponential_fog_start_m": 6.5,
+      "exponential_fog_beta": 0.052,
+      "fog_color_linear": [
+        0.045,
+        0.165,
+        0.245
+      ]
+    }
+  },
+  "file_count_excluding_self": 106,
+  "total_bytes_excluding_self": 49283190,
+  "total_mib_excluding_self": 47.0,
+  "files": [
+    {
+      "rel_path": "HANDOFF.md",
+      "purpose": "Handoff guide separating standalone offline review from upstream-restored full reproduction",
+      "bytes": 5643,
+      "sha256": "9da80c74eccf49eba5052dfc3c02b69b2991bba4e419f3e8f0ca7f391708dcdc"
+    },
+    {
+      "rel_path": "README.md",
+      "purpose": "Quick overview and entry points for exp_ocean_g1",
+      "bytes": 1494,
+      "sha256": "5a281b9daf50055d5011ec8473018034b045974705bbd657978be9d12138eb6d"
+    },
+    {
+      "rel_path": "REPORT.md",
+      "purpose": "Chinese technical report: normal-frame verdict, kept/dropped options, 4-way evidence ledger, and Land-vs-DeepSea migration ledger",
+      "bytes": 19892,
+      "sha256": "0269ff3e4994367339e2d06244ad6602862553d486ec5f9fccfc02004f2351ce"
+    },
+    {
+      "rel_path": "boards/g1_board1_ocean_proxy_and_pure_aquatic_plate.png",
+      "purpose": "High-resolution QA visual audit board",
+      "bytes": 2698025,
+      "sha256": "33a514942591913ac8594690c76804125e9ef80149549aadb60112fd606ff3e2"
+    },
+    {
+      "rel_path": "boards/g1_board2_gray_silhouette_and_rig_audit.png",
+      "purpose": "High-resolution QA visual audit board",
+      "bytes": 1786864,
+      "sha256": "eded5587748069c3d1c8f609e6035e6306da93ad9682717e82d9c8f51c667c24"
+    },
+    {
+      "rel_path": "boards/g1_board3_swimmer_motion_fog_and_contacts.png",
+      "purpose": "High-resolution QA visual audit board",
+      "bytes": 1296817,
+      "sha256": "972e1aa32fe0e53837c928dafbbaac9a42311dfcda3c67a4842cd1333da6f1a7"
+    },
+    {
+      "rel_path": "boards/g1_board4_aquatic_redline_and_error_traps.png",
+      "purpose": "High-resolution QA visual audit board",
+      "bytes": 1245683,
+      "sha256": "b41e1f2f51b020ef0db619719ca42e8fd3616ada82dad5494876c057ecf5f553"
+    },
+    {
+      "rel_path": "boards/g1_board5_browser_qa_proof.png",
+      "purpose": "High-resolution QA visual audit board",
+      "bytes": 2285822,
+      "sha256": "d14b9a5785ad9f916a30c726ee6a183cd75e846983f155c0697db73e02ad68c6"
+    },
+    {
+      "rel_path": "data/camera_g1_ocean_harbor.json",
+      "purpose": "Structured machine-readable audit, migration ledger, or camera/runtime metadata JSON",
+      "bytes": 1497,
+      "sha256": "63065604efdbab8a58288c7997e0eee3bba2ffa4545815aaae7c7c4b0d3917c6"
+    },
+    {
+      "rel_path": "data/g1_browser_qa_report.json",
+      "purpose": "Structured machine-readable audit, migration ledger, or camera/runtime metadata JSON",
+      "bytes": 1218,
+      "sha256": "6353982cdc8c4633ff6db46782d4d7ce81de2d3bfb2b8953e6530be8182eb1bb"
+    },
+    {
+      "rel_path": "data/g1_full_audit.json",
+      "purpose": "Structured machine-readable audit, migration ledger, or camera/runtime metadata JSON",
+      "bytes": 50208,
+      "sha256": "71c01db1f9d02c46e3e3561bbeb3b212c641e9f1df1ad546d42daf64e1fc9c16"
+    },
+    {
+      "rel_path": "data/g1_migration_cost_ledger.json",
+      "purpose": "Structured machine-readable audit, migration ledger, or camera/runtime metadata JSON",
+      "bytes": 6544,
+      "sha256": "a3c8f2b6e89b18e1301613731f333f3bcbd47ac16ac2be73a9d811617c73218a"
+    },
+    {
+      "rel_path": "data/g1_movies_manifest.json",
+      "purpose": "Structured machine-readable audit, migration ledger, or camera/runtime metadata JSON",
+      "bytes": 727,
+      "sha256": "9b88f47566cb49bf234e48539bf76c967acadec1d3d512086a6b9aaca142d492"
+    },
+    {
+      "rel_path": "data/g1_plate_alignment_audit.json",
+      "purpose": "Structured machine-readable audit, migration ledger, or camera/runtime metadata JSON",
+      "bytes": 1807,
+      "sha256": "f97eb4d1c506aedb19564408004328156d330bde295c080385d4ba686656bb2c"
+    },
+    {
+      "rel_path": "data/g1_runtime_manifest.json",
+      "purpose": "Structured machine-readable audit, migration ledger, or camera/runtime metadata JSON",
+      "bytes": 20278,
+      "sha256": "67c1e76a9ef84d95b5bfdd5313a301ce6c555a50601ba3d56bab9d2604ee19b8"
+    },
+    {
+      "rel_path": "data/g1_step1_proxy_meta.json",
+      "purpose": "Structured machine-readable audit, migration ledger, or camera/runtime metadata JSON",
+      "bytes": 3242,
+      "sha256": "251a9a62b35f82e5a5ae1c7f2856e6f94ad099f4ca991d995ed8e17a320fc4ad"
+    },
+    {
+      "rel_path": "data/g1_step2_carrier_motion_audit.json",
+      "purpose": "Structured machine-readable audit, migration ledger, or camera/runtime metadata JSON",
+      "bytes": 27116,
+      "sha256": "ef2830df3a564e0ca705256c176130f31232d5cac4b2d2235184effabd627127"
+    },
+    {
+      "rel_path": "data/g1_step3_render_meta.json",
+      "purpose": "Structured machine-readable audit, migration ledger, or camera/runtime metadata JSON",
+      "bytes": 383,
+      "sha256": "7abd0f8c83131329c7e603743914961decf5055594bf6219e94638b475cdd440"
+    },
+    {
+      "rel_path": "key_stills/f000_composited.png",
+      "purpose": "Lossless 1344x756 hero composited keyframe still",
+      "bytes": 1488446,
+      "sha256": "0734a2eca0a91b3c59da39f481782cfdd9fdba9d8ab063210832708f36b752af"
+    },
+    {
+      "rel_path": "key_stills/f002_composited.png",
+      "purpose": "Lossless 1344x756 hero composited keyframe still",
+      "bytes": 1488357,
+      "sha256": "b8c3de1ec920df8c677f2a04fff108401acf7c86b3da8aabd58bc6e81b0e1f7d"
+    },
+    {
+      "rel_path": "key_stills/f008_composited.png",
+      "purpose": "Lossless 1344x756 hero composited keyframe still",
+      "bytes": 1489741,
+      "sha256": "a970e97e7ac11b9a2c37966072b1491f33073e450f52d7178e6632992eb6bddc"
+    },
+    {
+      "rel_path": "key_stills/f020_composited.png",
+      "purpose": "Lossless 1344x756 hero composited keyframe still",
+      "bytes": 1491965,
+      "sha256": "2edd56436631e483ad76280e26f77a43ff903381e9cbad6a02caf03800f22427"
+    },
+    {
+      "rel_path": "key_stills/f034_composited.png",
+      "purpose": "Lossless 1344x756 hero composited keyframe still",
+      "bytes": 1490121,
+      "sha256": "1f7516c55685271cb3df95a187579ca5d25ffce6bf25472060d96018c7e533a2"
+    },
+    {
+      "rel_path": "key_stills/f038_composited.png",
+      "purpose": "Lossless 1344x756 hero composited keyframe still",
+      "bytes": 1489417,
+      "sha256": "037833774055a084733b4788f08e9b2fdf42279b919af140e3545d969cb8d065"
+    },
+    {
+      "rel_path": "key_stills/f054_composited.png",
+      "purpose": "Lossless 1344x756 hero composited keyframe still",
+      "bytes": 1491256,
+      "sha256": "63ad4328236066ad3620bc197f4fa5ff05bf222d2e58f58ef53125fa84a49010"
+    },
+    {
+      "rel_path": "movies/g1_ocean_harbor_swimmer_f000_059_720p_unmarked.mp4",
+      "purpose": "Unmarked 1280x720 24fps 60f (2.50s) H.264 showcase clip",
+      "bytes": 422369,
+      "sha256": "eefc28bd827ac4a4e6acf9710953fc73592beaf7883b73257c9d93b0e7415710"
+    },
+    {
+      "rel_path": "replay/boards/g1_board1_ocean_proxy_and_pure_aquatic_plate.png",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 2698025,
+      "sha256": "33a514942591913ac8594690c76804125e9ef80149549aadb60112fd606ff3e2"
+    },
+    {
+      "rel_path": "replay/boards/g1_board2_gray_silhouette_and_rig_audit.png",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 1786864,
+      "sha256": "eded5587748069c3d1c8f609e6035e6306da93ad9682717e82d9c8f51c667c24"
+    },
+    {
+      "rel_path": "replay/boards/g1_board3_swimmer_motion_fog_and_contacts.png",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 1296817,
+      "sha256": "972e1aa32fe0e53837c928dafbbaac9a42311dfcda3c67a4842cd1333da6f1a7"
+    },
+    {
+      "rel_path": "replay/boards/g1_board4_aquatic_redline_and_error_traps.png",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 1245683,
+      "sha256": "b41e1f2f51b020ef0db619719ca42e8fd3616ada82dad5494876c057ecf5f553"
+    },
+    {
+      "rel_path": "replay/data/g1_full_audit.json",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 50208,
+      "sha256": "71c01db1f9d02c46e3e3561bbeb3b212c641e9f1df1ad546d42daf64e1fc9c16"
+    },
+    {
+      "rel_path": "replay/data/g1_migration_cost_ledger.json",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 6544,
+      "sha256": "a3c8f2b6e89b18e1301613731f333f3bcbd47ac16ac2be73a9d811617c73218a"
+    },
+    {
+      "rel_path": "replay/e2_samples.json",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 55610,
+      "sha256": "ef34ea87e967ad1272aa1e216d394353daf080d97884d50a00aebfab6f6d64ad"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f000.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 282482,
+      "sha256": "970276fda97a347e0febd4cae531d1f391e3349542b589abc6444d87beaec64a"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f001.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 282426,
+      "sha256": "60ad2270db9cded674e37bc1cb56f7468c3d6d81b7c7684f7a10508925acfa59"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f002.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 282373,
+      "sha256": "06ffd6c3fdb047b8de2393d10bbd4db95ce9e09078996665b06cc533bf119255"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f003.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 282429,
+      "sha256": "651aef80df3dded1ec74f7ecfb0282f16304acbbe2335138394414d1c4ea1ee4"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f004.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 282522,
+      "sha256": "0c542f669aeda5b01355432dfa98926c816813b27480d8e5826e7655a7eadbae"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f005.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 282614,
+      "sha256": "bca55f9e883b1acccaaf6319a97329f42c8e78ee5dd17d045c120f68338d0ca3"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f006.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 282793,
+      "sha256": "4f1e69ffc875925a30373d4465224607d78e8904b9159fc13407ea5a5737254f"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f007.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283048,
+      "sha256": "97ac728a813035367b04904102a3f4e3b29df1b1ed8bd6fea993c5086ee9575c"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f008.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283223,
+      "sha256": "1ebc1ca5dfd56526a3fac3f34374fd214a2d2f722e5d3f187f7a3c46087b6f99"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f009.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283547,
+      "sha256": "073073f2de9edea98d0d89a48aa360904d874d8b7fa431ec9e662635ecffa289"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f010.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283737,
+      "sha256": "f9408c8d4ce06cd1e3139042481ed7b4bec50c015f4a7d00e2b105ac6b20d6e3"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f011.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283768,
+      "sha256": "525c9ba452677a641ed6ec28c2857605117eba6c932d4bb2ccbbfd552bb2becf"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f012.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283967,
+      "sha256": "1a4644b253bfbd1cc0695ce1deb62e7c134c1bb7d4603a02158b1b742ea6ce66"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f013.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283998,
+      "sha256": "43a208ac9e8ae93e8f437399f8d0d02fe84146bb0a17586a249a5d07175b6723"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f014.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283791,
+      "sha256": "52d0ead04376047a07d9cd3c529c1047e96f7e31e61eec641a824124c856c9e8"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f015.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283670,
+      "sha256": "988d6aa94a73c42ff213386e24ec30033767e78a6daa089cfc7f69d464996546"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f016.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284226,
+      "sha256": "6b253417cf94e20c0d77a1bd166282f630cd1b4d2b5dcd0aceb96f4f8730fca6"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f017.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284622,
+      "sha256": "2612c4e3f6bff3eced6dac17f137e9fa7236b89919a222cef76f8fd10956bf1f"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f018.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284695,
+      "sha256": "57ceffb3d71ed0a7ad9a4b16225f0f4d75240c783df88980e4f008b002724515"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f019.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284880,
+      "sha256": "928cd59315441a2ec158ea3411e62b05e4a344255270eb4499b4a9f6a00f35b1"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f020.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284893,
+      "sha256": "889d40c76d6e47eb91243963115288294c7d63a9d3a3514499505627ef02038e"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f021.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284974,
+      "sha256": "133428d4da99c6aeb438c954612ac22951e30ec98efd8c8b066abaa03aacd767"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f022.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284722,
+      "sha256": "dd362b9bc5977eb92dfd148b5d856329a31ed0407332ec80e2d170a08bc9131f"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f023.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284585,
+      "sha256": "cde7e31ebddaabdb725e579cf693d03a18ed3795ffbe5e7a5c406b4c43e89a1f"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f024.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284769,
+      "sha256": "a5188df8fff865483a2e155eb38f64f184350b6f9c2dabcf8004fe61ef65bb76"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f025.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 285036,
+      "sha256": "8477777210f3d2401b54a472fc84a5a366af001414d63e84f7bc2c876a68b2a4"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f026.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 285116,
+      "sha256": "3506002163571239d12a8b549d8c78489872205490a91088ec54f07e66304a62"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f027.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284924,
+      "sha256": "8cf7dfbbf22e0d9300488720eaa908389770d10701a376ff1e9bb607d7a8c186"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f028.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284707,
+      "sha256": "18b95056a816da301bfe6639d33905795b96b65619d7266977a194adeab86947"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f029.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284569,
+      "sha256": "04b7663443a3c76a508a1a9aa4093f689f9ba2aec97a160df70c4f9a3985f06e"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f030.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284512,
+      "sha256": "219978328c52a2d0932266100969dd0e97d1481b31d85035900f81995e1a01b8"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f031.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284686,
+      "sha256": "249cb1ae0564c5d06a461d7250717eed8dcf33f49c38d1ecc04b9e5fa7f94604"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f032.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284519,
+      "sha256": "362cb55d60aa5fc6f464b5bb02c5a0252b936e22c543abad447be241ac7e332c"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f033.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284519,
+      "sha256": "04ed4401459a97a5be87fef002464d40ce5429baee5e6f909c9acae74c66fc6f"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f034.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284362,
+      "sha256": "6f5ef704c5549902e69845d5bba11e31216607e20f0a1e6f8be5a386389f7646"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f035.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284139,
+      "sha256": "648fe11839d3837d2b8182f2fee9cf6508fb11d5cadde65be60a3c750a7a47b5"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f036.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284009,
+      "sha256": "400bf9c2bca7df05ea39591d81b654056bad83ccacca4bc9a62010e2d62cd04b"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f037.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284089,
+      "sha256": "b843f6f13eaba2022575aadda316506b4aa8b5d6f1c6d86c7bf83239c462da9b"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f038.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283906,
+      "sha256": "d2cb05771ce78a1442fa95fff33c320ef0c4865b3b9a43f69b069873eae6ba17"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f039.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283908,
+      "sha256": "7dd806a833abc4c9241ca7b3c6c91257b3d84f4bd502b1a9d31afd6e794b38bd"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f040.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283984,
+      "sha256": "fc9a2583cc37358b246f049c69bcb635fe24697f8274f97ccf0eef97ad95e0e4"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f041.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284191,
+      "sha256": "c454ae7dc6d3cb1f140461905b905ff65c6af1d62bc5a91347fd47273c327547"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f042.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284443,
+      "sha256": "fc7d46c6f0fa13daf96b695a3202dec54ad96816c2ef985b371e80cd73178c33"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f043.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284578,
+      "sha256": "3d4486f2cc335d8552f5c9760748685c40f7fc5df4e66549c527c3e17a5bda85"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f044.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284665,
+      "sha256": "09984d9f08c32c673c3e77b2eea8bd3c3ba820cc57a8e9f45f434ff3f3062fd9"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f045.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284541,
+      "sha256": "65c1fe7608d878f0d3d9ae49d1c8660fda1cbe5431787e8c3ca26b6dccaf5993"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f046.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284477,
+      "sha256": "17f42e6b974dc27f81ea418d9c868b348bfae6fdad39ebe7bb3c84e3b1f62918"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f047.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284787,
+      "sha256": "0a3d060ad1e22b598b045e7baa25d5e9948eaf5f2937d58fd5a1e0196af91bc5"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f048.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284888,
+      "sha256": "343e59686ebcea4edc91ba9afc3ba3d6467240940a0a59686e25dff89c657937"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f049.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 285031,
+      "sha256": "3c1a9d0e6552477b20b8ff3f7b71c972570ae77582d17960261d52ffa1353b09"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f050.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 285070,
+      "sha256": "4f0ad26f45c46ec3b3ce27296d0bf6e70fa0951f27ecdb39511c2831e5a0259f"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f051.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 285163,
+      "sha256": "0f476824be7dc96db7eb70b337343ca25d1dfb09fab6c8b222a3584a52f203b2"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f052.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284940,
+      "sha256": "5acbbeee97d883e660184d1890e02de296c39548790d185464ea1b20400d810e"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f053.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284851,
+      "sha256": "215469937d696eb9eb74d6e5dbc225655480a7a0dd7cd6c4bb8628d79c019ef3"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f054.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284756,
+      "sha256": "ccdea8fb03da90e12684c788fee5a9d6a586f6507eaffa4e8172da63fe42ca1a"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f055.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284516,
+      "sha256": "e1e346f62ed20303a42803a7e6af51681fadbd27321e280366c922eefce6e682"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f056.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284474,
+      "sha256": "bcd743ddbbc982e2f0e5e8dee8def4d1f2d4f748a51a39994de5038991ef0f9d"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f057.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284448,
+      "sha256": "37c80cb8c85a7193b905713a87ca25af307e3ebcdbc64a1fe2c04b475f44c821"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f058.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284552,
+      "sha256": "eb20d9ebd85f976f8f3ba39dd8d5eac2a622ddc5a9b17f883d4d8f98be5d13c6"
+    },
+    {
+      "rel_path": "replay/frames/g1_ocean/f059.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 284251,
+      "sha256": "3d006f8bcca028d178c754a28524496b88c6ea60f4ade2a5734f66cb5eac1ca6"
+    },
+    {
+      "rel_path": "replay/index.html",
+      "purpose": "Standalone offline interactive review bench (Pure F mode, 0 LSB toggle, 2 traps, E2 StateGate)",
+      "bytes": 28302,
+      "sha256": "0a153172d32027fc3f988b0abe173cf62d4bf1f9ccb27264b8d65a4c06dd649d"
+    },
+    {
+      "rel_path": "replay/movies/g1_ocean_harbor_swimmer_f000_059_720p_unmarked.mp4",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 422369,
+      "sha256": "eefc28bd827ac4a4e6acf9710953fc73592beaf7883b73257c9d93b0e7415710"
+    },
+    {
+      "rel_path": "replay/state_gate_e2.js",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 47798,
+      "sha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de"
+    },
+    {
+      "rel_path": "replay/static/g1_ocean_plate_720p.png",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 1392182,
+      "sha256": "619292c9ddf2423c9e098b260f6bdd69211f18e822c854d1535b247cbf5b7337"
+    },
+    {
+      "rel_path": "replay/traps/trap1_ocean_warm_color_leak_f038.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 285714,
+      "sha256": "375a49bb863333701bfef05ea0041ccecad185fbe499ede62d081b7eddfef0cc"
+    },
+    {
+      "rel_path": "replay/traps/trap1_ocean_warm_color_leak_f038_highlight.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 286000,
+      "sha256": "286c00fccd6b4853ac5b1c5ff5118d46273bd0f57502b8fc075a3cf02d7dd32a"
+    },
+    {
+      "rel_path": "replay/traps/trap2_coral_arch_depth_missing_f008.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 283964,
+      "sha256": "634f01e1ac99a2550cdad5a9eb5e1c26159de78ae76284711640be34ca306c97"
+    },
+    {
+      "rel_path": "replay/traps/trap2_coral_arch_depth_missing_f008_highlight.jpg",
+      "purpose": "Self-contained offline replay asset (frames, boards, traps, data, movie, or locked E2 gate)",
+      "bytes": 285267,
+      "sha256": "98b0693f6db79b8458e81ad36e7bea3e9f63589ceea45f59eb703cc7bb6788ca"
+    },
+    {
+      "rel_path": "static/g1_coral_arch_mask.png",
+      "purpose": "Static deep-sea mask or locked plate generation prompt",
+      "bytes": 5063,
+      "sha256": "e56c141d4fb497ace636998bce7545e6b3ca149e101dc3bce6a8e54bbf27f4bb"
+    },
+    {
+      "rel_path": "static/g1_ocean_plate.png",
+      "purpose": "1344x756 Style E Deep-Sea Current Harbor L3 clean plate (warm_pct=0.0000%, magenta=0)",
+      "bytes": 1488025,
+      "sha256": "f3b8968ed7bfba69b0d61e618909379e282344577f9c1b1e1991b38f86af118d"
+    },
+    {
+      "rel_path": "static/g1_seabed_receiver_mask.png",
+      "purpose": "Static deep-sea mask or locked plate generation prompt",
+      "bytes": 5877,
+      "sha256": "9c8abd87949e86837cfc57aa635942a607fe90bbbf0539f4ed0b8b3439a99701"
+    },
+    {
+      "rel_path": "static/g1_static_rg16_id.png",
+      "purpose": "1344x756 0-AA RG16+ID linear depth + semantic ID buffer (depthStepM=0.003m, IDs 51..56)",
+      "bytes": 252569,
+      "sha256": "c37c10aa28dd8ecae76d26748b90044d6e4f39d5040a12376f2e3673c5fe7af8"
+    },
+    {
+      "rel_path": "static/prompt_g1_plate_v1.txt",
+      "purpose": "Static deep-sea mask or locked plate generation prompt",
+      "bytes": 3016,
+      "sha256": "982d1e5c015c1618dbb4927257df74d6aeaa2f55140fafb6e29c0891a225ff80"
+    }
+  ]
+}

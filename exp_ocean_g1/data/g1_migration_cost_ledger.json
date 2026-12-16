@@ -1,0 +1,94 @@
+{
+  "schema": "starfire.ocean.g1.second_biome_migration_ledger.v1",
+  "generated_at_utc": "2026-12-16T13:00:32Z",
+  "headline_verdict": "Pipeline A+B infrastructure migrates cleanly (100% reuse of RG16+ID depth spec, Rec.709 compositing kernel, F1 shader architecture, E2 state gate & QA/replay bench), while the FIRST asset in a non-humanoid underwater biome legitimately requires from-scratch 3D proxy, non-humanoid skeleton/kinematics, 3D volumetric buoyancy pathing, underwater exponential fog/caustics, and strict pure-aquatic color gating.",
+  "land_harbor_l3_baseline_e5_e7_m6": {
+    "reference_commits": {
+      "M6_L4": "2374210fcade5dad5410082b6f59022c2d0733ec",
+      "E7": "e001a45e5ab84d235bfbec0609a9aa67d7845ce9"
+    },
+    "l3_shelter_proxy_verts_faces": [
+      980,
+      788
+    ],
+    "l4_warehouse_proxy_verts_faces": [
+      1640,
+      1448
+    ],
+    "land_biped_rig": "E2_WorkerRig (26 bones, humanoid bipedal ground-contact IK)",
+    "e5_first_role_new_verts_faces": [
+      5371,
+      5750
+    ],
+    "e7_second_role_reuse_pct": {
+      "bones": 100.0,
+      "base_body_meshes": 100.0,
+      "vertices": 58.2,
+      "shader_kernel": 100.0
+    },
+    "l3_shelter_plate_plus_rg16_bytes": 1848537,
+    "l4_warehouse_60f_dynamic_runtime_mib": 10.223,
+    "e7_60f_single_cam_runtime_mib": 0.769,
+    "land_estimated_person_hours_l3_module": "2.5–4.0h (reusing existing land world + E2 biped rig)",
+    "land_estimated_person_hours_e7_role2": "1.5–2.5h (100% E2 rig + E5 base body reuse)"
+  },
+  "deep_sea_harbor_l3_g1_measured": {
+    "harbor_proxy_verts_faces": [
+      5216,
+      4539
+    ],
+    "aquatic_rig": "G1_AquaticCarrierRig (14 bones, independent non-humanoid manta-wing + undulating tail + twin grasping tentacles; 0% E2_WorkerRig reuse)",
+    "aquatic_actor_verts_faces": [
+      1174,
+      1034
+    ],
+    "ai_image_gen_calls": 1,
+    "local_inpaint_fixes": 0,
+    "discarded_generations": 0,
+    "plate_plus_rg16_bytes": 1740594,
+    "dynamic_60f_runtime_bytes": 1500648,
+    "dynamic_60f_runtime_mib": 1.431,
+    "avg_dynamic_bytes_per_frame": 25010.8,
+    "measured_step1_preview_plus_full_sec": 281.38,
+    "measured_step2_gray_audit_total_sec": 125.61,
+    "measured_step3_60f_blender_render_sec": 334.87,
+    "measured_step4_composite_audit_boards_sec": 76.25,
+    "recorded_rework_rounds": {
+      "static_proxy_layout": 1,
+      "ai_plate_generation": 0,
+      "aquatic_rig_and_contacts": 2,
+      "motion_pitch_tangent_re_render": 1,
+      "trap1_warm_leak_mix_fix": 1
+    },
+    "rework_log": [
+      "Proxy preview 1 -> full: lowered right trench flank slope (x>13.5m) to open upper-right pelagic water canopy and lowered foreground bottom-left basalt column to expose mooring steps.",
+      "Gray audit Round 1 -> Round 2 -> Round 3: fixed pod-local lateral SDF split (pl.y>=0), calibrated twin tentacle embrace from -7.47mm graze -> +12.34mm -> +4.86mm exact zero-clip/zero-float symmetry; muted dock point light during isolated studio turnaround.",
+      "Trap 1 fix: changed G1_WarmLeakEnabled shader hook from ADD (which clipped bright cyan biolum to pure white) to post-fog MIX toward terrestrial orange (1.15, 0.24, 0.02), cleanly triggering 3,203 warm pixels (0.3152%).",
+      "Luma-stability audit caught +-65 deg pitch oscillation from omitting buoyancy Z on the lookahead tangent sample (f011->f012 jumped -39.57 sRGB); fixed consistent derivative & clamped pitch to +-14 deg, then re-rendered 60f cleanly."
+    ]
+  },
+  "infrastructure_100pct_reused_across_biomes": [
+    "0-AA RG16+ID 16-bit depth quantization (depthStepM=0.003m) & linear-light Rec.709 compositing kernel",
+    "Tight-ROI dynamic layer packing & runtime manifest schema (`g1_runtime_manifest.json`)",
+    "Analytical F1 shader node architecture (world directional key + hemisphere ambient + camera-rim, extended with exponential underwater fog & biolum socket)",
+    "Locked `state_gate_e2.js` + `e2_samples.json` contract (`C13`/`C01`/`missing-id`, single-fire event, 0-alpha clear)",
+    "Exact `--check-ocean-warm` pure-aquatic color verifier from `exp_tech_lab/qa_verify_harness.py`",
+    "Automated QA board generator, PyAV 720p24 unmarked MP4 encoder, Headless Chromium 720p/1080p harness, freeze.json & clean-directory verification"
+  ],
+  "second_biome_first_piece_built_from_scratch": [
+    "Deep-sea L3 environment proxy vocabulary (basalt trench, calcified foreground coral arch ID=52, stepped hexagonal mooring platform + 3-prong cradle ID=53, tethered floating pylons ID=54, bio-kelp buoys ID=55, distant reef spires ID=56)",
+    "Independent 14-bone non-humanoid skeleton `G1_AquaticCarrierRig` + 6 sculpted hydrodynamic meshes (1,174v / 1,034f) — zero bipedal topology reused",
+    "True 3D volumetric underwater current trajectory (cubic 3D spline + sinusoidal Z buoyancy wave + hydrodynamic banking roll + traveling-wave wing/tail phase lag + tentacle release animation)",
+    "Underwater optical model: steep Snell-window refracted cyan key light + seafloor caustic light web + camera-distance exponential depth fog (`beta=0.052, d0=6.5m`) + height-attenuated diffused underwater seabed shadow (replacing sharp land sun shadow)",
+    "Strict pure-aquatic prompt calibration & 3D contact SDF harness (ellipsoid SDF for grasping tentacles + flush dock cradle seat)"
+  ],
+  "honest_labor_and_followup_reuse_estimates": {
+    "second_biome_first_piece_estimated_person_hours": "6.5–9.5h (2.0–3.0h new deep-sea L3 proxy + optics/caustics, 0.5–1.0h pure-aquatic Style E plate + contour gate, 3.0–4.0h brand-new 14-bone non-humanoid rig + 3D volumetric swim + gray audit, 1.0–1.5h underwater shadow/fog QA & traps)",
+    "delta_vs_land_l3_module_hours": "+3.5 to +5.5h upfront biome-bootstrapping cost on Piece #1 (roughly 2.2x–2.5x an incremental land L3 module)",
+    "same_biome_followup_unit_estimates": {
+      "new_deep_sea_l3_harbor_module_reusing_optics_and_rig": "2.5–3.5h (~60–65% labor savings vs G1 first piece; reuses underwater fog/caustic rig, pure-aquatic Style E prompt template, diffused shadow solver, and `G1_AquaticCarrierRig`)",
+      "second_aquatic_role_on_g1_manta_rig_e_g_scout_or_harvester": "1.5–2.5h (~65–75% labor savings on actor production, mirroring E5 -> E7 second-role savings once the biome's base aquatic rig exists!)",
+      "second_distinct_body_plan_e_g_octopus_or_leviathan_sub": "4.0–5.5h (requires new non-humanoid rig per v4 Ch.7, still saves ~40% via reused underwater harbor, optics, and compositing/QA pipeline)"
+    }
+  }
+}

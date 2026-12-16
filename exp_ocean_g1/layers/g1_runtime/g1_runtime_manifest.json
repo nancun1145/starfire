@@ -1,0 +1,1160 @@
+{
+  "schema": "starfire.ocean.g1.runtime_layers.v1",
+  "generated_at_utc": "2026-12-16T13:00:31Z",
+  "camera": "Cam_G1_OceanHarbor",
+  "resolution": [
+    1344,
+    756
+  ],
+  "fps": 24,
+  "frame_count": 60,
+  "depth_step_m": 0.003,
+  "dock_event_frame": 38,
+  "peak_coral_arch_occlusion_frame": 8,
+  "total_runtime_files": 180,
+  "total_runtime_bytes": 1500648,
+  "total_runtime_mib": 1.431,
+  "avg_bytes_per_frame": 25010.8,
+  "frames": [
+    {
+      "frame": 0,
+      "actor_roi_xywh": [
+        845,
+        300,
+        145,
+        57
+      ],
+      "shadow_roi_xywh": [
+        705,
+        335,
+        273,
+        239
+      ],
+      "bytes": 13476,
+      "altitude_above_seabed_m": 3.806,
+      "shadow_sigma_px": 15.16,
+      "shadow_peak_alpha": 0.0288
+    },
+    {
+      "frame": 1,
+      "actor_roi_xywh": [
+        839,
+        298,
+        150,
+        59
+      ],
+      "shadow_roi_xywh": [
+        704,
+        499,
+        242,
+        82
+      ],
+      "bytes": 13076,
+      "altitude_above_seabed_m": 3.991,
+      "shadow_sigma_px": 15.67,
+      "shadow_peak_alpha": 0.0339
+    },
+    {
+      "frame": 2,
+      "actor_roi_xywh": [
+        836,
+        294,
+        147,
+        63
+      ],
+      "shadow_roi_xywh": [
+        699,
+        515,
+        69,
+        71
+      ],
+      "bytes": 13540,
+      "altitude_above_seabed_m": 4.166,
+      "shadow_sigma_px": 16.16,
+      "shadow_peak_alpha": 0.0364
+    },
+    {
+      "frame": 3,
+      "actor_roi_xywh": [
+        834,
+        278,
+        138,
+        79
+      ],
+      "shadow_roi_xywh": [
+        694,
+        516,
+        74,
+        75
+      ],
+      "bytes": 14894,
+      "altitude_above_seabed_m": 4.325,
+      "shadow_sigma_px": 16.61,
+      "shadow_peak_alpha": 0.0421
+    },
+    {
+      "frame": 4,
+      "actor_roi_xywh": [
+        829,
+        270,
+        132,
+        88
+      ],
+      "shadow_roi_xywh": [
+        687,
+        516,
+        81,
+        80
+      ],
+      "bytes": 15982,
+      "altitude_above_seabed_m": 4.46,
+      "shadow_sigma_px": 16.99,
+      "shadow_peak_alpha": 0.046
+    },
+    {
+      "frame": 5,
+      "actor_roi_xywh": [
+        821,
+        269,
+        131,
+        91
+      ],
+      "shadow_roi_xywh": [
+        681,
+        517,
+        87,
+        84
+      ],
+      "bytes": 17305,
+      "altitude_above_seabed_m": 4.567,
+      "shadow_sigma_px": 17.29,
+      "shadow_peak_alpha": 0.0513
+    },
+    {
+      "frame": 6,
+      "actor_roi_xywh": [
+        809,
+        271,
+        137,
+        92
+      ],
+      "shadow_roi_xywh": [
+        676,
+        516,
+        92,
+        89
+      ],
+      "bytes": 18392,
+      "altitude_above_seabed_m": 4.643,
+      "shadow_sigma_px": 17.5,
+      "shadow_peak_alpha": 0.0572
+    },
+    {
+      "frame": 7,
+      "actor_roi_xywh": [
+        796,
+        270,
+        147,
+        97
+      ],
+      "shadow_roi_xywh": [
+        674,
+        517,
+        93,
+        92
+      ],
+      "bytes": 19293,
+      "altitude_above_seabed_m": 4.685,
+      "shadow_sigma_px": 17.62,
+      "shadow_peak_alpha": 0.0612
+    },
+    {
+      "frame": 8,
+      "actor_roi_xywh": [
+        781,
+        276,
+        156,
+        96
+      ],
+      "shadow_roi_xywh": [
+        672,
+        519,
+        95,
+        94
+      ],
+      "bytes": 19375,
+      "altitude_above_seabed_m": 4.695,
+      "shadow_sigma_px": 17.65,
+      "shadow_peak_alpha": 0.0642
+    },
+    {
+      "frame": 9,
+      "actor_roi_xywh": [
+        767,
+        286,
+        160,
+        92
+      ],
+      "shadow_roi_xywh": [
+        671,
+        520,
+        96,
+        96
+      ],
+      "bytes": 19446,
+      "altitude_above_seabed_m": 4.674,
+      "shadow_sigma_px": 17.59,
+      "shadow_peak_alpha": 0.0666
+    },
+    {
+      "frame": 10,
+      "actor_roi_xywh": [
+        755,
+        302,
+        161,
+        82
+      ],
+      "shadow_roi_xywh": [
+        670,
+        523,
+        97,
+        95
+      ],
+      "bytes": 19285,
+      "altitude_above_seabed_m": 4.629,
+      "shadow_sigma_px": 17.46,
+      "shadow_peak_alpha": 0.0689
+    },
+    {
+      "frame": 11,
+      "actor_roi_xywh": [
+        745,
+        311,
+        167,
+        79
+      ],
+      "shadow_roi_xywh": [
+        671,
+        525,
+        95,
+        96
+      ],
+      "bytes": 19806,
+      "altitude_above_seabed_m": 4.564,
+      "shadow_sigma_px": 17.28,
+      "shadow_peak_alpha": 0.0694
+    },
+    {
+      "frame": 12,
+      "actor_roi_xywh": [
+        735,
+        316,
+        174,
+        82
+      ],
+      "shadow_roi_xywh": [
+        671,
+        528,
+        95,
+        95
+      ],
+      "bytes": 20551,
+      "altitude_above_seabed_m": 4.486,
+      "shadow_sigma_px": 17.06,
+      "shadow_peak_alpha": 0.0687
+    },
+    {
+      "frame": 13,
+      "actor_roi_xywh": [
+        722,
+        328,
+        181,
+        76
+      ],
+      "shadow_roi_xywh": [
+        671,
+        530,
+        95,
+        96
+      ],
+      "bytes": 19776,
+      "altitude_above_seabed_m": 4.405,
+      "shadow_sigma_px": 16.83,
+      "shadow_peak_alpha": 0.0703
+    },
+    {
+      "frame": 14,
+      "actor_roi_xywh": [
+        705,
+        338,
+        191,
+        72
+      ],
+      "shadow_roi_xywh": [
+        671,
+        533,
+        94,
+        95
+      ],
+      "bytes": 18875,
+      "altitude_above_seabed_m": 4.321,
+      "shadow_sigma_px": 16.6,
+      "shadow_peak_alpha": 0.0695
+    },
+    {
+      "frame": 15,
+      "actor_roi_xywh": [
+        689,
+        342,
+        199,
+        74
+      ],
+      "shadow_roi_xywh": [
+        671,
+        535,
+        94,
+        93
+      ],
+      "bytes": 19333,
+      "altitude_above_seabed_m": 4.238,
+      "shadow_sigma_px": 16.37,
+      "shadow_peak_alpha": 0.0676
+    },
+    {
+      "frame": 16,
+      "actor_roi_xywh": [
+        672,
+        328,
+        205,
+        93
+      ],
+      "shadow_roi_xywh": [
+        672,
+        537,
+        93,
+        89
+      ],
+      "bytes": 22043,
+      "altitude_above_seabed_m": 4.16,
+      "shadow_sigma_px": 16.15,
+      "shadow_peak_alpha": 0.0605
+    },
+    {
+      "frame": 17,
+      "actor_roi_xywh": [
+        655,
+        316,
+        212,
+        109
+      ],
+      "shadow_roi_xywh": [
+        673,
+        539,
+        91,
+        81
+      ],
+      "bytes": 24646,
+      "altitude_above_seabed_m": 4.088,
+      "shadow_sigma_px": 15.95,
+      "shadow_peak_alpha": 0.0493
+    },
+    {
+      "frame": 18,
+      "actor_roi_xywh": [
+        639,
+        310,
+        214,
+        115
+      ],
+      "shadow_roi_xywh": [
+        676,
+        541,
+        88,
+        74
+      ],
+      "bytes": 25978,
+      "altitude_above_seabed_m": 4.024,
+      "shadow_sigma_px": 15.77,
+      "shadow_peak_alpha": 0.0369
+    },
+    {
+      "frame": 19,
+      "actor_roi_xywh": [
+        623,
+        311,
+        216,
+        116
+      ],
+      "shadow_roi_xywh": [
+        570,
+        440,
+        193,
+        171
+      ],
+      "bytes": 27443,
+      "altitude_above_seabed_m": 3.968,
+      "shadow_sigma_px": 15.61,
+      "shadow_peak_alpha": 0.0255
+    },
+    {
+      "frame": 20,
+      "actor_roi_xywh": [
+        607,
+        318,
+        218,
+        107
+      ],
+      "shadow_roi_xywh": [
+        552,
+        434,
+        206,
+        174
+      ],
+      "bytes": 26648,
+      "altitude_above_seabed_m": 3.919,
+      "shadow_sigma_px": 15.47,
+      "shadow_peak_alpha": 0.0353
+    },
+    {
+      "frame": 21,
+      "actor_roi_xywh": [
+        591,
+        332,
+        222,
+        92
+      ],
+      "shadow_roi_xywh": [
+        534,
+        431,
+        216,
+        175
+      ],
+      "bytes": 25312,
+      "altitude_above_seabed_m": 3.873,
+      "shadow_sigma_px": 15.34,
+      "shadow_peak_alpha": 0.0532
+    },
+    {
+      "frame": 22,
+      "actor_roi_xywh": [
+        575,
+        344,
+        228,
+        78
+      ],
+      "shadow_roi_xywh": [
+        519,
+        429,
+        222,
+        173
+      ],
+      "bytes": 22987,
+      "altitude_above_seabed_m": 3.83,
+      "shadow_sigma_px": 15.22,
+      "shadow_peak_alpha": 0.0683
+    },
+    {
+      "frame": 23,
+      "actor_roi_xywh": [
+        561,
+        342,
+        233,
+        79
+      ],
+      "shadow_roi_xywh": [
+        511,
+        428,
+        222,
+        170
+      ],
+      "bytes": 22522,
+      "altitude_above_seabed_m": 3.784,
+      "shadow_sigma_px": 15.1,
+      "shadow_peak_alpha": 0.0819
+    },
+    {
+      "frame": 24,
+      "actor_roi_xywh": [
+        546,
+        339,
+        238,
+        80
+      ],
+      "shadow_roi_xywh": [
+        508,
+        427,
+        228,
+        172
+      ],
+      "bytes": 24236,
+      "altitude_above_seabed_m": 1.421,
+      "shadow_sigma_px": 8.48,
+      "shadow_peak_alpha": 0.2015
+    },
+    {
+      "frame": 25,
+      "actor_roi_xywh": [
+        531,
+        327,
+        242,
+        91
+      ],
+      "shadow_roi_xywh": [
+        486,
+        413,
+        233,
+        179
+      ],
+      "bytes": 26595,
+      "altitude_above_seabed_m": 1.448,
+      "shadow_sigma_px": 8.55,
+      "shadow_peak_alpha": 0.2091
+    },
+    {
+      "frame": 26,
+      "actor_roi_xywh": [
+        517,
+        322,
+        244,
+        97
+      ],
+      "shadow_roi_xywh": [
+        472,
+        409,
+        245,
+        182
+      ],
+      "bytes": 28053,
+      "altitude_above_seabed_m": 1.46,
+      "shadow_sigma_px": 8.59,
+      "shadow_peak_alpha": 0.2145
+    },
+    {
+      "frame": 27,
+      "actor_roi_xywh": [
+        505,
+        326,
+        245,
+        94
+      ],
+      "shadow_roi_xywh": [
+        462,
+        409,
+        194,
+        105
+      ],
+      "bytes": 27335,
+      "altitude_above_seabed_m": 1.456,
+      "shadow_sigma_px": 8.58,
+      "shadow_peak_alpha": 0.2205
+    },
+    {
+      "frame": 28,
+      "actor_roi_xywh": [
+        493,
+        337,
+        248,
+        86
+      ],
+      "shadow_roi_xywh": [
+        456,
+        409,
+        188,
+        101
+      ],
+      "bytes": 25879,
+      "altitude_above_seabed_m": 1.429,
+      "shadow_sigma_px": 8.5,
+      "shadow_peak_alpha": 0.226
+    },
+    {
+      "frame": 29,
+      "actor_roi_xywh": [
+        482,
+        347,
+        251,
+        81
+      ],
+      "shadow_roi_xywh": [
+        449,
+        409,
+        181,
+        103
+      ],
+      "bytes": 25032,
+      "altitude_above_seabed_m": 1.379,
+      "shadow_sigma_px": 8.36,
+      "shadow_peak_alpha": 0.2309
+    },
+    {
+      "frame": 30,
+      "actor_roi_xywh": [
+        470,
+        348,
+        255,
+        86
+      ],
+      "shadow_roi_xywh": [
+        442,
+        408,
+        188,
+        105
+      ],
+      "bytes": 26660,
+      "altitude_above_seabed_m": 1.311,
+      "shadow_sigma_px": 8.17,
+      "shadow_peak_alpha": 0.2344
+    },
+    {
+      "frame": 31,
+      "actor_roi_xywh": [
+        458,
+        347,
+        258,
+        93
+      ],
+      "shadow_roi_xywh": [
+        416,
+        408,
+        218,
+        106
+      ],
+      "bytes": 28413,
+      "altitude_above_seabed_m": 1.238,
+      "shadow_sigma_px": 7.97,
+      "shadow_peak_alpha": 0.2359
+    },
+    {
+      "frame": 32,
+      "actor_roi_xywh": [
+        446,
+        350,
+        264,
+        96
+      ],
+      "shadow_roi_xywh": [
+        407,
+        408,
+        232,
+        107
+      ],
+      "bytes": 29831,
+      "altitude_above_seabed_m": 1.173,
+      "shadow_sigma_px": 7.78,
+      "shadow_peak_alpha": 0.2283
+    },
+    {
+      "frame": 33,
+      "actor_roi_xywh": [
+        436,
+        355,
+        266,
+        95
+      ],
+      "shadow_roi_xywh": [
+        392,
+        408,
+        266,
+        108
+      ],
+      "bytes": 29781,
+      "altitude_above_seabed_m": 1.125,
+      "shadow_sigma_px": 7.65,
+      "shadow_peak_alpha": 0.2112
+    },
+    {
+      "frame": 34,
+      "actor_roi_xywh": [
+        427,
+        361,
+        268,
+        92
+      ],
+      "shadow_roi_xywh": [
+        383,
+        408,
+        284,
+        109
+      ],
+      "bytes": 29415,
+      "altitude_above_seabed_m": 1.095,
+      "shadow_sigma_px": 7.57,
+      "shadow_peak_alpha": 0.2207
+    },
+    {
+      "frame": 35,
+      "actor_roi_xywh": [
+        419,
+        367,
+        268,
+        88
+      ],
+      "shadow_roi_xywh": [
+        382,
+        409,
+        281,
+        109
+      ],
+      "bytes": 28370,
+      "altitude_above_seabed_m": 1.08,
+      "shadow_sigma_px": 7.52,
+      "shadow_peak_alpha": 0.2257
+    },
+    {
+      "frame": 36,
+      "actor_roi_xywh": [
+        411,
+        371,
+        269,
+        85
+      ],
+      "shadow_roi_xywh": [
+        382,
+        409,
+        280,
+        110
+      ],
+      "bytes": 27789,
+      "altitude_above_seabed_m": 1.073,
+      "shadow_sigma_px": 7.5,
+      "shadow_peak_alpha": 0.2273
+    },
+    {
+      "frame": 37,
+      "actor_roi_xywh": [
+        405,
+        372,
+        269,
+        85
+      ],
+      "shadow_roi_xywh": [
+        382,
+        409,
+        277,
+        111
+      ],
+      "bytes": 28169,
+      "altitude_above_seabed_m": 1.066,
+      "shadow_sigma_px": 7.48,
+      "shadow_peak_alpha": 0.2279
+    },
+    {
+      "frame": 38,
+      "actor_roi_xywh": [
+        401,
+        371,
+        268,
+        86
+      ],
+      "shadow_roi_xywh": [
+        352,
+        410,
+        304,
+        110
+      ],
+      "bytes": 28536,
+      "altitude_above_seabed_m": 1.06,
+      "shadow_sigma_px": 7.47,
+      "shadow_peak_alpha": 0.2285
+    },
+    {
+      "frame": 39,
+      "actor_roi_xywh": [
+        401,
+        368,
+        266,
+        89
+      ],
+      "shadow_roi_xywh": [
+        350,
+        409,
+        310,
+        110
+      ],
+      "bytes": 29511,
+      "altitude_above_seabed_m": 1.063,
+      "shadow_sigma_px": 7.48,
+      "shadow_peak_alpha": 0.2282
+    },
+    {
+      "frame": 40,
+      "actor_roi_xywh": [
+        400,
+        371,
+        266,
+        85
+      ],
+      "shadow_roi_xywh": [
+        347,
+        409,
+        312,
+        111
+      ],
+      "bytes": 29012,
+      "altitude_above_seabed_m": 1.079,
+      "shadow_sigma_px": 7.52,
+      "shadow_peak_alpha": 0.2268
+    },
+    {
+      "frame": 41,
+      "actor_roi_xywh": [
+        396,
+        368,
+        268,
+        87
+      ],
+      "shadow_roi_xywh": [
+        341,
+        410,
+        314,
+        110
+      ],
+      "bytes": 28932,
+      "altitude_above_seabed_m": 1.119,
+      "shadow_sigma_px": 7.63,
+      "shadow_peak_alpha": 0.223
+    },
+    {
+      "frame": 42,
+      "actor_roi_xywh": [
+        391,
+        361,
+        269,
+        94
+      ],
+      "shadow_roi_xywh": [
+        333,
+        410,
+        316,
+        111
+      ],
+      "bytes": 30483,
+      "altitude_above_seabed_m": 1.188,
+      "shadow_sigma_px": 7.83,
+      "shadow_peak_alpha": 0.2119
+    },
+    {
+      "frame": 43,
+      "actor_roi_xywh": [
+        388,
+        352,
+        262,
+        103
+      ],
+      "shadow_roi_xywh": [
+        333,
+        414,
+        301,
+        106
+      ],
+      "bytes": 31992,
+      "altitude_above_seabed_m": 1.288,
+      "shadow_sigma_px": 8.11,
+      "shadow_peak_alpha": 0.2036
+    },
+    {
+      "frame": 44,
+      "actor_roi_xywh": [
+        392,
+        338,
+        246,
+        117
+      ],
+      "shadow_roi_xywh": [
+        334,
+        414,
+        276,
+        104
+      ],
+      "bytes": 32504,
+      "altitude_above_seabed_m": 1.417,
+      "shadow_sigma_px": 8.47,
+      "shadow_peak_alpha": 0.172
+    },
+    {
+      "frame": 45,
+      "actor_roi_xywh": [
+        394,
+        325,
+        214,
+        130
+      ],
+      "shadow_roi_xywh": [
+        332,
+        420,
+        246,
+        99
+      ],
+      "bytes": 31618,
+      "altitude_above_seabed_m": 1.571,
+      "shadow_sigma_px": 8.9,
+      "shadow_peak_alpha": 0.1415
+    },
+    {
+      "frame": 46,
+      "actor_roi_xywh": [
+        370,
+        310,
+        209,
+        145
+      ],
+      "shadow_roi_xywh": [
+        332,
+        418,
+        223,
+        102
+      ],
+      "bytes": 31277,
+      "altitude_above_seabed_m": 1.745,
+      "shadow_sigma_px": 9.39,
+      "shadow_peak_alpha": 0.1351
+    },
+    {
+      "frame": 47,
+      "actor_roi_xywh": [
+        377,
+        286,
+        195,
+        169
+      ],
+      "shadow_roi_xywh": [
+        348,
+        413,
+        173,
+        101
+      ],
+      "bytes": 31114,
+      "altitude_above_seabed_m": 1.934,
+      "shadow_sigma_px": 9.92,
+      "shadow_peak_alpha": 0.1168
+    },
+    {
+      "frame": 48,
+      "actor_roi_xywh": [
+        403,
+        251,
+        153,
+        204
+      ],
+      "shadow_roi_xywh": [
+        349,
+        421,
+        171,
+        81
+      ],
+      "bytes": 30407,
+      "altitude_above_seabed_m": 2.13,
+      "shadow_sigma_px": 10.46,
+      "shadow_peak_alpha": 0.0857
+    },
+    {
+      "frame": 49,
+      "actor_roi_xywh": [
+        423,
+        228,
+        126,
+        227
+      ],
+      "shadow_roi_xywh": [
+        416,
+        420,
+        105,
+        73
+      ],
+      "bytes": 28815,
+      "altitude_above_seabed_m": 3.77,
+      "shadow_sigma_px": 15.06,
+      "shadow_peak_alpha": 0.036
+    },
+    {
+      "frame": 50,
+      "actor_roi_xywh": [
+        440,
+        216,
+        114,
+        239
+      ],
+      "shadow_roi_xywh": [
+        429,
+        420,
+        92,
+        63
+      ],
+      "bytes": 28409,
+      "altitude_above_seabed_m": 4.043,
+      "shadow_sigma_px": 15.82,
+      "shadow_peak_alpha": 0.032
+    },
+    {
+      "frame": 51,
+      "actor_roi_xywh": [
+        452,
+        212,
+        117,
+        243
+      ],
+      "shadow_roi_xywh": [
+        439,
+        419,
+        82,
+        64
+      ],
+      "bytes": 28532,
+      "altitude_above_seabed_m": 4.319,
+      "shadow_sigma_px": 16.59,
+      "shadow_peak_alpha": 0.0286
+    },
+    {
+      "frame": 52,
+      "actor_roi_xywh": [
+        453,
+        216,
+        135,
+        239
+      ],
+      "shadow_roi_xywh": [
+        434,
+        419,
+        87,
+        65
+      ],
+      "bytes": 28600,
+      "altitude_above_seabed_m": 4.584,
+      "shadow_sigma_px": 17.34,
+      "shadow_peak_alpha": 0.026
+    },
+    {
+      "frame": 53,
+      "actor_roi_xywh": [
+        451,
+        229,
+        153,
+        226
+      ],
+      "shadow_roi_xywh": [
+        363,
+        418,
+        158,
+        66
+      ],
+      "bytes": 27581,
+      "altitude_above_seabed_m": 4.825,
+      "shadow_sigma_px": 18.01,
+      "shadow_peak_alpha": 0.0244
+    },
+    {
+      "frame": 54,
+      "actor_roi_xywh": [
+        455,
+        223,
+        157,
+        232
+      ],
+      "shadow_roi_xywh": [
+        359,
+        418,
+        161,
+        66
+      ],
+      "bytes": 25898,
+      "altitude_above_seabed_m": 5.029,
+      "shadow_sigma_px": 18.58,
+      "shadow_peak_alpha": 0.0232
+    },
+    {
+      "frame": 55,
+      "actor_roi_xywh": [
+        462,
+        219,
+        152,
+        236
+      ],
+      "shadow_roi_xywh": [
+        358,
+        417,
+        162,
+        68
+      ],
+      "bytes": 24927,
+      "altitude_above_seabed_m": 5.188,
+      "shadow_sigma_px": 19.03,
+      "shadow_peak_alpha": 0.0225
+    },
+    {
+      "frame": 56,
+      "actor_roi_xywh": [
+        462,
+        205,
+        151,
+        250
+      ],
+      "shadow_roi_xywh": [
+        360,
+        417,
+        160,
+        68
+      ],
+      "bytes": 25708,
+      "altitude_above_seabed_m": 5.298,
+      "shadow_sigma_px": 19.33,
+      "shadow_peak_alpha": 0.0219
+    },
+    {
+      "frame": 57,
+      "actor_roi_xywh": [
+        462,
+        198,
+        152,
+        257
+      ],
+      "shadow_roi_xywh": [
+        427,
+        417,
+        93,
+        68
+      ],
+      "bytes": 26449,
+      "altitude_above_seabed_m": 5.361,
+      "shadow_sigma_px": 19.51,
+      "shadow_peak_alpha": 0.0219
+    },
+    {
+      "frame": 58,
+      "actor_roi_xywh": [
+        462,
+        191,
+        156,
+        264
+      ],
+      "shadow_roi_xywh": [
+        427,
+        416,
+        93,
+        69
+      ],
+      "bytes": 27372,
+      "altitude_above_seabed_m": 5.387,
+      "shadow_sigma_px": 19.58,
+      "shadow_peak_alpha": 0.0219
+    },
+    {
+      "frame": 59,
+      "actor_roi_xywh": [
+        462,
+        194,
+        168,
+        261
+      ],
+      "shadow_roi_xywh": [
+        427,
+        417,
+        93,
+        68
+      ],
+      "bytes": 27429,
+      "altitude_above_seabed_m": 5.391,
+      "shadow_sigma_px": 19.59,
+      "shadow_peak_alpha": 0.0217
+    }
+  ]
+}
