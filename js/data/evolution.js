@@ -458,27 +458,27 @@
       stageLabel: '元古宙真核', ageMa: 1500
     },
 
-    // ---------- 生命大分岔（渡过大氧化与有性生殖后的首个分叉，物理改写生态瓶养分法则！） ----------
+    // ---------- 生命大分岔（渡过大氧化与有性生殖后的首个分叉，决定三界生态位法则！） ----------
     {
       id: 'kingdom_animal', kind: 'fork', group: 'kingdom', route: 'animal', tier: 6, setsKingdom: 'animal',
       name: '动物 · 吞噬捕食', prereqs: ['sexual_reproduction'], cost: { gene: 1100, atp: 680 },
-      desc: '主动吞噬生态瓶中的原生竞争者并化为爆发性成长，从此踏上运动、感官与捕食之路。',
+      desc: '走上高能异养捕食与神经运动之路，生态位增效 +10%，以庞大活体种群与主动催化撬动爆发性成长。',
       effects: { click: 1.2, loot: 1.2, rate_gene: 0.96 },
-      pro: '吞噬竞争者驱动高产、手动 +20%', con: '需扩 K 防止过度捕食压榨竞争者', ageMa: 1200
+      pro: '高能异养生态位 +10%、手动催化 +20%', con: '大考峰期需备齐护甲与血包硬扛', ageMa: 1200
     },
     {
       id: 'kingdom_plant', kind: 'fork', group: 'kingdom', route: 'plant', tier: 6, setsKingdom: 'plant',
       name: '植物 · 叶绿体光合', prereqs: ['sexual_reproduction'], cost: { gene: 1100, atp: 680 },
-      desc: '收编光合蓝藻直食表层日照并释放氧气，彻底摆脱化学汤束缚，拥有丰沛 ATP 与厚实储能。',
+      desc: '收编光合蓝藻直吃行星「表层日照 %」并持续推高大气 O₂，拥有丰沛 ATP 与稳健代谢。',
       effects: { rate_atp: 1.16, rate_gene: 1.06, click: 0.88 },
-      pro: '吃日照释氧：ATP +16%、稳定抗枯竭', con: '撞击黑夜受日照遮蔽影响、点击 -12%', ageMa: 1200
+      pro: '直吃表层日照增效（最高 +24%）、ATP +16%', con: '冰封/撞击尘埃遮蔽日照时减产、点击 -12%', ageMa: 1200
     },
     {
       id: 'kingdom_fungi', kind: 'fork', group: 'kingdom', route: 'fungi', tier: 6, setsKingdom: 'fungi',
       name: '真菌 · 几丁质腐生', prereqs: ['sexual_reproduction'], cost: { gene: 1100, atp: 680 },
-      desc: '筑起几丁质细胞壁分泌胞外酶分解腐殖质：每逢地质灾难大地凋零，反而是真菌的狂欢盛宴！',
+      desc: '筑起几丁质细胞壁分泌胞外酶稳态分解：每逢大灭绝峰期大地凋零，反而是真菌的腐生狂欢盛宴！',
       effects: { cap_all: 1.12, loot: 1.25, rate_atp: 0.94 },
-      pro: '吃腐殖质、全上限 +12%、撞击黑夜反而 +40% 狂欢', con: '早期常规供能略缓（ATP -6%）', ageMa: 1200
+      pro: '大考峰期生态位飙升 +32%、全上限 +12%、撞击免疫狂欢 +40%', con: '早期常规供能略缓（ATP -6%）', ageMa: 1200
     },
 
     // ==================== 动物路线（16 物种） ====================
@@ -1102,24 +1102,24 @@
   const EVO_BIOME_BY_ID = Object.fromEntries(EVO_BIOMES.map(b => [b.id, b]));
 
   // =========================================================================
-  // 7. 动态行星生态瓶养分法则（B：动/植/菌三界物理改写获取路径）
+  // 7. 生物界生态位法则（与 N/K 内轴、行星物理遥测外轴严格正交，零冗余背景条）
   // =========================================================================
   const EVO_FEEDING_RULES = {
     cell: {
-      id: 'cell', name: '化能化学汤异养', resourceKey: 'nutrients',
-      desc: '消耗原生海洋「化学汤」缓慢分裂；若种群撞上 K 天花板过载将压榨化学汤。'
+      id: 'cell', name: '原生化能代谢', resourceKey: 'oxygen',
+      desc: '依托深海热泉与原始海洋稳态分裂；拓殖扩 K 解除生境过载，突破真核后迎战大氧化毒潮。'
     },
     animal: {
-      id: 'animal', name: '吞噬捕食法则', resourceKey: 'rivals',
-      desc: '捕食「原生竞争者」驱动高产（密度制约自然振荡）；扩 K 避免生境过载压榨猎物。'
+      id: 'animal', name: '高能异养捕食', resourceKey: 'pop',
+      desc: '高能异养代谢享 +10% 生态位增效，靠扩 K 养大种群 N 撬动高额代谢乘区，但需备齐护甲迎战大考。'
     },
     plant: {
       id: 'plant', name: '叶绿体光合自养', resourceKey: 'sunlight',
-      desc: '直食表层「日照」并持续释放大气氧，不受化学汤枯竭束缚，但畏惧撞击尘埃黑夜。'
+      desc: '直吃行星「表层日照 %」获最高 +24% 增效并持续推高大气 O₂，但畏惧冰封与撞击尘埃遮蔽黑夜。'
     },
     fungi: {
-      id: 'fungi', name: '几丁质腐生分解', resourceKey: 'detritus',
-      desc: '胞外酶分解「腐殖质」维生，每逢环境剧变万物凋零反而迎来营养井喷！'
+      id: 'fungi', name: '几丁质腐生分解', resourceKey: 'cataclysm',
+      desc: '胞外酶稳态分解维生；每逢大灭绝峰期万物凋零，反而迎来腐生营养井喷与灾变免疫狂欢！'
     }
   };
 
@@ -1170,10 +1170,10 @@
   // 9. 古气候洋流节律（每季 55s ≈ 3.7 分钟/古年，Era 0 共历约 6 个古地质年）
   // =========================================================================
   const EVO_SEASONS = [
-    { id: 'bloom',   name: '暖流繁盛期', sunMult: 1.14, nutMult: 1.10, rivalMult: 1.12, geneMult: 1.07, atpMult: 1.06 },
-    { id: 'thermal', name: '热泉涌升期', sunMult: 0.96, nutMult: 1.26, rivalMult: 1.05, geneMult: 1.03, atpMult: 1.10 },
-    { id: 'drift',   name: '洋流平缓期', sunMult: 1.02, nutMult: 1.00, rivalMult: 1.00, geneMult: 1.00, atpMult: 1.00 },
-    { id: 'chill',   name: '寒流沉降期', sunMult: 0.84, nutMult: 0.92, rivalMult: 0.92, geneMult: 0.95, atpMult: 0.94 }
+    { id: 'bloom',   name: '暖流繁盛期', sunMult: 1.14, geneMult: 1.07, atpMult: 1.06 },
+    { id: 'thermal', name: '热泉涌升期', sunMult: 0.96, geneMult: 1.03, atpMult: 1.10 },
+    { id: 'drift',   name: '洋流平缓期', sunMult: 1.02, geneMult: 1.00, atpMult: 1.00 },
+    { id: 'chill',   name: '寒流沉降期', sunMult: 0.84, geneMult: 0.95, atpMult: 0.94 }
   ];
 
   // =========================================================================

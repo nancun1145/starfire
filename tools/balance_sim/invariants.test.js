@@ -60,6 +60,10 @@ test('3. Era 0 V3.1: 3-res conservation, N/K crowding & minPop gates, anti-stack
   assert.strictEqual(ui0.evolution.availableForkGroups.length, 0, 'Zero forks at t=0');
   assert.strictEqual(ui0.evolution.routeOutlook.unlocked, false, 'Route outlook hidden before eukaryote');
   assert.strictEqual(ui0.evolution.carryingCap, 150, 'Starts in hydrothermal vent (K=150)');
+  assert.strictEqual(ui0.evolution.biosphere.nutrients, undefined, 'Redundant nutrients bar must be removed');
+  assert.strictEqual(ui0.evolution.biosphere.rivals, undefined, 'Redundant rivals bar must be removed');
+  assert.strictEqual(ui0.evolution.biosphere.detritus, undefined, 'Redundant detritus bar must be removed');
+  assert.ok(typeof ui0.evolution.biosphere.nicheMult === 'number', 'Orthogonal nicheMult must be exposed');
   assert.strictEqual(eng.getVisualSnapshot().layer, 'L0');
 
   // 严格点击守恒：未解锁 atp/biomass 时点击拒绝；解锁后严格耗前置原料

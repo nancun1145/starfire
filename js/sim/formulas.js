@@ -592,8 +592,8 @@
       crowdingMult = clamp(1.0 - (occ - 0.90) * 2.2, 0.78, 1.0);
     }
 
-    // 4. 动态行星生态瓶（化学汤 / 原生竞争者 / 腐殖质 / 日照与大气氧 / 全球均温 / 尘埃）× 三界物理养分法则 × 拥挤系数
-    const bio = ev.biosphere || { nutrients: 86, detritus: 18, rivals: 38, oxygen: 0.2, globalTempC: 16.0, asteroidKm: 0, dustPct: 0 };
+    // 4. 外轴：行星物理遥测（大气氧 O₂ / 全球均温 °C / 表层日照与尘埃）× 三界生态位法则（与 N/K 拥挤轴严格正交，零重复扣分！）
+    const bio = ev.biosphere || { oxygen: 0.2, globalTempC: 16.0, asteroidKm: 0, dustPct: 0 };
     const globalTempC = typeof bio.globalTempC === 'number' ? bio.globalTempC : 16.0;
     const asteroidKm = typeof bio.asteroidKm === 'number' ? bio.asteroidKm : 0;
     const dustPct = typeof bio.dustPct === 'number' ? bio.dustPct : 0;
@@ -604,36 +604,33 @@
     const ruleKey = kingdom || 'cell';
     const feedingRule = DATA.EVO_FEEDING_RULES[ruleKey] || DATA.EVO_FEEDING_RULES.cell;
 
-    let baseFeedMult = 1.0;
-    if (ruleKey === 'cell') {
-      baseFeedMult = 0.80 + (clamp(bio.nutrients || 0, 0, 100) / 100) * 0.38;
-    } else if (ruleKey === 'animal') {
-      baseFeedMult = 0.84 + (clamp(bio.rivals || 0, 0, 100) / 100) * 0.48;
+    let nicheMult = 1.03;
+    if (ruleKey === 'animal') {
+      nicheMult = 1.10;
     } else if (ruleKey === 'plant') {
-      baseFeedMult = 0.74 + sunlight * 0.50;
+      nicheMult = 0.74 + sunlight * 0.50;
     } else if (ruleKey === 'fungi') {
-      baseFeedMult = 0.84 + (clamp(bio.detritus || 0, 0, 100) / 100) * 0.52;
+      nicheMult = isPeak ? 1.32 : 1.06;
     }
-    const feedMult = baseFeedMult * crowdingMult;
+    const envNicheMult = nicheMult * crowdingMult;
 
-    // 5. 活体种群 Verhulst S 型繁殖与幂次驱动（0.70 + 0.30 × N^0.24）；血包归零时种群穿透流失 ×2.4！
-    const rivalShare = (clamp(bio.rivals || 0, 0, 100) / 100) * carryingCap * (ruleKey === 'animal' ? 0.04 : 0.08);
+    // 5. 内轴：活体种群 Verhulst S 型繁殖与幂次驱动（0.70 + 0.30 × N^0.24）；血包归零时种群穿透流失 ×2.4！
     let growthR = 0.022;
     for (const d of DATA.EVO_STRUCTURES) {
       const cnt = structs[d.id] || 0;
       if (cnt > 0 && d.growthAdd) growthR += cnt * d.growthAdd;
     }
     growthR = Math.min(0.062, growthR);
-    const crowdFactor = Math.max(0, 1 - (pop + rivalShare) / Math.max(10, carryingCap));
+    const crowdFactor = Math.max(0, 1 - pop / Math.max(10, carryingCap));
     const peakGrowthSuppress = (isPeak && !catProfile.immune) ? 0 : 1.0;
-    const popGrowthRaw = (growthR * pop * crowdFactor * feedMult + (pop < 10 ? 0.24 * feedMult : 0)) *
+    const popGrowthRaw = (growthR * pop * crowdFactor * envNicheMult + (pop < 10 ? 0.24 * envNicheMult : 0)) *
       peakGrowthSuppress * (isBoom ? 1.75 : 1.0) * speedMult;
     const popDrainPerSec = isPeak ? (catProfile.popDrainRate * pop * (reserveDepleted ? 2.4 : 1.0)) : 0;
     const popGrowthPerSec = popGrowthRaw - popDrainPerSec;
     const popMetabolicMult = 0.70 + 0.30 * Math.pow(pop, 0.24);
     const popCapMult = 0.87 + 0.13 * Math.pow(pop, 0.22);
 
-    // 6. 全局乘区（三阶所有已建器官永久固化叠加 + 活体种群幂次代谢 + 生态瓶×拥挤度 + 辐射大爆发 + 物理参数环境压制）
+    // 6. 全局乘区（三阶所有已建器官永久固化叠加 + 活体种群幂次代谢 + 内轴拥挤 × 外轴生态位 + 辐射大爆发 + 物理参数环境压制）
     let structGlobalAdd = 0;
     for (const d of DATA.EVO_STRUCTURES) {
       if (d.globalPct && (structs[d.id] || 0) > 0) {
@@ -641,7 +638,7 @@
       }
     }
     const completedCatCount = Object.values(ev.completedCataclysms || {}).filter(Boolean).length;
-    const globalMult = (1 + structGlobalAdd) * fx.global * popMetabolicMult * feedMult *
+    const globalMult = (1 + structGlobalAdd) * fx.global * popMetabolicMult * envNicheMult *
       boomRateMult * peakAllMult * envProdMult * (1 + completedCatCount * 0.08) * speedMult;
 
     // 7. 3 资源上限（三阶器官累加 × 种群规模生物储备系数 popCapMult，扩 K 养 N 同步撑开储量！）
@@ -744,16 +741,13 @@
       popCapMult: Math.round(popCapMult * 100) / 100,
       biomes,
       biosphere: {
-        nutrients: Math.round((bio.nutrients || 0) * 10) / 10,
-        detritus: Math.round((bio.detritus || 0) * 10) / 10,
-        rivals: Math.round((bio.rivals || 0) * 10) / 10,
         oxygen: Math.round((bio.oxygen || 0) * 10) / 10,
         globalTempC: Math.round(globalTempC * 10) / 10,
         asteroidKm: Math.round(asteroidKm * 10) / 10,
         dustPct: Math.round(dustPct * 10) / 10,
         sunlightPct: Math.round(sunlight * 100),
         feedingRule,
-        feedMult: Math.round(feedMult * 100) / 100
+        nicheMult: Math.round(nicheMult * 100) / 100
       },
       cataclysm: cat ? Object.assign({}, cat, {
         title: catProfile.def.title,

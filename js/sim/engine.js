@@ -86,7 +86,7 @@
         atp: 0,
         biomass: 0,
         pop: 2,
-        biosphere: { nutrients: 86, detritus: 18, rivals: 38, oxygen: 0.2, globalTempC: 16.0, asteroidKm: 0, dustPct: 0 },
+        biosphere: { oxygen: 0.2, globalTempC: 16.0, asteroidKm: 0, dustPct: 0 },
         unlockedRes: { gene: true, atp: false, biomass: false },
         structs: Object.fromEntries(DATA.EVO_STRUCTURES.map(d => [d.id, 0])),
         techs: {},
@@ -322,7 +322,7 @@
       if (!cid) return;
       const def = DATA.EVO_CATACLYSMS[cid];
       if (!def) return;
-      const bio = ev.biosphere || (ev.biosphere = { nutrients: 86, detritus: 18, rivals: 38, oxygen: 0.2, globalTempC: 16.0, asteroidKm: 0, dustPct: 0 });
+      const bio = ev.biosphere || (ev.biosphere = { oxygen: 0.2, globalTempC: 16.0, asteroidKm: 0, dustPct: 0 });
       if (cid === 'great_oxidation') {
         bio.oxygen = Math.max(bio.oxygen || 0.2, 1.4);
       } else if (cid === 'snowball_earth') {
@@ -365,13 +365,12 @@
       const s = this.state;
       s.simTime += dt;
 
-      // ---------- Era 0 史前演化步进（Verhulst 活体种群 × 动态行星生态瓶 × 3 生物资源 × 行星物理大考） ----------
+      // ---------- Era 0 史前演化步进（Verhulst 活体种群内轴 × 行星物理遥测外轴 × 3 生物资源 × 行星物理大考） ----------
       if (s.era === 0) {
         const ev = s.evo;
         const st = F.computeEvoStats(s);
         const unlocked = ev.unlockedRes || { gene: true };
         const isPeak = !!(ev.cataclysm && ev.cataclysm.phase === 'peak');
-        const season = st.season;
 
         // 1. 活体种群 Verhulst S 型繁殖与峰期真实折损（12% 瓶颈保底防死锁，触底则错失大爆发）
         if (st.reserveDepleted && ev.cataclysm && !ev.cataclysm.depletedLogged) {
@@ -396,33 +395,12 @@
         }
         ev.pop = F.clamp(nextPop, 1, st.carryingCap);
 
-        // 2. 动态行星生态瓶演替（Lotka-Volterra 密度制约 + 拥挤过载压力 + 行星物理仪表演化）
-        const bio = ev.biosphere || (ev.biosphere = { nutrients: 86, detritus: 18, rivals: 38, oxygen: 0.2, globalTempC: 16.0, asteroidKm: 0, dustPct: 0 });
+        // 2. 外轴：行星物理遥测演替（大气氧 O₂ / 全球均温 °C / 小行星距地与尘埃遮蔽率；与 3 场大考 100% 同源）
+        const bio = ev.biosphere || (ev.biosphere = { oxygen: 0.2, globalTempC: 16.0, asteroidKm: 0, dustPct: 0 });
         if (typeof bio.globalTempC !== 'number') bio.globalTempC = 16.0;
         if (typeof bio.asteroidKm !== 'number') bio.asteroidKm = 0;
         if (typeof bio.dustPct !== 'number') bio.dustPct = 0;
-        const occ = ev.pop / Math.max(1, st.carryingCap);
-        const overPress = occ > 0.90 ? (1 + (occ - 0.90) * 5.5) : (occ <= 0.75 ? 0.75 : 1.0);
         const ruleKey = st.kingdom || 'cell';
-
-        // 化学汤：热泉补充 vs 细胞/竞争者消耗（过载时加速压榨）
-        const nutIn = 2.5 * (season.nutMult || 1.0) * (1 - (bio.nutrients || 60) / 115);
-        const nutOut = (ruleKey === 'cell' ? 1.55 * (0.35 + occ * 0.65) * overPress : 0.45) + ((bio.rivals || 30) / 100) * 0.65;
-        bio.nutrients = F.clamp((bio.nutrients || 60) + (nutIn - nutOut) * dt, 20, 100);
-
-        // 原生竞争者：密度制约自然振荡（动物捕食随猎物存量缩放，在 25%~78% 自然波动）
-        const curRiv = bio.rivals || 38;
-        const rivalNatural = 2.6 * (season.rivalMult || 1.0) * (1 - curRiv / 100) + (curRiv < 32 ? (32 - curRiv) * 0.09 : 0);
-        const rivalHunt = ruleKey === 'animal' ? (1.95 * (curRiv / 50) * (0.45 + occ * 0.75) * overPress) : 0;
-        const rivalCatLoss = isPeak ? 2.4 * (curRiv / 60) : 0;
-        const rivalBoomRebound = (ev.cataclysm && ev.cataclysm.phase === 'boom') ? 1.4 : 0;
-        bio.rivals = F.clamp(curRiv + (rivalNatural + rivalBoomRebound - rivalHunt - rivalCatLoss) * dt, 22, 92);
-
-        // 腐殖质：自然凋落 + 动物残骸 + 大考峰期井喷 vs 真菌密度制约分解
-        const curDet = bio.detritus || 18;
-        const detIn = 1.05 + occ * 0.75 + (ruleKey === 'animal' ? 1.15 : 0) + (isPeak ? (ev.cataclysm.id === 'cretaceous_impact' ? 7.5 : 4.8) : 0);
-        const detOut = 0.75 * (curDet / 45) + (ruleKey === 'fungi' ? 1.55 * (curDet / 50) * (0.40 + occ * 0.70) * overPress : 0.25);
-        bio.detritus = F.clamp(curDet + (detIn - detOut) * dt, 14, 100);
 
         // 行星物理参数自然演替（非当前危机主导参数平缓回归常态）
         const activeCatId = ev.cataclysm ? ev.cataclysm.id : null;

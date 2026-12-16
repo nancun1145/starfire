@@ -401,19 +401,24 @@
     const popGrowthCls = ev.popGrowthPerSec >= 0 ? 'pos' : 'neg';
     const crowdTagCls = ev.crowdingState === 'abundant' ? 'green' : (ev.crowdingState === 'overcrowded' ? 'red' : '');
     const popBarCls = ev.crowdingState === 'overcrowded' ? 'red' : (ev.crowdingState === 'abundant' ? 'green' : 'yellow');
+    const oxyPct = Math.min(100, Math.round((bio.oxygen / 25) * 100));
+    const oxyBarCls = (ev.cataclysm && ev.cataclysm.id === 'great_oxidation' && ev.cataclysm.phase === 'peak') ? 'red' : (bio.oxygen >= 4.0 && bio.oxygen < 15.5 ? 'yellow' : '');
+    const tempPct = Math.max(4, Math.min(100, Math.round(((bio.globalTempC + 40) / 68) * 100)));
+    const tempBarCls = bio.globalTempC <= 0 ? 'red' : (bio.globalTempC < 4 ? 'yellow' : 'green');
+    const sunBarCls = bio.dustPct > 15 ? 'red' : (bio.sunlightPct < 35 ? 'yellow' : 'green');
     const biosphereHtml = `
       <div class="panel">
         <h3>
-          <span>行星生态瓶 & 活体种群承载力（${esc(ev.biomes.current.name)}）</span>
+          <span>活体种群承载力 (N / K) & 行星物理遥测（${esc(ev.biomes.current.name)}）</span>
           <span class="row-flex" style="gap:4px">
             <span class="tag ${crowdTagCls}" data-live="evo_crowd_tag">${esc(ev.crowdingLabel)} ×${ev.crowdingMult}</span>
-            <span class="tag green" data-live="bio_feed_tag">${esc(bio.feedingRule.name)} · 养分效率 ×${bio.feedMult}</span>
+            <span class="tag green" data-live="bio_feed_tag">${esc(bio.feedingRule.name)} · 生态位 ×${bio.nicheMult}</span>
           </span>
         </h3>
         <div class="grid2">
           <div class="card">
             <div class="card-head">
-              <span>活体种群 N / K</span>
+              <span>内轴 · 活体种群 N / K</span>
               <span class="${popGrowthCls}" data-live="evo_pop_rate">${ev.popGrowthPerSec >= 0 ? '+' : ''}${ev.popGrowthPerSec}/s</span>
             </div>
             <div data-live="evo_pop_val"><b>${fmt(ev.pop)}</b> / ${fmt(ev.carryingCap)} <span class="muted">(${ev.occupancyPct}% · 代谢 ×${ev.popMetabolicMult} · 储量 ×${ev.popCapMult})</span></div>
@@ -426,26 +431,22 @@
           </div>
           <div class="card">
             <div class="card-head">
-              <span>行星生态瓶实时脉搏</span>
-              <span class="muted" data-live="bio_env">大气氧 ${bio.oxygen}% · 均温 ${bio.globalTempC}°C · 日照 ${bio.sunlightPct}%${bio.dustPct > 0 ? ' · 尘埃 ' + bio.dustPct + '%' : ''}</span>
+              <span>外轴 · 行星物理遥测</span>
+              <span class="muted">驱动 3 场地质大考的实时指标</span>
             </div>
-            <div class="muted" style="margin-bottom:3px">${esc(bio.feedingRule.desc)}</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11.5px">
+            <div class="muted" style="margin-bottom:4px">${esc(bio.feedingRule.desc)}</div>
+            <div style="display:flex;flex-direction:column;gap:5px;font-size:11.5px">
               <div>
-                <div class="row-flex" style="justify-content:space-between"><span>化学汤</span><span data-live="bio_nutrients">${bio.nutrients}%</span></div>
-                <div class="bar-wrap"><div class="bar-fill" data-live="bio_nutrients_bar" style="width:${bio.nutrients}%"></div></div>
+                <div class="row-flex" style="justify-content:space-between"><span>大气游离氧 O₂ <span class="muted">(大考① 6%线)</span></span><span data-live="bio_oxy">${bio.oxygen}%</span></div>
+                <div class="bar-wrap"><div class="bar-fill ${oxyBarCls}" data-live="bio_oxy_bar" style="width:${oxyPct}%"></div></div>
               </div>
               <div>
-                <div class="row-flex" style="justify-content:space-between"><span>原生竞争者</span><span data-live="bio_rivals">${bio.rivals}%</span></div>
-                <div class="bar-wrap"><div class="bar-fill yellow" data-live="bio_rivals_bar" style="width:${bio.rivals}%"></div></div>
+                <div class="row-flex" style="justify-content:space-between"><span>全球地表均温 <span class="muted">(大考② 0°C线)</span></span><span data-live="bio_temp">${bio.globalTempC >= 0 ? '+' : ''}${bio.globalTempC}°C</span></div>
+                <div class="bar-wrap"><div class="bar-fill ${tempBarCls}" data-live="bio_temp_bar" style="width:${tempPct}%"></div></div>
               </div>
               <div>
-                <div class="row-flex" style="justify-content:space-between"><span>腐殖质</span><span data-live="bio_detritus">${bio.detritus}%</span></div>
-                <div class="bar-wrap"><div class="bar-fill purple" data-live="bio_detritus_bar" style="width:${bio.detritus}%"></div></div>
-              </div>
-              <div>
-                <div class="row-flex" style="justify-content:space-between"><span>表层日照</span><span data-live="bio_sun">${bio.sunlightPct}%</span></div>
-                <div class="bar-wrap"><div class="bar-fill green" data-live="bio_sun_bar" style="width:${bio.sunlightPct}%"></div></div>
+                <div class="row-flex" style="justify-content:space-between"><span>表层日照 / 尘埃 <span class="muted">(大考③ & 光合)</span></span><span data-live="bio_sun">${bio.sunlightPct}%${bio.dustPct > 0 ? ` · 尘埃 ${bio.dustPct}%` : ''}</span></div>
+                <div class="bar-wrap"><div class="bar-fill ${sunBarCls}" data-live="bio_sun_bar" style="width:${bio.sunlightPct}%"></div></div>
               </div>
             </div>
           </div>
@@ -1408,7 +1409,7 @@
       crowdEl.className = `tag ${crowdTagCls}`;
       crowdEl.textContent = `${ev.crowdingLabel} ×${ev.crowdingMult}`;
     }
-    setText('bio_feed_tag', `${bio.feedingRule.name} · 养分效率 ×${bio.feedMult}`);
+    setText('bio_feed_tag', `${bio.feedingRule.name} · 生态位 ×${bio.nicheMult}`);
 
     const popRateEl = byLive('evo_pop_rate');
     if (popRateEl) {
@@ -1428,11 +1429,22 @@
       if (hintEl.textContent !== hTxt) hintEl.textContent = hTxt;
     }
 
-    setText('bio_env', `大气氧 ${bio.oxygen}% · 均温 ${bio.globalTempC}°C · 日照 ${bio.sunlightPct}%${bio.dustPct > 0 ? ' · 尘埃 ' + bio.dustPct + '%' : ''}`);
-    setText('bio_nutrients', `${bio.nutrients}%`); setWidth('bio_nutrients_bar', bio.nutrients);
-    setText('bio_rivals', `${bio.rivals}%`); setWidth('bio_rivals_bar', bio.rivals);
-    setText('bio_detritus', `${bio.detritus}%`); setWidth('bio_detritus_bar', bio.detritus);
-    setText('bio_sun', `${bio.sunlightPct}%`); setWidth('bio_sun_bar', bio.sunlightPct);
+    const oxyPct = Math.min(100, Math.round((bio.oxygen / 25) * 100));
+    const oxyBarCls = (ev.cataclysm && ev.cataclysm.id === 'great_oxidation' && ev.cataclysm.phase === 'peak') ? 'red' : (bio.oxygen >= 4.0 && bio.oxygen < 15.5 ? 'yellow' : '');
+    setText('bio_oxy', `${bio.oxygen}%`);
+    const oxyBarEl = byLive('bio_oxy_bar');
+    if (oxyBarEl) { oxyBarEl.className = `bar-fill ${oxyBarCls}`; oxyBarEl.style.width = `${oxyPct}%`; }
+
+    const tempPct = Math.max(4, Math.min(100, Math.round(((bio.globalTempC + 40) / 68) * 100)));
+    const tempBarCls = bio.globalTempC <= 0 ? 'red' : (bio.globalTempC < 4 ? 'yellow' : 'green');
+    setText('bio_temp', `${bio.globalTempC >= 0 ? '+' : ''}${bio.globalTempC}°C`);
+    const tempBarEl = byLive('bio_temp_bar');
+    if (tempBarEl) { tempBarEl.className = `bar-fill ${tempBarCls}`; tempBarEl.style.width = `${tempPct}%`; }
+
+    const sunBarCls = bio.dustPct > 15 ? 'red' : (bio.sunlightPct < 35 ? 'yellow' : 'green');
+    setText('bio_sun', `${bio.sunlightPct}%${bio.dustPct > 0 ? ` · 尘埃 ${bio.dustPct}%` : ''}`);
+    const sunBarEl = byLive('bio_sun_bar');
+    if (sunBarEl) { sunBarEl.className = `bar-fill ${sunBarCls}`; sunBarEl.style.width = `${bio.sunlightPct}%`; }
 
     const cGene = appEl.querySelector('button[data-act="evo_click"][data-id="gene"]');
     if (cGene) cGene.disabled = !ev.clicks.geneCan;
