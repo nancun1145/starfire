@@ -1,0 +1,2913 @@
+{
+  "schema": "starfire.ocean.g2.runtime_layers.v1",
+  "generated_at_utc": "2026-12-16T15:49:37Z",
+  "resolution": [
+    1344,
+    756
+  ],
+  "fps": 24,
+  "frame_count": 60,
+  "depth_step_m": 0.003,
+  "g1_l3_reused_readonly_from": "exp_ocean_g1/layers/g1_runtime/",
+  "g1_l3_zero_duplicate_bytes": true,
+  "incremental_runtime_bytes": {
+    "l3_role2_60f_bytes": 1714506,
+    "l3_role2_60f_mib": 1.635,
+    "l2_role2_60f_bytes": 737152,
+    "l2_role2_60f_mib": 0.703,
+    "l2_g1_carrier_60f_bytes": 642909,
+    "l2_g1_carrier_60f_mib": 0.613,
+    "u1_beacon_dualcam_bytes": 1091776,
+    "u1_beacon_dualcam_mib": 1.041,
+    "total_g2_dynamic_60f_bytes": 3094567,
+    "total_g2_dynamic_60f_mib": 2.951
+  },
+  "streams": {
+    "l3_role2": [
+      {
+        "frame": 0,
+        "actor_roi_xywh": [
+          141,
+          190,
+          308,
+          102
+        ],
+        "shadow_roi_xywh": [
+          144,
+          381,
+          172,
+          200
+        ],
+        "bytes": 34825
+      },
+      {
+        "frame": 1,
+        "actor_roi_xywh": [
+          148,
+          189,
+          306,
+          99
+        ],
+        "shadow_roi_xywh": [
+          146,
+          383,
+          172,
+          197
+        ],
+        "bytes": 35410
+      },
+      {
+        "frame": 2,
+        "actor_roi_xywh": [
+          155,
+          177,
+          309,
+          110
+        ],
+        "shadow_roi_xywh": [
+          146,
+          385,
+          173,
+          194
+        ],
+        "bytes": 36204
+      },
+      {
+        "frame": 3,
+        "actor_roi_xywh": [
+          166,
+          169,
+          311,
+          118
+        ],
+        "shadow_roi_xywh": [
+          147,
+          386,
+          172,
+          194
+        ],
+        "bytes": 36036
+      },
+      {
+        "frame": 4,
+        "actor_roi_xywh": [
+          180,
+          169,
+          309,
+          118
+        ],
+        "shadow_roi_xywh": [
+          146,
+          387,
+          173,
+          194
+        ],
+        "bytes": 34311
+      },
+      {
+        "frame": 5,
+        "actor_roi_xywh": [
+          198,
+          176,
+          304,
+          112
+        ],
+        "shadow_roi_xywh": [
+          145,
+          385,
+          232,
+          194
+        ],
+        "bytes": 33520
+      },
+      {
+        "frame": 6,
+        "actor_roi_xywh": [
+          212,
+          185,
+          303,
+          104
+        ],
+        "shadow_roi_xywh": [
+          148,
+          387,
+          229,
+          191
+        ],
+        "bytes": 33623
+      },
+      {
+        "frame": 7,
+        "actor_roi_xywh": [
+          226,
+          184,
+          303,
+          106
+        ],
+        "shadow_roi_xywh": [
+          153,
+          389,
+          250,
+          186
+        ],
+        "bytes": 34143
+      },
+      {
+        "frame": 8,
+        "actor_roi_xywh": [
+          242,
+          186,
+          301,
+          107
+        ],
+        "shadow_roi_xywh": [
+          162,
+          393,
+          280,
+          179
+        ],
+        "bytes": 33764
+      },
+      {
+        "frame": 9,
+        "actor_roi_xywh": [
+          262,
+          193,
+          295,
+          103
+        ],
+        "shadow_roi_xywh": [
+          170,
+          400,
+          287,
+          168
+        ],
+        "bytes": 32394
+      },
+      {
+        "frame": 10,
+        "actor_roi_xywh": [
+          283,
+          188,
+          288,
+          111
+        ],
+        "shadow_roi_xywh": [
+          175,
+          424,
+          288,
+          139
+        ],
+        "bytes": 31763
+      },
+      {
+        "frame": 11,
+        "actor_roi_xywh": [
+          295,
+          178,
+          291,
+          124
+        ],
+        "shadow_roi_xywh": [
+          185,
+          437,
+          281,
+          119
+        ],
+        "bytes": 33712
+      },
+      {
+        "frame": 12,
+        "actor_roi_xywh": [
+          310,
+          168,
+          290,
+          137
+        ],
+        "shadow_roi_xywh": [
+          191,
+          437,
+          277,
+          114
+        ],
+        "bytes": 36161
+      },
+      {
+        "frame": 13,
+        "actor_roi_xywh": [
+          326,
+          163,
+          287,
+          146
+        ],
+        "shadow_roi_xywh": [
+          192,
+          437,
+          276,
+          112
+        ],
+        "bytes": 37274
+      },
+      {
+        "frame": 14,
+        "actor_roi_xywh": [
+          342,
+          162,
+          284,
+          150
+        ],
+        "shadow_roi_xywh": [
+          194,
+          437,
+          274,
+          109
+        ],
+        "bytes": 36602
+      },
+      {
+        "frame": 15,
+        "actor_roi_xywh": [
+          356,
+          170,
+          281,
+          145
+        ],
+        "shadow_roi_xywh": [
+          203,
+          438,
+          264,
+          107
+        ],
+        "bytes": 34469
+      },
+      {
+        "frame": 16,
+        "actor_roi_xywh": [
+          371,
+          186,
+          277,
+          130
+        ],
+        "shadow_roi_xywh": [
+          232,
+          438,
+          319,
+          102
+        ],
+        "bytes": 31489
+      },
+      {
+        "frame": 17,
+        "actor_roi_xywh": [
+          390,
+          209,
+          269,
+          108
+        ],
+        "shadow_roi_xywh": [
+          425,
+          437,
+          147,
+          48
+        ],
+        "bytes": 26510
+      },
+      {
+        "frame": 18,
+        "actor_roi_xywh": [
+          403,
+          220,
+          268,
+          98
+        ],
+        "shadow_roi_xywh": [
+          429,
+          435,
+          152,
+          52
+        ],
+        "bytes": 26347
+      },
+      {
+        "frame": 19,
+        "actor_roi_xywh": [
+          416,
+          221,
+          266,
+          118
+        ],
+        "shadow_roi_xywh": [
+          522,
+          435,
+          64,
+          51
+        ],
+        "bytes": 29135
+      },
+      {
+        "frame": 20,
+        "actor_roi_xywh": [
+          433,
+          221,
+          260,
+          128
+        ],
+        "shadow_roi_xywh": [
+          523,
+          434,
+          70,
+          52
+        ],
+        "bytes": 30464
+      },
+      {
+        "frame": 21,
+        "actor_roi_xywh": [
+          451,
+          220,
+          252,
+          131
+        ],
+        "shadow_roi_xywh": [
+          525,
+          434,
+          73,
+          52
+        ],
+        "bytes": 29399
+      },
+      {
+        "frame": 22,
+        "actor_roi_xywh": [
+          466,
+          219,
+          247,
+          127
+        ],
+        "shadow_roi_xywh": [
+          526,
+          436,
+          72,
+          48
+        ],
+        "bytes": 28556
+      },
+      {
+        "frame": 23,
+        "actor_roi_xywh": [
+          480,
+          217,
+          244,
+          116
+        ],
+        "shadow_roi_xywh": [
+          533,
+          438,
+          62,
+          42
+        ],
+        "bytes": 27768
+      },
+      {
+        "frame": 24,
+        "actor_roi_xywh": [
+          494,
+          213,
+          241,
+          103
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 26432
+      },
+      {
+        "frame": 25,
+        "actor_roi_xywh": [
+          508,
+          210,
+          237,
+          89
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 25333
+      },
+      {
+        "frame": 26,
+        "actor_roi_xywh": [
+          520,
+          207,
+          236,
+          86
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 24628
+      },
+      {
+        "frame": 27,
+        "actor_roi_xywh": [
+          529,
+          205,
+          237,
+          86
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 23291
+      },
+      {
+        "frame": 28,
+        "actor_roi_xywh": [
+          536,
+          202,
+          240,
+          92
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 22988
+      },
+      {
+        "frame": 29,
+        "actor_roi_xywh": [
+          542,
+          200,
+          244,
+          99
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 24052
+      },
+      {
+        "frame": 30,
+        "actor_roi_xywh": [
+          548,
+          192,
+          249,
+          103
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 25575
+      },
+      {
+        "frame": 31,
+        "actor_roi_xywh": [
+          557,
+          182,
+          250,
+          107
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 26805
+      },
+      {
+        "frame": 32,
+        "actor_roi_xywh": [
+          565,
+          181,
+          250,
+          106
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 26711
+      },
+      {
+        "frame": 33,
+        "actor_roi_xywh": [
+          577,
+          186,
+          246,
+          102
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 26312
+      },
+      {
+        "frame": 34,
+        "actor_roi_xywh": [
+          586,
+          197,
+          245,
+          94
+        ],
+        "shadow_roi_xywh": [
+          695,
+          549,
+          30,
+          28
+        ],
+        "bytes": 24454
+      },
+      {
+        "frame": 35,
+        "actor_roi_xywh": [
+          593,
+          192,
+          246,
+          101
+        ],
+        "shadow_roi_xywh": [
+          687,
+          542,
+          50,
+          43
+        ],
+        "bytes": 24592
+      },
+      {
+        "frame": 36,
+        "actor_roi_xywh": [
+          595,
+          187,
+          252,
+          110
+        ],
+        "shadow_roi_xywh": [
+          683,
+          537,
+          60,
+          52
+        ],
+        "bytes": 25336
+      },
+      {
+        "frame": 37,
+        "actor_roi_xywh": [
+          599,
+          186,
+          254,
+          115
+        ],
+        "shadow_roi_xywh": [
+          680,
+          534,
+          68,
+          58
+        ],
+        "bytes": 26165
+      },
+      {
+        "frame": 38,
+        "actor_roi_xywh": [
+          611,
+          187,
+          244,
+          120
+        ],
+        "shadow_roi_xywh": [
+          677,
+          530,
+          79,
+          66
+        ],
+        "bytes": 26280
+      },
+      {
+        "frame": 39,
+        "actor_roi_xywh": [
+          635,
+          192,
+          213,
+          119
+        ],
+        "shadow_roi_xywh": [
+          675,
+          528,
+          88,
+          73
+        ],
+        "bytes": 24068
+      },
+      {
+        "frame": 40,
+        "actor_roi_xywh": [
+          665,
+          199,
+          164,
+          117
+        ],
+        "shadow_roi_xywh": [
+          674,
+          527,
+          91,
+          77
+        ],
+        "bytes": 21858
+      },
+      {
+        "frame": 41,
+        "actor_roi_xywh": [
+          671,
+          209,
+          168,
+          112
+        ],
+        "shadow_roi_xywh": [
+          673,
+          528,
+          92,
+          78
+        ],
+        "bytes": 21817
+      },
+      {
+        "frame": 42,
+        "actor_roi_xywh": [
+          675,
+          220,
+          169,
+          106
+        ],
+        "shadow_roi_xywh": [
+          673,
+          528,
+          92,
+          80
+        ],
+        "bytes": 21165
+      },
+      {
+        "frame": 43,
+        "actor_roi_xywh": [
+          678,
+          232,
+          169,
+          100
+        ],
+        "shadow_roi_xywh": [
+          673,
+          529,
+          92,
+          81
+        ],
+        "bytes": 20341
+      },
+      {
+        "frame": 44,
+        "actor_roi_xywh": [
+          677,
+          239,
+          170,
+          98
+        ],
+        "shadow_roi_xywh": [
+          673,
+          531,
+          92,
+          82
+        ],
+        "bytes": 21380
+      },
+      {
+        "frame": 45,
+        "actor_roi_xywh": [
+          672,
+          247,
+          176,
+          95
+        ],
+        "shadow_roi_xywh": [
+          674,
+          533,
+          90,
+          82
+        ],
+        "bytes": 21983
+      },
+      {
+        "frame": 46,
+        "actor_roi_xywh": [
+          665,
+          251,
+          185,
+          97
+        ],
+        "shadow_roi_xywh": [
+          673,
+          535,
+          91,
+          84
+        ],
+        "bytes": 21997
+      },
+      {
+        "frame": 47,
+        "actor_roi_xywh": [
+          658,
+          250,
+          190,
+          103
+        ],
+        "shadow_roi_xywh": [
+          674,
+          538,
+          89,
+          85
+        ],
+        "bytes": 22132
+      },
+      {
+        "frame": 48,
+        "actor_roi_xywh": [
+          652,
+          246,
+          189,
+          113
+        ],
+        "shadow_roi_xywh": [
+          674,
+          541,
+          89,
+          85
+        ],
+        "bytes": 22936
+      },
+      {
+        "frame": 49,
+        "actor_roi_xywh": [
+          646,
+          240,
+          187,
+          123
+        ],
+        "shadow_roi_xywh": [
+          576,
+          445,
+          186,
+          183
+        ],
+        "bytes": 25347
+      },
+      {
+        "frame": 50,
+        "actor_roi_xywh": [
+          638,
+          239,
+          187,
+          128
+        ],
+        "shadow_roi_xywh": [
+          556,
+          434,
+          204,
+          196
+        ],
+        "bytes": 26847
+      },
+      {
+        "frame": 51,
+        "actor_roi_xywh": [
+          628,
+          242,
+          194,
+          129
+        ],
+        "shadow_roi_xywh": [
+          538,
+          430,
+          220,
+          205
+        ],
+        "bytes": 27573
+      },
+      {
+        "frame": 52,
+        "actor_roi_xywh": [
+          617,
+          251,
+          204,
+          122
+        ],
+        "shadow_roi_xywh": [
+          522,
+          430,
+          238,
+          212
+        ],
+        "bytes": 27658
+      },
+      {
+        "frame": 53,
+        "actor_roi_xywh": [
+          608,
+          260,
+          210,
+          114
+        ],
+        "shadow_roi_xywh": [
+          514,
+          430,
+          245,
+          218
+        ],
+        "bytes": 27997
+      },
+      {
+        "frame": 54,
+        "actor_roi_xywh": [
+          599,
+          267,
+          209,
+          111
+        ],
+        "shadow_roi_xywh": [
+          504,
+          433,
+          250,
+          222
+        ],
+        "bytes": 29818
+      },
+      {
+        "frame": 55,
+        "actor_roi_xywh": [
+          591,
+          267,
+          202,
+          112
+        ],
+        "shadow_roi_xywh": [
+          489,
+          424,
+          244,
+          229
+        ],
+        "bytes": 31254
+      },
+      {
+        "frame": 56,
+        "actor_roi_xywh": [
+          582,
+          267,
+          199,
+          120
+        ],
+        "shadow_roi_xywh": [
+          471,
+          420,
+          256,
+          250
+        ],
+        "bytes": 33513
+      },
+      {
+        "frame": 57,
+        "actor_roi_xywh": [
+          566,
+          266,
+          209,
+          122
+        ],
+        "shadow_roi_xywh": [
+          452,
+          418,
+          274,
+          259
+        ],
+        "bytes": 34704
+      },
+      {
+        "frame": 58,
+        "actor_roi_xywh": [
+          554,
+          265,
+          218,
+          119
+        ],
+        "shadow_roi_xywh": [
+          442,
+          418,
+          277,
+          264
+        ],
+        "bytes": 33721
+      },
+      {
+        "frame": 59,
+        "actor_roi_xywh": [
+          549,
+          265,
+          220,
+          121
+        ],
+        "shadow_roi_xywh": [
+          437,
+          418,
+          274,
+          268
+        ],
+        "bytes": 33564
+      }
+    ],
+    "l2_role2": [
+      {
+        "frame": 0,
+        "actor_roi_xywh": [
+          409,
+          295,
+          154,
+          65
+        ],
+        "shadow_roi_xywh": [
+          410,
+          392,
+          105,
+          109
+        ],
+        "bytes": 14779
+      },
+      {
+        "frame": 1,
+        "actor_roi_xywh": [
+          414,
+          291,
+          153,
+          70
+        ],
+        "shadow_roi_xywh": [
+          409,
+          392,
+          108,
+          109
+        ],
+        "bytes": 15624
+      },
+      {
+        "frame": 2,
+        "actor_roi_xywh": [
+          421,
+          290,
+          151,
+          70
+        ],
+        "shadow_roi_xywh": [
+          409,
+          393,
+          110,
+          108
+        ],
+        "bytes": 15224
+      },
+      {
+        "frame": 3,
+        "actor_roi_xywh": [
+          426,
+          292,
+          152,
+          61
+        ],
+        "shadow_roi_xywh": [
+          412,
+          393,
+          115,
+          108
+        ],
+        "bytes": 14084
+      },
+      {
+        "frame": 4,
+        "actor_roi_xywh": [
+          433,
+          297,
+          151,
+          53
+        ],
+        "shadow_roi_xywh": [
+          413,
+          393,
+          122,
+          108
+        ],
+        "bytes": 12946
+      },
+      {
+        "frame": 5,
+        "actor_roi_xywh": [
+          439,
+          297,
+          151,
+          54
+        ],
+        "shadow_roi_xywh": [
+          412,
+          394,
+          131,
+          106
+        ],
+        "bytes": 12491
+      },
+      {
+        "frame": 6,
+        "actor_roi_xywh": [
+          444,
+          297,
+          154,
+          58
+        ],
+        "shadow_roi_xywh": [
+          409,
+          394,
+          147,
+          105
+        ],
+        "bytes": 12476
+      },
+      {
+        "frame": 7,
+        "actor_roi_xywh": [
+          450,
+          297,
+          155,
+          60
+        ],
+        "shadow_roi_xywh": [
+          419,
+          397,
+          147,
+          101
+        ],
+        "bytes": 12573
+      },
+      {
+        "frame": 8,
+        "actor_roi_xywh": [
+          457,
+          298,
+          155,
+          59
+        ],
+        "shadow_roi_xywh": [
+          427,
+          405,
+          147,
+          92
+        ],
+        "bytes": 12436
+      },
+      {
+        "frame": 9,
+        "actor_roi_xywh": [
+          466,
+          298,
+          153,
+          56
+        ],
+        "shadow_roi_xywh": [
+          431,
+          415,
+          150,
+          80
+        ],
+        "bytes": 12175
+      },
+      {
+        "frame": 10,
+        "actor_roi_xywh": [
+          476,
+          299,
+          150,
+          54
+        ],
+        "shadow_roi_xywh": [
+          432,
+          413,
+          162,
+          80
+        ],
+        "bytes": 12750
+      },
+      {
+        "frame": 11,
+        "actor_roi_xywh": [
+          486,
+          292,
+          148,
+          61
+        ],
+        "shadow_roi_xywh": [
+          433,
+          410,
+          166,
+          78
+        ],
+        "bytes": 13722
+      },
+      {
+        "frame": 12,
+        "actor_roi_xywh": [
+          492,
+          286,
+          149,
+          68
+        ],
+        "shadow_roi_xywh": [
+          434,
+          409,
+          166,
+          75
+        ],
+        "bytes": 14487
+      },
+      {
+        "frame": 13,
+        "actor_roi_xywh": [
+          500,
+          281,
+          148,
+          77
+        ],
+        "shadow_roi_xywh": [
+          435,
+          410,
+          169,
+          72
+        ],
+        "bytes": 15246
+      },
+      {
+        "frame": 14,
+        "actor_roi_xywh": [
+          507,
+          280,
+          147,
+          80
+        ],
+        "shadow_roi_xywh": [
+          438,
+          410,
+          170,
+          71
+        ],
+        "bytes": 15481
+      },
+      {
+        "frame": 15,
+        "actor_roi_xywh": [
+          515,
+          284,
+          146,
+          73
+        ],
+        "shadow_roi_xywh": [
+          446,
+          410,
+          173,
+          68
+        ],
+        "bytes": 14470
+      },
+      {
+        "frame": 16,
+        "actor_roi_xywh": [
+          523,
+          294,
+          144,
+          62
+        ],
+        "shadow_roi_xywh": [
+          450,
+          407,
+          176,
+          71
+        ],
+        "bytes": 12946
+      },
+      {
+        "frame": 17,
+        "actor_roi_xywh": [
+          534,
+          305,
+          138,
+          51
+        ],
+        "shadow_roi_xywh": [
+          463,
+          407,
+          170,
+          69
+        ],
+        "bytes": 11280
+      },
+      {
+        "frame": 18,
+        "actor_roi_xywh": [
+          538,
+          305,
+          140,
+          62
+        ],
+        "shadow_roi_xywh": [
+          480,
+          407,
+          157,
+          63
+        ],
+        "bytes": 11593
+      },
+      {
+        "frame": 19,
+        "actor_roi_xywh": [
+          545,
+          304,
+          139,
+          72
+        ],
+        "shadow_roi_xywh": [
+          533,
+          407,
+          107,
+          44
+        ],
+        "bytes": 11802
+      },
+      {
+        "frame": 20,
+        "actor_roi_xywh": [
+          554,
+          302,
+          136,
+          79
+        ],
+        "shadow_roi_xywh": [
+          541,
+          407,
+          101,
+          44
+        ],
+        "bytes": 12003
+      },
+      {
+        "frame": 21,
+        "actor_roi_xywh": [
+          563,
+          298,
+          133,
+          83
+        ],
+        "shadow_roi_xywh": [
+          543,
+          408,
+          103,
+          43
+        ],
+        "bytes": 12570
+      },
+      {
+        "frame": 22,
+        "actor_roi_xywh": [
+          571,
+          293,
+          131,
+          85
+        ],
+        "shadow_roi_xywh": [
+          547,
+          410,
+          101,
+          40
+        ],
+        "bytes": 12853
+      },
+      {
+        "frame": 23,
+        "actor_roi_xywh": [
+          577,
+          290,
+          130,
+          82
+        ],
+        "shadow_roi_xywh": [
+          549,
+          410,
+          97,
+          36
+        ],
+        "bytes": 13044
+      },
+      {
+        "frame": 24,
+        "actor_roi_xywh": [
+          584,
+          287,
+          129,
+          76
+        ],
+        "shadow_roi_xywh": [
+          552,
+          411,
+          86,
+          31
+        ],
+        "bytes": 12949
+      },
+      {
+        "frame": 25,
+        "actor_roi_xywh": [
+          591,
+          285,
+          129,
+          68
+        ],
+        "shadow_roi_xywh": [
+          557,
+          413,
+          37,
+          26
+        ],
+        "bytes": 12593
+      },
+      {
+        "frame": 26,
+        "actor_roi_xywh": [
+          597,
+          283,
+          128,
+          64
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 12124
+      },
+      {
+        "frame": 27,
+        "actor_roi_xywh": [
+          600,
+          281,
+          131,
+          63
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 11665
+      },
+      {
+        "frame": 28,
+        "actor_roi_xywh": [
+          604,
+          279,
+          132,
+          65
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 11220
+      },
+      {
+        "frame": 29,
+        "actor_roi_xywh": [
+          606,
+          280,
+          136,
+          65
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 10765
+      },
+      {
+        "frame": 30,
+        "actor_roi_xywh": [
+          609,
+          280,
+          139,
+          61
+        ],
+        "shadow_roi_xywh": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "bytes": 10213
+      },
+      {
+        "frame": 31,
+        "actor_roi_xywh": [
+          614,
+          278,
+          140,
+          60
+        ],
+        "shadow_roi_xywh": [
+          670,
+          447,
+          30,
+          29
+        ],
+        "bytes": 9974
+      },
+      {
+        "frame": 32,
+        "actor_roi_xywh": [
+          619,
+          278,
+          139,
+          54
+        ],
+        "shadow_roi_xywh": [
+          667,
+          445,
+          38,
+          36
+        ],
+        "bytes": 9571
+      },
+      {
+        "frame": 33,
+        "actor_roi_xywh": [
+          625,
+          277,
+          137,
+          52
+        ],
+        "shadow_roi_xywh": [
+          664,
+          442,
+          48,
+          43
+        ],
+        "bytes": 9318
+      },
+      {
+        "frame": 34,
+        "actor_roi_xywh": [
+          630,
+          278,
+          137,
+          52
+        ],
+        "shadow_roi_xywh": [
+          663,
+          441,
+          52,
+          46
+        ],
+        "bytes": 9265
+      },
+      {
+        "frame": 35,
+        "actor_roi_xywh": [
+          634,
+          273,
+          137,
+          58
+        ],
+        "shadow_roi_xywh": [
+          662,
+          440,
+          57,
+          49
+        ],
+        "bytes": 9767
+      },
+      {
+        "frame": 36,
+        "actor_roi_xywh": [
+          635,
+          268,
+          140,
+          65
+        ],
+        "shadow_roi_xywh": [
+          662,
+          439,
+          60,
+          52
+        ],
+        "bytes": 10754
+      },
+      {
+        "frame": 37,
+        "actor_roi_xywh": [
+          637,
+          263,
+          140,
+          72
+        ],
+        "shadow_roi_xywh": [
+          662,
+          438,
+          63,
+          54
+        ],
+        "bytes": 11381
+      },
+      {
+        "frame": 38,
+        "actor_roi_xywh": [
+          643,
+          260,
+          136,
+          78
+        ],
+        "shadow_roi_xywh": [
+          662,
+          438,
+          65,
+          54
+        ],
+        "bytes": 12196
+      },
+      {
+        "frame": 39,
+        "actor_roi_xywh": [
+          656,
+          259,
+          117,
+          81
+        ],
+        "shadow_roi_xywh": [
+          662,
+          438,
+          70,
+          57
+        ],
+        "bytes": 12062
+      },
+      {
+        "frame": 40,
+        "actor_roi_xywh": [
+          672,
+          261,
+          94,
+          83
+        ],
+        "shadow_roi_xywh": [
+          662,
+          438,
+          70,
+          58
+        ],
+        "bytes": 11437
+      },
+      {
+        "frame": 41,
+        "actor_roi_xywh": [
+          676,
+          265,
+          96,
+          85
+        ],
+        "shadow_roi_xywh": [
+          662,
+          438,
+          70,
+          59
+        ],
+        "bytes": 11528
+      },
+      {
+        "frame": 42,
+        "actor_roi_xywh": [
+          679,
+          271,
+          95,
+          83
+        ],
+        "shadow_roi_xywh": [
+          662,
+          438,
+          70,
+          61
+        ],
+        "bytes": 11259
+      },
+      {
+        "frame": 43,
+        "actor_roi_xywh": [
+          680,
+          279,
+          93,
+          79
+        ],
+        "shadow_roi_xywh": [
+          662,
+          439,
+          70,
+          61
+        ],
+        "bytes": 10938
+      },
+      {
+        "frame": 44,
+        "actor_roi_xywh": [
+          679,
+          286,
+          94,
+          78
+        ],
+        "shadow_roi_xywh": [
+          663,
+          441,
+          69,
+          62
+        ],
+        "bytes": 11225
+      },
+      {
+        "frame": 45,
+        "actor_roi_xywh": [
+          677,
+          293,
+          96,
+          76
+        ],
+        "shadow_roi_xywh": [
+          664,
+          442,
+          65,
+          64
+        ],
+        "bytes": 11138
+      },
+      {
+        "frame": 46,
+        "actor_roi_xywh": [
+          672,
+          298,
+          101,
+          74
+        ],
+        "shadow_roi_xywh": [
+          666,
+          445,
+          61,
+          64
+        ],
+        "bytes": 11001
+      },
+      {
+        "frame": 47,
+        "actor_roi_xywh": [
+          669,
+          301,
+          102,
+          74
+        ],
+        "shadow_roi_xywh": [
+          668,
+          448,
+          58,
+          64
+        ],
+        "bytes": 10925
+      },
+      {
+        "frame": 48,
+        "actor_roi_xywh": [
+          666,
+          303,
+          101,
+          77
+        ],
+        "shadow_roi_xywh": [
+          669,
+          451,
+          56,
+          64
+        ],
+        "bytes": 10776
+      },
+      {
+        "frame": 49,
+        "actor_roi_xywh": [
+          664,
+          305,
+          98,
+          80
+        ],
+        "shadow_roi_xywh": [
+          625,
+          421,
+          99,
+          97
+        ],
+        "bytes": 11277
+      },
+      {
+        "frame": 50,
+        "actor_roi_xywh": [
+          660,
+          308,
+          97,
+          83
+        ],
+        "shadow_roi_xywh": [
+          614,
+          414,
+          109,
+          108
+        ],
+        "bytes": 11803
+      },
+      {
+        "frame": 51,
+        "actor_roi_xywh": [
+          655,
+          312,
+          99,
+          83
+        ],
+        "shadow_roi_xywh": [
+          606,
+          413,
+          117,
+          112
+        ],
+        "bytes": 12064
+      },
+      {
+        "frame": 52,
+        "actor_roi_xywh": [
+          649,
+          318,
+          105,
+          81
+        ],
+        "shadow_roi_xywh": [
+          598,
+          412,
+          124,
+          116
+        ],
+        "bytes": 12433
+      },
+      {
+        "frame": 53,
+        "actor_roi_xywh": [
+          645,
+          324,
+          107,
+          78
+        ],
+        "shadow_roi_xywh": [
+          595,
+          413,
+          127,
+          120
+        ],
+        "bytes": 13050
+      },
+      {
+        "frame": 54,
+        "actor_roi_xywh": [
+          640,
+          336,
+          106,
+          71
+        ],
+        "shadow_roi_xywh": [
+          593,
+          416,
+          127,
+          123
+        ],
+        "bytes": 13632
+      },
+      {
+        "frame": 55,
+        "actor_roi_xywh": [
+          637,
+          348,
+          101,
+          64
+        ],
+        "shadow_roi_xywh": [
+          584,
+          419,
+          126,
+          119
+        ],
+        "bytes": 13292
+      },
+      {
+        "frame": 56,
+        "actor_roi_xywh": [
+          633,
+          350,
+          99,
+          65
+        ],
+        "shadow_roi_xywh": [
+          576,
+          417,
+          130,
+          129
+        ],
+        "bytes": 13394
+      },
+      {
+        "frame": 57,
+        "actor_roi_xywh": [
+          628,
+          355,
+          100,
+          63
+        ],
+        "shadow_roi_xywh": [
+          573,
+          419,
+          133,
+          134
+        ],
+        "bytes": 13549
+      },
+      {
+        "frame": 58,
+        "actor_roi_xywh": [
+          622,
+          354,
+          105,
+          67
+        ],
+        "shadow_roi_xywh": [
+          571,
+          421,
+          131,
+          136
+        ],
+        "bytes": 13731
+      },
+      {
+        "frame": 59,
+        "actor_roi_xywh": [
+          618,
+          346,
+          107,
+          76
+        ],
+        "shadow_roi_xywh": [
+          570,
+          422,
+          129,
+          138
+        ],
+        "bytes": 13828
+      }
+    ],
+    "l2_g1_carrier": [
+      {
+        "frame": 0,
+        "actor_roi_xywh": [
+          780,
+          300,
+          84,
+          41
+        ],
+        "shadow_roi_xywh": [
+          693,
+          311,
+          150,
+          149
+        ],
+        "bytes": 6832
+      },
+      {
+        "frame": 1,
+        "actor_roi_xywh": [
+          776,
+          307,
+          86,
+          36
+        ],
+        "shadow_roi_xywh": [
+          690,
+          312,
+          148,
+          154
+        ],
+        "bytes": 6436
+      },
+      {
+        "frame": 2,
+        "actor_roi_xywh": [
+          772,
+          309,
+          85,
+          38
+        ],
+        "shadow_roi_xywh": [
+          689,
+          317,
+          141,
+          156
+        ],
+        "bytes": 6537
+      },
+      {
+        "frame": 3,
+        "actor_roi_xywh": [
+          771,
+          304,
+          79,
+          46
+        ],
+        "shadow_roi_xywh": [
+          688,
+          426,
+          126,
+          51
+        ],
+        "bytes": 6856
+      },
+      {
+        "frame": 4,
+        "actor_roi_xywh": [
+          767,
+          298,
+          75,
+          55
+        ],
+        "shadow_roi_xywh": [
+          686,
+          427,
+          116,
+          56
+        ],
+        "bytes": 7571
+      },
+      {
+        "frame": 5,
+        "actor_roi_xywh": [
+          761,
+          295,
+          75,
+          62
+        ],
+        "shadow_roi_xywh": [
+          680,
+          428,
+          52,
+          60
+        ],
+        "bytes": 8143
+      },
+      {
+        "frame": 6,
+        "actor_roi_xywh": [
+          754,
+          295,
+          77,
+          65
+        ],
+        "shadow_roi_xywh": [
+          675,
+          429,
+          57,
+          62
+        ],
+        "bytes": 8545
+      },
+      {
+        "frame": 7,
+        "actor_roi_xywh": [
+          747,
+          297,
+          80,
+          68
+        ],
+        "shadow_roi_xywh": [
+          669,
+          432,
+          63,
+          63
+        ],
+        "bytes": 8965
+      },
+      {
+        "frame": 8,
+        "actor_roi_xywh": [
+          738,
+          303,
+          85,
+          67
+        ],
+        "shadow_roi_xywh": [
+          664,
+          433,
+          68,
+          65
+        ],
+        "bytes": 9248
+      },
+      {
+        "frame": 9,
+        "actor_roi_xywh": [
+          730,
+          312,
+          87,
+          63
+        ],
+        "shadow_roi_xywh": [
+          663,
+          436,
+          69,
+          65
+        ],
+        "bytes": 9623
+      },
+      {
+        "frame": 10,
+        "actor_roi_xywh": [
+          723,
+          324,
+          91,
+          57
+        ],
+        "shadow_roi_xywh": [
+          664,
+          438,
+          68,
+          66
+        ],
+        "bytes": 9668
+      },
+      {
+        "frame": 11,
+        "actor_roi_xywh": [
+          717,
+          332,
+          95,
+          54
+        ],
+        "shadow_roi_xywh": [
+          663,
+          440,
+          69,
+          66
+        ],
+        "bytes": 9728
+      },
+      {
+        "frame": 12,
+        "actor_roi_xywh": [
+          711,
+          337,
+          98,
+          55
+        ],
+        "shadow_roi_xywh": [
+          665,
+          442,
+          67,
+          67
+        ],
+        "bytes": 9768
+      },
+      {
+        "frame": 13,
+        "actor_roi_xywh": [
+          703,
+          345,
+          101,
+          52
+        ],
+        "shadow_roi_xywh": [
+          665,
+          444,
+          67,
+          67
+        ],
+        "bytes": 9425
+      },
+      {
+        "frame": 14,
+        "actor_roi_xywh": [
+          694,
+          354,
+          105,
+          48
+        ],
+        "shadow_roi_xywh": [
+          666,
+          446,
+          66,
+          67
+        ],
+        "bytes": 8903
+      },
+      {
+        "frame": 15,
+        "actor_roi_xywh": [
+          686,
+          362,
+          108,
+          44
+        ],
+        "shadow_roi_xywh": [
+          668,
+          448,
+          64,
+          67
+        ],
+        "bytes": 8151
+      },
+      {
+        "frame": 16,
+        "actor_roi_xywh": [
+          678,
+          364,
+          110,
+          46
+        ],
+        "shadow_roi_xywh": [
+          671,
+          451,
+          60,
+          62
+        ],
+        "bytes": 7772
+      },
+      {
+        "frame": 17,
+        "actor_roi_xywh": [
+          669,
+          362,
+          113,
+          51
+        ],
+        "shadow_roi_xywh": [
+          672,
+          453,
+          55,
+          58
+        ],
+        "bytes": 8393
+      },
+      {
+        "frame": 18,
+        "actor_roi_xywh": [
+          660,
+          360,
+          115,
+          55
+        ],
+        "shadow_roi_xywh": [
+          673,
+          454,
+          53,
+          54
+        ],
+        "bytes": 8960
+      },
+      {
+        "frame": 19,
+        "actor_roi_xywh": [
+          652,
+          359,
+          114,
+          58
+        ],
+        "shadow_roi_xywh": [
+          623,
+          421,
+          102,
+          85
+        ],
+        "bytes": 9411
+      },
+      {
+        "frame": 20,
+        "actor_roi_xywh": [
+          644,
+          359,
+          114,
+          59
+        ],
+        "shadow_roi_xywh": [
+          614,
+          417,
+          110,
+          87
+        ],
+        "bytes": 9694
+      },
+      {
+        "frame": 21,
+        "actor_roi_xywh": [
+          637,
+          362,
+          115,
+          57
+        ],
+        "shadow_roi_xywh": [
+          606,
+          415,
+          116,
+          87
+        ],
+        "bytes": 9142
+      },
+      {
+        "frame": 22,
+        "actor_roi_xywh": [
+          629,
+          366,
+          118,
+          53
+        ],
+        "shadow_roi_xywh": [
+          600,
+          413,
+          117,
+          87
+        ],
+        "bytes": 9125
+      },
+      {
+        "frame": 23,
+        "actor_roi_xywh": [
+          622,
+          373,
+          120,
+          46
+        ],
+        "shadow_roi_xywh": [
+          596,
+          412,
+          121,
+          89
+        ],
+        "bytes": 9413
+      },
+      {
+        "frame": 24,
+        "actor_roi_xywh": [
+          615,
+          364,
+          122,
+          55
+        ],
+        "shadow_roi_xywh": [
+          592,
+          416,
+          122,
+          84
+        ],
+        "bytes": 10839
+      },
+      {
+        "frame": 25,
+        "actor_roi_xywh": [
+          608,
+          359,
+          123,
+          64
+        ],
+        "shadow_roi_xywh": [
+          582,
+          414,
+          129,
+          85
+        ],
+        "bytes": 11658
+      },
+      {
+        "frame": 26,
+        "actor_roi_xywh": [
+          601,
+          358,
+          123,
+          66
+        ],
+        "shadow_roi_xywh": [
+          578,
+          412,
+          129,
+          86
+        ],
+        "bytes": 11827
+      },
+      {
+        "frame": 27,
+        "actor_roi_xywh": [
+          595,
+          360,
+          123,
+          63
+        ],
+        "shadow_roi_xywh": [
+          572,
+          412,
+          100,
+          62
+        ],
+        "bytes": 11668
+      },
+      {
+        "frame": 28,
+        "actor_roi_xywh": [
+          589,
+          366,
+          124,
+          58
+        ],
+        "shadow_roi_xywh": [
+          569,
+          412,
+          98,
+          61
+        ],
+        "bytes": 11109
+      },
+      {
+        "frame": 29,
+        "actor_roi_xywh": [
+          584,
+          374,
+          126,
+          53
+        ],
+        "shadow_roi_xywh": [
+          568,
+          412,
+          93,
+          63
+        ],
+        "bytes": 10551
+      },
+      {
+        "frame": 30,
+        "actor_roi_xywh": [
+          579,
+          375,
+          128,
+          55
+        ],
+        "shadow_roi_xywh": [
+          568,
+          412,
+          92,
+          64
+        ],
+        "bytes": 10305
+      },
+      {
+        "frame": 31,
+        "actor_roi_xywh": [
+          573,
+          374,
+          129,
+          60
+        ],
+        "shadow_roi_xywh": [
+          567,
+          412,
+          95,
+          66
+        ],
+        "bytes": 10863
+      },
+      {
+        "frame": 32,
+        "actor_roi_xywh": [
+          568,
+          375,
+          130,
+          62
+        ],
+        "shadow_roi_xywh": [
+          546,
+          412,
+          124,
+          66
+        ],
+        "bytes": 10987
+      },
+      {
+        "frame": 33,
+        "actor_roi_xywh": [
+          563,
+          379,
+          131,
+          60
+        ],
+        "shadow_roi_xywh": [
+          546,
+          412,
+          132,
+          67
+        ],
+        "bytes": 10917
+      },
+      {
+        "frame": 34,
+        "actor_roi_xywh": [
+          558,
+          384,
+          133,
+          57
+        ],
+        "shadow_roi_xywh": [
+          538,
+          412,
+          139,
+          69
+        ],
+        "bytes": 10922
+      },
+      {
+        "frame": 35,
+        "actor_roi_xywh": [
+          554,
+          388,
+          133,
+          54
+        ],
+        "shadow_roi_xywh": [
+          531,
+          412,
+          145,
+          69
+        ],
+        "bytes": 10975
+      },
+      {
+        "frame": 36,
+        "actor_roi_xywh": [
+          551,
+          392,
+          132,
+          51
+        ],
+        "shadow_roi_xywh": [
+          527,
+          412,
+          148,
+          71
+        ],
+        "bytes": 11086
+      },
+      {
+        "frame": 37,
+        "actor_roi_xywh": [
+          548,
+          389,
+          132,
+          55
+        ],
+        "shadow_roi_xywh": [
+          526,
+          412,
+          147,
+          71
+        ],
+        "bytes": 11464
+      },
+      {
+        "frame": 38,
+        "actor_roi_xywh": [
+          546,
+          386,
+          132,
+          58
+        ],
+        "shadow_roi_xywh": [
+          522,
+          413,
+          151,
+          70
+        ],
+        "bytes": 11943
+      },
+      {
+        "frame": 39,
+        "actor_roi_xywh": [
+          546,
+          385,
+          131,
+          60
+        ],
+        "shadow_roi_xywh": [
+          520,
+          413,
+          154,
+          69
+        ],
+        "bytes": 12290
+      },
+      {
+        "frame": 40,
+        "actor_roi_xywh": [
+          545,
+          387,
+          132,
+          56
+        ],
+        "shadow_roi_xywh": [
+          520,
+          413,
+          153,
+          70
+        ],
+        "bytes": 11814
+      },
+      {
+        "frame": 41,
+        "actor_roi_xywh": [
+          544,
+          391,
+          132,
+          51
+        ],
+        "shadow_roi_xywh": [
+          517,
+          414,
+          155,
+          70
+        ],
+        "bytes": 11418
+      },
+      {
+        "frame": 42,
+        "actor_roi_xywh": [
+          541,
+          392,
+          133,
+          50
+        ],
+        "shadow_roi_xywh": [
+          512,
+          414,
+          158,
+          70
+        ],
+        "bytes": 11440
+      },
+      {
+        "frame": 43,
+        "actor_roi_xywh": [
+          538,
+          387,
+          131,
+          55
+        ],
+        "shadow_roi_xywh": [
+          508,
+          415,
+          154,
+          67
+        ],
+        "bytes": 12163
+      },
+      {
+        "frame": 44,
+        "actor_roi_xywh": [
+          538,
+          379,
+          125,
+          63
+        ],
+        "shadow_roi_xywh": [
+          510,
+          417,
+          143,
+          63
+        ],
+        "bytes": 12832
+      },
+      {
+        "frame": 45,
+        "actor_roi_xywh": [
+          543,
+          368,
+          106,
+          74
+        ],
+        "shadow_roi_xywh": [
+          489,
+          416,
+          149,
+          66
+        ],
+        "bytes": 13077
+      },
+      {
+        "frame": 46,
+        "actor_roi_xywh": [
+          531,
+          354,
+          101,
+          88
+        ],
+        "shadow_roi_xywh": [
+          479,
+          414,
+          142,
+          72
+        ],
+        "bytes": 13688
+      },
+      {
+        "frame": 47,
+        "actor_roi_xywh": [
+          529,
+          342,
+          99,
+          100
+        ],
+        "shadow_roi_xywh": [
+          482,
+          412,
+          133,
+          63
+        ],
+        "bytes": 13644
+      },
+      {
+        "frame": 48,
+        "actor_roi_xywh": [
+          538,
+          328,
+          81,
+          114
+        ],
+        "shadow_roi_xywh": [
+          496,
+          412,
+          114,
+          55
+        ],
+        "bytes": 12568
+      },
+      {
+        "frame": 49,
+        "actor_roi_xywh": [
+          548,
+          312,
+          66,
+          130
+        ],
+        "shadow_roi_xywh": [
+          498,
+          410,
+          114,
+          49
+        ],
+        "bytes": 12186
+      },
+      {
+        "frame": 50,
+        "actor_roi_xywh": [
+          554,
+          297,
+          62,
+          145
+        ],
+        "shadow_roi_xywh": [
+          498,
+          401,
+          114,
+          58
+        ],
+        "bytes": 12271
+      },
+      {
+        "frame": 51,
+        "actor_roi_xywh": [
+          556,
+          288,
+          66,
+          154
+        ],
+        "shadow_roi_xywh": [
+          501,
+          392,
+          111,
+          67
+        ],
+        "bytes": 12876
+      },
+      {
+        "frame": 52,
+        "actor_roi_xywh": [
+          554,
+          282,
+          77,
+          160
+        ],
+        "shadow_roi_xywh": [
+          503,
+          383,
+          109,
+          77
+        ],
+        "bytes": 13633
+      },
+      {
+        "frame": 53,
+        "actor_roi_xywh": [
+          550,
+          273,
+          90,
+          169
+        ],
+        "shadow_roi_xywh": [
+          500,
+          374,
+          112,
+          86
+        ],
+        "bytes": 14349
+      },
+      {
+        "frame": 54,
+        "actor_roi_xywh": [
+          551,
+          266,
+          94,
+          176
+        ],
+        "shadow_roi_xywh": [
+          497,
+          367,
+          116,
+          93
+        ],
+        "bytes": 14326
+      },
+      {
+        "frame": 55,
+        "actor_roi_xywh": [
+          555,
+          261,
+          90,
+          181
+        ],
+        "shadow_roi_xywh": [
+          496,
+          364,
+          120,
+          96
+        ],
+        "bytes": 13697
+      },
+      {
+        "frame": 56,
+        "actor_roi_xywh": [
+          559,
+          256,
+          85,
+          186
+        ],
+        "shadow_roi_xywh": [
+          496,
+          361,
+          121,
+          99
+        ],
+        "bytes": 12876
+      },
+      {
+        "frame": 57,
+        "actor_roi_xywh": [
+          561,
+          252,
+          84,
+          190
+        ],
+        "shadow_roi_xywh": [
+          496,
+          360,
+          123,
+          100
+        ],
+        "bytes": 12836
+      },
+      {
+        "frame": 58,
+        "actor_roi_xywh": [
+          560,
+          254,
+          87,
+          188
+        ],
+        "shadow_roi_xywh": [
+          496,
+          359,
+          124,
+          101
+        ],
+        "bytes": 12881
+      },
+      {
+        "frame": 59,
+        "actor_roi_xywh": [
+          561,
+          254,
+          92,
+          188
+        ],
+        "shadow_roi_xywh": [
+          496,
+          359,
+          125,
+          101
+        ],
+        "bytes": 12621
+      }
+    ]
+  }
+}

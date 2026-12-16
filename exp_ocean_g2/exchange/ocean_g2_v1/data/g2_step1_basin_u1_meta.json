@@ -1,0 +1,68 @@
+{
+  "schema": "starfire.ocean.g2.step1_basin_u1.v1",
+  "generated_at_utc": "2026-12-16T15:13:15Z",
+  "mode": "full",
+  "elapsed_sec": 236.01,
+  "g1_inherited_landmarks_drift_m": 0.0,
+  "added_geometry": {
+    "G2_Basin_Outer_Rim_supplemental_design": {
+      "pass_index": 58,
+      "verts": 1032,
+      "faces": 604,
+      "outer_towers": 9,
+      "l3_viewport_leak_px_at_halfres": 71
+    },
+    "U1_CurrentRingBeacon_facility_upgrade": {
+      "pass_index": 57,
+      "verts": 1192,
+      "faces": 1116,
+      "world_center": [
+        1.55,
+        4.1,
+        -0.55
+      ]
+    },
+    "total_new_env_verts": 2224,
+    "total_new_env_faces": 1720
+  },
+  "l2_u0_id_distribution": {
+    "0": {
+      "pixels": 139169,
+      "pct": 13.697
+    },
+    "51": {
+      "pixels": 481961,
+      "pct": 47.434
+    },
+    "52": {
+      "pixels": 24906,
+      "pct": 2.451
+    },
+    "53": {
+      "pixels": 17152,
+      "pct": 1.688
+    },
+    "54": {
+      "pixels": 3312,
+      "pct": 0.326
+    },
+    "55": {
+      "pixels": 10302,
+      "pct": 1.014
+    },
+    "56": {
+      "pixels": 178424,
+      "pct": 17.56
+    },
+    "58": {
+      "pixels": 160838,
+      "pct": 15.83
+    }
+  },
+  "timings_sec": {
+    "l2_u0_0aa_1spp": 8.71,
+    "l2_u0_lit_32spp": 152.75,
+    "l2_u0_white_18spp": 52.09,
+    "u1_beacon_l2_l3_rgba_and_0aa": 17.03
+  }
+}

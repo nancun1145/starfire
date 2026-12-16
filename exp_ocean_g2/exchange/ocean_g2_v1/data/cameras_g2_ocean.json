@@ -1,0 +1,48 @@
+{
+  "schema": "starfire.ocean.g2.cameras.v1",
+  "Cam_G2_BasinOverview": {
+    "resolution": [
+      1344,
+      756
+    ],
+    "lens_mm": 26.0,
+    "location_world": [
+      -16.4,
+      -19.6,
+      12.8
+    ],
+    "target_world": [
+      0.8,
+      2.6,
+      2.2
+    ],
+    "fog_start_m": 14.0,
+    "fog_beta": 0.024,
+    "depth_step_m": 0.003
+  },
+  "Cam_G1_OceanHarbor_inherited": {
+    "resolution": [
+      1344,
+      756
+    ],
+    "lens_mm": 28.0,
+    "location_world": [
+      -9.8,
+      -11.4,
+      4.45
+    ],
+    "target_world": [
+      0.4,
+      1.8,
+      2.55
+    ],
+    "fog_start_m": 6.5,
+    "fog_beta": 0.052,
+    "depth_step_m": 0.003
+  },
+  "U1_CurrentRingBeacon_world": [
+    1.55,
+    4.1,
+    -0.55
+  ]
+}

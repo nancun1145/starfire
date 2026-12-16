@@ -1,0 +1,83 @@
+{
+  "schema": "starfire.ocean.g2.l2_plate_and_u1_sync.v1",
+  "l2_u0_plate": {
+    "path": "static/g2_basin_l2_plate_u0.png",
+    "bytes": 1495253,
+    "raw_ai_color": {
+      "total_pixels": 1016064,
+      "warm_px": 0,
+      "warm_pct": 0.0,
+      "magenta_px": 0,
+      "max_r_over_max_gb": 0.8701,
+      "pass": true
+    },
+    "clamp_applied": false,
+    "clamped_px": 0,
+    "final_color": {
+      "total_pixels": 1016064,
+      "warm_px": 0,
+      "warm_pct": 0.0,
+      "magenta_px": 0,
+      "max_r_over_max_gb": 0.8701,
+      "pass": true
+    },
+    "contour_alignment": {
+      "interactive_all_52_53_54": {
+        "count": 4033,
+        "median_px": 0.0,
+        "p90_px": 1.414,
+        "mean_px": 0.477,
+        "within_2px_pct": 95.46
+      },
+      "coral_arch_52": {
+        "count": 1828,
+        "median_px": 0.0,
+        "p90_px": 1.414,
+        "mean_px": 0.565,
+        "within_2px_pct": 93.65
+      },
+      "mooring_platform_53": {
+        "count": 1224,
+        "median_px": 0.0,
+        "p90_px": 1.0,
+        "mean_px": 0.431,
+        "within_2px_pct": 96.0
+      },
+      "floating_pylons_54": {
+        "count": 981,
+        "median_px": 0.0,
+        "p90_px": 1.0,
+        "mean_px": 0.37,
+        "within_2px_pct": 98.17
+      },
+      "gate_median_le_2px_pass": true
+    }
+  },
+  "facility_upgrade_u0_to_u1_sync": {
+    "upgrade_object": "U1_CurrentRingBeacon (ID=57)",
+    "l2_u1_visible_px": 11410,
+    "l2_u1_occluded_by_foreground_px": 4052,
+    "l2_outside_footprint_max_diff_lsb": 0,
+    "l2_u1_color": {
+      "total_pixels": 1016064,
+      "warm_px": 0,
+      "warm_pct": 0.0,
+      "magenta_px": 0,
+      "max_r_over_max_gb": 0.8701,
+      "pass": true
+    },
+    "l3_u1_visible_px": 28751,
+    "l3_u1_occluded_by_foreground_px": 19138,
+    "l3_outside_footprint_max_diff_lsb": 0,
+    "l3_u1_color": {
+      "total_pixels": 1016064,
+      "warm_px": 0,
+      "warm_pct": 0.0,
+      "magenta_px": 0,
+      "max_r_over_max_gb": 0.9375,
+      "pass": true
+    },
+    "u0_off_restoration_lsb": 0,
+    "cross_cam_sync_pass": true
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "closeup_g1_f1_smooth": {
+    "mean_luma_srgb": 102.3,
+    "p95_highlight_srgb": 209.7
+  },
+  "closeup_g2_orco_f3": {
+    "mean_luma_srgb": 83.3,
+    "p95_highlight_srgb": 144.1
+  },
+  "r16_highlight_reduction_srgb": 65.6,
+  "g2_mean_le_165_pass": true
+}

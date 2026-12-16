@@ -1,0 +1,84 @@
+{
+  "schema": "starfire.ocean.g2.browser_qa.v1",
+  "generated_at_utc": "2026-12-16T15:50:05Z",
+  "elapsed_sec": 6.54,
+  "replay_dir": "/home/antigravity/starfire_ocean_g2/exp_ocean_g2/replay",
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "viewport_720p_overflow": {
+    "sw": 1280,
+    "cw": 1280
+  },
+  "viewport_1080p_overflow": {
+    "sw": 1920,
+    "cw": 1920
+  },
+  "layer_off_lsb_all_4_plates": {
+    "l2_u0": 0,
+    "l2_u1": 0,
+    "l3_u0": 0,
+    "l3_u1": 0
+  },
+  "e2_gate_c01_clear": {
+    "alpha": {
+      "nonZeroAlphaPixels": 0,
+      "maxAlpha": 0
+    },
+    "simDispatch": 0
+  },
+  "e2_gate_missing_id_clear": {
+    "alpha": {
+      "nonZeroAlphaPixels": 0,
+      "maxAlpha": 0
+    },
+    "simDispatch": 0
+  },
+  "pure_mode_720p_rect": {
+    "w": 1280,
+    "h": 720,
+    "headerDisp": "none"
+  },
+  "unmarked_mp4s_meta": [
+    {
+      "id": "vidCut",
+      "w": 1280,
+      "h": 720,
+      "dur": 2.5,
+      "rs": 4
+    },
+    {
+      "id": "vidL3",
+      "w": 1280,
+      "h": 720,
+      "dur": 2.5,
+      "rs": 4
+    }
+  ],
+  "boards_loaded": [
+    [
+      "Board 1",
+      2160,
+      1360
+    ],
+    [
+      "Board 2",
+      2160,
+      1460
+    ],
+    [
+      "Board 3",
+      2160,
+      1480
+    ],
+    [
+      "Board 4",
+      2160,
+      1360
+    ]
+  ],
+  "savings_ledger_rows": 9,
+  "avg_draw_ms": 6.84,
+  "max_draw_ms": 14.5,
+  "pass": true
+}

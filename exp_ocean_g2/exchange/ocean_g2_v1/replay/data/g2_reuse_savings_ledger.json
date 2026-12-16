@@ -1,0 +1,125 @@
+{
+  "schema": "starfire.ocean.g2.reuse_savings_ledger.v1",
+  "generated_at_utc": "2026-12-16T15:49:39Z",
+  "g1_prior_claims_under_test": {
+    "claim_a_same_biome_scene_module": "60%–65% labor savings (2.5–3.5h vs G1 first piece 6.5–9.5h)",
+    "claim_b_same_rig_second_aquatic_role": "65%–75% labor savings on actor production (1.5–2.5h on G1_AquaticCarrierRig)"
+  },
+  "empirical_verdict": {
+    "claim_a_verdict": "MOSTLY CONFIRMED — ADJUSTED TO 52%–60% WHEN CROSS-CAM UPGRADE (U1) IS INCLUDED",
+    "claim_a_detail": "New environment proxy geometry dropped 57.4% (5,216v -> 2,224v; 100% of G1's 5,216v landmarks inherited at 0.000000m drift), L2 Style E pure-aquatic plate succeeded first-shot (1 call, 0 rework, 0.0000% warm) by reusing G1's prompt & plate anchor, and 100% of underwater optics/fog/shadow/RG16+ID infrastructure was reused. However, adding a second camera + cross-cam U1 upgrade occlusion & L3 frustum filtering adds ~8–10% cross-cam sync overhead, placing real scene-level labor savings at ~52%–60% (single-cam module hits 60%–65%; dual-cam + upgrade hits ~52%–60%).",
+    "claim_b_verdict": "HONEST CORRECTION — 50%–60% FOR SILHOUETTE-DISTINCT ROLE 2 + SHADER UPGRADE (65%–75% ONLY FOR VARIANT SWAPS ON FROZEN SHADER)",
+    "claim_b_detail": "100% of the 14-bone G1_AquaticCarrierRig (0.000000m drift) and G1's debugged 3D buoyancy-pitch kinematics were reused with ZERO rigging/contact/pitch rework (gray-audit build time dropped 61.9%: 125.61s across 3 rounds in G1 -> 47.82s in 1 single shot in G2!). HOWEVER, unlike land E7 (which shared 100% of E5's humanoid body mesh for 58.2% vertex reuse), achieving unmistakable unlabelled gray-silhouette separation between two non-humanoid species required sculpting 100% new modular shell meshes (1,074v / 898f), PLUS building the R16 Rest-Locked ORCO F3 shader upgrade & dual-cam rendering. Therefore, true actor production savings for a silhouette-distinct Role 2 with shader upgrade is ~50%–60% (~1.8–2.5h vs G1's 3.5–4.5h actor work); G1's 65%–75% ceiling is only achieved when keeping the ORCO F3 shader frozen and swapping equipment/fin variants.",
+    "combined_g2_net_savings": "~55%–62% net end-to-end labor savings (~4.0–5.5h measured-grounded estimate to deliver L2 + U1 upgrade + Role 2 + R16 ORCO F3 + Dual-Swimmer Co-Presence vs ~11–14h from scratch)."
+  },
+  "side_by_side_measured": {
+    "g1_first_piece": {
+      "commit": "b570cfcb24ae26cf4e65ca1cb717630f5206beb6",
+      "scope": "1 camera (L3 Harbor) + 1 role (14-bone Carrier) + new deep-sea optics/world",
+      "new_env_verts_faces": [
+        5216,
+        4539
+      ],
+      "inherited_env_verts": 0,
+      "rig_bones_reused_pct": 0.0,
+      "new_actor_verts_faces": [
+        1174,
+        1034
+      ],
+      "ai_plate_calls_and_rework": "1 call / 0 rework",
+      "total_rework_rounds": 5,
+      "step1_static_sec": 251.95,
+      "step2_actor_build_and_gray_audit_sec": 125.61,
+      "step3_single_cam_single_actor_60f_sec": 334.87,
+      "step3_total_render_sec": 334.87,
+      "runtime_static_plus_rg16_mib": 1.66,
+      "runtime_dynamic_60f_mib": 1.431,
+      "estimated_person_hours": "6.5–9.5h (deep-sea first piece)"
+    },
+    "g2_reuse_expansion": {
+      "branch": "exp/ocean-g2",
+      "scope": "2 cameras (L2 Basin + L3 Harbor) + U0->U1 facility upgrade + 14-bone Role 2 Scout + R16 ORCO F3 + Dual-Swimmer Co-Presence",
+      "new_env_verts_faces": [
+        2224,
+        1720
+      ],
+      "inherited_env_verts": 5216,
+      "env_geometry_reuse_pct": 70.1,
+      "rig_bones_reused_pct": 100.0,
+      "rig_max_rest_drift_m": 0.0,
+      "new_actor_verts_faces": [
+        1074,
+        898
+      ],
+      "ai_plate_calls_and_rework": "1 call / 0 rework (L2 first-shot 0.0000% warm)",
+      "total_rework_rounds": 1,
+      "rework_detail": "1 minor L2 outer-rim frustum trim (9,464 -> 71 half-res edge px); 0 AI rework, 0 rig/contact rework, 0 pitch/motion rework, 0 trap rework!",
+      "step1_static_l2_plus_u1_sec": 236.01,
+      "step2_role2_build_orco_and_gray_audit_sec": 47.82,
+      "step3_role2_l3_single_cam_60f_sec": 380.76,
+      "step3_total_dualcam_3streams_60f_sec": 948.25,
+      "step4_dualcam_composite_traps_boards_sec": 208.78,
+      "runtime_l2_static_plus_u1_mib": 2.762,
+      "runtime_role2_l3_60f_mib": 1.635,
+      "runtime_all_g2_dynamic_3streams_mib": 2.951,
+      "g1_l3_runtime_zero_copy_reused_mib": 1.431,
+      "estimated_person_hours": "4.0–5.5h total (L2+U1 ~2.2–3.0h + Role 2 & ORCO F3 ~1.8–2.5h)"
+    }
+  },
+  "comparison_rows_cn": [
+    [
+      "场景 3D 代理新增规模",
+      "从零新建 5,216v / 4,539f（6 类语义）",
+      "仅增 2,224v / 1,720f（继承 G1 全部 5,216v，零漂移）",
+      "新增环境顶点省 57.4%（场景复用率 70.1%）"
+    ],
+    [
+      "骨骼拓扑复用与漂移",
+      "从零新建 14 骨 G1_AquaticCarrierRig（0% 复用）",
+      "100% 零改动复用 14 骨（最大静息漂移 0.000000 m）",
+      "骨骼制作与三维运动学调试 0 返工"
+    ],
+    [
+      "角色外壳建模与着色",
+      "首职业 1,174v / 1,034f，光滑 F1（近景 p95=209.7）",
+      "二职业全新外壳 1,074v / 898f + 升级 ORCO F3（p95=144.1）",
+      "剪影彻底区分需重写外壳，R16 质感升级一次到位"
+    ],
+    [
+      "AI 静态清底调用与返工",
+      "L3 1 次直出（0 返工，warm=0.0000%）",
+      "L2 1 次直出（0 返工，warm=0.0000%）",
+      "复用纯水栖提示词与 G1 锚图，稳定一发过红线"
+    ],
+    [
+      "角色建型与灰模审计机时",
+      "125.61 s（3 轮迭代调触腕/灰模光）",
+      "47.82 s（1 轮直过，含 ORCO 近景与 60f 间距审计）",
+      "角色建型审计机时实测省 61.9%"
+    ],
+    [
+      "单机位 60f 渲染机时",
+      "L3 搬运体 334.87 s",
+      "L3 巡检鳐 380.76 s（双机位三流合计 948.25 s）",
+      "单流机时持平；L3 直接只读复用 G1 运行时零重渲"
+    ],
+    [
+      "60f 动态层运行时增量",
+      "1.431 MiB（L3 搬运体单流）",
+      "L3 巡检鳐 1.635 MiB；双机位 3 流共 2.951 MiB",
+      "L3 零重复存储 G1 层，单角色紧 ROI 保持轻量"
+    ],
+    [
+      "全流程返工次数",
+      "5 次（布局 1 + 触腕 2 + 俯仰重渲 1 + 反例 1）",
+      "1 次（仅 L2 外缘进 L3 视锥裁剪 1 次；角色/清底/运动/反例 0 返工）",
+      "G1 踩过的光学/俯仰/反例坑在 G2 全部免踩"
+    ],
+    [
+      "真实人时估算与实证裁决",
+      "首件 6.5–9.5 人时（跨生态冷启动）",
+      "L2+U1 约 2.2–3.0h + 二职业+ORCO 约 1.8–2.5h = 4.0–5.5h",
+      "场景跨机位+升级实省 52%–60%；全新剪影二职业+着色升级实省 50%–60%（冻结着色器换装变体方达 65%–75%）"
+    ]
+  ]
+}

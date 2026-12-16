@@ -1,0 +1,14 @@
+Transform the elevated 3D scene from the FIRST TWO reference images (lit fog guide + white clay model) into a rich classical oil painting (Style E painterly concept art with visible impasto oil brushwork, subtle canvas grain, carved stone masonry, and underwater atmospheric depth), strictly matching the EXACT painting style, materials, and pure-aquatic palette of the THIRD reference image (the ground-level L3 view of this exact same submerged harbor!).
+
+STRICT GEOMETRIC & CAMERA LOCK (MATCH FIRST TWO IMAGES PIXEL-FOR-PIXEL):
+- Preserve the EXACT elevated L2 Basin Overview camera angle, silhouettes, and positions of EVERY single 3D landmark from images 1 & 2:
+  1. Center-right: the curving fossilized calcified sea-stone Coral Arch spanning the trench channel, with its twin tapered mineral spires on the left shoulder and right crest spire — painted in the exact same porous glacier-slate limestone texture as Image 3.
+  2. Center-left: the tiered octagonal carved-basalt Mooring Platform with concentric chiselled masonry steps and its central glowing cool-cyan circular collar with three upturned prongs. CRITICAL: The docking cradle MUST REMAIN COMPLETELY EMPTY (no pearl, no cargo pod, no orb inside!).
+  3. Midground around platform and channel: the hovering tethered diamond basalt mooring pylons with iron chains and glowing ice-cyan mineral bands, the slender swaying sea-emerald kelp buoy stalks with aqua lantern tips, and the glowing cold-vent channel markers along the deep curved current channel.
+  4. Upper-center background: the grand secondary sunken stone reef arch flanked by towering columnar basalt reef spires dissolving into deep teal-indigo underwater depth fog.
+  5. Outer basin perimeter (foreground bottom-left basalt columns, far-right terraced seabed ridge): seamlessly painted volcanic basalt ledges dappled with soft cool cyan-aqua underwater Snell-window caustic light webs across the seabed floor.
+- EMPTY U0 BASE CLEAN PLATE: Strictly NO ring-beacon lighthouse tower yet (U0 base state only!), NO fish, NO manta rays, NO swimming creatures, NO floating pods, NO text, NO UI overlays.
+
+STRICT PURE-AQUATIC COLOR PALETTE (ZERO WARM PIGMENTS, ZERO MAGENTA):
+- Use EXCLUSIVELY cool deep-sea pigments matching Image 3: abyssal midnight-indigo, slate navy, pelagic Prussian blue, deep ocean teal, cold verdigris sea-green, weathered glacier-slate stone, pale ice-cyan highlights, and calm cool aqua-cyan bioluminescence.
+- ABSOLUTELY FORBIDDEN COLORS (0% allowed anywhere): NO orange, NO amber, NO yellow, NO gold, NO bronze, NO ochre, NO brown, NO tan, NO rust, NO red, NO pink, NO coral-salmon, NO magenta, NO purple, NO violet.

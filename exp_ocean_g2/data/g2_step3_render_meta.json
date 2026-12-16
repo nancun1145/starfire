@@ -1,0 +1,55 @@
+{
+  "schema": "starfire.ocean.g2.step3_render.v1",
+  "generated_at_utc": "2026-12-16T15:39:45Z",
+  "elapsed_sec": 948.25,
+  "resume_used": true,
+  "rois": {
+    "r2_l3_actor_xywh": [
+      105,
+      126,
+      787,
+      297
+    ],
+    "r2_l3_shadow_xywh": [
+      60,
+      170,
+      877,
+      586
+    ],
+    "r2_l2_actor_xywh": [
+      373,
+      224,
+      442,
+      233
+    ],
+    "r2_l2_shadow_xywh": [
+      328,
+      258,
+      532,
+      498
+    ],
+    "g1_l2_actor_xywh": [
+      494,
+      218,
+      406,
+      262
+    ],
+    "g1_l2_shadow_xywh": [
+      449,
+      257,
+      496,
+      499
+    ]
+  },
+  "timings_sec": {
+    "r2_l3_rgba_60f_4spp": 113.44,
+    "r2_l3_geo_60f_0aa": 96.5,
+    "r2_l3_shadow_60f_4spp": 170.82,
+    "r2_l2_rgba_60f_4spp": 91.34,
+    "r2_l2_geo_60f_0aa": 94.8,
+    "r2_l2_shadow_60f_4spp": 110.54,
+    "g1_l2_rgba_60f_3spp": 81.64,
+    "g1_l2_geo_60f_0aa": 87.07,
+    "g1_l2_shadow_60f_4spp": 102.1
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "starfire.ocean.g2.movies_manifest.v1",
+  "generated_at_utc": "2026-12-16T15:44:44Z",
+  "elapsed_sec": 49.5,
+  "codec": "libx264 (yuv420p, crf=17, preset=slow, +faststart)",
+  "movies": [
+    {
+      "file": "g2_l2_to_l3_cut_copresence_f000_059_720p_unmarked.mp4",
+      "rel_path": "movies/g2_l2_to_l3_cut_copresence_f000_059_720p_unmarked.mp4",
+      "description": "Basin L2 U1 Overview (f000..f023) -> Harbor L3 U1 Dual-Swimmer Co-Presence (f024..f059), unmarked 720p24",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "decoded_frames": 60,
+      "duration_sec": 2.5,
+      "unmarked": true,
+      "decoded_max_warm_px": 0,
+      "decoded_max_magenta_px": 0,
+      "pure_aquatic_pass": true,
+      "bytes": 814499,
+      "sha256": "192fff0ea78ff7395a0b51d672c697e7e5ce0052b91776df579301fd571f41d9"
+    },
+    {
+      "file": "g2_l3_dual_swimmer_copresence_f000_059_720p_unmarked.mp4",
+      "rel_path": "movies/g2_l3_dual_swimmer_copresence_f000_059_720p_unmarked.mp4",
+      "description": "Harbor L3 U1 Full 60f Dual-Swimmer Co-Presence (G1 Carrier + G2 ORCO F3 Beacon Scout), unmarked 720p24",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "decoded_frames": 60,
+      "duration_sec": 2.5,
+      "unmarked": true,
+      "decoded_max_warm_px": 0,
+      "decoded_max_magenta_px": 0,
+      "pure_aquatic_pass": true,
+      "bytes": 511894,
+      "sha256": "0592a5dfa71a87e54a4c95e4b23d785540c8b9c1b3f080321c4ed845b73d0d3e"
+    }
+  ]
+}

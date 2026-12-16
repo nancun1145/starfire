@@ -1,0 +1,926 @@
+{
+  "schema": "starfire.ocean.g2.step2_role2_audit.v1",
+  "generated_at_utc": "2026-12-16T15:18:07Z",
+  "elapsed_sec": 47.82,
+  "rig_reuse_audit": {
+    "source_rig": "G1_AquaticCarrierRig",
+    "derived_rig": "G2_Role2_Rig",
+    "bone_count": 14,
+    "bones_reused_pct": 100.0,
+    "max_bone_rest_drift_m": 0.0,
+    "zero_drift_pass": true,
+    "reuses_land_biped_e2_rig": false
+  },
+  "role2_meshes": {
+    "total_verts": 1074,
+    "total_faces": 898,
+    "parts": {
+      "G2_Role2_Mantle": {
+        "pass_index": 121,
+        "verts": 300,
+        "faces": 252
+      },
+      "G2_Role2_SonarCrest": {
+        "pass_index": 122,
+        "verts": 240,
+        "faces": 204
+      },
+      "G2_Role2_Wings": {
+        "pass_index": 123,
+        "verts": 200,
+        "faces": 160
+      },
+      "G2_Role2_TailFluke": {
+        "pass_index": 124,
+        "verts": 114,
+        "faces": 94
+      },
+      "G2_Role2_InspectLantern": {
+        "pass_index": 125,
+        "verts": 100,
+        "faces": 84
+      },
+      "G2_Role2_ProbeTentacles": {
+        "pass_index": 126,
+        "verts": 120,
+        "faces": 104
+      }
+    }
+  },
+  "contacts_and_copresence_3d": {
+    "g1_vs_g2_3d_separation_60f": {
+      "min_center_dist_m": 2.335,
+      "min_center_dist_frame": 23,
+      "min_mesh_clearance_m": 0.783,
+      "min_mesh_clearance_frame": 27,
+      "zero_interpenetration_pass": true,
+      "key_frames": {
+        "f008": {
+          "center_dist_m": 7.812,
+          "min_mesh_clearance_m": 4.393
+        },
+        "f020": {
+          "center_dist_m": 2.803,
+          "min_mesh_clearance_m": 1.393
+        },
+        "f038": {
+          "center_dist_m": 4.998,
+          "min_mesh_clearance_m": 2.667
+        },
+        "f054": {
+          "center_dist_m": 5.834,
+          "min_mesh_clearance_m": 2.065
+        }
+      }
+    },
+    "probe_to_lantern_sdf_mm": {
+      "left_min_mm": 0.23,
+      "left_median_mm": 0.36,
+      "right_min_mm": 0.23,
+      "right_median_mm": 0.66,
+      "zero_clip_zero_float_pass": true
+    }
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "world_time_sec": 0.0,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -4.6,
+        3.3,
+        4.75
+      ],
+      "yaw_deg": -19.95,
+      "pitch_deg": -5.77,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.031
+    },
+    {
+      "frame": 1,
+      "world_time_sec": 0.0417,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -4.5008,
+        3.2633,
+        4.7772
+      ],
+      "yaw_deg": -20.71,
+      "pitch_deg": -9.72,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.074
+    },
+    {
+      "frame": 2,
+      "world_time_sec": 0.0833,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -4.3813,
+        3.2174,
+        4.7985
+      ],
+      "yaw_deg": -21.22,
+      "pitch_deg": -7.09,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.116
+    },
+    {
+      "frame": 3,
+      "world_time_sec": 0.125,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -4.2436,
+        3.1636,
+        4.8123
+      ],
+      "yaw_deg": -21.45,
+      "pitch_deg": -3.54,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.155
+    },
+    {
+      "frame": 4,
+      "world_time_sec": 0.1667,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -4.0899,
+        3.1031,
+        4.8176
+      ],
+      "yaw_deg": -21.51,
+      "pitch_deg": -0.19,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.192
+    },
+    {
+      "frame": 5,
+      "world_time_sec": 0.2083,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -3.9222,
+        3.037,
+        4.8133
+      ],
+      "yaw_deg": -21.45,
+      "pitch_deg": 2.81,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 3.263
+    },
+    {
+      "frame": 6,
+      "world_time_sec": 0.25,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -3.7428,
+        2.9668,
+        4.7992
+      ],
+      "yaw_deg": -21.29,
+      "pitch_deg": 5.51,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 3.249
+    },
+    {
+      "frame": 7,
+      "world_time_sec": 0.2917,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -3.5537,
+        2.8936,
+        4.7752
+      ],
+      "yaw_deg": -21.03,
+      "pitch_deg": 7.89,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 3.225
+    },
+    {
+      "frame": 8,
+      "world_time_sec": 0.3333,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -3.3572,
+        2.8186,
+        4.7421
+      ],
+      "yaw_deg": -20.69,
+      "pitch_deg": 9.93,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 3.192
+    },
+    {
+      "frame": 9,
+      "world_time_sec": 0.375,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -3.1552,
+        2.7432,
+        4.701
+      ],
+      "yaw_deg": -20.26,
+      "pitch_deg": 11.59,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 3.151
+    },
+    {
+      "frame": 10,
+      "world_time_sec": 0.4167,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -2.95,
+        2.6685,
+        4.6535
+      ],
+      "yaw_deg": -19.72,
+      "pitch_deg": 12.61,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 3.104
+    },
+    {
+      "frame": 11,
+      "world_time_sec": 0.4583,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -2.7437,
+        2.5958,
+        4.6018
+      ],
+      "yaw_deg": -19.07,
+      "pitch_deg": 12.61,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 3.052
+    },
+    {
+      "frame": 12,
+      "world_time_sec": 0.5,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -2.5384,
+        2.5264,
+        4.5485
+      ],
+      "yaw_deg": -18.27,
+      "pitch_deg": 12.61,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 2.998
+    },
+    {
+      "frame": 13,
+      "world_time_sec": 0.5417,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -2.3363,
+        2.4615,
+        4.496
+      ],
+      "yaw_deg": -17.31,
+      "pitch_deg": 12.61,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 2.946
+    },
+    {
+      "frame": 14,
+      "world_time_sec": 0.5833,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -2.1394,
+        2.4022,
+        4.4475
+      ],
+      "yaw_deg": -16.12,
+      "pitch_deg": 12.61,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 2.897
+    },
+    {
+      "frame": 15,
+      "world_time_sec": 0.625,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -1.95,
+        2.35,
+        4.4056
+      ],
+      "yaw_deg": -14.59,
+      "pitch_deg": 10.97,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 2.856
+    },
+    {
+      "frame": 16,
+      "world_time_sec": 0.6667,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -1.7595,
+        2.304,
+        4.3736
+      ],
+      "yaw_deg": -12.6,
+      "pitch_deg": 7.46,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.566
+    },
+    {
+      "frame": 17,
+      "world_time_sec": 0.7083,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -1.5593,
+        2.2623,
+        4.3533
+      ],
+      "yaw_deg": -11.01,
+      "pitch_deg": 3.9,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.636
+    },
+    {
+      "frame": 18,
+      "world_time_sec": 0.75,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -1.3516,
+        2.2244,
+        4.3454
+      ],
+      "yaw_deg": -9.77,
+      "pitch_deg": 0.47,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.721
+    },
+    {
+      "frame": 19,
+      "world_time_sec": 0.7917,
+      "phase": "basin_upper_approach",
+      "role2_world": [
+        -1.1385,
+        2.1896,
+        4.3498
+      ],
+      "yaw_deg": -8.83,
+      "pitch_deg": -2.79,
+      "roll_deg": -0.11,
+      "altitude_above_seabed_m": 4.822
+    },
+    {
+      "frame": 20,
+      "world_time_sec": 0.8333,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        -0.9222,
+        2.1574,
+        4.3664
+      ],
+      "yaw_deg": -8.16,
+      "pitch_deg": -5.8,
+      "roll_deg": -0.43,
+      "altitude_above_seabed_m": 4.935
+    },
+    {
+      "frame": 21,
+      "world_time_sec": 0.875,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        -0.7048,
+        2.1272,
+        4.3941
+      ],
+      "yaw_deg": -7.71,
+      "pitch_deg": -8.52,
+      "roll_deg": -0.94,
+      "altitude_above_seabed_m": 5.058
+    },
+    {
+      "frame": 22,
+      "world_time_sec": 0.9167,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        -0.4884,
+        2.0984,
+        4.4316
+      ],
+      "yaw_deg": -7.49,
+      "pitch_deg": -10.88,
+      "roll_deg": -1.64,
+      "altitude_above_seabed_m": 5.188
+    },
+    {
+      "frame": 23,
+      "world_time_sec": 0.9583,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        -0.2752,
+        2.0705,
+        4.4768
+      ],
+      "yaw_deg": -7.49,
+      "pitch_deg": -12.61,
+      "roll_deg": -2.5,
+      "altitude_above_seabed_m": 5.322
+    },
+    {
+      "frame": 24,
+      "world_time_sec": 1.0,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        -0.0672,
+        2.0428,
+        4.5276
+      ],
+      "yaw_deg": -7.72,
+      "pitch_deg": -12.61,
+      "roll_deg": -3.52,
+      "altitude_above_seabed_m": 5.456
+    },
+    {
+      "frame": 25,
+      "world_time_sec": 1.0417,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        0.1333,
+        2.0148,
+        4.581
+      ],
+      "yaw_deg": -8.23,
+      "pitch_deg": -12.61,
+      "roll_deg": -4.66,
+      "altitude_above_seabed_m": 5.586
+    },
+    {
+      "frame": 26,
+      "world_time_sec": 1.0833,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        0.3243,
+        1.9859,
+        4.6341
+      ],
+      "yaw_deg": -9.05,
+      "pitch_deg": -12.61,
+      "roll_deg": -5.91,
+      "altitude_above_seabed_m": 5.708
+    },
+    {
+      "frame": 27,
+      "world_time_sec": 1.125,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        0.5036,
+        1.9556,
+        4.6837
+      ],
+      "yaw_deg": -10.27,
+      "pitch_deg": -12.61,
+      "roll_deg": -7.23,
+      "altitude_above_seabed_m": 5.818
+    },
+    {
+      "frame": 28,
+      "world_time_sec": 1.1667,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        0.6691,
+        1.9232,
+        4.7268
+      ],
+      "yaw_deg": -12.02,
+      "pitch_deg": -12.61,
+      "roll_deg": -8.58,
+      "altitude_above_seabed_m": 5.914
+    },
+    {
+      "frame": 29,
+      "world_time_sec": 1.2083,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        0.8186,
+        1.8882,
+        4.7604
+      ],
+      "yaw_deg": -14.54,
+      "pitch_deg": -10.82,
+      "roll_deg": -9.94,
+      "altitude_above_seabed_m": 5.992
+    },
+    {
+      "frame": 30,
+      "world_time_sec": 1.25,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        0.95,
+        1.85,
+        4.7817
+      ],
+      "yaw_deg": -17.81,
+      "pitch_deg": -5.26,
+      "roll_deg": -11.25,
+      "altitude_above_seabed_m": 6.05
+    },
+    {
+      "frame": 31,
+      "world_time_sec": 1.2917,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.0983,
+        1.8019,
+        4.7869
+      ],
+      "yaw_deg": -17.9,
+      "pitch_deg": 0.79,
+      "roll_deg": -12.48,
+      "altitude_above_seabed_m": 6.094
+    },
+    {
+      "frame": 32,
+      "world_time_sec": 1.3333,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.2376,
+        1.7565,
+        4.7775
+      ],
+      "yaw_deg": -18.34,
+      "pitch_deg": 6.66,
+      "roll_deg": -13.58,
+      "altitude_above_seabed_m": 6.116
+    },
+    {
+      "frame": 33,
+      "world_time_sec": 1.375,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.366,
+        1.7125,
+        4.7536
+      ],
+      "yaw_deg": -19.71,
+      "pitch_deg": 12.21,
+      "roll_deg": -14.51,
+      "altitude_above_seabed_m": 6.118
+    },
+    {
+      "frame": 34,
+      "world_time_sec": 1.4167,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.4815,
+        1.6685,
+        4.7159
+      ],
+      "yaw_deg": -22.33,
+      "pitch_deg": 12.61,
+      "roll_deg": -15.25,
+      "altitude_above_seabed_m": 6.101
+    },
+    {
+      "frame": 35,
+      "world_time_sec": 1.4583,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.582,
+        1.6231,
+        4.6655
+      ],
+      "yaw_deg": -26.75,
+      "pitch_deg": 12.61,
+      "roll_deg": -15.75,
+      "altitude_above_seabed_m": 6.067
+    },
+    {
+      "frame": 36,
+      "world_time_sec": 1.5,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.6656,
+        1.575,
+        4.6042
+      ],
+      "yaw_deg": -33.9,
+      "pitch_deg": 12.61,
+      "roll_deg": -16.01,
+      "altitude_above_seabed_m": 6.017
+    },
+    {
+      "frame": 37,
+      "world_time_sec": 1.5417,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.7303,
+        1.5227,
+        4.5341
+      ],
+      "yaw_deg": -45.2,
+      "pitch_deg": 12.61,
+      "roll_deg": -16.01,
+      "altitude_above_seabed_m": 5.956
+    },
+    {
+      "frame": 38,
+      "world_time_sec": 1.5833,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.7741,
+        1.4648,
+        4.4575
+      ],
+      "yaw_deg": -61.93,
+      "pitch_deg": 12.61,
+      "roll_deg": -15.75,
+      "altitude_above_seabed_m": 5.886
+    },
+    {
+      "frame": 39,
+      "world_time_sec": 1.625,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.7949,
+        1.4,
+        4.3774
+      ],
+      "yaw_deg": -82.8,
+      "pitch_deg": 12.61,
+      "roll_deg": -15.25,
+      "altitude_above_seabed_m": 5.81
+    },
+    {
+      "frame": 40,
+      "world_time_sec": 1.6667,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.7909,
+        1.3269,
+        4.2965
+      ],
+      "yaw_deg": -102.49,
+      "pitch_deg": 12.61,
+      "roll_deg": -14.51,
+      "altitude_above_seabed_m": 5.731
+    },
+    {
+      "frame": 41,
+      "world_time_sec": 1.7083,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.7599,
+        1.244,
+        4.2178
+      ],
+      "yaw_deg": -117.1,
+      "pitch_deg": 12.61,
+      "roll_deg": -13.58,
+      "altitude_above_seabed_m": 5.653
+    },
+    {
+      "frame": 42,
+      "world_time_sec": 1.75,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.7,
+        1.15,
+        4.1439
+      ],
+      "yaw_deg": -127.54,
+      "pitch_deg": 12.61,
+      "roll_deg": -12.48,
+      "altitude_above_seabed_m": 5.579
+    },
+    {
+      "frame": 43,
+      "world_time_sec": 1.7917,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.5884,
+        1.0295,
+        4.0694
+      ],
+      "yaw_deg": -136.78,
+      "pitch_deg": 12.61,
+      "roll_deg": -11.25,
+      "altitude_above_seabed_m": 5.501
+    },
+    {
+      "frame": 44,
+      "world_time_sec": 1.8333,
+      "phase": "u1_beacon_inspection",
+      "role2_world": [
+        1.4237,
+        0.8889,
+        3.9967
+      ],
+      "yaw_deg": -141.59,
+      "pitch_deg": 12.61,
+      "roll_deg": -9.94,
+      "altitude_above_seabed_m": 5.422
+    },
+    {
+      "frame": 45,
+      "world_time_sec": 1.875,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        1.2155,
+        0.7328,
+        3.9284
+      ],
+      "yaw_deg": -144.36,
+      "pitch_deg": 12.61,
+      "roll_deg": -8.58,
+      "altitude_above_seabed_m": 5.342
+    },
+    {
+      "frame": 46,
+      "world_time_sec": 1.9167,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        0.9736,
+        0.5655,
+        3.8667
+      ],
+      "yaw_deg": -146.13,
+      "pitch_deg": 10.66,
+      "roll_deg": -7.23,
+      "altitude_above_seabed_m": 5.264
+    },
+    {
+      "frame": 47,
+      "world_time_sec": 1.9583,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        0.7077,
+        0.3914,
+        3.813
+      ],
+      "yaw_deg": -147.34,
+      "pitch_deg": 8.58,
+      "roll_deg": -5.91,
+      "altitude_above_seabed_m": 5.186
+    },
+    {
+      "frame": 48,
+      "world_time_sec": 2.0,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        0.4274,
+        0.2148,
+        3.7685
+      ],
+      "yaw_deg": -148.19,
+      "pitch_deg": 6.78,
+      "roll_deg": -4.66,
+      "altitude_above_seabed_m": 5.112
+    },
+    {
+      "frame": 49,
+      "world_time_sec": 2.0417,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        0.1425,
+        0.0403,
+        3.7337
+      ],
+      "yaw_deg": -148.79,
+      "pitch_deg": 5.15,
+      "roll_deg": -3.52,
+      "altitude_above_seabed_m": 5.04
+    },
+    {
+      "frame": 50,
+      "world_time_sec": 2.0833,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        -0.1374,
+        -0.1278,
+        3.7086
+      ],
+      "yaw_deg": -149.19,
+      "pitch_deg": 3.63,
+      "roll_deg": -2.5,
+      "altitude_above_seabed_m": 4.974
+    },
+    {
+      "frame": 51,
+      "world_time_sec": 2.125,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        -0.4026,
+        -0.2852,
+        3.6931
+      ],
+      "yaw_deg": -149.4,
+      "pitch_deg": 2.13,
+      "roll_deg": -1.64,
+      "altitude_above_seabed_m": 4.914
+    },
+    {
+      "frame": 52,
+      "world_time_sec": 2.1667,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        -0.6434,
+        -0.4274,
+        3.6865
+      ],
+      "yaw_deg": -149.42,
+      "pitch_deg": 0.5,
+      "roll_deg": -0.94,
+      "altitude_above_seabed_m": 4.863
+    },
+    {
+      "frame": 53,
+      "world_time_sec": 2.2083,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        -0.85,
+        -0.55,
+        3.6883
+      ],
+      "yaw_deg": -149.5,
+      "pitch_deg": 1.17,
+      "roll_deg": -0.43,
+      "altitude_above_seabed_m": 4.824
+    },
+    {
+      "frame": 54,
+      "world_time_sec": 2.25,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        -1.1841,
+        -0.7387,
+        3.6776
+      ],
+      "yaw_deg": -151.9,
+      "pitch_deg": 0.32,
+      "roll_deg": -0.11,
+      "altitude_above_seabed_m": 4.741
+    },
+    {
+      "frame": 55,
+      "world_time_sec": 2.2917,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        -1.4981,
+        -0.8981,
+        3.682
+      ],
+      "yaw_deg": -154.16,
+      "pitch_deg": -1.6,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.669
+    },
+    {
+      "frame": 56,
+      "world_time_sec": 2.3333,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        -1.7844,
+        -1.0312,
+        3.6942
+      ],
+      "yaw_deg": -155.85,
+      "pitch_deg": -2.61,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.604
+    },
+    {
+      "frame": 57,
+      "world_time_sec": 2.375,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        -2.0352,
+        -1.1407,
+        3.707
+      ],
+      "yaw_deg": -156.82,
+      "pitch_deg": -2.47,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.545
+    },
+    {
+      "frame": 58,
+      "world_time_sec": 2.4167,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        -2.2429,
+        -1.2294,
+        3.7139
+      ],
+      "yaw_deg": -156.65,
+      "pitch_deg": -0.51,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.49
+    },
+    {
+      "frame": 59,
+      "world_time_sec": 2.4583,
+      "phase": "channel_escort_sweep",
+      "role2_world": [
+        -2.4,
+        -1.3,
+        3.7088
+      ],
+      "yaw_deg": -154.89,
+      "pitch_deg": 2.01,
+      "roll_deg": -0.0,
+      "altitude_above_seabed_m": 4.438
+    }
+  ]
+}
