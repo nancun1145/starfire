@@ -1,0 +1,292 @@
+{
+  "schema_version": "starfire_s1_freeze_v1",
+  "generated_utc": "2026-12-16T12:45:59Z",
+  "experiment_dir": "exp_visual_states_s1",
+  "handoff_dir": "exp_visual_states_s1/exchange/visual_states_s1_v1",
+  "target_branch": "exp/visual-states-s1",
+  "parent_commit": "17de272f0192623948354804057dec1f3021eb31",
+  "manifest_self_excluded": true,
+  "fixed_upstream_inputs": [
+    {
+      "id": "w5_foundry_weathering",
+      "repo": "nancun1145/starfire",
+      "commit": "17de272f0192623948354804057dec1f3021eb31",
+      "path": "exp_weathering_w5/exchange/weathering_w5_v1/",
+      "role": "Parent commit; read-only reuse of recommended L3 left-bank weathering runtime maps w5_foundry_leftbank_B0_rgba.png (21,792 B) + w5_foundry_leftbank_thermal_l8.png (4,829 B) = 26,621 B & w5_shared_foundry_state.json",
+      "recovery_cmd": "git worktree add ../starfire_s1 exp/visual-states-s1"
+    },
+    {
+      "id": "d_35mm_foundry",
+      "repo": "nancun1145/starfire",
+      "commit": "0c307a743ea1f672ce8543a44f3c9740e5f10c5a",
+      "path": "exp_d_35mm_foundry/",
+      "role": "Read-only upstream summit 3-stage layers & picking IDs, foundry S0 bare plate, S2 coherent plate, union/fg masks, depth/object_id/water masks, brazier flame zones, and 61 real d1_samples.json snapshots",
+      "recovery_cmd": "git worktree add --detach ../starfire_ro_foundry 0c307a743ea1f672ce8543a44f3c9740e5f10c5a"
+    },
+    {
+      "id": "visual_states_d",
+      "repo": "nancun1145/starfire",
+      "commit": "d350222a176836585f67b86a150e873ce919b9ac",
+      "path": "exp_visual_states_d/",
+      "role": "VisualSnapshot 3.0.0 schema conventions, read-only zero-spoiler fallback contract, and strict prohibition against borrowing wonder art for academy / uncovered zones",
+      "recovery_cmd": "git worktree add --detach ../starfire_ro_vsd d350222a176836585f67b86a150e873ce919b9ac"
+    }
+  ],
+  "frame_coordinate_and_color_conventions": {
+    "resolution_and_origin": "1344x756 (16:9), top-left origin (0,0); focal crop [0,218,480,488] (480x270)",
+    "rois_xywh": {
+      "foundry": [
+        0,
+        266,
+        406,
+        183
+      ],
+      "summit": [
+        455,
+        98,
+        194,
+        110
+      ],
+      "w5_leftbank": [
+        0,
+        280,
+        408,
+        170
+      ],
+      "s2_water_bounce": [
+        0,
+        550,
+        240,
+        140
+      ]
+    },
+    "plates_and_output_color": "sRGB 8-bit",
+    "masks_color": "Linear Non-sRGB (RGBA8 / L8; S1 rain/dust mask strictly R==0 & B==0)",
+    "compositing_working_space": "Linear Rec.709",
+    "pixel_rigidity_contract": "All 9 summit x foundry combinations + S2->S1->S0 legal rollback strictly 0 LSB exterior diff and 0 LSB order invariance"
+  },
+  "clean_directory_read_boundaries": {
+    "standalone_review_entry": "exp_visual_states_s1/index.html (100% self-contained inside exp_visual_states_s1/; verified in isolated /tmp clean dir at 1280x720 and 1920x1080 with 12/12 checks passed and 0 external requests)",
+    "offline_boards": "exp_visual_states_s1/shots/board0..3_*.png (viewable standalone with zero dependencies)",
+    "downstream_handoff_dir": "exp_visual_states_s1/exchange/visual_states_s1_v1/ (minimal runtime crops, picking IDs, sync masks, s1_resolver.js, state table & specs; pairs with W5 left-bank 26,621 B + upstream base plate)",
+    "upstream_regeneration_scripts": "tools/step1..3 require read-only worktrees of 0c307a743ea1f672ce8543a44f3c9740e5f10c5a and parent W5 exp_weathering_w5/exchange/weathering_w5_v1/"
+  },
+  "runtime_cost_summary": {
+    "foundry_s1_incremental_image_bytes": 113837,
+    "foundry_s1_incremental_image_kib": 111.17,
+    "summit_s1_reference_image_bytes": 40133,
+    "summit_s1_reference_image_kib": 39.19,
+    "dual_zone_9state_image_plus_w5_bytes": 413494,
+    "dual_zone_9state_image_plus_w5_kib": 403.8,
+    "s1_staged_build_state_json_bytes": 3732,
+    "s1_resolver_js_bytes": 15951
+  },
+  "files_count": 34,
+  "total_bytes_excluding_freeze_json": 4248345,
+  "files": [
+    {
+      "relative_path": "HANDOFF.md",
+      "purpose": "S1 下游交接说明与独立审片入口清单",
+      "bytes": 5070,
+      "sha256": "2a23498e4775554303728e8fb3a54f6c433ba4b719ff7a14148eb292e0dd0a16"
+    },
+    {
+      "relative_path": "REPORT.md",
+      "purpose": "S1 实验主报告（含首屏结论、实测/估算/主观/未测分栏、成本账本与复现命令）",
+      "bytes": 17038,
+      "sha256": "19e817a11df8a010d1e1fb37fabbf6f0b4dda1aa5dc2ff06f9852fe420ac25c7"
+    },
+    {
+      "relative_path": "STAGED_BUILD_COST_GUIDE.md",
+      "purpose": "单区 S1 精确成本账本与首都功能区三态/两态配置指南",
+      "bytes": 6225,
+      "sha256": "2dc9bcf3e3640f4df720cd6f7b0b0522a7d1ce0e1b62a7a65aeb8a77ffaed1d3"
+    },
+    {
+      "relative_path": "STATE_SYNC_SPEC.md",
+      "purpose": "S1 分阶段建造三态同步、W5 联动、拾取与零剧透接口规范",
+      "bytes": 5532,
+      "sha256": "c92beb480383f12b1db07e49160d849f8ac0fba161f0c87d35f5b08441d29840"
+    },
+    {
+      "relative_path": "board0_s1_foundry_construction_and_masks.png",
+      "purpose": "审片板 0：左岸铸坊 S1 1:1 放大、脚手架影、施工掩码与拾取 ID 核查",
+      "bytes": 930059,
+      "sha256": "7426ad0fc5c574187d6d197495a83190ffbe894b3db5af10601b94f5803ea438"
+    },
+    {
+      "relative_path": "board1_s1_3x3_matrix_and_rollback.png",
+      "purpose": "审片板 1：山顶×铸坊 3×3=9 态全矩阵与合法拆除 S2→S1→S0 0 LSB 核验",
+      "bytes": 973197,
+      "sha256": "818e842a1589c1535bd643c7a62905c1a9167cc62d08b9a3e5d59b2c4373256b"
+    },
+    {
+      "relative_path": "board2_s1_stage_weathering_water_sync.png",
+      "purpose": "审片板 2：S0/S1/S2 与 W5 烟尘、施工扬尘降雨、炉火与近岸暖反联动对照",
+      "bytes": 945792,
+      "sha256": "af5704f200730042a025d876ed5796d69f9bba207343093274e49a7c11039ba3"
+    },
+    {
+      "relative_path": "board3_s1_resolver_and_catchable_faults.png",
+      "purpose": "审片板 3：61 实样 + 10 陌生零剧透回归与双故障机检拦截反例",
+      "bytes": 831993,
+      "sha256": "7139fe4eeb84d0756e0f3b0f043e075ece2be6771cdad715e2c1cfaf89512997"
+    },
+    {
+      "relative_path": "foundry_s0_bare_crop.png",
+      "purpose": "左岸铸坊 S0 空底裸坡紧裁图层（ROI [0,266,406,183]，RGBA8）",
+      "bytes": 80371,
+      "sha256": "fb92cb77223c8065838e2ecfdd13243ba6fa4f1f72ec1db837c44535db103ac4"
+    },
+    {
+      "relative_path": "foundry_s0_picking_id.png",
+      "purpose": "左岸铸坊 S0 拾取 ID 掩码（L8，ID 6 = 0 px）",
+      "bytes": 152,
+      "sha256": "c0c827b439469ca8d28e7c8956144de78b07ab2754b68d3ae98b8fcb7f823f46"
+    },
+    {
+      "relative_path": "foundry_s1_construction_crop.png",
+      "purpose": "左岸铸坊 S1 在建施工紧裁图层（ROI [0,266,406,183]，半砌石基+脚手架+石料堆，零炉火零烟羽）",
+      "bytes": 92463,
+      "sha256": "9dec9c89ee87d174f032a8e6a180379ed8fd89143dc8d0fb1f855f21e53f5e9c"
+    },
+    {
+      "relative_path": "foundry_s1_picking_id.png",
+      "purpose": "左岸铸坊 S1 拾取 ID 掩码（L8，ID 6 = 22,185 px）",
+      "bytes": 1677,
+      "sha256": "8005a8562dd379f27e3bab70329b064a617a3c3dc0a94334717bc79e97ec12a9"
+    },
+    {
+      "relative_path": "foundry_s1_rain_dust_mask_rgba.png",
+      "purpose": "左岸铸坊 S1 施工扬尘与真实降雨掩码（RGBA8，严格 R=0, B=0，杜绝黑烟）",
+      "bytes": 5732,
+      "sha256": "2077c3c89b5a7723392d08722acac7b50a5a238e683b7adc9bb0f9ce724e966b"
+    },
+    {
+      "relative_path": "foundry_s1_scaffolding_shadow_l8.png",
+      "purpose": "左岸铸坊 S1 脚手架接触影掩码（L8，12,768 px）",
+      "bytes": 13965,
+      "sha256": "f4e48a836add9effd6867015728f418d7804137c9a7097f10fe434134274015e"
+    },
+    {
+      "relative_path": "foundry_s2_complete_crop.png",
+      "purpose": "左岸铸坊 S2 完工运营紧裁图层（ROI [0,266,406,183]，含 43 px 炉口火芯）",
+      "bytes": 81904,
+      "sha256": "53b65c291bd7f315a9db11a92c942b0818b4b70c93dc36336c32af994b6a978f"
+    },
+    {
+      "relative_path": "foundry_s2_picking_id.png",
+      "purpose": "左岸铸坊 S2 拾取 ID 掩码（L8，ID 6 = 26,938 px）",
+      "bytes": 2230,
+      "sha256": "576a0c00cc69f18aa8f98dbd13c162f87c94d4d6e4e3bb7d5a5cdcd2e69bbd3d"
+    },
+    {
+      "relative_path": "foundry_s2_water_bounce_l8.png",
+      "purpose": "左岸铸坊 S2 专属近岸暖色水面反光掩码（L8，ROI [0,550,240,140]，9,885 px 严格限 ID 2 水域）",
+      "bytes": 3940,
+      "sha256": "0bc275bc72308ce1be84e266f28c37d6fed605e76e46b3f16bf36c5e1df03a3d"
+    },
+    {
+      "relative_path": "run_s1_browser_qa.py",
+      "purpose": "复现脚本：隔离干净目录 Headless Chromium 720p/1080p 自动化 QA",
+      "bytes": 14850,
+      "sha256": "f36a2dc422c14a73bf5da1690c22222bce9ba37ddc48da0660fac4fdb2a8804f"
+    },
+    {
+      "relative_path": "s1_9matrix_and_sync_audit.json",
+      "purpose": "实测审计：步骤 2 3×3=9 态 0 LSB 刚性、合法拆除 S2→S1→S0 与 W5/施工尘雨/水面暖反同步",
+      "bytes": 5562,
+      "sha256": "c6cedba60e1abcde4c7f9139d41acf0af1678ae1753beca9114c7061c6baded8"
+    },
+    {
+      "relative_path": "s1_browser_qa.json",
+      "purpose": "实测审计：隔离干净目录 Headless Chromium 720p/1080p 12/12 零报错 QA 报告",
+      "bytes": 1894,
+      "sha256": "90c5fee3dc64ae1efbb31a760826c5c20522de8510d97e5de2cf1912ba6c6bb2"
+    },
+    {
+      "relative_path": "s1_foundry_build_audit.json",
+      "purpose": "实测审计：步骤 1 左岸铸坊 S1 掩码约束、零炉火、拾取像素与字节增量",
+      "bytes": 2214,
+      "sha256": "e848f0a378bd5c2f0595c51aca47e655d0563fd703cd91b196e78c20afe3387f"
+    },
+    {
+      "relative_path": "s1_resolver.js",
+      "purpose": "统一只读视觉状态裁决器 resolveVisualState(snapshot)（UMD：Node + 浏览器共用，零剧透回退 S0，simDispatchCount=0）",
+      "bytes": 15951,
+      "sha256": "3a12a287304566d7465bd100dd02b2539de5315991f90131d91f3518dcae18ad"
+    },
+    {
+      "relative_path": "s1_resolver_and_faults_audit.json",
+      "purpose": "实测审计：步骤 3 61 实样 + 10 陌生零剧透回归与双故障门禁拦截",
+      "bytes": 8174,
+      "sha256": "832a4edcda4b15ec97eac85e89026dc6b609d63d5d6f46f5871fd9701e8efcb2"
+    },
+    {
+      "relative_path": "s1_samples_curated.json",
+      "purpose": "离线精选快照集（10 份 d1_samples.json 关键真样 + 3 份陌生/空/未覆盖压测样本）",
+      "bytes": 19755,
+      "sha256": "114cf816618989931261061cee0c9e7915e945bfc4b890d606c56bd3b02c25a4"
+    },
+    {
+      "relative_path": "s1_staged_build_state.json",
+      "purpose": "S1 双区状态表：ROI 坐标、拾取像素数、W5 联动门禁、零剧透契约与成本账本",
+      "bytes": 3732,
+      "sha256": "33d30cc6bbd4a51273671a368640527ee597f06114a1038abc3214adbd06eaca"
+    },
+    {
+      "relative_path": "step1_build_foundry_s1_layer.py",
+      "purpose": "复现脚本：步骤 1 左岸铸坊 S1 图层、拾取与辅助掩码构建",
+      "bytes": 25103,
+      "sha256": "f7d89623164d5399a8462c4abd7ac6bef7f00f9dd5e5f544f951197ba9e48e71"
+    },
+    {
+      "relative_path": "step2_verify_9matrix_and_w5_sync.py",
+      "purpose": "复现脚本：步骤 2 3×3=9 态 0 LSB 刚性、合法拆除与 W5/水面联动核验",
+      "bytes": 30325,
+      "sha256": "982faebd68c8963fdfcd7cb32cf264ad66a2ebb05c1839409049f3e9f78b2c91"
+    },
+    {
+      "relative_path": "step3_verify_resolver_and_faults.py",
+      "purpose": "复现脚本：步骤 3 61 实样 + 10 陌生回归与双故障门禁验证",
+      "bytes": 19006,
+      "sha256": "6d9da8b964f8a2868e5c245f8193cc9db360eadd437e36d0360ad8707b45e8eb"
+    },
+    {
+      "relative_path": "summit_s0_crop.png",
+      "purpose": "山顶奇观 S0 空底紧裁图层（ROI [455,98,194,110]，只读裁自上游 0c307a74）",
+      "bytes": 28863,
+      "sha256": "f83cc86f76570fafd45c16aaa383327cd5cf612b49ffc1114b2509266c08678d"
+    },
+    {
+      "relative_path": "summit_s0_picking_crop.png",
+      "purpose": "山顶奇观 S0 拾取 ID 掩码（L8，ID 8 = 0 px）",
+      "bytes": 199,
+      "sha256": "9fe387e998fb6ae1a608d291537765a748444d2e25c76bad55338689b2e6cc0c"
+    },
+    {
+      "relative_path": "summit_s1_crop.png",
+      "purpose": "山顶奇观 S1 脚手架在建紧裁图层（ROI [455,98,194,110]）",
+      "bytes": 39361,
+      "sha256": "650bf8fc8ff2ff4232c714b2add005293c6de59ff4cfb6ce4a903a89a0864a85"
+    },
+    {
+      "relative_path": "summit_s1_picking_crop.png",
+      "purpose": "山顶奇观 S1 拾取 ID 掩码（L8，ID 8 = 9,849 px）",
+      "bytes": 772,
+      "sha256": "bb5b6eb30f972186f0225ef71fe43f9f809b2ac6d7475c49b60d029451518a7e"
+    },
+    {
+      "relative_path": "summit_s2_crop.png",
+      "purpose": "山顶奇观 S2 完工金殿紧裁图层（ROI [455,98,194,110]）",
+      "bytes": 34686,
+      "sha256": "b0002b214cb434482a449714582331dab0f7f287faf8d102c94f4f4610d5afcb"
+    },
+    {
+      "relative_path": "summit_s2_picking_crop.png",
+      "purpose": "山顶奇观 S2 拾取 ID 掩码（L8，ID 8 = 8,534 px）",
+      "bytes": 558,
+      "sha256": "6c3126b95b98cbdf3c63acde3efa7fd784a51eec72e3d27c4cfa9029204008a0"
+    }
+  ]
+}

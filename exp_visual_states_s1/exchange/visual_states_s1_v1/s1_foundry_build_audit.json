@@ -1,0 +1,84 @@
+{
+  "schema": "starfire_s1_foundry_build_audit_v1",
+  "roi_foundry_xywh": [
+    0,
+    266,
+    406,
+    183
+  ],
+  "roi_summit_xywh": [
+    455,
+    98,
+    194,
+    110
+  ],
+  "roi_water_bounce_xywh": [
+    0,
+    550,
+    240,
+    140
+  ],
+  "foundry_mask_constraints": {
+    "foundry_union_mask_px": 34806,
+    "foundry_fg_protected_px": 177676,
+    "allowed_editable_px": 34806,
+    "overlap_foundry_vs_summit_px": 0,
+    "overlap_foundry_vs_water_px": 0,
+    "overlap_foundry_vs_sky_px": 0,
+    "s1_exterior_diff_px": 0,
+    "s1_boundary_ring_rmse": 6.595
+  },
+  "s1_content_gates": {
+    "s1_furnace_fire_core_px": 0,
+    "s1_rain_dust_mask_R_max": 0,
+    "s1_rain_dust_mask_B_max": 0,
+    "brazier12_flame_px_in_s1": 249,
+    "brazier13_flame_px_in_s1": 219,
+    "s0_pickable_id6_px": 0,
+    "s1_pickable_id6_px": 22185,
+    "s2_pickable_id6_px": 26938,
+    "s1_scaffolding_shadow_nz_px": 12768,
+    "s2_water_bounce_nz_px": 9885
+  },
+  "summit_upstream_crops_audit": {
+    "s0": {
+      "layer_bytes": 28863,
+      "picking_bytes": 199,
+      "wonder_id8_pickable_px": 0,
+      "sky_id0_inside_summit_px": 18476
+    },
+    "s1": {
+      "layer_bytes": 39361,
+      "picking_bytes": 772,
+      "wonder_id8_pickable_px": 9849,
+      "sky_id0_inside_summit_px": 10875
+    },
+    "s2": {
+      "layer_bytes": 34686,
+      "picking_bytes": 558,
+      "wonder_id8_pickable_px": 8534,
+      "sky_id0_inside_summit_px": 12190
+    }
+  },
+  "s1_incremental_cost_bytes": {
+    "foundry_s1_construction_crop_bytes": 92463,
+    "foundry_s1_picking_id_bytes": 1677,
+    "foundry_s1_scaffolding_shadow_l8_bytes": 13965,
+    "foundry_s1_rain_dust_mask_rgba_bytes": 5732,
+    "foundry_s1_total_incremental_bytes": 113837,
+    "summit_s1_reference_total_bytes": 40133,
+    "foundry_s2_water_bounce_l8_bytes": 3940,
+    "foundry_s0_bare_crop_bytes": 80371,
+    "foundry_s2_complete_crop_bytes": 81904
+  },
+  "generation_ledger": {
+    "tool": "Built-in Gemini image editor (generate_image)",
+    "calls_count": 1,
+    "rework_count": 0,
+    "generation_wait_s": 18.0,
+    "first_shot_pass": true
+  },
+  "elapsed_ms": 1971.96,
+  "board0_path": "shots/board0_s1_foundry_construction_and_masks.png",
+  "board0_bytes": 930059
+}

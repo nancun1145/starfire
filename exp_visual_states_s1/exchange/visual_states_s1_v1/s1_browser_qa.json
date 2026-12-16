@@ -1,0 +1,83 @@
+{
+  "schema": "starfire_s1_browser_qa_v1",
+  "clean_dir_isolated": true,
+  "all_passed": true,
+  "console_errors": [],
+  "page_errors": [],
+  "http_errors": [],
+  "external_requests": [],
+  "checks_passed": 12,
+  "checks_total": 12,
+  "checks": {
+    "1280x720_layout_above_fold": {
+      "pass": true,
+      "innerW": 1280,
+      "innerH": 720,
+      "scrollW": 1280,
+      "canvasBottom": 619,
+      "kpiBottom": 700,
+      "ctrlBottom": 574
+    },
+    "c01_initial_s1_gate": {
+      "pass": true,
+      "combo": "S1 × S1",
+      "smelt": "0.00 (门控归零)",
+      "fire_water": "0 px / OFF",
+      "sha16": "be61e3c8160e0fe3"
+    },
+    "c02_s0_stress_zero": {
+      "pass": true,
+      "sha16": "e9fb14d8931b5bb8"
+    },
+    "c03_s2_full_w5_water": {
+      "pass": true,
+      "sha16": "f8497c7efab86c6e"
+    },
+    "c04_split_1to1_view": {
+      "pass": true
+    },
+    "c05_picking_overlay_view": {
+      "pass": true
+    },
+    "c06_legal_rollback_exact_s0": {
+      "pass": true,
+      "direct_s0_sha16": "e9fb14d8931b5bb8",
+      "rollback_s0_sha16": "e9fb14d8931b5bb8"
+    },
+    "c07_fault1_caught": {
+      "pass": true,
+      "gate": "FAIL_CAUGHT ①"
+    },
+    "c08_fault2_caught": {
+      "pass": true,
+      "gate": "FAIL_CAUGHT ②"
+    },
+    "c09_tab2_resolver_zero_spoiler": {
+      "pass": true,
+      "s9_status": "FALLBACK_S0_UNKNOWN_STAGE_TOKEN",
+      "null_status": "FALLBACK_S0_EMPTY_OR_NULL_INPUT"
+    },
+    "c10_tab3_boards_and_cost_ledger": {
+      "pass": true,
+      "count": 4,
+      "allLoaded": true,
+      "widths": [
+        1560,
+        1560,
+        1560,
+        1560
+      ],
+      "hasCostText": true
+    },
+    "1920x1080_layout_above_fold": {
+      "pass": true,
+      "innerW": 1920,
+      "innerH": 1080,
+      "scrollW": 1920,
+      "canvasBottom": 851,
+      "kpiBottom": 902,
+      "ctrlBottom": 574
+    }
+  },
+  "elapsed_ms": 10434.94
+}

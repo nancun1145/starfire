@@ -1,0 +1,97 @@
+{
+  "schema": "starfire_s1_staged_build_state_v1",
+  "target_branch": "exp/visual-states-s1",
+  "parent_commit": "17de272f0192623948354804057dec1f3021eb31",
+  "fixed_upstream_commits": {
+    "weathering_w5": "17de272f0192623948354804057dec1f3021eb31",
+    "foundry_and_summit_layers": "0c307a743ea1f672ce8543a44f3c9740e5f10c5a",
+    "visual_states_d_spec": "d350222a176836585f67b86a150e873ce919b9ac"
+  },
+  "frame_and_rois": {
+    "resolution": [1344, 756],
+    "origin": "top-left (0,0)",
+    "color_plates_and_output": "sRGB 8-bit",
+    "color_masks": "Linear Non-sRGB (RGBA8 / L8)",
+    "compositing_working_space": "Linear Rec.709",
+    "roi_foundry_xywh": [0, 266, 406, 183],
+    "roi_summit_xywh": [455, 98, 194, 110],
+    "roi_w5_leftbank_xywh": [0, 280, 408, 170],
+    "roi_water_bounce_xywh": [0, 550, 240, 140],
+    "focal_crop_xyxy": [0, 218, 480, 488],
+    "overlap_foundry_vs_summit_px": 0
+  },
+  "zones": {
+    "summit_wonder_bronze": {
+      "picking_id": 8,
+      "roi_xywh": [455, 98, 194, 110],
+      "stages": {
+        "S0": { "layer": "summit_s0_crop.png", "picking": "summit_s0_picking_crop.png", "pickable_id8_px": 0 },
+        "S1": { "layer": "summit_s1_crop.png", "picking": "summit_s1_picking_crop.png", "pickable_id8_px": 9849 },
+        "S2": { "layer": "summit_s2_crop.png", "picking": "summit_s2_picking_crop.png", "pickable_id8_px": 8534 }
+      }
+    },
+    "foundry_industry_leftbank": {
+      "picking_id": 6,
+      "roi_xywh": [0, 266, 406, 183],
+      "allowed_mask_px": 34806,
+      "stages": {
+        "S0": {
+          "layer": "foundry_s0_bare_crop.png",
+          "picking": "foundry_s0_picking_id.png",
+          "pickable_id6_px": 0,
+          "w5_soot_allowed": false,
+          "s1_dust_rain_allowed": false,
+          "furnace_fire_core_px": 0,
+          "water_bounce_allowed": false
+        },
+        "S1": {
+          "layer": "foundry_s1_construction_crop.png",
+          "picking": "foundry_s1_picking_id.png",
+          "scaffolding_shadow_l8": "foundry_s1_scaffolding_shadow_l8.png",
+          "rain_dust_mask_rgba": "foundry_s1_rain_dust_mask_rgba.png",
+          "pickable_id6_px": 22185,
+          "w5_soot_allowed": false,
+          "smelt_effective_forced": 0.0,
+          "s1_dust_rain_allowed": true,
+          "furnace_fire_core_px": 0,
+          "water_bounce_allowed": false
+        },
+        "S2": {
+          "layer": "foundry_s2_complete_crop.png",
+          "picking": "foundry_s2_picking_id.png",
+          "water_bounce_l8": "foundry_s2_water_bounce_l8.png",
+          "w5_reused_masks": [
+            "w5_foundry_leftbank_B0_rgba.png",
+            "w5_foundry_leftbank_thermal_l8.png"
+          ],
+          "w5_reused_bytes": 26621,
+          "pickable_id6_px": 26938,
+          "w5_soot_allowed": true,
+          "furnace_fire_core_px": 43,
+          "water_bounce_allowed": true,
+          "water_bounce_roi_xywh": [0, 550, 240, 140],
+          "water_bounce_id2_px": 9885
+        }
+      }
+    }
+  },
+  "zero_spoiler_contract": {
+    "resolver": "s1_resolver.js",
+    "entrypoint": "resolveVisualState(snapshot, opts)",
+    "expected_snapshot_schema": "3.0.0",
+    "read_only": true,
+    "sim_dispatch_count": 0,
+    "fallback_stage": { "summit": "S0", "foundry": "S0" },
+    "forbidden_borrow_zones": ["academy", "wonder_stone", "wonder_iron"],
+    "catchable_fault_modes": [
+      "s1_premature_smoke_and_fire",
+      "unknown_state_spoiler_leak"
+    ]
+  },
+  "s1_incremental_cost_ledger": {
+    "foundry_s1_image_bytes": 113837,
+    "summit_s1_reference_image_bytes": 40133,
+    "three_stage_recommended_zones": ["wonder_bronze", "industry", "river", "center"],
+    "two_stage_direct_switch_zones": ["quarry", "farm", "secondary_infill_housing"]
+  }
+}
