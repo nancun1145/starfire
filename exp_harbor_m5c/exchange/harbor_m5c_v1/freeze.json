@@ -1,0 +1,368 @@
+{
+  "schema": "starfire.m5c.handoff_freeze.v1",
+  "package_name": "harbor_m5c_v1",
+  "branch": "exp/harbor-m5c",
+  "parent_commit": "77c1b0eca674c5a0a2489f805d60e38bd49abcd4",
+  "generated_at_utc": "2026-12-16T10:46:49.713160+00:00",
+  "manifest_self_excluded": true,
+  "fixed_inputs": {
+    "m5b_unified_harbor": {
+      "commit": "77c1b0eca674c5a0a2489f805d60e38bd49abcd4",
+      "freeze_path": "exp_harbor_m5b/exchange/harbor_m5b_v1/freeze.json",
+      "freeze_sha256": "1b2bcb287d68d4e2233359d025a18cd32e7479ab67daab2659e0528ea83fc765",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m5b/REPORT.md",
+        "exp_harbor_m5b/HANDOFF.md",
+        "exp_harbor_m5b/exchange/harbor_m5b_v1/freeze.json",
+        "exp_harbor_m5b/replay/m5b_config.js",
+        "exp_harbor_m5b/replay/m5b_engine.js"
+      ]
+    },
+    "m3c_playback": {
+      "commit": "8a90dd9a31e2a86afe92fddc03d56600101b5556",
+      "freeze_path": "exp_harbor_m3c/exchange/harbor_m3c_v1/freeze.json",
+      "freeze_sha256": "9ab9f02d04fe09adf348da0966316dbdf797da825e50efe370890e3d584142cf",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m3c/exchange/harbor_m3c_v1/freeze.json"
+      ]
+    },
+    "m3b_pack_c_and_window": {
+      "commit": "ab4ad8cb577a515cbabdf0e9cc99353669fc0161",
+      "freeze_path": "exp_harbor_m3b/exchange/harbor_m3b_v1/freeze.json",
+      "freeze_sha256": "30b768ab570a2721cd75f90d7d58d5f1207a065155afe7d7bc552dfb6b0bd9a5",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m3b/packs_c/",
+        "exp_harbor_m3b/replay/state_gate_e2.js",
+        "exp_harbor_m3b/replay/m3b_asset_index.js",
+        "exp_harbor_m3b/replay/m3b_pack_c_index.js"
+      ]
+    },
+    "m3_dual_camera": {
+      "commit": "55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "freeze_path": "exp_harbor_m3/exchange/harbor_m3_v1/freeze.json",
+      "freeze_sha256": "b6b29c9f622ed6720f84eed3e5d9fff945c9e6caeff7c1177c21ed0c6cfd1516",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m3/layers/runtime/"
+      ]
+    },
+    "w4_bridge_facade": {
+      "commit": "706a028b41ff6991d1166d82213c5515560467dc",
+      "freeze_path": "exp_weathering_w4/exchange/weathering_w4_v1/freeze.json",
+      "freeze_sha256": "c30b073b84addce49502c6da5ce0299c2cb12d8c09913626b309e8aba40c4c12",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w4/exchange/weathering_w4_v1/CHANNEL_SPEC.md",
+        "exp_weathering_w4/exchange/weathering_w4_v1/w4_shared_facade_state.json",
+        "exp_weathering_w4/exchange/weathering_w4_v1/presets_w4.json",
+        "exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_C_mask_rgba.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_waterline_persist_l8.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_C_halfres_rgba.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_waterline_halfres_l8.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_B_writable_l8.png"
+      ]
+    },
+    "e7_second_profession": {
+      "commit": "e001a45e5ab84d235bfbec0609a9aa67d7845ce9",
+      "freeze_path": "exp_harbor_e7/exchange/harbor_e7_v1/freeze.json",
+      "freeze_sha256": "01c6ae913de15c0ca4eb628ece060b0a1a888d50da1e2a19320a1b891b9dec15",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_e7/layers/role2_work/",
+        "exp_harbor_e7/layers/role2_lookback/"
+      ]
+    },
+    "rtx3050_hw_baseline": {
+      "commit": "3532398ad996a6e9dfdecb7f10f42e7e4b6af09d",
+      "freeze_path": "exp_gpu_bench_hw/m5b_device_benchmark_hw.json",
+      "freeze_sha256": "1a13b22d10c8c62e61c232e085fb37f339d3c6b507fd2ba5ddcdd254b34d9646",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_gpu_bench_hw/m5b_device_benchmark_hw.json"
+      ]
+    },
+    "m5_editorial_cut": {
+      "commit": "4f3ab5e14198159aa823f7c2eb2ee277c08cce16",
+      "freeze_path": "exp_harbor_m5/exchange/harbor_m5_v1/freeze.json",
+      "freeze_sha256": "1e03d4d8ae0a5a696e831099a45649a38138df450181b7ab8d5a444ed078ac9e",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_cut_schedule.json",
+        "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_world_frame_table.json"
+      ]
+    },
+    "m4b_shelter_dynamic": {
+      "commit": "3ccf586e3d92759fc71463ee90e9e9c3a2a5ed58",
+      "freeze_path": "exp_harbor_m4b/exchange/shelter_m4b_v1/freeze.json",
+      "freeze_sha256": "6a9fe0580436f32956cf121d9f951ae55d66ca0660f6ba0b4e5cd35a5ab921ad",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_m4b/layers/runtime_m4b/"
+      ]
+    },
+    "m4_shelter_static": {
+      "commit": "63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "freeze_path": "exp_harbor_m4/exchange/shelter_m4_v1/freeze.json",
+      "freeze_sha256": "862e9a67fdacaf535ee9def206b35da44b308ca2c53c43f270184d3b55d628c1",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_m4/exchange/shelter_m4_v1/static/"
+      ]
+    },
+    "w2b_work_wetness": {
+      "commit": "e01107a2e837e45ab7fda5f01d2112c04e83ba93",
+      "freeze_path": "exp_weathering_w2b/exchange/weathering_w2b_v1/freeze.json",
+      "freeze_sha256": "188c73a602dd3673d889345d12658c0f00bde2734d9fa073ff3d51689fb78a2c",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w2b/exchange/weathering_w2b_v1/stone_quay_D_mask_rgba.png",
+        "exp_weathering_w2b/exchange/weathering_w2b_v1/wood_jetty_D_mask_rgba.png"
+      ]
+    },
+    "w3_dual_wetness": {
+      "commit": "e4194d08dae191f5b6bda5b6d730d36f7d1e70d7",
+      "freeze_path": "exp_weathering_w3/exchange/weathering_w3_v1/freeze.json",
+      "freeze_sha256": "46827bcdc9b258983b92624d6db8b7577540ee4f8ec541d0f95a0469a08facb1",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w3/exchange/weathering_w3_v1/m1_stone_quay_C_noG_mask_rgba.png",
+        "exp_weathering_w3/exchange/weathering_w3_v1/m1_wood_jetty_B_writable_l8.png"
+      ]
+    },
+    "w3b_shelter_wetness": {
+      "commit": "48b0f931953168ef03fc63da9ef0de5f9c8429be",
+      "freeze_path": "exp_weathering_w3b/exchange/weathering_w3b_v1/freeze.json",
+      "freeze_sha256": "68e2b575bd767ecac9073702cd8c97380c7dcea3fe30d3b1ffb7b09c952d6268",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w3b/exchange/weathering_w3b_v1/m4_stone_quay_B_mask_rgba.png",
+        "exp_weathering_w3b/exchange/weathering_w3b_v1/m4_wood_jetty_B_noG_mask_rgba.png",
+        "exp_weathering_w3b/exchange/weathering_w3b_v1/m1_stone_quay_w3b_synced_rgba.png"
+      ]
+    }
+  },
+  "entrypoints": {
+    "standalone_offline_review": [
+      "docs/REPORT.md",
+      "docs/HANDOFF.md",
+      "docs/README.md",
+      "qa_boards/m5c_board1_living_harbor_and_diff.png",
+      "qa_boards/m5c_board2_l0_l3_ablation_and_gl2.png",
+      "qa_screenshots/m5c_l3_work_f136_c2d.png",
+      "qa_screenshots/m5c_l3_lookback_f095_c2d.png",
+      "qa_screenshots/m5c_l3_work_f161_gl2.png",
+      "qa_screenshots/m5c_shelter_f145_auto_hide_r2.png",
+      "qa_screenshots/m5c_c01_blocked.png",
+      "meta/m5c_parity_and_gates.json",
+      "meta/m5c_benchmark_ablation.json"
+    ],
+    "interactive_replay_requires_upstream_recovery": "exp_harbor_m5c/replay/index.html",
+    "local_http_launch_cmd": "python3 -m http.server 8000",
+    "local_http_url": "http://127.0.0.1:8000/exp_harbor_m5c/replay/index.html"
+  },
+  "upstream_dependency_recovery": {
+    "in_tree_present_on_branch": [
+      "exp_harbor_m3/layers/runtime/",
+      "exp_harbor_m3b/packs_c/",
+      "exp_harbor_m3b/replay/state_gate_e2.js",
+      "exp_harbor_m3b/replay/m3b_asset_index.js",
+      "exp_harbor_m3b/replay/m3b_pack_c_index.js",
+      "exp_harbor_m5b/"
+    ],
+    "m5_metadata_note": "M5 cut schedule and world frame table are baked into exp_harbor_m5c/replay/m5c_config.js; no runtime M5 directory checkout is needed.",
+    "external_sibling_git_archive_commands": [
+      "git archive 63673a19e58f0bb990455313e4ea4c377ebdd79e exp_harbor_m4/exchange/shelter_m4_v1/static | tar -x",
+      "git archive 3ccf586e3d92759fc71463ee90e9e9c3a2a5ed58 exp_harbor_m4b/layers/runtime_m4b | tar -x",
+      "git archive e01107a2e837e45ab7fda5f01d2112c04e83ba93 exp_weathering_w2b/exchange/weathering_w2b_v1/stone_quay_D_mask_rgba.png exp_weathering_w2b/exchange/weathering_w2b_v1/wood_jetty_D_mask_rgba.png | tar -x",
+      "git archive e4194d08dae191f5b6bda5b6d730d36f7d1e70d7 exp_weathering_w3/exchange/weathering_w3_v1/m1_stone_quay_C_noG_mask_rgba.png exp_weathering_w3/exchange/weathering_w3_v1/m1_wood_jetty_B_writable_l8.png | tar -x",
+      "git archive 48b0f931953168ef03fc63da9ef0de5f9c8429be exp_weathering_w3b/exchange/weathering_w3b_v1/m4_stone_quay_B_mask_rgba.png exp_weathering_w3b/exchange/weathering_w3b_v1/m4_wood_jetty_B_noG_mask_rgba.png exp_weathering_w3b/exchange/weathering_w3b_v1/m1_stone_quay_w3b_synced_rgba.png | tar -x",
+      "git archive 706a028b41ff6991d1166d82213c5515560467dc exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_C_mask_rgba.png exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_waterline_persist_l8.png exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_C_halfres_rgba.png exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_waterline_halfres_l8.png exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_B_writable_l8.png | tar -x",
+      "git archive e001a45e5ab84d235bfbec0609a9aa67d7845ce9 exp_harbor_e7/layers/role2_work exp_harbor_e7/layers/role2_lookback | tar -x"
+    ]
+  },
+  "conventions": {
+    "resolution": [
+      1344,
+      756
+    ],
+    "fps": 24,
+    "world_frame_range": [
+      60,
+      161
+    ],
+    "frame_count": 102,
+    "duration_sec": 4.25,
+    "coordinate_origin": "top-left (0, 0), +x right, +y down; Blender Z-up right-handed world meters",
+    "color_space": "sRGB 8-bit plates/output; Linear Non-sRGB W3b/W4 masks & RG16+ID depth; all blending in Linear Rec.709 with single final sRGB encode",
+    "depth_encoding": "RG16+ID step=0.003 m, zTol=0.008 m, tieBreak=0.0001 m",
+    "actor_depth_priority": {
+      "crate": 0,
+      "worker": 1,
+      "role2": 1.5,
+      "ship": 2
+    },
+    "role2_mapping_formula": "f <= 111 ? ((f - 103 + 60) % 60) : (f <= 136 ? 8 + round((f - 111) * 17 / 25) : 25 + round((f - 136) * 29 / 25))",
+    "role2_locked_alignments": {
+      "f111": 8,
+      "f136": 25,
+      "f161": 54
+    },
+    "shadow_union": "pixel-wise max(porter_T3, role2_T3) before single-pass deck tint/floor blend (zero double-darkening)",
+    "webgl2_d3d11_sampler_budget": {
+      "pass0_packMasks": 3,
+      "pass1_staticWeather": 6,
+      "pass2_dynamicComposite": 14,
+      "max_per_pass": 14,
+      "d3d11_hard_limit": 16
+    },
+    "default_cut": "B_tail_work",
+    "shelter_valid_frames": [
+      111,
+      161
+    ],
+    "weathering_clocks": "dry_time_min in [0, 90] shared across W3b+W4; W4 age/maintenance in [0, 1] orthogonal; never reset on camera switch/pause/scrub"
+  },
+  "file_count": 18,
+  "total_bytes": 6271304,
+  "files": [
+    {
+      "relative_path": "docs/REPORT.md",
+      "purpose": "M5c Chinese experiment report: normal-frame verdict, L0->L3 marginal cost ledger, W4+E7+D3D11<=16 design & risks, parity & ablation results",
+      "bytes": 26559,
+      "sha256": "6ee4f7dd4fd83c328d7fcc9d8bb300068681e738a9d6eda8f96cf5b680ae04da"
+    },
+    {
+      "relative_path": "docs/HANDOFF.md",
+      "purpose": "M5c handoff guide, standalone offline review vs 7-command git-archive upstream recovery, and frame/coordinate/color/sampler conventions",
+      "bytes": 10328,
+      "sha256": "ed6801eb7ddd806d698d5d93bffc8234cf44fb6f42e607829042d8cfc3a63085"
+    },
+    {
+      "relative_path": "docs/README.md",
+      "purpose": "Quick index and launch guide for exp_harbor_m5c",
+      "bytes": 3647,
+      "sha256": "ebf4942f06a551398127a7ed7894a258a1908aa3de505dfb4f3b48c7e0f61609"
+    },
+    {
+      "relative_path": "meta/m5c_parity_and_gates.json",
+      "purpose": "Step 1 complete 22/22 parity, W4 facade orthogonality & 0-px leak, E7 102f 0-px overlap & max() shadow union, D3D11 <=14/16 sampler check, cross-backend diff, and all M5b regression gates",
+      "bytes": 29767,
+      "sha256": "4e4b8b53adc61e8c23be063a653d4587acac7e80f9f6c1f796d23efcc4b5d13d"
+    },
+    {
+      "relative_path": "meta/m5c_benchmark_ablation.json",
+      "purpose": "Step 2 complete 4-tier L0->L3 3x Cold & 3x Warm Suite A/B ablation (Canvas2D D+ & WebGL2 3-Pass), marginal deltas, and Mode C / Cut_B2 references",
+      "bytes": 189847,
+      "sha256": "53715ffcdd33a5fb57575f1dfa7e4d45ca769f38d7be57f33f8e3cb81f7c6c21"
+    },
+    {
+      "relative_path": "qa_boards/m5c_board1_living_harbor_and_diff.png",
+      "purpose": "Offline visual board 1: f095/f111/f136/f161 dual-cam L0 vs L3, 16x |GL2-C2D| diff, max() shadow union proof, and W4 T0-T3 orthogonality",
+      "bytes": 1588429,
+      "sha256": "e05cf923adebd6714285e6222d6250071d721e61b5963d3724579f2426778142",
+      "dimensions": [
+        1920,
+        1620
+      ]
+    },
+    {
+      "relative_path": "qa_boards/m5c_board2_l0_l3_ablation_and_gl2.png",
+      "purpose": "Offline visual board 2: L0->L3 marginal cost table & charts, same-scale f090-f103 L3 Gantt (C2D vs GL2), and RTX 3050 D3D11 reference",
+      "bytes": 222479,
+      "sha256": "d80cb60d8a628e971b36d71b2b31839823e623724e109641a72915c53abd52a9",
+      "dimensions": [
+        1920,
+        1260
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m5c_l3_work_f136_c2d.png",
+      "purpose": "Offline browser screenshot: Cam_E0_Work f136 L3 full-load dual-character & dual-weathering (Canvas2D D+, 1280x720)",
+      "bytes": 913839,
+      "sha256": "80e97c8630ca18ac8d8b9b81f3c397a2704ee622dee0ed7a3744c0466247c4d4",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m5c_l3_lookback_f095_c2d.png",
+      "purpose": "Offline browser screenshot: Cam_M1_Lookback f095 L3 full-load pre-cut with Shelter disabled (Canvas2D D+, 1280x720)",
+      "bytes": 913033,
+      "sha256": "612fd45faa5b742e80615de0da1eff128e74513f6e6a0fe4826a0c6fba0fb29e",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m5c_l3_work_f161_gl2.png",
+      "purpose": "Offline browser screenshot: Cam_E0_Work f161 L3 full-load rendered via WebGL2 3-Pass <=14/16 samplers (1280x720)",
+      "bytes": 915262,
+      "sha256": "a7547934570241608b10c0ef1bcf971a534638a3f984e0cfc79c17e4145e0ed9",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m5c_shelter_f145_auto_hide_r2.png",
+      "purpose": "Offline browser screenshot: Cut_B2 Cam_M4_Shelter f145 with E7 Role 2 safely auto-hidden and zero errors (1280x720)",
+      "bytes": 942007,
+      "sha256": "2565445afae25f751993b8c1b54caa8653affb3b068bc33a638050aaf6f27a30",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m5c_c01_blocked.png",
+      "purpose": "Offline browser screenshot: C01_river_locked_s0 zero-flash zero-prefetch state gate under L3 query (1280x720)",
+      "bytes": 159432,
+      "sha256": "19c5b0fa9ae64d167c1cc2fd92445350d4f63d1b5eaea29212f3692587d82db3",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "replay/index.html",
+      "purpose": "Unified M5c Living Harbor review UI with L0-L3 presets, W3b+W4 weathering controls, E7 Role 2 toggle, <=16 sampler badge, and selectable L0/L3 real-device benchmark export",
+      "bytes": 26882,
+      "sha256": "573e916ee4d911a705fc66c9a1f7b1b155071d58a5bba8df3a7d1388645d38a2"
+    },
+    {
+      "relative_path": "replay/m5c_config.js",
+      "purpose": "Locked M5c metadata config combining M5b, W4 bridge facade presets/ROIs, E7 Role 2 60f dual-cam ROIs, and L0-L3 tier specs",
+      "bytes": 30587,
+      "sha256": "87f8a70a56936871306d1277686ecf115c6a56b080f724836c5100d0d3168cbd"
+    },
+    {
+      "relative_path": "replay/m5c_engine.js",
+      "purpose": "Unified 3-camera Canvas2D D+ & 3-Pass WebGL2 (3/6/14 <= 16 samplers) engine with W3b+W4 linear weathering, E7 Role 2, max() shadow union, and Shelter reclamation",
+      "bytes": 159943,
+      "sha256": "6d213aae2f269988d2b5c464c74df3b26b4c0dfe03c639a62221e1ac24159c11"
+    },
+    {
+      "relative_path": "scripts/step1_verify_m5c_parity_and_gates.py",
+      "purpose": "Reproducible Step 1 22-gate parity, W4/E7, <=16 sampler, and Board 1 verifier",
+      "bytes": 58894,
+      "sha256": "ec50aaf381cf18c95168311aa7218bf2a1bae7da3320045d2e5b2fb62e87f540"
+    },
+    {
+      "relative_path": "scripts/step2_benchmark_m5c_ablation.py",
+      "purpose": "Reproducible Step 2 phased 4-tier L0->L3 Cold/Warm ablation benchmark and Board 2 renderer",
+      "bytes": 41710,
+      "sha256": "5f1ea50f5e0f82dad1bb54608cd12d6137b21843048e5a4d28ecb01ff108ade0"
+    },
+    {
+      "relative_path": "scripts/step3_freeze_m5c_handoff.py",
+      "purpose": "Reproducible Step 3 handoff freeze manifest generator and isolated clean-directory open verifier",
+      "bytes": 38659,
+      "sha256": "3da91fd82fa0b799dc39b31e6a1f3843d6f9016e13ba5976e76e4e038c1375dc"
+    }
+  ]
+}
