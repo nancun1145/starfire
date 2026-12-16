@@ -1,0 +1,50 @@
+{
+  "schema": "starfire.harbor.m6_l4.plate_alignment.v1",
+  "plate_resolution": [
+    1344,
+    756
+  ],
+  "sobel_edge_p86_threshold": 99.95,
+  "contour_alignment_px": {
+    "doorframe_and_fg_post_ID43": {
+      "boundary_pixels": 5723,
+      "median_px": 1.0,
+      "mean_px": 1.657,
+      "p90_px": 4.0
+    },
+    "cargo_bench_ID45": {
+      "boundary_pixels": 1699,
+      "median_px": 0.0,
+      "mean_px": 1.875,
+      "p90_px": 5.0
+    },
+    "floor_threshold_ID41": {
+      "boundary_pixels": 2258,
+      "median_px": 1.0,
+      "mean_px": 2.75,
+      "p90_px": 8.708
+    },
+    "all_interior_occluders_ID42_43_45": {
+      "boundary_pixels": 7555,
+      "median_px": 0.0,
+      "mean_px": 2.22,
+      "p90_px": 7.071
+    },
+    "exterior_shelter_ID31_32_33": {
+      "boundary_pixels": 1152,
+      "median_px": 0.0,
+      "mean_px": 0.714,
+      "p90_px": 2.0
+    }
+  },
+  "outdoor_vs_indoor_luma": {
+    "outdoor_harbor_mean_luma_srgb": 156.88,
+    "indoor_warehouse_mean_luma_srgb": 88.56,
+    "outdoor_to_indoor_ratio": 1.771,
+    "bench_warmth_R_minus_B": 39.6,
+    "right_oil_lamp_wall_warmth_R_minus_B": 97.88
+  },
+  "plate_generation_calls": 1,
+  "local_inpaint_fixes": 0,
+  "discarded_generations": 0
+}

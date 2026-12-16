@@ -1,0 +1,81 @@
+{
+  "schema": "starfire.harbor.m6_l4.browser_qa.v1",
+  "generated_at_utc": "2026-12-16T10:22:59Z",
+  "chromium_version": "159.0.8154.6",
+  "replay_dir_tested": "/home/antigravity/starfire_harbor_m6_l4/exp_harbor_m6_l4/replay",
+  "elapsed_sec": 7.02,
+  "all_gates_pass": true,
+  "real_gpu_fps": "未测 (Headless Chromium CPU software Canvas 2D)",
+  "vp_720p": {
+    "viewport": [
+      1280,
+      720
+    ],
+    "console_errors": [],
+    "page_errors": [],
+    "http_errors": [],
+    "zero_errors_pass": true,
+    "layer_off_max_diff_lsb": 0,
+    "store_event_count_after_rescrub": 1,
+    "single_fire_pass": true,
+    "distinct_scene_hashes_pass": true,
+    "trap1_differs_from_pass": true,
+    "trap2_differs_from_pass": true,
+    "gate_c01_clear_pass": true,
+    "gate_missing_id_clear_pass": true,
+    "pure_mode_pass": true,
+    "movies_decoded": {
+      "transition": {
+        "readyState": 4,
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "duration": 4.5
+      },
+      "l4Only": {
+        "readyState": 4,
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "duration": 2.5
+      }
+    },
+    "movies_pass": true,
+    "boards_loaded_pass": true,
+    "software_canvas_draw_median_ms": 35.4
+  },
+  "vp_1080p": {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "console_errors": [],
+    "page_errors": [],
+    "http_errors": [],
+    "zero_errors_pass": true,
+    "layer_off_max_diff_lsb": 0,
+    "store_event_count_after_rescrub": 1,
+    "single_fire_pass": true,
+    "distinct_scene_hashes_pass": true,
+    "trap1_differs_from_pass": true,
+    "trap2_differs_from_pass": true,
+    "gate_c01_clear_pass": true,
+    "gate_missing_id_clear_pass": true,
+    "pure_mode_pass": true,
+    "movies_decoded": {
+      "transition": {
+        "readyState": 4,
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "duration": 4.5
+      },
+      "l4Only": {
+        "readyState": 4,
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "duration": 2.5
+      }
+    },
+    "movies_pass": true,
+    "boards_loaded_pass": true,
+    "software_canvas_draw_median_ms": 31.9
+  }
+}

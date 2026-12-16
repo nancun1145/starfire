@@ -1,0 +1,36 @@
+{
+  "schema": "starfire.harbor.m6_l4.movies_manifest.v1",
+  "generated_at_utc": "2026-12-16T10:21:29Z",
+  "honesty_notice": "Pre-encoded 720p unmarked editorial review MP4s from 0-LSB-verified composited frames. Do NOT represent real-time GPU framerate.",
+  "elapsed_sec": 16.11,
+  "clips": {
+    "l4_warehouse_only": {
+      "file": "m6_l4_warehouse_f000_059_720p_unmarked.mp4",
+      "rel_path": "movies/m6_l4_warehouse_f000_059_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "decoded_frames": 60,
+      "duration_sec": 2.5,
+      "unmarked": true,
+      "bytes": 561289,
+      "sha256": "d270ee08370aa3a9d98ab17eebd0f2bfd2f3c92413386f0ee44f9c8f7bdeaac5"
+    },
+    "l3_to_l4_transition": {
+      "file": "m6_l3_to_l4_transition_720p_unmarked.mp4",
+      "rel_path": "movies/m6_l3_to_l4_transition_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "decoded_frames": 108,
+      "duration_sec": 4.5,
+      "unmarked": true,
+      "bytes": 1548593,
+      "sha256": "194643bcc6b5694b398fabcde3887dcd7ff1357c6ddd7fe460868b913410055a"
+    }
+  }
+}

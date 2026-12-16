@@ -1,0 +1,58 @@
+{
+  "schema": "starfire.harbor.m6_l4.runtime_manifest.v1",
+  "resolution": [
+    1344,
+    756
+  ],
+  "fps": 24,
+  "frame_count": 60,
+  "duration_sec": 2.5,
+  "depth_step_m": 0.003,
+  "depth_eps_m": 0.015,
+  "store_event_frame": 38,
+  "actor_roi_xywh": [
+    215,
+    296,
+    731,
+    460
+  ],
+  "shadow_roi_xywh": [
+    167,
+    411,
+    827,
+    345
+  ],
+  "peak_id43_occlusion_frame": 3,
+  "static_files": {
+    "plate": {
+      "rel_path": "static/l4_warehouse_plate.png",
+      "bytes": 1610473
+    },
+    "static_rg16_id": {
+      "rel_path": "static/l4_static_rg16_id.png",
+      "bytes": 124632
+    }
+  },
+  "dynamic_layers": {
+    "actor_rgba_60f": {
+      "files": 60,
+      "bytes": 8301833,
+      "mib": 7.917
+    },
+    "actor_rg16_id_60f": {
+      "files": 60,
+      "bytes": 903243,
+      "mib": 0.861
+    },
+    "floor_shadow_60f": {
+      "files": 60,
+      "bytes": 1514435,
+      "mib": 1.444
+    },
+    "total_dynamic_files": 180,
+    "total_dynamic_bytes": 10719511,
+    "total_dynamic_mib": 10.223,
+    "total_with_plate_and_rg16_bytes": 12454616,
+    "total_with_plate_and_rg16_mib": 11.878
+  }
+}

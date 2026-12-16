@@ -1,0 +1,71 @@
+{
+  "schema": "starfire.harbor.m6_l4.cost_ledger_vs_m4_m4b.v1",
+  "generated_at_utc": "2026-12-16T10:21:13Z",
+  "l3_shelter_m4_plus_m4b_baseline": {
+    "source_manifests": [
+      "exp_harbor_m4/exchange/shelter_m4_v1/meta/m4_storage_and_cost.json",
+      "exp_harbor_m4b/data/m4b_region_cost_audit.json"
+    ],
+    "added_proxy_verts": 980,
+    "added_proxy_faces": 788,
+    "cheap_preview_renders": 2,
+    "ai_image_gen_calls": 2,
+    "local_inpaint_fixes": 1,
+    "discarded_generations": 0,
+    "plate_plus_rg16_bytes": 1848537,
+    "dynamic_frames": 51,
+    "dynamic_runtime_files": 258,
+    "dynamic_runtime_bytes": 6955155,
+    "dynamic_runtime_mib": 6.63,
+    "measured_blender_and_python_sec": 405.76,
+    "estimated_transfer_person_hours": "2.5-4.0",
+    "recorded_debug_iterations": 8
+  },
+  "l4_warehouse_interior_m6_l4": {
+    "added_proxy_verts": 1640,
+    "added_proxy_faces": 1448,
+    "cheap_preview_renders": 2,
+    "ai_image_gen_calls": 1,
+    "local_inpaint_fixes": 0,
+    "discarded_generations": 0,
+    "plate_plus_rg16_bytes": 1735105,
+    "dynamic_frames": 60,
+    "dynamic_runtime_files": 180,
+    "dynamic_runtime_bytes": 10719511,
+    "dynamic_runtime_mib": 10.223,
+    "measured_step1_static_guides_sec": 465.2,
+    "measured_step2_60f_blender_sec": 571.08,
+    "measured_step3_composite_audit_sec": 147.54,
+    "measured_total_automated_sec": 1252.62,
+    "estimated_transfer_person_hours": "3.0-5.0 (1.0-1.5h proxy+camera+sun alignment, 0.5-1.0h Style E plate+contour check, 1.5-2.5h actor staging+indoor lighting+shadow QA)",
+    "recorded_debug_iterations": 5,
+    "debug_iterations_log": [
+      "Preview 1 -> Preview 2: shifted setback to s_n=-14.55m (618 -> 0 verts in Cam_M1_Lookback), folded door leaf flat, relocated oil lamp from doorway sky overlap onto shaded right masonry pier.",
+      "Preview 2 -> Full: eliminated coplanar threshold Z-fighting (single proud +5mm stone sill), turned facade ROT_DEG=2 deg to expose Bridge Arch 3 + turquoise water inside doorway while preserving SUN_DIR·U_WH=+0.192.",
+      "Step 2 audit-only #1 -> #2: widened lateral palm-to-crate offset (+0.024m -> +0.020m with flat 4 deg curl) and stepped bench stance +9cm closer so two-hand OBB SDF moved from -18.3mm clip to +1.66mm flush contact.",
+      "Step 1b Board 1 polish: shortened Tile 6 caption by 6 chars to avoid right-edge clipping.",
+      "Step 2/3 visual QA lighting polish (--rgba-only 52s): widened doorway sun_vis smoothstep (-1.15..+0.25 -> -1.65..+0.55) and raised indoor NW window/oil-lamp fill so indoor shaded porter matches the plate's ~1.7x exposure ratio with smooth frame-to-frame decay (<8 sRGB/f) and upgraded Board 3 Tiles 1-2 to live L3 porter frames."
+    ],
+    "measured_step1_previews_sec": 45.6,
+    "measured_step2_initial_full_3pass_sec": 514.13,
+    "measured_step2_lighting_polish_rgba_only_sec": 56.95,
+    "measured_step4_mp4_encode_sec": 16.11,
+    "measured_step6_browser_qa_sec": 7.09
+  },
+  "deltas_l4_minus_l3_shelter": {
+    "proxy_verts_ratio": 1.67,
+    "proxy_faces_ratio": 1.84,
+    "dynamic_runtime_mib_delta": 3.59,
+    "ai_gen_calls_delta": -1
+  },
+  "production_standard_decision": {
+    "worth_making_l4_for_all_city_buildings": false,
+    "recommended_l4_scope": "Strictly high-value narrative/functional hubs only (6-10 rooms per capital era): 1) Hilltop Wonder inner sanctum/hall, 2) Hero production hubs where player inspects craft/storage (Harbor Warehouse, Foundry Smelting Hall, Granary/Workshop), 3) Civic/Palace Council Chamber. Do NOT build L4 interiors for generic residential houses, minor stalls, or background sheds.",
+    "minimum_single_room_l4_threshold": {
+      "geometry": "~1,200-1,800 local verts strictly inside shared world coords (0-conflict vs exterior cameras), 1-2 exterior openings + 1 foreground occluder + 1 hero prop surface",
+      "ai_art": "1-2 Style E clean plate calls anchored to Cycles lit/sunbeam + clay guide (target <= 1.5px median contour alignment)",
+      "dynamic_runtime_budget_per_room_2_5s": "11.88 MiB (plate+RG16+60f actor+shadow) — ~10.22 MiB dynamic layers alone",
+      "compute_and_labor": "~10-15 min automated CPU render/composite + ~3.0-5.0 person-hours art/tech staging (reusing locked E2_WorkerRig & F1 spatial shader with 0 rig rework)"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema": "starfire.harbor.m6_l4.l3_to_l4_schedule.v1",
+  "fps": 24,
+  "total_frames": 108,
+  "duration_sec": 4.5,
+  "segments": [
+    {
+      "id": "L3_Work",
+      "camera": "Cam_E0_Work",
+      "clip_frame_range": [
+        0,
+        23
+      ],
+      "upstream_world_frames": [
+        60,
+        83
+      ],
+      "time_sec_range": [
+        0.0,
+        1.0
+      ],
+      "frame_dir": "frames/l3_work",
+      "note": "Locked M5/M3 L3 outdoor jetty carry — establishes E5 porter costume, E0_Wooden_Crate scale & SUN_DIR=(0.551,-0.521,0.652)."
+    },
+    {
+      "id": "L3_Shelter",
+      "camera": "Cam_M4_Shelter",
+      "clip_frame_range": [
+        24,
+        47
+      ],
+      "upstream_world_frames": [
+        111,
+        134
+      ],
+      "time_sec_range": [
+        1.0,
+        2.0
+      ],
+      "frame_dir": "frames/l3_shelter",
+      "note": "Locked M4b L3 right-bank timber shelter view — establishes 4-post shelter, stone quay, turquoise river & bridge visible outside L4 window."
+    },
+    {
+      "id": "L4_Warehouse",
+      "camera": "Cam_L4_Warehouse",
+      "clip_frame_range": [
+        48,
+        107
+      ],
+      "l4_local_frames": [
+        0,
+        59
+      ],
+      "time_sec_range": [
+        2.0,
+        4.5
+      ],
+      "frame_dir": "frames/l4",
+      "store_event_clip_frame": 86,
+      "store_event_l4_frame": 38,
+      "note": "New M6-L4 harbor warehouse interior — porter crosses sunlit doorway threshold behind FG timber post, smoothly enters cool interior shadow, sets crate flush on wooden cargo bench (f038 / clip f086), and looks back toward sunlit harbor."
+    }
+  ]
+}

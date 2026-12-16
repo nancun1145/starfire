@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>星火 M6-L4 · 河港仓库内景与 L3→L4 空间连续性离线审片台</title>
+<style>
+  :root {
+    --bg: #0f131a; --panel: #171d27; --border: #2a3446;
+    --text: #e6edf5; --muted: #98a8be; --accent: #f0b650;
+    --ok: #52d18a; --bad: #ff6b6b; --cyan: #58c8eb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; height: 100%; }
+  body.pure-mode header, body.pure-mode .sidebar, body.pure-mode .transport, body.pure-mode .tabs, body.pure-mode .hud-badge { display: none !important; }
+  body.pure-mode .main { padding: 0; overflow: hidden; }
+  body.pure-mode .stage-wrap { border: none; border-radius: 0; width: 100vw; height: 100vh; max-height: 100vh !important; aspect-ratio: auto; background: #000; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 12px; }
+  header h1 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+  header .sub { color: var(--muted); font-size: 12px; }
+  .tabs { display: flex; gap: 6px; padding: 6px 14px; background: #131821; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .tab-btn { background: #1e2634; color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 5px 11px; cursor: pointer; font-size: 12px; }
+  .tab-btn.active { background: #2c3b52; border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .layout { display: grid; grid-template-columns: 1fr 330px; height: calc(100vh - 86px); }
+  body.pure-mode .layout { grid-template-columns: 1fr; height: 100vh; }
+  .main { display: flex; flex-direction: column; padding: 10px 14px; gap: 8px; overflow: auto; }
+  .stage-wrap { position: relative; background: #090c11; border: 1px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16/9; max-height: 72vh; overflow: hidden; }
+  canvas#stage { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .hud-badge { position: absolute; top: 10px; left: 10px; background: rgba(12,16,23,0.82); border: 1px solid var(--border); border-radius: 5px; padding: 4px 9px; font-size: 12px; pointer-events: none; }
+  .hud-badge.blocked { border-color: var(--bad); color: var(--bad); }
+  .hud-badge.trap { border-color: var(--bad); color: #ffb3b3; }
+  .transport { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; flex-wrap: wrap; }
+  button.ctrl { background: #222c3c; color: var(--text); border: 1px solid #35445b; border-radius: 4px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+  button.ctrl.active { border-color: var(--accent); color: var(--accent); background: #2f3848; }
+  button.ctrl.danger.active { border-color: var(--bad); color: var(--bad); background: #3b2025; }
+  input[type=range] { flex: 1; min-width: 150px; accent-color: var(--accent); }
+  .sidebar { background: var(--panel); border-left: 1px solid var(--border); padding: 10px 12px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: #121720; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+  .card h3 { margin: 0 0 6px 0; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .kv { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; border-bottom: 1px dashed #202938; }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; }
+  .v.ok { color: var(--ok); } .v.bad { color: var(--bad); } .v.cyan { color: var(--cyan); }
+  .btn-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .panel-view { display: none; }
+  .panel-view.active { display: block; }
+  .movies-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; }
+  .movie-card { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+  .movie-card video { width: 100%; border-radius: 4px; background: #000; }
+  .boards-grid { display: flex; flex-direction: column; gap: 14px; }
+  .board-card { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+  .board-card img { width: 100%; height: auto; border-radius: 4px; display: block; }
+  table.cost { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  table.cost th, table.cost td { border: 1px solid var(--border); padding: 5px 7px; text-align: left; }
+  table.cost th { background: #1e2635; color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>星火 M6-L4 · 河港仓库内景与 L3→L4 空间连续性离线审片台</h1>
+    <div class="sub">共享 3D 世界坐标（0 冲突）· SUN_DIR=(0.551,-0.521,0.652) · 24fps 离线静态清底 + 透明动态层 + 故障反例</div>
+  </div>
+  <div class="btn-row">
+    <button id="btnPure" class="ctrl" title="快捷键 F">纯净审片 (F)</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="interactive">交互切镜与逐帧审片</button>
+  <button class="tab-btn" data-tab="movies">无字 720p 短片 (MP4)</button>
+  <button class="tab-btn" data-tab="boards">静态 QA 对照板 (Boards 1–4)</button>
+  <button class="tab-btn" data-tab="cost">L3 棚下 vs L4 仓内成本账本</button>
+</div>
+
+<div class="layout">
+  <div class="main">
+    <!-- TAB 1: Interactive Canvas Stage -->
+    <div id="tab-interactive" class="panel-view active">
+      <div class="stage-wrap">
+        <canvas id="stage" width="1280" height="720"></canvas>
+        <div id="hudBadge" class="hud-badge">加载中...</div>
+      </div>
+      <div class="transport">
+        <button id="btnPlay" class="ctrl">播放</button>
+        <button id="btnPrev" class="ctrl">−1f</button>
+        <button id="btnNext" class="ctrl">+1f</button>
+        <input id="scrubber" type="range" min="0" max="107" value="48" />
+        <span id="frameLabel" style="font-family:monospace;min-width:140px;text-align:right">f048 / 107</span>
+      </div>
+    </div>
+
+    <!-- TAB 2: Unmarked 720p MP4s -->
+    <div id="tab-movies" class="panel-view">
+      <div class="movies-grid">
+        <div class="movie-card">
+          <h3 style="margin:0 0 6px;color:var(--accent)">1. L3 作业 → L3 棚下 → L4 仓内连续切镜（108f / 4.50s, 720p 无字）</h3>
+          <video id="vidTransition" controls loop muted playsinline preload="auto" src="movies/m6_l3_to_l4_transition_720p_unmarked.mp4"></video>
+        </div>
+        <div class="movie-card">
+          <h3 style="margin:0 0 6px;color:var(--accent)">2. L4 河港仓库内景独立片段（60f / 2.50s, 720p 无字）</h3>
+          <video id="vidL4Only" controls loop muted playsinline preload="auto" src="movies/m6_l4_warehouse_f000_059_720p_unmarked.mp4"></video>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Static QA Boards -->
+    <div id="tab-boards" class="panel-view">
+      <div class="boards-grid">
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 1 · 局部内景代理参考、Style E 清底与 0-AA RG16+ID 轮廓对齐</h3><img src="boards/m6_board1_proxy_guides_and_plate_alignment.png" alt="Board 1" /></div>
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 2 · 搬运工跨门槛入仓、落台与室外→室内光色过渡曲线</h3><img src="boards/m6_board2_l4_motion_and_lighting_transition.png" alt="Board 2" /></div>
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 3 · L3→L4 连续性对照与 2× 接触/前景柱遮挡放大</h3><img src="boards/m6_board3_l3_to_l4_continuity_and_contacts.png" alt="Board 3" /></div>
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 4 · 两例可机检故障反例 (PASS vs FAIL_REJECT) 与 0 LSB 净底证明</h3><img src="boards/m6_board4_catchable_error_traps_and_zero_lsb.png" alt="Board 4" /></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Cost Ledger -->
+    <div id="tab-cost" class="panel-view">
+      <div class="card">
+        <h3>L3 棚下 (M4 + M4b) vs L4 仓库内景 (M6-L4) 实测成本账本</h3>
+        <div id="costTableHost">正在读取 m6_l4_cost_ledger.json...</div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="card">
+      <h3>审片模式与动态层控制</h3>
+      <div class="btn-row" style="margin-bottom:6px">
+        <button id="modeCut" class="ctrl active">L3→L4 切镜 (108f)</button>
+        <button id="modeL4" class="ctrl">仅 L4 仓内 (60f)</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:6px">
+        <button id="btnLayersOn" class="ctrl active">动态层 ON</button>
+        <button id="btnLayersOff" class="ctrl">关层还原净底 (0 LSB)</button>
+      </div>
+      <div class="btn-row">
+        <button id="trapNone" class="ctrl active">正常 PASS</button>
+        <button id="trap1" class="ctrl danger">反例 1: 室内未衰减过曝</button>
+        <button id="trap2" class="ctrl danger">反例 2: 缺木柱深度穿帮</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>E2 状态门控 (state_gate_e2.js)</h3>
+      <div class="btn-row">
+        <button id="gateC13" class="ctrl active">C13 完工放行</button>
+        <button id="gateC01" class="ctrl danger">C01 施工态阻断</button>
+        <button id="gateMissing" class="ctrl danger">missing-id 阻断</button>
+      </div>
+      <div class="kv" style="margin-top:6px"><span class="k">Gate 状态</span><span id="kvGate" class="v ok">ALLOWED (C13)</span></div>
+      <div class="kv"><span class="k">simDispatch</span><span id="kvSim" class="v ok">0</span></div>
+    </div>
+
+    <div class="card">
+      <h3>连续性与实测遥测</h3>
+      <div class="kv"><span class="k">当前机位</span><span id="kvCam" class="v cyan">Cam_L4_Warehouse</span></div>
+      <div class="kv"><span class="k">世界时钟</span><span id="kvClock" class="v">2.000 s</span></div>
+      <div class="kv"><span class="k">动作阶段</span><span id="kvPhase" class="v">outdoor_threshold_entry</span></div>
+      <div class="kv"><span class="k">直射日光系数 (sun_vis)</span><span id="kvSunVis" class="v">—</span></div>
+      <div class="kv"><span class="k">搬运工均亮度 (sRGB)</span><span id="kvLuma" class="v">—</span></div>
+      <div class="kv"><span class="k">前景柱遮挡 (ID43)</span><span id="kvOcc" class="v">—</span></div>
+      <div class="kv"><span class="k">单次入库事件 (f038)</span><span id="kvStoreCnt" class="v ok">0 (未触发)</span></div>
+    </div>
+
+    <div class="card">
+      <h3>冻结硬门禁实测摘要</h3>
+      <div id="auditSummary"><span class="muted">加载审计 JSON 中...</span></div>
+    </div>
+  </aside>
+</div>
+
+<script src="state_gate_e2.js"></script>
+<script>
+(function() {
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const hud = document.getElementById("hudBadge");
+  const scrubber = document.getElementById("scrubber");
+  const frameLabel = document.getElementById("frameLabel");
+
+  const state = {
+    mode: "cut",        // "cut" (108f) | "l4" (60f)
+    frame: 48,          // current frame index in active mode
+    playing: false,
+    layersOn: true,
+    trap: "none",       // "none" | "trap1" | "trap2"
+    gateSample: "C13",  // "C13" | "C01" | "missing-id"
+    simDispatch: 0,
+    storeEventFired: false,
+    storeEventCount: 0,
+    prevClipFrame: -1,
+    audit: null,
+    schedule: null,
+    costLedger: null,
+    e2Samples: null,
+    plateImg: null,
+    trap1Img: null,
+    trap2Img: null,
+    imgCache: new Map(),
+    lastDrawMs: 0,
+  };
+
+  function pad3(n) { return String(n).padStart(3, "0"); }
+
+  function loadImg(src) {
+    if (state.imgCache.has(src)) return state.imgCache.get(src);
+    const p = new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error("Failed to load " + src));
+      im.src = src;
+    });
+    state.imgCache.set(src, p);
+    return p;
+  }
+
+  function evaluateGate() {
+    if (typeof window.resolveE2Sample === "function" && state.e2Samples) {
+      const targetId = state.gateSample === "C13" ? "E2-13" : (state.gateSample === "C01" ? "E2-01" : "__MISSING_ID__");
+      const sample = state.e2Samples.samples ? state.e2Samples.samples.find(s => s.id === targetId) : null;
+      if (!sample) return { allowed: false, reason: "MISSING_ID_BLOCKED", label: "BLOCKED (missing-id)" };
+      const res = window.resolveE2Sample(sample);
+      const ok = !!(res && res.allowed !== false && sample.stage === "C13");
+      return { allowed: ok, reason: ok ? "OK" : (res.reason || "STAGE_BLOCKED"), label: ok ? "ALLOWED (C13)" : ("BLOCKED (" + state.gateSample + ")") };
+    }
+    const ok = (state.gateSample === "C13");
+    return { allowed: ok, reason: ok ? "OK" : "BLOCKED_" + state.gateSample, label: ok ? "ALLOWED (C13)" : "BLOCKED (" + state.gateSample + ")" };
+  }
+
+  function frameToInfo(mode, f) {
+    if (mode === "l4") {
+      return { seg: "L4_Warehouse", cam: "Cam_L4_Warehouse", l4f: f, src: "frames/l4/f" + pad3(f) + ".jpg", clockSec: (2.0 + f / 24.0) };
+    }
+    if (f < 24) return { seg: "L3_Work", cam: "Cam_E0_Work", l4f: -1, src: "frames/l3_work/f" + pad3(f) + ".jpg", clockSec: f / 24.0 };
+    if (f < 48) return { seg: "L3_Shelter", cam: "Cam_M4_Shelter", l4f: -1, src: "frames/l3_shelter/f" + pad3(f - 24) + ".jpg", clockSec: f / 24.0 };
+    const l4f = f - 48;
+    return { seg: "L4_Warehouse", cam: "Cam_L4_Warehouse", l4f, src: "frames/l4/f" + pad3(l4f) + ".jpg", clockSec: f / 24.0 };
+  }
+
+  async function renderFrame() {
+    const t0 = performance.now();
+    const g = evaluateGate();
+    document.getElementById("kvGate").textContent = g.label;
+    document.getElementById("kvGate").className = "v " + (g.allowed ? "ok" : "bad");
+    document.getElementById("kvSim").textContent = String(state.simDispatch);
+
+    const maxF = state.mode === "cut" ? 107 : 59;
+    scrubber.max = String(maxF);
+    scrubber.value = String(state.frame);
+    frameLabel.textContent = "f" + pad3(state.frame) + " / " + pad3(maxF);
+
+    if (!g.allowed) {
+      // Strictly zero-alpha clear on blocked E2 gate!
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hud.textContent = "E2 门控阻断清画: " + g.label + " | alpha=0 | simDispatch=0";
+      hud.className = "hud-badge blocked";
+      state.lastDrawMs = performance.now() - t0;
+      return;
+    }
+
+    const info = frameToInfo(state.mode, state.frame);
+    document.getElementById("kvCam").textContent = info.cam;
+    document.getElementById("kvClock").textContent = info.clockSec.toFixed(3) + " s";
+
+    // Single-fire WAREHOUSE_STORED event at L4 f038 (never double-counts on scrub!)
+    if (info.l4f === 38 && !state.storeEventFired) {
+      state.storeEventFired = true;
+      state.storeEventCount += 1;
+    }
+    document.getElementById("kvStoreCnt").textContent = state.storeEventCount + (state.storeEventFired ? " (f038 单次触发锁定)" : " (未触发)");
+
+    let imgToDraw = null;
+    let badgeTxt = "";
+    let badgeCls = "hud-badge";
+
+    if (state.trap === "trap1") {
+      imgToDraw = state.trap1Img;
+      badgeTxt = "FAIL_REJECT 反例 1 (f038): 室外直射光未衰减导致室内人物过曝发亮";
+      badgeCls = "hud-badge trap";
+    } else if (state.trap === "trap2") {
+      imgToDraw = state.trap2Img;
+      const pk = state.audit ? state.audit.foreground_post_door_occlusion.peak_frame : 4;
+      badgeTxt = "FAIL_REJECT 反例 2 (f" + pad3(pk) + "): 缺失前景木柱 ID43 深度导致人物穿柱";
+      badgeCls = "hud-badge trap";
+    } else if (!state.layersOn && info.seg === "L4_Warehouse") {
+      imgToDraw = state.plateImg;
+      badgeTxt = "L4 静态清底还原 (Layers OFF · 0 LSB 零污染)";
+    } else {
+      imgToDraw = await loadImg(info.src);
+      badgeTxt = info.cam + " | " + info.seg + (info.l4f >= 0 ? (" f" + pad3(info.l4f)) : "") + " | t=" + info.clockSec.toFixed(2) + "s";
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (imgToDraw) {
+      ctx.drawImage(imgToDraw, 0, 0, canvas.width, canvas.height);
+    }
+    hud.textContent = badgeTxt;
+    hud.className = badgeCls;
+
+    // Telemetry readout
+    if (info.l4f >= 0 && state.audit && state.audit.frames[info.l4f]) {
+      const rec = state.audit.frames[info.l4f];
+      document.getElementById("kvPhase").textContent = rec.phase;
+      document.getElementById("kvSunVis").textContent = rec.analytical_sun_vis.toFixed(3);
+      document.getElementById("kvLuma").textContent = rec.porter_mean_luma_srgb.toFixed(1);
+      document.getElementById("kvOcc").textContent = rec.occluded_by_id43_post_door_px + " px";
+    } else {
+      document.getElementById("kvPhase").textContent = info.seg + " (上游锁定室外镜头)";
+      document.getElementById("kvSunVis").textContent = "1.000 (室外直射)";
+      document.getElementById("kvLuma").textContent = "室外基准";
+      document.getElementById("kvOcc").textContent = "—";
+    }
+    // Honest 1x1 readback flush for real software raster latency measurement
+    ctx.getImageData(0, 0, 1, 1);
+    state.lastDrawMs = performance.now() - t0;
+  }
+
+  let rafTimer = null;
+  function tickPlay() {
+    if (!state.playing) return;
+    const maxF = state.mode === "cut" ? 107 : 59;
+    state.frame = (state.frame + 1) % (maxF + 1);
+    renderFrame();
+    rafTimer = setTimeout(tickPlay, 1000 / 24);
+  }
+
+  function setActiveBtn(groupIds, activeId) {
+    groupIds.forEach(id => document.getElementById(id).classList.toggle("active", id === activeId));
+  }
+
+  // Event wiring
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel-view").forEach(v => v.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  document.getElementById("btnPure").addEventListener("click", () => document.body.classList.toggle("pure-mode"));
+  window.addEventListener("keydown", e => {
+    if (e.key === "f" || e.key === "F") document.body.classList.toggle("pure-mode");
+    if (e.key === " ") { e.preventDefault(); document.getElementById("btnPlay").click(); }
+  });
+
+  document.getElementById("btnPlay").addEventListener("click", () => {
+    state.playing = !state.playing;
+    document.getElementById("btnPlay").textContent = state.playing ? "暂停" : "播放";
+    if (state.playing) tickPlay(); else clearTimeout(rafTimer);
+  });
+  document.getElementById("btnPrev").addEventListener("click", () => {
+    const maxF = state.mode === "cut" ? 107 : 59;
+    state.frame = (state.frame - 1 + maxF + 1) % (maxF + 1);
+    renderFrame();
+  });
+  document.getElementById("btnNext").addEventListener("click", () => {
+    const maxF = state.mode === "cut" ? 107 : 59;
+    state.frame = (state.frame + 1) % (maxF + 1);
+    renderFrame();
+  });
+  scrubber.addEventListener("input", () => {
+    state.frame = parseInt(scrubber.value, 10) || 0;
+    renderFrame();
+  });
+
+  document.getElementById("modeCut").addEventListener("click", () => {
+    state.mode = "cut"; state.frame = 48; state.trap = "none";
+    setActiveBtn(["modeCut", "modeL4"], "modeCut");
+    setActiveBtn(["trapNone", "trap1", "trap2"], "trapNone");
+    renderFrame();
+  });
+  document.getElementById("modeL4").addEventListener("click", () => {
+    state.mode = "l4"; state.frame = 0; state.trap = "none";
+    setActiveBtn(["modeCut", "modeL4"], "modeL4");
+    setActiveBtn(["trapNone", "trap1", "trap2"], "trapNone");
+    renderFrame();
+  });
+
+  document.getElementById("btnLayersOn").addEventListener("click", () => {
+    state.layersOn = true; state.trap = "none";
+    setActiveBtn(["btnLayersOn", "btnLayersOff"], "btnLayersOn");
+    setActiveBtn(["trapNone", "trap1", "trap2"], "trapNone");
+    renderFrame();
+  });
+  document.getElementById("btnLayersOff").addEventListener("click", () => {
+    state.layersOn = false; state.trap = "none";
+    if (state.mode === "cut" && state.frame < 48) state.frame = 48;
+    setActiveBtn(["btnLayersOn", "btnLayersOff"], "btnLayersOff");
+    setActiveBtn(["trapNone", "trap1", "trap2"], "trapNone");
+    renderFrame();
+  });
+
+  document.getElementById("trapNone").addEventListener("click", () => { state.trap = "none"; setActiveBtn(["trapNone", "trap1", "trap2"], "trapNone"); renderFrame(); });
+  document.getElementById("trap1").addEventListener("click", () => { state.trap = "trap1"; state.mode = "l4"; state.frame = 38; setActiveBtn(["modeCut", "modeL4"], "modeL4"); setActiveBtn(["trapNone", "trap1", "trap2"], "trap1"); renderFrame(); });
+  document.getElementById("trap2").addEventListener("click", () => { state.trap = "trap2"; state.mode = "l4"; state.frame = state.audit ? state.audit.foreground_post_door_occlusion.peak_frame : 4; setActiveBtn(["modeCut", "modeL4"], "modeL4"); setActiveBtn(["trapNone", "trap1", "trap2"], "trap2"); renderFrame(); });
+
+  document.getElementById("gateC13").addEventListener("click", () => { state.gateSample = "C13"; setActiveBtn(["gateC13", "gateC01", "gateMissing"], "gateC13"); renderFrame(); });
+  document.getElementById("gateC01").addEventListener("click", () => { state.gateSample = "C01"; setActiveBtn(["gateC13", "gateC01", "gateMissing"], "gateC01"); renderFrame(); });
+  document.getElementById("gateMissing").addEventListener("click", () => { state.gateSample = "missing-id"; setActiveBtn(["gateC13", "gateC01", "gateMissing"], "gateMissing"); renderFrame(); });
+
+  function renderCostTable(cl) {
+    const m4 = cl.l3_shelter_m4_plus_m4b_baseline;
+    const m6 = cl.l4_warehouse_interior_m6_l4;
+    const d = cl.production_standard_decision;
+    document.getElementById("costTableHost").innerHTML = `
+      <table class="cost">
+        <thead><tr><th>成本与指标项</th><th>L3 棚下基准 (M4 + M4b)</th><th>L4 仓库内景 (M6-L4)</th></tr></thead>
+        <tbody>
+          <tr><td>新增局部代理几何</td><td>+${m4.added_proxy_verts} verts / +${m4.added_proxy_faces} faces</td><td>+${m6.added_proxy_verts} verts / +${m6.added_proxy_faces} faces</td></tr>
+          <tr><td>AI 静态清底调用 / 局部修补</td><td>${m4.ai_image_gen_calls} 次 (${m4.local_inpaint_fixes} 次局部修补, 0 废片)</td><td>${m6.ai_image_gen_calls} 次 (${m6.local_inpaint_fixes} 次局部修补, 0 废片)</td></tr>
+          <tr><td>动态层帧数与运行时体积</td><td>${m4.dynamic_frames}f (${m4.dynamic_runtime_files} 文件) · <b>${m4.dynamic_runtime_mib} MiB</b></td><td>${m6.dynamic_frames}f (${m6.dynamic_runtime_files} 文件) · <b>${m6.dynamic_runtime_mib} MiB</b></td></tr>
+          <tr><td>自动化渲染/合成总耗时 (CPU)</td><td>${m4.measured_blender_and_python_sec} s (仅 M4b)</td><td>${m6.measured_total_automated_sec} s (全流程含静态引导+60f动态)</td></tr>
+          <tr><td>迁移人时估算 / 调试迭代</td><td>${m4.estimated_transfer_person_hours} 人时 · ${m4.recorded_debug_iterations} 次调试</td><td>${m6.estimated_transfer_person_hours} · ${m6.recorded_debug_iterations} 次调试</td></tr>
+        </tbody>
+      </table>
+      <p style="margin:8px 0 0;color:var(--text)"><b>推广裁决：</b>${d.recommended_l4_scope}</p>
+    `;
+  }
+
+  function renderAuditSummary(au) {
+    const l = au.outdoor_to_indoor_lighting_continuity;
+    const rc = au.rig_and_contacts_summary;
+    const t1 = au.fault_traps.trap1_unattenuated_outdoor_sun_indoors;
+    const t2 = au.fault_traps.trap2_missing_id43_post_depth;
+    document.getElementById("auditSummary").innerHTML = `
+      <div class="kv"><span class="k">26骨/17基体漂移</span><span class="v ok">${rc.max_bone_rest_drift_m.toFixed(6)} m</span></div>
+      <div class="kv"><span class="k">门槛脚滑步 (中位/最大)</span><span class="v ok">${rc.stance_foot_slip_px.median_px.toFixed(4)} / ${rc.stance_foot_slip_px.max_px.toFixed(4)} px</span></div>
+      <div class="kv"><span class="k">双手持箱 SDF (L/R中位)</span><span class="v ok">+${rc.two_hand_crate_obb_sdf_mm_f000_038.left_hand_median_mm} / +${rc.two_hand_crate_obb_sdf_mm_f000_038.right_hand_median_mm} mm</span></div>
+      <div class="kv"><span class="k">落台间隙 (f038–059)</span><span class="v ok">${rc.crate_bench_contact_mm_f038_059.max_gap_mm.toFixed(3)} mm</span></div>
+      <div class="kv"><span class="k">室外→室内均亮度</span><span class="v cyan">${l.porter_luma_f000_outdoor} → ${l.porter_luma_f038_indoor_bench} (${l.outdoor_to_indoor_porter_luma_ratio}x)</span></div>
+      <div class="kv"><span class="k">关层净底最大差</span><span class="v ok">${au.layer_off_clean_plate_max_diff_lsb} LSB</span></div>
+      <div class="kv"><span class="k">反例 1 (室内过曝)</span><span class="v bad">+${t1.overexposure_spike_pct}% (${t1.verdict})</span></div>
+      <div class="kv"><span class="k">反例 2 (缺柱深穿帮)</span><span class="v bad">${t2.trap2_leaked_pillar_clip_px} px (${t2.verdict})</span></div>
+    `;
+  }
+
+  // Deterministic QA hook for Headless Chromium verification
+  window.__M6_QA__ = {
+    ready: false,
+    getState: () => ({
+      mode: state.mode, frame: state.frame, layersOn: state.layersOn, trap: state.trap,
+      gateSample: state.gateSample, simDispatch: state.simDispatch,
+      storeEventCount: state.storeEventCount, lastDrawMs: state.lastDrawMs,
+    }),
+    setView: async (opts) => {
+      if (opts.mode !== undefined) state.mode = opts.mode;
+      if (opts.frame !== undefined) state.frame = opts.frame;
+      if (opts.layersOn !== undefined) state.layersOn = opts.layersOn;
+      if (opts.trap !== undefined) state.trap = opts.trap;
+      if (opts.gateSample !== undefined) state.gateSample = opts.gateSample;
+      if (opts.pure !== undefined) document.body.classList.toggle("pure-mode", !!opts.pure);
+      await renderFrame();
+      return window.__M6_QA__.getState();
+    },
+    getAlphaStats: () => {
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let nonZeroA = 0, maxA = 0;
+      for (let i = 3; i < d.length; i += 4) { if (d[i] > 0) nonZeroA++; if (d[i] > maxA) maxA = d[i]; }
+      return { nonZeroAlphaPixels: nonZeroA, maxAlpha: maxA };
+    },
+    compareCanvasToPlateLsb: () => {
+      const tmp = document.createElement("canvas");
+      tmp.width = canvas.width; tmp.height = canvas.height;
+      const tctx = tmp.getContext("2d");
+      tctx.drawImage(state.plateImg, 0, 0, tmp.width, tmp.height);
+      const a = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const b = tctx.getImageData(0, 0, tmp.width, tmp.height).data;
+      let maxD = 0;
+      for (let i = 0; i < a.length; i++) { const df = Math.abs(a[i] - b[i]); if (df > maxD) maxD = df; }
+      return maxD;
+    },
+    sampleCanvasHash: () => {
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < d.length; i += 64) { h ^= d[i]; h = Math.imul(h, 16777619) >>> 0; }
+      return h >>> 0;
+    },
+  };
+
+  async function init() {
+    const [au, sch, cl, e2s, plate, t1, t2] = await Promise.all([
+      fetch("data/m6_l4_full_audit.json").then(r => r.json()),
+      fetch("data/m6_l3_to_l4_schedule.json").then(r => r.json()),
+      fetch("data/m6_l4_cost_ledger.json").then(r => r.json()),
+      fetch("e2_samples.json").then(r => r.json()),
+      loadImg("static/l4_warehouse_plate_720p.png"),
+      loadImg("traps/trap1_comp_unattenuated_f038_720p.jpg"),
+      loadImg("traps/trap2_comp_missing_post_depth_720p.jpg"),
+    ]);
+    state.audit = au; state.schedule = sch; state.costLedger = cl; state.e2Samples = e2s;
+    state.plateImg = plate; state.trap1Img = t1; state.trap2Img = t2;
+    renderAuditSummary(au);
+    renderCostTable(cl);
+    await renderFrame();
+    window.__M6_QA__.ready = true;
+  }
+  init().catch(err => { hud.textContent = "Init Error: " + err.message; hud.className = "hud-badge blocked"; console.error(err); });
+})();
+</script>
+</body>
+</html>

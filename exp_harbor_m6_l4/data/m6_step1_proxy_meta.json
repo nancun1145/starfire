@@ -1,0 +1,320 @@
+{
+  "schema": "starfire.harbor.m6_l4.proxy_step1.v1",
+  "generated_at_utc": "2026-12-16T09:55:49Z",
+  "mode": "full",
+  "elapsed_sec": 465.2,
+  "warehouse_proxy": {
+    "total_added_verts": 1640,
+    "total_added_faces": 1448,
+    "objects": {
+      "L4_Wh_Floor_Threshold": {
+        "pass_index": 41,
+        "verts": 72,
+        "faces": 62
+      },
+      "L4_Wh_Masonry_Walls": {
+        "pass_index": 42,
+        "verts": 200,
+        "faces": 158
+      },
+      "L4_Wh_Door_Frame_Post": {
+        "pass_index": 43,
+        "verts": 304,
+        "faces": 308
+      },
+      "L4_Wh_Roof_Beams": {
+        "pass_index": 44,
+        "verts": 384,
+        "faces": 320
+      },
+      "L4_Wh_Cargo_Bench": {
+        "pass_index": 45,
+        "verts": 80,
+        "faces": 68
+      },
+      "L4_Wh_Shelves_Props": {
+        "pass_index": 46,
+        "verts": 570,
+        "faces": 510
+      },
+      "L4_Wh_OilLamp_Flame": {
+        "pass_index": 46,
+        "verts": 30,
+        "faces": 22
+      }
+    },
+    "door_origin_world": [
+      -2.0138,
+      95.11636,
+      1.5
+    ],
+    "u_wh_world": [
+      0.848687,
+      0.528895,
+      -0.0
+    ],
+    "v_wh_world": [
+      -0.528895,
+      0.848687,
+      0.0
+    ],
+    "sun_dot_u_wh": 0.1922,
+    "sun_dot_neg_v_wh": 0.7339,
+    "door_local_v0_v1_h": [
+      -0.55,
+      1.65,
+      2.58
+    ],
+    "fg_post_local_uv": [
+      -2.15,
+      -0.98
+    ],
+    "fg_post_world": [
+      -3.3202,
+      93.1475,
+      1.5
+    ],
+    "bench_local_uv_ztop": [
+      -3.35,
+      -1.95,
+      1.18,
+      1.96,
+      0.72
+    ],
+    "bench_center_world_top": [
+      -5.0932,
+      95.0472,
+      2.22
+    ],
+    "oil_lamp_world": [
+      -1.714,
+      93.3119,
+      3.5
+    ]
+  },
+  "zero_conflict_with_locked_cameras": {
+    "Cam_E0_Work": {
+      "verts_in_frustum": 0,
+      "total_verts": 1640
+    },
+    "Cam_M1_Lookback": {
+      "verts_in_frustum": 0,
+      "total_verts": 1640
+    },
+    "Cam_M4_Shelter": {
+      "verts_in_frustum": 0,
+      "total_verts": 1640
+    }
+  },
+  "landmarks_projection": {
+    "Door_Threshold_Ctr": {
+      "world": [
+        -2.0138,
+        95.1164,
+        1.5
+      ],
+      "u_1344": 846.48,
+      "v_756": 621.48,
+      "depth_m": 5.495,
+      "in_frame": true
+    },
+    "FG_Timber_Post_Mid": {
+      "world": [
+        -3.3202,
+        93.1475,
+        3.0
+      ],
+      "u_1344": 912.89,
+      "v_756": 394.37,
+      "depth_m": 3.104,
+      "in_frame": true
+    },
+    "Cargo_Bench_Top": {
+      "world": [
+        -5.0932,
+        95.0472,
+        2.22
+      ],
+      "u_1344": 306.83,
+      "v_756": 561.33,
+      "depth_m": 3.976,
+      "in_frame": true
+    },
+    "M4_Shelter_Ctr": {
+      "world": [
+        -3.5098,
+        107.9099,
+        2.5
+      ],
+      "u_1344": 324.86,
+      "v_756": 389.63,
+      "depth_m": 16.077,
+      "in_frame": true
+    },
+    "M4_Shelter_P_FL": {
+      "world": [
+        -5.1602,
+        107.9445,
+        2.5
+      ],
+      "u_1344": 221.91,
+      "v_756": 391.35,
+      "depth_m": 15.337,
+      "in_frame": true
+    },
+    "M4_Shelter_P_FR": {
+      "world": [
+        -2.92,
+        109.4516,
+        2.5
+      ],
+      "u_1344": 346.91,
+      "v_756": 386.33,
+      "depth_m": 17.715,
+      "in_frame": true
+    },
+    "Bridge_Pier2_Base": {
+      "world": [
+        -1.47,
+        118.96,
+        4.0
+      ],
+      "u_1344": 350.96,
+      "v_756": 325.14,
+      "depth_m": 26.756,
+      "in_frame": true
+    },
+    "Bridge_Arch2_Crown": {
+      "world": [
+        -9.51,
+        124.33,
+        10.72
+      ],
+      "u_1344": 47.83,
+      "v_756": 107.5,
+      "depth_m": 27.568,
+      "in_frame": true
+    },
+    "Bridge_Arch3_Crown": {
+      "world": [
+        4.83,
+        114.87,
+        8.28
+      ],
+      "u_1344": 599.33,
+      "v_756": 176.53,
+      "depth_m": 25.968,
+      "in_frame": true
+    },
+    "Jetty_Deck_Start": {
+      "world": [
+        -8.4459,
+        107.7227,
+        1.5
+      ],
+      "u_1344": -18.45,
+      "v_756": 461.77,
+      "depth_m": 13.634,
+      "in_frame": false
+    }
+  },
+  "render_stats": {
+    "sun_drift_deg": 0.0,
+    "timings_sec": {
+      "lit_color_guide_48spp": 281.55,
+      "white_model_24spp": 139.77,
+      "geometry_0aa_1spp": 7.07,
+      "static_sunvis_16spp": 35.53
+    },
+    "id_distribution": {
+      "0": {
+        "pixels": 3735,
+        "pct": 0.368
+      },
+      "1": {
+        "pixels": 12774,
+        "pct": 1.257
+      },
+      "2": {
+        "pixels": 13807,
+        "pct": 1.359
+      },
+      "4": {
+        "pixels": 1857,
+        "pct": 0.183
+      },
+      "5": {
+        "pixels": 11395,
+        "pct": 1.121
+      },
+      "6": {
+        "pixels": 1203,
+        "pct": 0.118
+      },
+      "7": {
+        "pixels": 52688,
+        "pct": 5.186
+      },
+      "8": {
+        "pixels": 5376,
+        "pct": 0.529
+      },
+      "10": {
+        "pixels": 3076,
+        "pct": 0.303
+      },
+      "21": {
+        "pixels": 37993,
+        "pct": 3.739
+      },
+      "23": {
+        "pixels": 37,
+        "pct": 0.004
+      },
+      "24": {
+        "pixels": 37,
+        "pct": 0.004
+      },
+      "27": {
+        "pixels": 5090,
+        "pct": 0.501
+      },
+      "31": {
+        "pixels": 3557,
+        "pct": 0.35
+      },
+      "32": {
+        "pixels": 2627,
+        "pct": 0.259
+      },
+      "33": {
+        "pixels": 1917,
+        "pct": 0.189
+      },
+      "41": {
+        "pixels": 115995,
+        "pct": 11.416
+      },
+      "42": {
+        "pixels": 366563,
+        "pct": 36.077
+      },
+      "43": {
+        "pixels": 229706,
+        "pct": 22.607
+      },
+      "44": {
+        "pixels": 42777,
+        "pct": 4.21
+      },
+      "45": {
+        "pixels": 52962,
+        "pct": 5.212
+      },
+      "46": {
+        "pixels": 50892,
+        "pct": 5.009
+      }
+    }
+  }
+}

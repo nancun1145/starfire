@@ -1,0 +1,27 @@
+Repaint Image 1 strictly pixel-for-pixel in the exact hand-painted Mediterranean classical oil painting style (Style E) of Image 2 and Image 3: rich visible oil-paint brushwork, warm ochre-limestone, aged timber, terracotta, and emerald-turquoise harbor palette, painterly impasto texture, completely eliminating all 3D CGI render noise.
+
+STRICT GEOMETRY & PERSPECTIVE LOCK TO IMAGE 1 (DO NOT MOVE, SHIFT, RESIZE, OR ALTER ANY ARCHITECTURAL EDGE):
+- Interior of an ancient Mediterranean harbor stone-and-timber warehouse seen from an oblique eye-level vantage looking toward the open harbor doorway and left harbor window.
+- Keep EVERY structural element in the EXACT pixel coordinates and proportions of Image 1:
+  1. Left wall wide rectangular harbor window with weathered timber frame, thick central vertical wooden mullion, and dressed limestone sill.
+  2. Sturdy empty wooden cargo receiving bench sitting directly beneath the left window — keep its flat plank tabletop 100% EMPTY and uncluttered (no crates, cloths, or tools on top).
+  3. Tall vertical dressed limestone pilaster between the left window and the center doorway, with one large clay amphora resting on the stone floor at its base.
+  4. Center wide rectangular open harbor doorway with heavy timber lintel, solid timber jambs, flat limestone threshold sill, and a thick plank-and-batten wooden door leaf swung fully open flat against the right interior wall.
+  5. Tall vertical FOREGROUND structural timber support post standing right-of-center from floor plinth up to the overhead ceiling tie beam — preserve its exact pixel position, width, and silhouette.
+  6. Heavy dark aged timber overhead ceiling tie-beams and pitched rafters at the top edge.
+  7. Right shaded limestone wall with a small glowing bronze wall-mounted oil lamp sconce casting a localized warm golden-amber pool onto the rough-dressed stone masonry and open wooden door leaf, two terracotta amphorae resting on the floor below, and the edge of a wooden cargo shelving rack along the far right margin.
+
+STRICT CONTINUITY FOR EXTERIOR HARBOR VISTA (MATCHING IMAGES 2 AND 3):
+- Through the LEFT HARBOR WINDOW: paint the exact sunny Mediterranean harbor seen in Image 2 and Image 3 — golden-domed classical hilltop sun temple and tiered limestone acropolis citadel at upper left under cerulean sky with warm cream cumulus clouds; sunlit rocky left riverbank; shimmering emerald-turquoise river water; wooden lantern post and banded wooden barrel on the far-left sunlit stone quay; and the sunlit four-post open wooden harbor shelter with slatted timber roof, diagonal knee braces, and twin terracotta amphorae standing on the cobblestone quay.
+- Through the CENTER OPEN DOORWAY: bright late-afternoon sunlit Mediterranean limestone cobblestone quay pavers extending outside the threshold, a clear glimpse of sparkling emerald-turquoise river water on the left side of the opening, and the massive weathered dressed-limestone arch and stone pier/abutment of the harbor bridge on the right side (matching Image 3's limestone masonry). No contradictory extra buildings, towers, or bridges.
+
+LIGHTING, COLOR & ATMOSPHERE:
+- Exact same late-afternoon golden sunlight direction as Images 1, 2, and 3 (from upper-right behind the viewer shining down-left): brilliant warm sunlit outdoor harbor contrasting dramatically with the cool Mediterranean slate-blue skylight shadow inside the stone warehouse.
+- Keep the crisp warm diagonal golden sunlight slashing down the inner left doorway jamb, lighting the sunlit stone quay pavers outside the threshold shadow line, and casting a subtle dappled warm golden sun patch on the lower-center stone floor and lower foreground timber post exactly as in Image 1.
+- Shadows inside the warehouse must remain rich, luminous, and painterly in cool blue-umber and warm ochre reflected tones (NEVER muddy or crushed solid black), balancing the localized warm amber oil-lamp glow on the right masonry wall.
+
+STRICT CLEAN STATIC PLATE RULES:
+- ABSOLUTELY ZERO people, workers, or human figures anywhere inside or outside.
+- ZERO ships or boats in the water.
+- ZERO crates on the cargo bench tabletop or on the doorway floor.
+- Full-bleed edge-to-edge 16:9 oil painting with NO text, NO borders, NO watermarks, NO UI frames.
