@@ -946,6 +946,12 @@
         if (n.minPop && (ev.pop || 0) + 1e-6 < n.minPop) {
           return { ok: false, reason: `活体种群不足：需 N ≥ ${n.minPop.toLocaleString()}（当前 ${Math.floor(ev.pop || 0).toLocaleString()}，请扩 K！）` };
         }
+        if (n.minOxygen) {
+          const curOxy = (ev.biosphere && typeof ev.biosphere.oxygen === 'number') ? ev.biosphere.oxygen : 0;
+          if (curOxy + 1e-6 < n.minOxygen) {
+            return { ok: false, reason: `大气氧选择压不足：需 O₂ ≥ ${n.minOxygen.toFixed(1)}%（当前 ${curOxy.toFixed(1)}%）` };
+          }
+        }
         const cost = F.getEvoNodeCost(s, n.id);
         if (!this._payCost(cost, true)) return { ok: false, reason: '生物资源不足' };
         const prevTier = F.getActiveEvoTier(ev);
@@ -970,7 +976,7 @@
         }
 
         if (n.id === 'aerobic_respiration') {
-          this._log('⚡ 【内共生升维】所有「跨膜质子泵」已原地升维为「内共生线粒体」，ATP 产出与上限翻倍！');
+          this._log('⚡ 【内共生破局！】所有「跨膜质子泵」原地升维为「内共生线粒体」，已彻底免疫大氧化毒潮并借富氧飙升 ATP！');
         }
         const nextBiome = F.getEvoBiomesStatus(ev).current;
         if (nextBiome.id !== prevBiome.id) {

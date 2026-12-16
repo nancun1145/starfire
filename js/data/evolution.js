@@ -444,9 +444,31 @@
       cataclysm: 'great_oxidation'
     },
     {
+      id: 'antioxidant_enzymes', kind: 'tech', route: 'cell', tier: 4,
+      name: '抗氧化酶系', prereqs: ['eukaryote'], cost: { gene: 460, atp: 210 },
+      desc: '演化出超氧化物歧化酶 (SOD) 与过氧化氢酶清除氧自由基：【大氧化毒潮】氧化压制 -25%、环境抽血 -30%，全资源上限 +10%。',
+      effects: { cap_all: 1.10 },
+      stageLabel: '抗氧化真核', ageMa: 2410
+    },
+    {
+      id: 'peroxisome_envelope', kind: 'tech', route: 'cell', tier: 4,
+      name: '过氧化物酶体与核膜加固', prereqs: ['antioxidant_enzymes'], cost: { gene: 580, atp: 280 },
+      desc: '以双层核膜与过氧化物酶体隔离活性氧保护真核染色体：抗逆护甲 +3（直达大氧化基准 Lv.5）、遗传储备上限 +18%。',
+      effects: { armor_bonus: 3, cap_gene: 1.18 },
+      stageLabel: '护核真核', ageMa: 2380
+    },
+    {
+      id: 'phagocytosis_vesicle', kind: 'tech', route: 'cell', tier: 5,
+      name: '胞吞囊泡与内吞膜系', prereqs: ['peroxisome_envelope'], cost: { gene: 680, atp: 340 },
+      desc: '细胞膜具备内陷包裹外源好氧细菌的结构前提：手动催化 +25%、遗传与 ATP 产出 +12%。',
+      effects: { click: 1.25, rate_gene: 1.12, rate_atp: 1.12 },
+      stageLabel: '胞吞真核', ageMa: 2340
+    },
+    {
       id: 'aerobic_respiration', kind: 'tech', route: 'cell', tier: 5,
-      name: '有氧呼吸（内共生）', prereqs: ['eukaryote'], cost: { gene: 380, atp: 170 },
-      desc: '收编好氧细菌：「跨膜质子泵」原地升维为「内共生线粒体」（产率与上限翻倍），【大氧化毒潮】伤害骤降且峰期 ATP +45%！',
+      minOxygen: 7.5,
+      name: '有氧呼吸（内共生）', prereqs: ['phagocytosis_vesicle'], cost: { gene: 820, atp: 440 },
+      desc: '在高氧选择压下收编好氧细菌：「跨膜质子泵」原地升维为「内共生线粒体」（产率与上限翻倍），彻底免疫【大氧化毒潮】扣血与压制，峰期 ATP 反增至高 +45%！（需大气 O₂ ≥ 7.5%）',
       stageLabel: '有氧呼吸', ageMa: 2300
     },
     {
@@ -968,7 +990,8 @@
   const EFFECT_RULES = {
     rate_gene: 'mul', rate_rna: 'mul', rate_dna: 'mul', rate_protein: 'mul',
     rate_atp: 'mul', rate_biomass: 'mul',
-    cap_all: 'mul', global: 'mul', click: 'mul', loot: 'mul', scale: 'mul', drain: 'mul',
+    cap_all: 'mul', cap_gene: 'mul', global: 'mul', click: 'mul', loot: 'mul', scale: 'mul', drain: 'mul',
+    armor_bonus: 'add',
     atp_click_cost: 'mul', atp_click_gain: 'mul', click_gene_base: 'max', snow_immune: 'flag'
   };
   const EFFECT_DEFAULTS = { click_gene_base: 1 };
@@ -1131,12 +1154,12 @@
     great_oxidation: {
       id: 'great_oxidation', order: 1, title: '大氧化毒潮', ageMa: 2450,
       scene: 'map_crisis_oxygen',
-      warnSec: 60, peakSec: 55, boomSec: 60,
+      warnSec: 70, peakSec: 60, boomSec: 60,
       reqArmorLv: 5, peakSuppress: 0.72,
       targetRes: 'gene',
       basePopDrain: 0.032, baseResDrain: 0.038,
-      warnDesc: '蓝藻释放的游离氧正推高大气 O₂ 浓度！O₂ 超过 4.0% 即按公式开始氧化压制，冲破 6.0% 爆发毒潮峰期——请速点「有氧呼吸」并加厚细胞膜（护甲基准 Lv.5）。',
-      peakDesc: '大气 O₂ 正从 6.0% 飙升至 16.0% 富氧稳态！未掌握「有氧呼吸」时压制高达 -72% 且强力抽取遗传血包；若血包归零将触发 ×2.4 失能穿透！',
+      warnDesc: '蓝藻释放的游离氧正推高大气 O₂ 浓度！O₂ 超 4.0% 即按公式开始氧化压制，冲破 6.0% 爆发毒潮峰期——请抓紧演化「抗氧化酶系 → 过氧化物酶体 → 胞吞囊泡」并备齐护甲（基准 Lv.5），待峰期 O₂ ≥ 7.5% 后一举突破「有氧呼吸」！',
+      peakDesc: '大气 O₂ 正从 6.0% 飙升至 16.0% 富氧稳态！氧化压制与遗传血包抽取随 O₂ 实时加剧（血包归零触发 ×2.4 失能穿透）；完成前置并在 O₂ ≥ 7.5% 突破「有氧呼吸（内共生）」即可彻底免疫毒潮并化毒为能！',
       boomTitle: '真核大爆发', boomRateMult: 2.0, boomCostMult: 0.88,
       boomDesc: '大气 O₂ 稳定于 16% 富氧新纪元！生态位空窗引爆真核大爆发（全产出 ×2.0、器官造价 -12%），元古宙大门开启！'
     },
@@ -1262,7 +1285,7 @@
       return {
         name: '内共生线粒体',
         tag: '有氧供能',
-        desc: '被收编的好氧内共生体，把游离氧转化为澎湃 ATP，大氧化毒潮伤害骤降！',
+        desc: '被收编的好氧内共生体，彻底免疫大氧化毒潮并将游离氧转化为澎湃 ATP！',
         effectDesc: 'ATP +2.35/秒 · ATP 上限 +85（已原地升维）'
       };
     }

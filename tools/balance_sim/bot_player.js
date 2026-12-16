@@ -34,14 +34,18 @@ function runSpeciesSimulation(speciesId, opts) {
         if (eng.state.era !== 0) break;
       }
 
-      // 2. 沿目标物种精确古生物谱系推进可负担节点（优先有氧呼吸化解大氧化！）
+      // 2. 沿目标物种精确古生物谱系推进可负担节点（大氧化期间优先走完 3 阶防御链并在 O₂ ≥ 7.5% 破局有氧呼吸！）
       let advancedNode = false;
       const priorityNodes = evoPath.slice();
       if (ev.cataclysm && ev.cataclysm.id === 'great_oxidation' && !eng.state.evo.techs.aerobic_respiration) {
-        const ai = priorityNodes.indexOf('aerobic_respiration');
-        if (ai > 0) {
-          priorityNodes.splice(ai, 1);
-          priorityNodes.unshift('aerobic_respiration');
+        const goOrder = ['antioxidant_enzymes', 'peroxisome_envelope', 'phagocytosis_vesicle', 'aerobic_respiration'];
+        for (let k = goOrder.length - 1; k >= 0; k--) {
+          const gid = goOrder[k];
+          const gi = priorityNodes.indexOf(gid);
+          if (gi > 0) {
+            priorityNodes.splice(gi, 1);
+            priorityNodes.unshift(gid);
+          }
         }
       }
       for (const nid of priorityNodes) {
@@ -105,6 +109,7 @@ function runSpeciesSimulation(speciesId, opts) {
       const needMoreK = (needPop > 0 && st.carryingCap < needPop * 1.12) || st.crowdingState === 'overcrowded';
       const popWaiting = needPop > 0 && st.pop < needPop;
       const catGateBlocked = !!(targetNode && targetNode.requiresCataclysm && !(eng.state.evo.completedCataclysms && eng.state.evo.completedCataclysms[targetNode.requiresCataclysm]));
+      const oxyBlocked = !!(targetNode && targetNode.minOxygen && ((st.biosphere && st.biosphere.oxygen) || 0) < targetNode.minOxygen);
 
       let capBottleneckRes = null;
       if (targetCost) {
@@ -149,8 +154,21 @@ function runSpeciesSimulation(speciesId, opts) {
           }
         }
 
+        // 若目标节点仅差 O₂ 突破线（如等待 O₂ ≥ 7.5% 秒点有氧呼吸），且上限/护甲已达标，则保住该节点资源储备！
+        if (oxyBlocked && targetCost && !capBottleneckRes && !armorDeficit && !needMoreK) {
+          let wouldDipBelowTarget = false;
+          for (const [rk, rv] of Object.entries(targetCost)) {
+            const spend = (sItem.cost && sItem.cost[rk]) || 0;
+            if (spend > 0 && (eng.state.evo[rk] || 0) - spend < rv) {
+              wouldDipBelowTarget = true;
+              break;
+            }
+          }
+          if (wouldDipBelowTarget) continue;
+        }
+
         // 若不卡上限/K/人口/大考锁且不处预警缺护甲，且目标 12s 内自然攒满，则留资源冲节点
-        if (!capBottleneckRes && !needMoreK && !popWaiting && !catGateBlocked && !(inWarning && armorDeficit) && slowestEta > 0 && slowestEta <= 12) continue;
+        if (!capBottleneckRes && !needMoreK && !popWaiting && !catGateBlocked && !oxyBlocked && !(inWarning && armorDeficit) && slowestEta > 0 && slowestEta <= 12) continue;
 
         let score = 0;
         if (needMoreK && def.carryPct) {

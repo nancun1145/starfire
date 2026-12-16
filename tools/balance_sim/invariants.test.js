@@ -116,28 +116,74 @@ test('3. Era 0 V3.1: 3-res conservation, N/K crowding & minPop gates, anti-stack
   assert.ok(uiOxLow.telemetry && uiOxLow.telemetry.metricLabel.includes('O₂'), 'Great Oxidation must expose live O2 telemetry');
   assert.strictEqual(uiOxLow.severityPct, 0, 'O2 < 4.0% must start at 0% continuous severity');
 
-  // 将 O2 推至 12% 检连续公式惩罚（尚未点出有氧呼吸前）
+  // 将 O2 推至 12% 检连续公式惩罚（尚未点出防线前），并验证【抗氧化酶系】切实减轻压制与抽血
   eng.state.evo.biosphere.oxygen = 12.0;
-  const oxMidNoAero = SIM.formulas.getEvoCataclysmProfile('great_oxidation', eng.state.evo);
+  const oxMidNoDef = SIM.formulas.getEvoCataclysmProfile('great_oxidation', eng.state.evo);
   eng.state.evo.biosphere.oxygen = 15.5;
-  const oxHighNoAero = SIM.formulas.getEvoCataclysmProfile('great_oxidation', eng.state.evo);
-  assert.ok(oxHighNoAero.severity > oxMidNoAero.severity && oxHighNoAero.peakProdMult < oxMidNoAero.peakProdMult, 'Higher O2 must continuously deepen formula debuff');
+  const oxHighNoDef = SIM.formulas.getEvoCataclysmProfile('great_oxidation', eng.state.evo);
+  assert.ok(oxHighNoDef.severity > oxMidNoDef.severity && oxHighNoDef.peakProdMult < oxMidNoDef.peakProdMult, 'Higher O2 must continuously deepen formula debuff');
 
-  // 恢复 O2 并点出【有氧呼吸】，验证跨膜质子泵原地升维为内共生线粒体
+  // 逐级演化大氧化 3 节点过渡防御弧：抗氧化酶系 -> 过氧化物酶体与核膜加固 -> 胞吞囊泡与内吞膜系
+  eng.state.evo.gene = 5000; eng.state.evo.atp = 5000;
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'aerobic_respiration' }).ok, false, 'aerobic_respiration must reject before intermediate defense arc');
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'antioxidant_enzymes' }).ok, true);
+  eng.state.evo.biosphere.oxygen = 12.0;
+  const oxMidAntiox = SIM.formulas.getEvoCataclysmProfile('great_oxidation', eng.state.evo);
+  assert.ok(oxMidAntiox.peakProdMult > oxMidNoDef.peakProdMult, 'antioxidant_enzymes must reduce Great Oxidation suppression');
+  assert.ok(oxMidAntiox.dmgMult < oxMidNoDef.dmgMult, 'antioxidant_enzymes must reduce Great Oxidation drain');
+
+  const armorBeforePerox = SIM.formulas.getEvoDefenseLevel(eng.state.evo);
+  const geneCapBeforePerox = SIM.formulas.computeEvoStats(eng.state).caps.gene;
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'peroxisome_envelope' }).ok, true);
+  assert.strictEqual(SIM.formulas.getEvoDefenseLevel(eng.state.evo), armorBeforePerox + 3, 'peroxisome_envelope must add +3 armor');
+  assert.ok(SIM.formulas.computeEvoStats(eng.state).caps.gene > geneCapBeforePerox, 'peroxisome_envelope must boost gene cap via cap_gene');
+
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'phagocytosis_vesicle' }).ok, true);
+
+  // 验证【大气氧选择压硬门禁 O2 >= 7.5%】：O2 低于 7.5% 时即使资源充足也严禁点出有氧呼吸！
   eng.state.evo.biosphere.oxygen = 1.4;
-  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'aerobic_respiration' }).ok, true);
+  eng.state.evo.gene = 5000; eng.state.evo.atp = 5000;
+  const uiAeroLocked = eng.getUISnapshot().evolution.availableMilestones.find(n => n.id === 'aerobic_respiration');
+  assert.ok(uiAeroLocked, 'aerobic_respiration must be visible after phagocytosis_vesicle');
+  assert.strictEqual(uiAeroLocked.minOxygen, 7.5);
+  assert.strictEqual(uiAeroLocked.oxyMet, false, 'oxyMet must be false when O2 < 7.5%');
+  assert.strictEqual(uiAeroLocked.affordable, false, 'affordable must be false when O2 < 7.5%');
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'aerobic_respiration' }).ok, false, 'aerobic_respiration MUST reject when O2 < 7.5%');
+
+  // 推进时间穿过 O2 预警 (warnSec=70: 1.4%->6.0%) 进入峰期，刚入峰期 (O2 ~6.3%) 依然锁定且存在真实氧化抽血
+  eng.step(72);
+  assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'peak', 'Great Oxidation must enter peak when O2 >= 6.0%');
+  assert.ok(eng.state.evo.biosphere.oxygen >= 6.0 && eng.state.evo.biosphere.oxygen < 7.5, `Expected early-peak O2 in [6.0, 7.5), got ${eng.state.evo.biosphere.oxygen}`);
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'aerobic_respiration' }).ok, false, 'Early peak (O2 < 7.5%) must still lock aerobic_respiration');
+  const stPeakPreAero = SIM.formulas.computeEvoStats(eng.state);
+  assert.strictEqual(stPeakPreAero.cataclysm.immune, false, 'Pre-aerobic peak must NOT be immune');
+  assert.ok(stPeakPreAero.peakDrains.gene > 0 && stPeakPreAero.popGrowthPerSec < 0, 'Pre-aerobic peak must inflict real drain & pop bleed');
+
+  // 继续推进至 O2 >= 7.5%，立即突破【有氧呼吸】：跨膜质子泵原地升维 + 彻底免疫（0 抽血、0 压制、种群照常繁衍、ATP 正增益！）
+  eng.step(12);
+  assert.ok(eng.state.evo.biosphere.oxygen >= 7.5, `Expected O2 >= 7.5% mid-peak, got ${eng.state.evo.biosphere.oxygen}`);
+  eng.state.evo.gene = 5000; eng.state.evo.atp = 5000;
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'aerobic_respiration' }).ok, true, 'aerobic_respiration MUST succeed once O2 >= 7.5%');
   const mitoAfter = eng.getUISnapshot().evolution.activeStructs.find(s => s.id === 'mitochondrion');
   assert.strictEqual(mitoAfter.name, '内共生线粒体', 'mitochondrion must upgrade in-place after aerobic_respiration');
   assert.ok(eng.getUISnapshot().evolution.resources.find(r => r.id === 'atp').cap > atpCapBeforeAero, 'In-place mitochondrion upgrade must boost ATP cap');
 
+  const stPeakImmune = SIM.formulas.computeEvoStats(eng.state);
+  assert.strictEqual(stPeakImmune.cataclysm.immune, true, 'aerobic_respiration must grant COMPLETE immunity during Great Oxidation peak');
+  assert.strictEqual(stPeakImmune.cataclysm.immuneIcon, '⚡');
+  assert.strictEqual(stPeakImmune.catProfile.dmgMult, 0, 'Immune aerobic_respiration must have 0 dmgMult');
+  assert.strictEqual(stPeakImmune.catProfile.popDrainRate, 0, 'Immune aerobic_respiration must have 0 popDrainRate');
+  assert.strictEqual(stPeakImmune.catProfile.resDrainRate, 0, 'Immune aerobic_respiration must have 0 resDrainRate');
+  assert.strictEqual(stPeakImmune.catProfile.peakProdMult, 1.0, 'Immune aerobic_respiration must have 0 production suppression');
+  assert.strictEqual(stPeakImmune.peakDrains.gene, 0, 'Immune aerobic_respiration must have 0 gene drain');
+  assert.ok(stPeakImmune.popGrowthPerSec > 0, 'Immune aerobic_respiration must resume normal positive pop growth');
+  assert.ok(stPeakImmune.catProfile.atpPeakMult > 1.1, 'Immune aerobic_respiration must boost ATP production in high O2');
+
   // 硬闸门 #1 防连环大考套娃：大氧化毒潮未结束前，禁止进入【有性生殖与减数分裂】跨入第二幕！
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'sexual_reproduction' }).ok, false, 'sexual_reproduction MUST stay locked until great_oxidation completes');
 
-  // 推进时间穿过 O2 预警 (1.4%->6.0%) -> 峰期 (6.0%->16.0%) -> boom（真核大爆发！）
-  eng.step(65);
-  assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'peak', 'Great Oxidation must enter peak when O2 >= 6.0%');
-  assert.ok(eng.state.evo.biosphere.oxygen >= 6.0, 'Biosphere O2 must have reached >= 6.0%');
-  eng.step(58);
+  // 走完剩余大氧化峰期进入 boom（真核大爆发！）
+  eng.step(55);
   assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'boom', 'Surviving O2 peak to 16% must trigger boom');
   assert.strictEqual(eng.state.evo.completedCataclysms.great_oxidation, true);
 
@@ -603,8 +649,8 @@ test('15. T1 Critical Spark reset & CRISPR creep/web_mastery meta progression', 
   assert.strictEqual(SIM.prestige.getCreepDelta(eng.state.prestige), -0.015);
 });
 
-// 16. Era 0 真核细胞与有性生殖前 0 早熟分叉、32 座地道器官（每域 4 座）、98 节点全覆盖 23 物种、且 0 跨时代数值残留
-test('16. Era 0 has ZERO forks before sexual_reproduction, 32 authentic organs (4/realm), 98 nodes covering 23 species, and ZERO Era 1-3 carryover', () => {
+// 16. Era 0 真核细胞与有性生殖前 0 早熟分叉、32 座地道器官（每域 4 座）、101 节点全覆盖 23 物种、且 0 跨时代数值残留
+test('16. Era 0 has ZERO forks before sexual_reproduction, 32 authentic organs (4/realm), 101 nodes covering 23 species, and ZERO Era 1-3 carryover', () => {
   const eng = SIM.createEngine({ planetSeed: 777 });
   eng.state.evo.gene = 9000;
   eng.state.evo.atp = 9000;
@@ -619,10 +665,15 @@ test('16. Era 0 has ZERO forks before sexual_reproduction, 32 authentic organs (
   assert.strictEqual(eng.getUISnapshot().evolution.availableForkGroups.length, 0, 'Still zero fork groups before eukaryote');
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'kingdom_animal' }).ok, false, 'Cannot pick kingdom before eukaryote');
 
-  // 达成真核细胞 -> 有氧呼吸 -> 渡过大氧化 -> 有性生殖与减数分裂，正式开启生命大分岔（动物 / 植物 / 真菌 3 选 1）
+  // 达成真核细胞 -> 大氧化 3 节点防线 -> (O2 >= 7.5%) 有氧呼吸 -> 渡过大氧化 -> 有性生殖与减数分裂，正式开启生命大分岔（动物 / 植物 / 真菌 3 选 1）
   eng.state.evo.pop = 1400;
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'eukaryote' }).ok, true);
+  for (const gid of ['antioxidant_enzymes', 'peroxisome_envelope', 'phagocytosis_vesicle']) {
+    assert.strictEqual(eng.getUISnapshot().evolution.availableForkGroups.length, 0, `Still zero fork groups before ${gid}`);
+    assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: gid }).ok, true, `Failed GOE defense node ${gid}`);
+  }
   assert.strictEqual(eng.getUISnapshot().evolution.availableForkGroups.length, 0, 'Still zero fork groups before sexual_reproduction');
+  eng.state.evo.biosphere.oxygen = 8.0;
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'aerobic_respiration' }).ok, true);
   eng.state.evo.completedCataclysms.great_oxidation = true;
   eng.state.evo.cataclysm = null;
@@ -635,8 +686,8 @@ test('16. Era 0 has ZERO forks before sexual_reproduction, 32 authentic organs (
   assert.strictEqual(uiSex.evolution.routeOutlook.unlocked, true);
   assert.strictEqual(uiSex.evolution.routeOutlook.reachable.length, 23, 'All 23 species must be reachable at kingdom fork');
 
-  // 验证 98 节点 + 32 座地道生物学器官（8 域 × 每域 4 座）+ 全覆盖 23 物种
-  assert.ok(D.EVO_NODES.length >= 98, `Expected >=98 paleontological nodes, got ${D.EVO_NODES.length}`);
+  // 验证 101 节点 + 32 座地道生物学器官（8 域 × 每域 4 座）+ 全覆盖 23 物种
+  assert.ok(D.EVO_NODES.length >= 101, `Expected >=101 paleontological nodes, got ${D.EVO_NODES.length}`);
   assert.strictEqual(D.EVO_STRUCTURES.length, 32, 'Expected 32 3-tier authentic biological organs (8 realms × 4)');
   const realmCnt = {};
   for (const s of D.EVO_STRUCTURES) realmCnt[s.realm] = (realmCnt[s.realm] || 0) + 1;
@@ -646,7 +697,7 @@ test('16. Era 0 has ZERO forks before sexual_reproduction, 32 authentic organs (
   }
   for (const sp of D.SPECIES_CATALOG) {
     const p = D.getEvolutionPathForSpecies(sp.id);
-    assert.ok(p.length >= 13 && p.length <= 21, `Species ${sp.id} path length out of range: ${p.length}`);
+    assert.ok(p.length >= 16 && p.length <= 24, `Species ${sp.id} path length out of range: ${p.length}`);
     const last = D.EVO_NODE_BY_ID[p[p.length - 1]];
     assert.strictEqual(last && last.isLeaf && last.species, sp.id, `Species ${sp.id} must terminate at its leaf node`);
   }

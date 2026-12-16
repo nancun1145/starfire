@@ -291,6 +291,15 @@
     return `<div style="color:var(--yellow);font-size:11px" data-live="node_pop_${n.id}">⏳ 需种群 N ≥ ${fmt(n.minPop)}（当前 ${fmt(ev.pop)} / K=${fmt(ev.carryingCap)}，繁殖爬坡中）</div>`;
   }
 
+  function renderOxyGateHtml(n, ev) {
+    if (!n.minOxygen) return '';
+    const oxy = (ev.biosphere && typeof ev.biosphere.oxygen === 'number') ? ev.biosphere.oxygen : 0;
+    if (n.oxyMet) {
+      return `<div class="pos" style="font-size:11px" data-live="node_oxy_${n.id}">✔ 大气氧选择压达标：O₂ ${oxy.toFixed(1)}% / ${n.minOxygen}%</div>`;
+    }
+    return `<div style="color:var(--yellow);font-size:11px" data-live="node_oxy_${n.id}">🔒 需大气 O₂ ≥ ${n.minOxygen}% 方具内共生选择压（当前 ${oxy.toFixed(1)}%）</div>`;
+  }
+
   function renderTopBar(ui) {
     const speeds = [1, 2, 5, 10, 25, 50, 100];
     const spBtns = speeds.map(sp =>
@@ -353,11 +362,18 @@
           </div>
         `;
       } else if (cat.phase === 'peak') {
+        const peakIcon = cat.immune ? (cat.immuneIcon || '🍄') : '🔥';
+        const peakTitlePrefix = cat.immune
+          ? (cat.id === 'great_oxidation' ? '内共生有氧适应' : '灾变免疫狂欢')
+          : '大灭绝峰期';
+        const peakBadge = cat.immune
+          ? esc(cat.immuneBadge || '灾变免疫')
+          : `${esc(tel.rateText)} · 强度 ${cat.severityPct}% · 代谢 ${cat.peakProdPct}% · 护甲 Lv.${ev.defenseLv} (基准${cat.reqArmorLv} · 减伤${cat.effResiliencePct}%)`;
         cataclysmHtml = `
           <div class="${cat.immune ? 'awaken-banner' : 'crisis-banner'}">
             <div class="card-head" style="margin-bottom:4px">
-              <span style="color:${cat.immune ? '#86efac' : '#fecaca'};font-size:13.5px">${cat.immune ? '🍄' : '🔥'} 【大灭绝峰期 · ${esc(cat.title)}】<span data-live="cat_val">${esc(tel.metricLabel)} ${esc(tel.valueText)}</span> <span class="muted" style="color:${cat.immune ? '#a7f3d0' : '#fecaca'}" data-live="cat_thresh">(${esc(tel.thresholdText)})</span></span>
-              <span class="tag ${cat.immune ? 'green' : 'red'}" data-live="cat_badge">${cat.immune ? '腐木狂欢 +40%' : `${esc(tel.rateText)} · 强度 ${cat.severityPct}% · 代谢 ${cat.peakProdPct}% · 护甲 Lv.${ev.defenseLv} (基准${cat.reqArmorLv} · 减伤${cat.effResiliencePct}%)`}</span>
+              <span style="color:${cat.immune ? '#86efac' : '#fecaca'};font-size:13.5px">${peakIcon} 【${peakTitlePrefix} · ${esc(cat.title)}】<span data-live="cat_val">${esc(tel.metricLabel)} ${esc(tel.valueText)}</span> <span class="muted" style="color:${cat.immune ? '#a7f3d0' : '#fecaca'}" data-live="cat_thresh">(${esc(tel.thresholdText)})</span></span>
+              <span class="tag ${cat.immune ? 'green' : 'red'}" data-live="cat_badge">${peakBadge}</span>
             </div>
             <div class="bar-wrap" style="margin-bottom:5px"><div class="bar-fill ${cat.immune ? 'green' : 'red'}" data-live="cat_bar" style="width:${tel.barPct}%"></div></div>
             <div data-live="cat_depleted" style="display:${cat.reserveDepleted ? 'block' : 'none'};background:#450a0a;border:1px solid #ef4444;border-radius:6px;padding:5px 8px;margin-bottom:5px;color:#fecaca;font-size:12px;font-weight:600">🚨 【${esc(cat.depletedResName || '目标')}血包归零 · 代谢穿透！】种群流失 ×2.4 · 其余代谢僵直 ×0.50 —— 请立即点击下方手动催化抢救血包！</div>
@@ -402,7 +418,9 @@
     const crowdTagCls = ev.crowdingState === 'abundant' ? 'green' : (ev.crowdingState === 'overcrowded' ? 'red' : '');
     const popBarCls = ev.crowdingState === 'overcrowded' ? 'red' : (ev.crowdingState === 'abundant' ? 'green' : 'yellow');
     const oxyPct = Math.min(100, Math.round((bio.oxygen / 25) * 100));
-    const oxyBarCls = (ev.cataclysm && ev.cataclysm.id === 'great_oxidation' && ev.cataclysm.phase === 'peak') ? 'red' : (bio.oxygen >= 4.0 && bio.oxygen < 15.5 ? 'yellow' : '');
+    const oxyBarCls = (ev.cataclysm && ev.cataclysm.id === 'great_oxidation' && ev.cataclysm.phase === 'peak')
+      ? (ev.cataclysm.immune ? 'green' : 'red')
+      : (bio.oxygen >= 4.0 && bio.oxygen < 15.5 ? 'yellow' : '');
     const tempPct = Math.max(4, Math.min(100, Math.round(((bio.globalTempC + 40) / 68) * 100)));
     const tempBarCls = bio.globalTempC <= 0 ? 'red' : (bio.globalTempC < 4 ? 'yellow' : 'green');
     const sunBarCls = bio.dustPct > 15 ? 'red' : (bio.sunlightPct < 35 ? 'yellow' : 'green');
@@ -492,6 +510,7 @@
                   ${n.cataclysm ? '<div style="color:#fde047;font-size:11px">🌋 将触发行星级地质大灭绝演化进程</div>' : ''}
                   ${!n.catGateMet && n.catGateTitle ? `<div class="neg" style="font-size:11px">🔒 须先渡过【${esc(n.catGateTitle)}】峰期后方可突破</div>` : ''}
                   ${renderPopGateHtml(n, ev)}
+                  ${renderOxyGateHtml(n, ev)}
                 </div>
                 <div class="card-organ-foot">
                   <div class="cost-line" data-live="node_cost_${n.id}">耗费：${fmtCost(n.cost, engine.state, false, true)}</div>
@@ -521,6 +540,7 @@
                     ${op.cataclysm ? '<div style="color:#fde047;font-size:11px">🌋 将触发行星级地质大灭绝演化进程</div>' : ''}
                     ${!op.catGateMet && op.catGateTitle ? `<div class="neg" style="font-size:11px">🔒 须先渡过【${esc(op.catGateTitle)}】峰期后方可选择</div>` : ''}
                     ${renderPopGateHtml(op, ev)}
+                    ${renderOxyGateHtml(op, ev)}
                   </div>
                   <div class="card-organ-foot">
                     <div class="cost-line" data-live="node_cost_${op.id}">耗费：${fmtCost(op.cost, engine.state, false, true)}</div>
@@ -1395,7 +1415,7 @@
       if (cat.phase === 'warning') {
         setText('cat_badge', `${tel.rateText} · 抗逆护甲 Lv.${ev.defenseLv} (本考基准${cat.reqArmorLv} · 减伤${cat.effResiliencePct}%)`);
       } else if (cat.phase === 'peak') {
-        setText('cat_badge', cat.immune ? '腐木狂欢 +40%' : `${tel.rateText} · 强度 ${cat.severityPct}% · 代谢 ${cat.peakProdPct}% · 护甲 Lv.${ev.defenseLv} (基准${cat.reqArmorLv} · 减伤${cat.effResiliencePct}%)`);
+        setText('cat_badge', cat.immune ? (cat.immuneBadge || '灾变免疫') : `${tel.rateText} · 强度 ${cat.severityPct}% · 代谢 ${cat.peakProdPct}% · 护甲 Lv.${ev.defenseLv} (基准${cat.reqArmorLv} · 减伤${cat.effResiliencePct}%)`);
         const depEl = byLive('cat_depleted');
         if (depEl) depEl.style.display = cat.reserveDepleted ? 'block' : 'none';
       }
@@ -1430,7 +1450,9 @@
     }
 
     const oxyPct = Math.min(100, Math.round((bio.oxygen / 25) * 100));
-    const oxyBarCls = (ev.cataclysm && ev.cataclysm.id === 'great_oxidation' && ev.cataclysm.phase === 'peak') ? 'red' : (bio.oxygen >= 4.0 && bio.oxygen < 15.5 ? 'yellow' : '');
+    const oxyBarCls = (ev.cataclysm && ev.cataclysm.id === 'great_oxidation' && ev.cataclysm.phase === 'peak')
+      ? (ev.cataclysm.immune ? 'green' : 'red')
+      : (bio.oxygen >= 4.0 && bio.oxygen < 15.5 ? 'yellow' : '');
     setText('bio_oxy', `${bio.oxygen}%`);
     const oxyBarEl = byLive('bio_oxy_bar');
     if (oxyBarEl) { oxyBarEl.className = `bar-fill ${oxyBarCls}`; oxyBarEl.style.width = `${oxyPct}%`; }
@@ -1485,6 +1507,19 @@
           } else {
             popEl.className = ''; popEl.style.color = 'var(--yellow)';
             popEl.textContent = `⏳ 需种群 N ≥ ${fmt(n.minPop)}（当前 ${fmt(ev.pop)} / K=${fmt(ev.carryingCap)}，繁殖爬坡中）`;
+          }
+        }
+      }
+      if (n.minOxygen) {
+        const oxyEl = byLive(`node_oxy_${n.id}`);
+        if (oxyEl) {
+          const curOxy = (bio && typeof bio.oxygen === 'number') ? bio.oxygen : 0;
+          if (n.oxyMet) {
+            oxyEl.className = 'pos'; oxyEl.style.color = '';
+            oxyEl.textContent = `✔ 大气氧选择压达标：O₂ ${curOxy.toFixed(1)}% / ${n.minOxygen}%`;
+          } else {
+            oxyEl.className = ''; oxyEl.style.color = 'var(--yellow)';
+            oxyEl.textContent = `🔒 需大气 O₂ ≥ ${n.minOxygen}% 方具内共生选择压（当前 ${curOxy.toFixed(1)}%）`;
           }
         }
       }

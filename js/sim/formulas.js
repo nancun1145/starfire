@@ -161,6 +161,8 @@
     for (const d of DATA.EVO_STRUCTURES) {
       if (d.defenseLv) lv += (structs[d.id] || 0) * d.defenseLv;
     }
+    const fx = getEvoEffects(ev);
+    if (fx.armor_bonus) lv += Math.round(fx.armor_bonus);
     return lv;
   }
 
@@ -215,23 +217,23 @@
         telemetry = {
           metricLabel: '大气游离氧浓度 O₂',
           valueText: `${oxy.toFixed(1)}%`,
-          thresholdText: '压制起算 4.0% · 毒潮爆发线 6.0%',
+          thresholdText: '压制起算 4.0% · 毒潮爆发 6.0% · 有氧破局 7.5%',
           rateText: `↑ +${(4.6 / def.warnSec).toFixed(2)}%/s`,
           barPct: Math.round(clamp((oxy - 1.4) / 4.6, 0, 1) * 100),
           debuffFormulaText: oxy > 4.0 && !t.aerobic_respiration
-            ? `O₂ 超 4.0% 触发氧化压制（公式：(O₂-4)/12 = ${Math.round(severity * 100)}% 强度）`
-            : 'O₂ > 4.0% 将按 (O₂-4)/12 连续叠加氧化压制（有氧呼吸可免疫）'
+            ? `O₂ 超 4.0% 触发氧化压制（公式：(O₂-4)/12 = ${Math.round(severity * 100)}% 强度${t.antioxidant_enzymes ? ' · 抗氧化酶缓冲 -25%' : ''}）`
+            : 'O₂ > 4.0% 将按 (O₂-4)/12 连续叠加氧化压制；先建抗氧化酶/胞吞膜系，峰期 O₂ ≥ 7.5% 可破局有氧免疫'
         };
       } else if (phase === 'peak') {
         telemetry = {
           metricLabel: '大气游离氧浓度 O₂',
           valueText: `${oxy.toFixed(1)}%`,
-          thresholdText: '毒潮区间 6.0% → 富氧稳态 16.0%',
+          thresholdText: oxy < 7.5 && !t.aerobic_respiration ? '毒潮区间 6.0% → 有氧破局线 7.5% → 16.0%' : '毒潮区间 6.0% → 富氧稳态 16.0%',
           rateText: `↑ +${(10.0 / def.peakSec).toFixed(2)}%/s`,
           barPct: Math.round(clamp((oxy - 6.0) / 10.0, 0, 1) * 100),
           debuffFormulaText: t.aerobic_respiration
-            ? `有氧呼吸借高氧增益：ATP +${Math.round(45 * severity)}%（O₂=${oxy.toFixed(1)}%）`
-            : `氧化毒性随 O₂ 实时飙升：强度 ${Math.round(severity * 100)}%`
+            ? `内共生有氧适应（完全免疫 0 抽血）：ATP +${Math.round(45 * severity)}%（O₂=${oxy.toFixed(1)}%）`
+            : `氧化毒性随 O₂ 实时飙升：强度 ${Math.round(severity * 100)}%${t.antioxidant_enzymes ? '（抗氧化酶系缓冲中）' : ''}${oxy >= 7.5 ? ' · ✔ O₂ ≥ 7.5% 已具备内共生选择压！' : ' · 距有氧破局线还差 ' + (7.5 - oxy).toFixed(1) + '%'}`
         };
       } else {
         const sat = Math.round(clamp(1 - (cat.remainingSec || 0) / Math.max(1, cat.totalSec || 60), 0, 1) * 100);
@@ -332,20 +334,30 @@
     let atpPeakMult = 1.0;
     let allPeakMult = 1.0;
     let immune = false;
+    let immuneIcon = '';
+    let immuneBadge = '';
     let traitNote = '';
 
     if (catId === 'great_oxidation') {
       if (t.aerobic_respiration) {
-        dmgMult *= 0.45;
+        immune = true;
+        immuneIcon = '⚡';
+        immuneBadge = `有氧适应 · 完全免疫 · ATP +${Math.round(45 * severity)}%`;
+        dmgMult = 0;
         peakProdMult = 1.0;
-        targetDrainExtra = 0.28;
+        targetDrainExtra = 0;
         atpPeakMult = 1 + 0.45 * severity;
-        traitNote = `有氧呼吸已就绪：免疫氧化压制、伤害骤降，随 O₂ 升高 ATP 反增 +${Math.round(45 * severity)}%！`;
+        traitNote = `内共生有氧适应：彻底免疫大氧化压制与抽血（0 损耗、种群照常繁衍），随 O₂ 飙升 ATP 反增 +${Math.round(45 * severity)}%！`;
+      } else if (t.antioxidant_enzymes) {
+        peakProdMult = 1 - (def.peakSuppress || 0.72) * 0.75 * severity * (1 - resilience * 0.25);
+        targetDrainExtra = 0.88;
+        dmgMult *= 0.70;
+        traitNote = `抗氧化酶系缓冲中（当前代谢 ${Math.round(clamp(peakProdMult, 0.22, 1.0) * 100)}%，毒潮抽血 -30%）；完成「过氧化物酶体 → 胞吞囊泡」并在 O₂ ≥ 7.5% 突破「有氧呼吸」即可彻底免疫！`;
       } else {
         peakProdMult = 1 - (def.peakSuppress || 0.72) * severity * (1 - resilience * 0.22);
         targetDrainExtra = 1.28;
         dmgMult *= 1.22;
-        traitNote = `尚未掌握「有氧呼吸」，随 O₂ 浓度攀升正重创代谢 -${Math.round((1 - clamp(peakProdMult, 0.22, 1.0)) * 100)}%！`;
+        traitNote = `尚未演化抗氧化防线，随 O₂ 浓度攀升正重创代谢 -${Math.round((1 - clamp(peakProdMult, 0.22, 1.0)) * 100)}%！速走「抗氧化酶系 → 过氧化物酶体 → 胞吞囊泡」并在 O₂ ≥ 7.5% 突破「有氧呼吸」！`;
       }
     } else if (catId === 'snowball_earth') {
       if (fx.snow_immune) {
@@ -359,6 +371,8 @@
     } else if (catId === 'cretaceous_impact') {
       if (kingdom === 'fungi') {
         immune = true;
+        immuneIcon = '🍄';
+        immuneBadge = `腐木狂欢 +${Math.round(40 * severity)}%`;
         dmgMult = 0;
         peakProdMult = 1.0;
         targetDrainExtra = 0;
@@ -396,6 +410,8 @@
       atpPeakMult: Math.round(atpPeakMult * 1000) / 1000,
       allPeakMult: Math.round(allPeakMult * 1000) / 1000,
       immune,
+      immuneIcon,
+      immuneBadge,
       traitNote
     };
   }
@@ -661,7 +677,7 @@
     }
     const capMult = fx.cap_all * structCapAll * popCapMult;
     const caps = {
-      gene: Math.round(baseCaps.gene * capMult),
+      gene: Math.round(baseCaps.gene * capMult * (fx.cap_gene || 1)),
       atp: Math.round(baseCaps.atp * capMult),
       biomass: Math.round(baseCaps.biomass * capMult)
     };
@@ -763,6 +779,8 @@
         desc: cat.phase === 'warning' ? catProfile.def.warnDesc : (cat.phase === 'peak' ? catProfile.def.peakDesc : catProfile.def.boomDesc),
         traitNote: catProfile.traitNote,
         immune: catProfile.immune,
+        immuneIcon: catProfile.immuneIcon,
+        immuneBadge: catProfile.immuneBadge,
         boomRateMult: catProfile.def.boomRateMult,
         boomCostMult: catProfile.def.boomCostMult
       }) : null,

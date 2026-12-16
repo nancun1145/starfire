@@ -353,6 +353,9 @@
         const cost = F.getEvoNodeCost(state, n.id);
         const minPop = n.minPop || 0;
         const popMet = !minPop || st.pop >= minPop;
+        const minOxygen = n.minOxygen || 0;
+        const curOxygen = (st.biosphere && typeof st.biosphere.oxygen === 'number') ? st.biosphere.oxygen : 0;
+        const oxyMet = !minOxygen || (curOxygen + 1e-6 >= minOxygen);
         const catGateMet = !n.requiresCataclysm || !!(ev.completedCataclysms && ev.completedCataclysms[n.requiresCataclysm]);
         const catGateTitle = n.requiresCataclysm && DATA.EVO_CATACLYSMS[n.requiresCataclysm]
           ? DATA.EVO_CATACLYSMS[n.requiresCataclysm].title : null;
@@ -369,10 +372,12 @@
           cataclysm: n.cataclysm || null,
           minPop,
           popMet,
+          minOxygen,
+          oxyMet,
           catGateMet,
           catGateTitle,
           cost,
-          affordable: canAfford(state, cost, true) && popMet && catGateMet
+          affordable: canAfford(state, cost, true) && popMet && catGateMet && oxyMet
         };
         if (!n.group) {
           availableMilestones.push(item);
