@@ -1,0 +1,90 @@
+{
+  "schema": "starfire_t2_browser_qa_v1",
+  "clean_dir_isolated": true,
+  "all_passed": true,
+  "console_errors": [],
+  "page_errors": [],
+  "http_errors": [],
+  "external_requests": [],
+  "checks_passed": 12,
+  "checks_total": 12,
+  "checks": {
+    "1280x720_layout_above_fold": {
+      "pass": true,
+      "innerW": 1280,
+      "innerH": 720,
+      "scrollW": 1280,
+      "kpiBottom": 699,
+      "ctrlBottom": 468
+    },
+    "c01_initial_t2_p50_zero_fire": {
+      "pass": true,
+      "sha16": "2d09f33fb321e94d"
+    },
+    "c02_mode_a_differs_from_b": {
+      "pass": true,
+      "sha16": "7dfc25a8a0791134"
+    },
+    "c03_ab_split_view": {
+      "pass": true
+    },
+    "c04_bronze_to_iron_100pct": {
+      "pass": true,
+      "sha16": "0f0393217cba99b3"
+    },
+    "c05_iron_era_unbuilt_s0_lock": {
+      "pass": true,
+      "sha16": "b195ff8b79cdc538"
+    },
+    "c06_demolish_exact_s0_parity": {
+      "pass": true,
+      "direct_s0_sha16": "b195ff8b79cdc538",
+      "demolish_s0_sha16": "b195ff8b79cdc538"
+    },
+    "c07_fault1_iron_unbuilt_caught": {
+      "pass": true
+    },
+    "c08_fault2_t2_midbuild_fire_caught": {
+      "pass": true
+    },
+    "c09_tab2_videos_and_resolver": {
+      "pass": true,
+      "videos": {
+        "ab": {
+          "w": 1280,
+          "h": 720,
+          "dur": 10.5,
+          "err": 0
+        },
+        "era": {
+          "w": 1280,
+          "h": 720,
+          "dur": 10.5,
+          "err": 0
+        }
+      },
+      "q_status": "FALLBACK_S0_UNKNOWN_ERA",
+      "null_status": "FALLBACK_S0_EMPTY_OR_NULL_INPUT"
+    },
+    "c10_tab3_boards_and_cost_ledger": {
+      "pass": true,
+      "count": 3,
+      "allLoaded": true,
+      "widths": [
+        1560,
+        1560,
+        1560
+      ],
+      "hasLedgerNums": true
+    },
+    "1920x1080_layout_above_fold": {
+      "pass": true,
+      "innerW": 1920,
+      "innerH": 1080,
+      "scrollW": 1920,
+      "kpiBottom": 901,
+      "ctrlBottom": 468
+    }
+  },
+  "elapsed_ms": 39481.05
+}

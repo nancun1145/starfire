@@ -1,0 +1,231 @@
+{
+  "schema_version": "starfire_t2_freeze_v1",
+  "generated_utc": "2026-12-16T15:29:03Z",
+  "experiment_dir": "exp_era_t2_growth",
+  "handoff_dir": "exp_era_t2_growth/exchange/era_t2_growth_v1",
+  "target_branch": "exp/era-t2-growth",
+  "parent_commit": "2956858e84e654143df093613df5bf7ad81abd9c",
+  "manifest_self_excluded": true,
+  "fixed_upstream_inputs": [
+    {
+      "id": "visual_states_s1",
+      "repo": "nancun1145/starfire",
+      "commit": "2956858e84e654143df093613df5bf7ad81abd9c",
+      "path": "exp_visual_states_s1/exchange/visual_states_s1_v1/",
+      "role": "Parent commit; read-only reuse of locked Foundry S0/S1/S2 & Summit S0/S1/S2 tight crops, picking IDs, S2 water bounce, W5 left-bank 26,621 B masks (from ancestor 17de272f), and S1 resolver baseline",
+      "recovery_cmd": "git worktree add ../starfire_t2 exp/era-t2-growth"
+    },
+    {
+      "id": "d_35mm_foundry",
+      "repo": "nancun1145/starfire",
+      "commit": "0c307a743ea1f672ce8543a44f3c9740e5f10c5a",
+      "path": "exp_d_35mm_foundry/",
+      "role": "Read-only upstream L3 coherent & bare plates, 16-bit l3_depth_3d.png, l3_object_id.png, l3_water_mask_3d.png, foundry_union_mask.png, foundry_fg_protected_mask.png, brazier flame masks, and 61 real d1_samples.json snapshots",
+      "recovery_cmd": "git worktree add --detach ../starfire_ro_foundry 0c307a743ea1f672ce8543a44f3c9740e5f10c5a"
+    }
+  ],
+  "frame_coordinate_and_color_conventions": {
+    "resolution_and_origin": "1344x756 (16:9), top-left origin (0,0); focal crop [0,218,480,488] (480x270); A/B split crop [0,175,400,625] (400x450 -> 640x720)",
+    "rois_xywh": {
+      "foundry": [
+        0,
+        266,
+        406,
+        183
+      ],
+      "summit": [
+        455,
+        98,
+        194,
+        110
+      ],
+      "w5_and_iron_weathering": [
+        0,
+        280,
+        408,
+        170
+      ],
+      "s2_water_bounce": [
+        0,
+        550,
+        240,
+        140
+      ]
+    },
+    "plates_and_output_color": "sRGB 8-bit; 720p24 MP4 encoded H.264 yuv420p CRF 18",
+    "masks_color": "Linear Non-sRGB (L8 growth_order_l8 [14..238 build, 246..255 hearth gate]; RGBA8 iron weathering STRICT B==0)",
+    "compositing_working_space": "Linear Rec.709",
+    "t2_and_era_gates": "36 frames / 1.50 s @ 24 fps per segment; 0 LSB exterior rigidity & endpoint closure; p<0.95 zero fire/smoke/water; Iron era + S0 unbuilt strictly 0 LSB bare slope; Iron->Bronze->S1->S0 0 LSB reversible"
+  },
+  "clean_directory_read_boundaries": {
+    "standalone_review_entry": "exp_era_t2_growth/index.html (100% self-contained inside exp_era_t2_growth/; verified in isolated /tmp clean dir at 1280x720 & 1920x1080 with 12/12 pass, 0 console/page/HTTP/external errors)",
+    "offline_videos_and_boards": "exp_era_t2_growth/videos/t2_*_textfree_720p24.mp4 & shots/board0..2_*.png (100% standalone viewable)",
+    "downstream_handoff_dir": "exp_era_t2_growth/exchange/era_t2_growth_v1/ (minimal single growth map, Iron S2 slice & masks, t2_era_resolver.js, state table, videos, boards & specs)",
+    "upstream_regeneration_scripts": "tools/step1..3 require read-only worktree of 0c307a743ea1f672ce8543a44f3c9740e5f10c5a plus parent S1/W5 handoff directories inside this branch"
+  },
+  "runtime_cost_summary": {
+    "t2_single_growth_order_l8_bytes": 12312,
+    "t2_single_growth_order_l8_kib": 12.02,
+    "iron_s2_incremental_image_bytes": 119572,
+    "iron_s2_incremental_image_kib": 116.77,
+    "t2_plus_iron_image_bytes": 131884,
+    "t2_plus_iron_image_kib": 128.79,
+    "t2_era_state_json_bytes": 2598,
+    "t2_era_resolver_js_bytes": 18168,
+    "s1_same_zone_reference_bytes": 113837
+  },
+  "files_count": 25,
+  "total_bytes_excluding_freeze_json": 5464031,
+  "files": [
+    {
+      "relative_path": "ERA_UPGRADE_COST_GUIDE.md",
+      "purpose": "单区 S1 vs T2 生长图 vs 铁器 S2 局部切片成本账本与整座首都 MiB 预算指南",
+      "bytes": 5553,
+      "sha256": "5bc9035ed2343d9e79075257e8cdd41e95cbbb017459151ec93a3d17dda58387"
+    },
+    {
+      "relative_path": "HANDOFF.md",
+      "purpose": "T2 下游交接说明与独立审片入口清单",
+      "bytes": 3712,
+      "sha256": "b0d4904e83d6f98f46307e5e4b4aef689c493057690ea8e67c42c61e11a7f92f"
+    },
+    {
+      "relative_path": "REPORT.md",
+      "purpose": "T2 与青铜→铁器时代局部升级主报告（首屏结论、实测/估算/主观/未测分栏、成本账本与复现命令）",
+      "bytes": 16099,
+      "sha256": "337889c1f2fba9361f7d40eaeaba328ac213e5de36ebdfdae0cccc6057f1cce2"
+    },
+    {
+      "relative_path": "T2_GROWTH_AND_ERA_SPEC.md",
+      "purpose": "T2 程序化施工生长与青铜→铁器局部时代切片、零剧透门禁与故障规范",
+      "bytes": 5923,
+      "sha256": "83558381c37b79c95389a02d0d466b83ac6fd805cde10cc9045274d787bd8b7a"
+    },
+    {
+      "relative_path": "board0_t2_ab_growth_keyframes.png",
+      "purpose": "审片板 0：实验一 A 档 vs B 档 6 关键帧公平对照与单张生长顺序图",
+      "bytes": 844076,
+      "sha256": "5b3fa946e0741f2f777c1ac6b175203b01010b232ffe685cbb19dd601caf5221"
+    },
+    {
+      "relative_path": "board1_era_bronze_vs_iron_and_retrofit.png",
+      "purpose": "审片板 1：实验二青铜 vs 铁器全幅与 1:1 对比、铁器掩码与 6 改建关键帧",
+      "bytes": 998732,
+      "sha256": "fac53828b7e7bc76f0dea03b3dd88201a3d1b962ecbe66b9347da4b9146abb20"
+    },
+    {
+      "relative_path": "board2_era_matrix_and_catchable_faults.png",
+      "purpose": "审片板 2：61+14 跨时代零剧透回归与双故障机检拦截反例",
+      "bytes": 970790,
+      "sha256": "21b439e503033d0eda5130fdb5dbad964c5836cde794c605b7a311cb788d0bcb"
+    },
+    {
+      "relative_path": "foundry_growth_order_l8.png",
+      "purpose": "T2 唯一生长顺序图（406x183 L8，12,312 B；14..238 编码高度场，246..255 编码炉口点火门）",
+      "bytes": 12312,
+      "sha256": "04a3a7b1bf050dbd96e467efec57aefaa253a31851763e6ec23340e173f33592"
+    },
+    {
+      "relative_path": "foundry_s2_iron_crop.png",
+      "purpose": "铁器时代 S2 炼铁高炉与鼓风风箱局部切片（ROI [0,266,406,183]，RGBA8，A=0 清零，掩码外 0 LSB）",
+      "bytes": 91960,
+      "sha256": "51ce563d3feef5be6717b25df2b49840a9f1a7ab764d3a19852ca7d238fa6cb9"
+    },
+    {
+      "relative_path": "foundry_s2_iron_picking_id.png",
+      "purpose": "铁器时代 S2 拾取 ID 掩码（L8，ID 6 = 30,514 px）",
+      "bytes": 1438,
+      "sha256": "f9f9f23b3d321d4a7760d7da2ffe9c4dca4019fe791f9128781f45f258ef86a4"
+    },
+    {
+      "relative_path": "foundry_s2_iron_thermal_l8.png",
+      "purpose": "铁器时代高炉炉口与熔铁出铁槽持久热源掩码（L8）",
+      "bytes": 5328,
+      "sha256": "f821dcf743eba92171d88fbad52aacc9dc9aeacc62aa8639a41f200f113936df"
+    },
+    {
+      "relative_path": "foundry_s2_iron_weathering_rgba.png",
+      "purpose": "铁器时代左岸轻量煤烟/降雨风化掩码（ROI [0,280,408,170]，RGBA8，严格 B=0，严保炉火与火盆）",
+      "bytes": 20846,
+      "sha256": "5cf7fa289bcb8a49569c3e521afe7799a9da5c513eb99bfee71de2fee6434571"
+    },
+    {
+      "relative_path": "run_t2_browser_qa.py",
+      "purpose": "复现脚本：隔离干净目录 Headless Chromium 720p/1080p 12 项 QA",
+      "bytes": 14709,
+      "sha256": "61e6a71320f748bec46ef79652fc1ef154f8a56436cf95e59cff318428e425f8"
+    },
+    {
+      "relative_path": "step1_build_t2_growth_and_videos.py",
+      "purpose": "复现脚本：步骤 1 T2 生长顺序图、36 帧刚性与逆拆校验、图板 0 与无字 A/B 视频",
+      "bytes": 41163,
+      "sha256": "c0370c18c2312d9bd669e061c02d560905b16e38863bd5089f20a52a0f45134d"
+    },
+    {
+      "relative_path": "step2_build_iron_era_and_retrofit.py",
+      "purpose": "复现脚本：步骤 2 铁器 S2 切片、轻量风化/热源、改建与回退、图板 1 与跨时代视频",
+      "bytes": 33877,
+      "sha256": "934840d4094f4883e47677d080f98f96ca049f1e4f4637c6e5af417ef92be5ee"
+    },
+    {
+      "relative_path": "step3_verify_era_resolver_and_faults.py",
+      "purpose": "复现脚本：步骤 3 61+14 只读时代解析回归、双故障门禁与图板 2",
+      "bytes": 22974,
+      "sha256": "9090de52b22fdd1d34e628573f5f0d7e97ab79371c2de772e78d486f5098f29a"
+    },
+    {
+      "relative_path": "t2_ab_textfree_720p24.mp4",
+      "purpose": "无字 720p24 对照视频：左=A 档朴素 Alpha，右=B 档 T2 结构生长（252 帧 / 10.50 s）",
+      "bytes": 1322836,
+      "sha256": "6965597270048cd5326c62732e50155086510773656bd9b1cf25bf17ed431238"
+    },
+    {
+      "relative_path": "t2_bronze_to_iron_textfree_720p24.mp4",
+      "purpose": "无字 720p24 跨时代演进视频：全幅首都锚定演进 + 1:1 焦距青铜→铁器改建（252 帧 / 10.50 s）",
+      "bytes": 1010587,
+      "sha256": "0829bd6114ab1d9ede93ced3fda9234e087679a61ec6e6668920b7df28760598"
+    },
+    {
+      "relative_path": "t2_browser_qa.json",
+      "purpose": "实测审计：隔离干净目录 Headless Chromium 720p/1080p 12/12 零报错 QA 报告",
+      "bytes": 1988,
+      "sha256": "cdf39313713b762237f699f4c4c9b4cc9e52905e531afb374759b19be2bd4566"
+    },
+    {
+      "relative_path": "t2_era_resolver.js",
+      "purpose": "统一只读时代与 T2 裁决器 resolveEraVisualState(snapshot)（UMD：Node + 浏览器，铁器未建 S0 锁裸坡，simDispatchCount=0）",
+      "bytes": 18168,
+      "sha256": "a055730bf1a20c7b1f30f7d2f6e07e691757ea2f5f4a6b78c4a6dd7fd4951f15"
+    },
+    {
+      "relative_path": "t2_era_state.json",
+      "purpose": "T2 生长与青铜/铁器双时代状态表（ROI、色彩约定、门禁与跨时代成本摘要）",
+      "bytes": 2598,
+      "sha256": "ff8d0df4b94a30a3f781349b48735b6b77f90422931c5b95680614d4e24e60c8"
+    },
+    {
+      "relative_path": "t2_growth_audit.json",
+      "purpose": "实测审计：实验一单张生长图、36 帧 S0→S1→S2、逆向拆除 0 LSB 与 A/B 对比指标",
+      "bytes": 1441,
+      "sha256": "0820c7753a6053a8bacde9e526e1e02ef87046087c10a3cd4e76e46dc3a0e6c6"
+    },
+    {
+      "relative_path": "t2_iron_era_audit.json",
+      "purpose": "实测审计：实验二铁器 S2 切片边界、色温跃迁、36 帧改建过渡、时代回退与字节账本",
+      "bytes": 1829,
+      "sha256": "ac7e2aa4971f4415ae5a2c5a15f334cee1c2f3a4995c716d791987472a730675"
+    },
+    {
+      "relative_path": "t2_resolver_and_faults_audit.json",
+      "purpose": "实测审计：61 实样 + 14 跨时代/陌生压测回归与双故障机检拦截结果",
+      "bytes": 7367,
+      "sha256": "5eb825ff1b424b73ab65e94d9f1bc8807623c7bc4873f9f1b5aa4ff9073c7897"
+    },
+    {
+      "relative_path": "t2_samples_curated.json",
+      "purpose": "离线精选快照集（12 份跨时代/T2/陌生与真实 d1 样本）",
+      "bytes": 7725,
+      "sha256": "65fded79b3a0db0718c831fbf8eee4060ca7a933ebcbd7c87a25081cde08efe6"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "starfire_t2_growth_audit_v1",
+  "frames_per_segment": 36,
+  "fps": 24,
+  "segment_duration_s": 1.5,
+  "growth_driver_bytes": {
+    "foundry_growth_order_l8_bytes": 12312,
+    "foundry_growth_order_l8_kib": 12.02,
+    "extra_auxiliary_pngs": 0,
+    "t2_growth_total_bytes": 12312
+  },
+  "s0_to_s1_gates": {
+    "start_vs_s0_max_lsb": 0,
+    "end_vs_s1_max_lsb": 0,
+    "exterior_max_lsb": 0,
+    "max_furnace_fire_px": 0,
+    "ab_mid45_mean_abs_diff": 14.95
+  },
+  "s1_to_s2_gates": {
+    "start_vs_s1_max_lsb": 0,
+    "end_vs_s2_static_max_lsb": 0,
+    "end_vs_s2_operational_max_lsb": 0,
+    "static_exterior_max_lsb": 0,
+    "pre_p95_max_fire_px_mode_B": 0,
+    "pre_p95_max_fire_px_mode_A_naive": 37,
+    "pre_p95_max_water_lsb_mode_B": 0,
+    "end_p100_fire_px": 43,
+    "ab_mid45_mean_abs_diff": 16.78
+  },
+  "reverse_demolition_S2_S1_S0": {
+    "land_s1_max_lsb": 0,
+    "land_s0_max_lsb": 0,
+    "s0_sha16_after_demolition": "8e6dcf7b599fcc00",
+    "s0_sha16_expected_s1_ref": "8e6dcf7b599fcc00",
+    "max_fire_px_during_demolition": 0,
+    "exact_zero_residue_reversible": true
+  },
+  "ab_video_720p24": {
+    "path": "t2_ab_textfree_720p24.mp4",
+    "width": 1280,
+    "height": 720,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "24/1",
+    "nb_frames": 252,
+    "duration_s": 10.5,
+    "bytes": 1322836
+  },
+  "board0_path": "shots/board0_t2_ab_growth_keyframes.png",
+  "elapsed_ms": 42342.8
+}

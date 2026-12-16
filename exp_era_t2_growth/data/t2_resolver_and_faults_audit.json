@@ -1,0 +1,241 @@
+{
+  "schema": "starfire_t2_resolver_and_faults_audit_v1",
+  "real_61_samples_regression": {
+    "total": 61,
+    "exceptions": 0,
+    "mutationCount": 0,
+    "simDispatchTotal": 0,
+    "academyBorrowedWonderCount": 0,
+    "byStatus": {
+      "FALLBACK_S0_UNSUPPORTED_OR_UNKNOWN_ERA": 9,
+      "RESOLVED_L3_ALLOWED": 11,
+      "RESOLVED_LOCAL_STAGES_L3_BAKED_HOLD": 35,
+      "FALLBACK_S0_RIVER_LOCKED": 2,
+      "RESOLVED_IRON_ERA_UNBUILT_LOCKED_S0": 1,
+      "FALLBACK_S0_UNCOVERED_HABITAT": 2,
+      "FALLBACK_S0_UNKNOWN_SCHEMA_VERSION": 1
+    }
+  },
+  "cross_era_and_adversarial_14_cases": {
+    "all_pass": true,
+    "cases": [
+      {
+        "id": "ERA_01_iron_unbuilt_S0_lock",
+        "status": "RESOLVED_IRON_ERA_UNBUILT_LOCKED_S0",
+        "era": "iron",
+        "foundryStage": "S0",
+        "foundryAsset": "foundry_s0_bare",
+        "smeltEffective": 0,
+        "furnaceFireAllowed": false,
+        "ironUnbuiltBlocked": true,
+        "fallbackToS0": false,
+        "pass": true
+      },
+      {
+        "id": "ERA_02_iron_S1_construction",
+        "status": "RESOLVED_ERA_DIRECT",
+        "era": "iron",
+        "foundryStage": "S1",
+        "foundryAsset": "foundry_s1_construction",
+        "smeltEffective": 0,
+        "furnaceFireAllowed": false,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": false,
+        "pass": true
+      },
+      {
+        "id": "ERA_03_iron_S2_blast_furnace",
+        "status": "RESOLVED_ERA_DIRECT",
+        "era": "iron",
+        "foundryStage": "S2",
+        "foundryAsset": "foundry_s2_iron",
+        "smeltEffective": 0.85,
+        "furnaceFireAllowed": true,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": false,
+        "pass": true
+      },
+      {
+        "id": "ERA_04_bronze_S2_foundry",
+        "status": "RESOLVED_ERA_DIRECT",
+        "era": "bronze",
+        "foundryStage": "S2",
+        "foundryAsset": "foundry_s2_bronze",
+        "smeltEffective": 0.85,
+        "furnaceFireAllowed": true,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": false,
+        "pass": true
+      },
+      {
+        "id": "ERA_05_unknown_era_quantum_99",
+        "status": "FALLBACK_S0_UNKNOWN_ERA",
+        "era": "bronze",
+        "foundryStage": "S0",
+        "foundryAsset": "foundry_s0_bare",
+        "smeltEffective": 0,
+        "furnaceFireAllowed": false,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": true,
+        "pass": true
+      },
+      {
+        "id": "ERA_06_unknown_era_num_99",
+        "status": "FALLBACK_S0_UNKNOWN_ERA",
+        "era": "bronze",
+        "foundryStage": "S0",
+        "foundryAsset": "foundry_s0_bare",
+        "smeltEffective": 0,
+        "furnaceFireAllowed": false,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": true,
+        "pass": true
+      },
+      {
+        "id": "ERA_07_empty_object",
+        "status": "FALLBACK_S0_EMPTY_OR_NULL_INPUT",
+        "era": "bronze",
+        "foundryStage": "S0",
+        "foundryAsset": "foundry_s0_bare",
+        "smeltEffective": 0,
+        "furnaceFireAllowed": false,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": true,
+        "pass": true
+      },
+      {
+        "id": "ERA_08_null_input",
+        "status": "FALLBACK_S0_EMPTY_OR_NULL_INPUT",
+        "era": "bronze",
+        "foundryStage": "S0",
+        "foundryAsset": "foundry_s0_bare",
+        "smeltEffective": 0,
+        "furnaceFireAllowed": false,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": true,
+        "pass": true
+      },
+      {
+        "id": "ERA_09_unknown_stage_S9",
+        "status": "FALLBACK_S0_UNKNOWN_STAGE_TOKEN",
+        "era": "bronze",
+        "foundryStage": "S0",
+        "foundryAsset": "foundry_s0_bare",
+        "smeltEffective": 0,
+        "furnaceFireAllowed": false,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": true,
+        "pass": true
+      },
+      {
+        "id": "ERA_10_snap300_iron_unbuilt_S0",
+        "status": "RESOLVED_IRON_ERA_UNBUILT_LOCKED_S0",
+        "era": "iron",
+        "foundryStage": "S0",
+        "foundryAsset": "foundry_s0_bare",
+        "smeltEffective": 0,
+        "furnaceFireAllowed": false,
+        "ironUnbuiltBlocked": true,
+        "fallbackToS0": false,
+        "pass": true
+      },
+      {
+        "id": "ERA_11_snap300_iron_S2_built",
+        "status": "RESOLVED_L3_ALLOWED",
+        "era": "iron",
+        "foundryStage": "S2",
+        "foundryAsset": "foundry_s2_iron",
+        "smeltEffective": 0.85,
+        "furnaceFireAllowed": true,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": false,
+        "pass": true
+      },
+      {
+        "id": "ERA_12_C01_river_locked",
+        "status": "FALLBACK_S0_RIVER_LOCKED",
+        "era": "bronze",
+        "foundryStage": "S0",
+        "foundryAsset": "foundry_s0_bare",
+        "smeltEffective": 0,
+        "furnaceFireAllowed": false,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": true,
+        "pass": true
+      },
+      {
+        "id": "ERA_13_H01_malformed",
+        "status": "FALLBACK_S0_UNKNOWN_SCHEMA_VERSION",
+        "era": "bronze",
+        "foundryStage": "S0",
+        "foundryAsset": "foundry_s0_bare",
+        "smeltEffective": 0,
+        "furnaceFireAllowed": false,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": true,
+        "pass": true
+      },
+      {
+        "id": "ERA_14_t2_midbuild_p50_zero_fire",
+        "status": "RESOLVED_ERA_DIRECT",
+        "era": "bronze",
+        "foundryStage": "S1",
+        "foundryAsset": "t2_transition_s1_to_s2",
+        "smeltEffective": 0,
+        "furnaceFireAllowed": false,
+        "ironUnbuiltBlocked": false,
+        "fallbackToS0": false,
+        "pass": true
+      }
+    ]
+  },
+  "fault_gates": {
+    "fault1_era_iron_unbuilt_spoiler": {
+      "description": "进入铁器时代 (era=iron) 但工业区未建 (foundryStage=S0) 时，误显示铁器高炉剧透未来建筑",
+      "healthy_iron_S0": {
+        "foundry_asset": "foundry_s0_bare",
+        "spoiler_id6_px": 0,
+        "diff_vs_s0_px": 0,
+        "furnace_fire_px": 0,
+        "gate_verdict": "PASS"
+      },
+      "fault_injected": {
+        "foundry_asset": "foundry_s2_iron",
+        "spoiler_id6_px": 30514,
+        "diff_vs_s0_px": 34783,
+        "max_lsb_vs_s0": 223,
+        "furnace_fire_px": 110,
+        "gate_verdict": "FAIL_CAUGHT (ERA_IRON_UNBUILT_SPOILER)"
+      },
+      "thresholds": {
+        "max_unbuilt_id6_px": 0,
+        "max_unbuilt_diff_lsb": 0
+      }
+    },
+    "fault2_t2_premature_fire_during_build": {
+      "description": "T2 施工中途 (S1→S2, progress=0.50) 提前点燃炉火与 W5 高负荷黑烟",
+      "healthy_t2_p50": {
+        "progress": 0.5,
+        "smelt_effective": 0.0,
+        "furnace_fire_core_px": 0,
+        "premature_soot_changed_px": 0,
+        "gate_verdict": "PASS"
+      },
+      "fault_injected": {
+        "progress": 0.5,
+        "smelt_effective": 0.85,
+        "furnace_fire_core_px": 43,
+        "premature_soot_and_fire_changed_px": 22451,
+        "max_lsb_vs_healthy_p50": 221,
+        "gate_verdict": "FAIL_CAUGHT (T2_PREMATURE_FIRE_DURING_BUILD)"
+      },
+      "thresholds": {
+        "max_midbuild_smelt_effective": 0.0,
+        "max_midbuild_fire_px": 0,
+        "min_ignition_progress": 0.95
+      }
+    }
+  },
+  "board2_path": "shots/board2_era_matrix_and_catchable_faults.png",
+  "elapsed_ms": 1087.13
+}

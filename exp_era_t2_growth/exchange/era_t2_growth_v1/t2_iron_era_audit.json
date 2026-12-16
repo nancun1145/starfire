@@ -1,0 +1,62 @@
+{
+  "schema": "starfire_t2_iron_era_audit_v1",
+  "iron_s2_constraints": {
+    "exterior_max_lsb": 0,
+    "boundary_ring_rmse": 15.075,
+    "iron_pick_id6_px": 30514,
+    "iron_weathering_B_max": 0,
+    "iron_weathering_writable_px": 24283,
+    "iron_hearth_fire_strict_px": 110,
+    "iron_molten_hearth_and_trough_px": 110
+  },
+  "bronze_vs_iron_material_leap": {
+    "bronze_mean_warmth_R_minus_B": 65.3,
+    "iron_mean_warmth_R_minus_B": 47.09,
+    "warmth_shift_delta": -18.21,
+    "bronze_mean_luma": 107.49,
+    "iron_mean_luma": 94.41,
+    "mean_rgb_euclidean_dist": 40.45
+  },
+  "retrofit_bronze_to_iron_36f": {
+    "start_vs_bronze_max_lsb": 0,
+    "end_vs_iron_static_max_lsb": 0,
+    "end_vs_iron_operational_max_lsb": 0,
+    "static_exterior_max_lsb": 0,
+    "mid_build_max_fire_px": 0
+  },
+  "era_rollback_iron_bronze_s1_s0": {
+    "to_bronze_max_lsb": 0,
+    "to_s1_max_lsb": 0,
+    "to_s0_max_lsb": 0,
+    "s0_sha16": "8e6dcf7b599fcc00",
+    "exact_reversible": true
+  },
+  "iron_s2_incremental_bytes": {
+    "foundry_s2_iron_crop_bytes": 91960,
+    "foundry_s2_iron_picking_id_bytes": 1438,
+    "foundry_s2_iron_weathering_rgba_bytes": 20846,
+    "foundry_s2_iron_thermal_l8_bytes": 5328,
+    "iron_s2_total_bytes": 119572,
+    "iron_s2_total_kib": 116.77
+  },
+  "generation_ledger": {
+    "tool": "Built-in Gemini image editor (generate_image)",
+    "calls_count": 1,
+    "rework_count": 0,
+    "generation_wait_s": 16.0,
+    "first_shot_pass": true
+  },
+  "era_video_720p24": {
+    "path": "t2_bronze_to_iron_textfree_720p24.mp4",
+    "width": 1280,
+    "height": 720,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "24/1",
+    "nb_frames": 252,
+    "duration_s": 10.5,
+    "bytes": 1010587
+  },
+  "board1_path": "shots/board1_era_bronze_vs_iron_and_retrofit.png",
+  "elapsed_ms": 31061.62
+}

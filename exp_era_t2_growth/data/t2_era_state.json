@@ -1,0 +1,72 @@
+{
+  "schema": "starfire_t2_era_state_v1",
+  "target_branch": "exp/era-t2-growth",
+  "parent_commit": "2956858e84e654143df093613df5bf7ad81abd9c",
+  "fixed_upstream_commits": {
+    "visual_states_s1": "2956858e84e654143df093613df5bf7ad81abd9c",
+    "foundry_and_depth_masks": "0c307a743ea1f672ce8543a44f3c9740e5f10c5a"
+  },
+  "frame_and_rois": {
+    "resolution": [1344, 756],
+    "origin": "top-left (0,0)",
+    "color_plates_and_output": "sRGB 8-bit",
+    "color_masks": "Linear Non-sRGB (L8 / RGBA8)",
+    "compositing_working_space": "Linear Rec.709",
+    "roi_foundry_xywh": [0, 266, 406, 183],
+    "roi_summit_xywh": [455, 98, 194, 110],
+    "roi_w5_leftbank_xywh": [0, 280, 408, 170],
+    "roi_water_bounce_xywh": [0, 550, 240, 140],
+    "focal_crop_xyxy": [0, 218, 480, 488],
+    "ab_split_crop_xyxy": [0, 175, 400, 625]
+  },
+  "t2_growth_driver": {
+    "single_growth_map": "foundry_growth_order_l8.png",
+    "bytes": 12312,
+    "frames_per_segment": 36,
+    "fps": 24,
+    "segment_duration_s": 1.5,
+    "hearth_ignition_gate_min_progress": 0.95,
+    "hearth_reserved_l8_range": [246, 255],
+    "exterior_rigidity_max_lsb": 0,
+    "endpoint_closure_max_lsb": 0,
+    "reverse_demolition_s0_sha16": "8e6dcf7b599fcc00"
+  },
+  "era_local_slices": {
+    "Era_Bronze": {
+      "s2_layer": "foundry_s2_complete_crop.png (reused from S1)",
+      "s2_picking_id6_px": 26938,
+      "weathering_reused_bytes": 26621
+    },
+    "Era_Iron": {
+      "s2_layer": "foundry_s2_iron_crop.png",
+      "s2_picking": "foundry_s2_iron_picking_id.png",
+      "s2_weathering": "foundry_s2_iron_weathering_rgba.png",
+      "s2_thermal": "foundry_s2_iron_thermal_l8.png",
+      "s2_picking_id6_px": 30514,
+      "s2_molten_hearth_px": 110,
+      "s2_weathering_B_max": 0,
+      "s2_incremental_image_bytes": 119572,
+      "unbuilt_s0_must_render": "foundry_s0_bare",
+      "unbuilt_s0_max_lsb": 0
+    }
+  },
+  "zero_spoiler_contract": {
+    "resolver": "t2_era_resolver.js",
+    "entrypoint": "resolveEraVisualState(snapshot, opts)",
+    "supported_eras": ["bronze", "iron"],
+    "read_only": true,
+    "sim_dispatch_count": 0,
+    "catchable_fault_modes": [
+      "era_iron_unbuilt_spoiler",
+      "t2_premature_fire_during_build"
+    ]
+  },
+  "cross_era_cost_summary": {
+    "same_zone_s1_image_bytes": 113837,
+    "t2_growth_order_l8_bytes": 12312,
+    "iron_s2_local_slice_image_bytes": 119572,
+    "capital_bronze_to_iron_recommended_swapped_zones": ["industry", "center", "river", "wonder_iron"],
+    "capital_estimated_total_increment_mib_range": [0.38, 0.55],
+    "capital_strict_budget_cap_mib": 0.60
+  }
+}

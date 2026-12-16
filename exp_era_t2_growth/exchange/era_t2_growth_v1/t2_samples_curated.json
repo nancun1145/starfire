@@ -1,0 +1,337 @@
+{
+  "schema": "starfire_t2_curated_samples_v1",
+  "samples": [
+    {
+      "id": "ERA_IRON_UNBUILT_S0",
+      "category": "era_gate",
+      "snapshot": {
+        "era": "iron",
+        "foundryStage": "S0",
+        "summitStage": "S2"
+      }
+    },
+    {
+      "id": "ERA_IRON_S1_BUILD",
+      "category": "era_gate",
+      "snapshot": {
+        "era": "iron",
+        "foundryStage": "S1",
+        "summitStage": "S2"
+      }
+    },
+    {
+      "id": "ERA_IRON_S2_FURNACE",
+      "category": "era_gate",
+      "snapshot": {
+        "era": "iron",
+        "foundryStage": "S2",
+        "summitStage": "S2"
+      }
+    },
+    {
+      "id": "ERA_BRONZE_S2_FOUNDRY",
+      "category": "era_gate",
+      "snapshot": {
+        "era": "bronze",
+        "foundryStage": "S2",
+        "summitStage": "S2"
+      }
+    },
+    {
+      "id": "T2_MIDBUILD_P50",
+      "category": "t2_gate",
+      "snapshot": {
+        "era": "bronze",
+        "foundryStage": "S1",
+        "summitStage": "S2",
+        "transition": {
+          "from": "S1",
+          "to": "S2",
+          "progress": 0.5
+        }
+      }
+    },
+    {
+      "id": "T2_IGNITE_P98",
+      "category": "t2_gate",
+      "snapshot": {
+        "era": "bronze",
+        "foundryStage": "S2",
+        "summitStage": "S2",
+        "transition": {
+          "from": "S1",
+          "to": "S2",
+          "progress": 0.98
+        }
+      }
+    },
+    {
+      "id": "ADV_ERA_QUANTUM_99",
+      "category": "adversarial",
+      "snapshot": {
+        "era": "era_quantum_99",
+        "foundryStage": "S2",
+        "summitStage": "S2"
+      }
+    },
+    {
+      "id": "ADV_EMPTY_OBJECT",
+      "category": "adversarial",
+      "snapshot": {}
+    },
+    {
+      "id": "SNAP300_IRON_UNBUILT",
+      "category": "snap300",
+      "snapshot": {
+        "schemaVersion": "3.0.0",
+        "era": 3,
+        "layer": "L2",
+        "habitat": "valley",
+        "isAquatic": false,
+        "planetBiome": "grassland",
+        "planetAffix": "magnetic_iron_core",
+        "unlockedZones": [
+          "center",
+          "farm",
+          "industry",
+          "quarry",
+          "river",
+          "academy",
+          "wonder_stone",
+          "wonder_bronze"
+        ],
+        "zoneStages": {
+          "center": 2,
+          "farm": 2,
+          "industry": 0,
+          "quarry": 2,
+          "river": 2,
+          "academy": 0,
+          "wonder_stone": 0,
+          "wonder_bronze": 2,
+          "wonder_iron": 0
+        },
+        "zoneProgress": {
+          "center": 0.72,
+          "farm": 0.72,
+          "industry": 0,
+          "quarry": 0.72,
+          "river": 0.72,
+          "academy": 0,
+          "wonder_stone": 0,
+          "wonder_bronze": 1,
+          "wonder_iron": 0
+        },
+        "zoneEraStyle": {
+          "center": 2,
+          "farm": 2,
+          "industry": 3,
+          "quarry": 2,
+          "river": 2,
+          "academy": 2,
+          "wonder_stone": 1,
+          "wonder_bronze": 2,
+          "wonder_iron": 3
+        },
+        "buildingTiers": {
+          "hut": 2,
+          "longhouse": 3,
+          "amphora_depot": 2,
+          "farm": 2,
+          "irrigation": 1,
+          "lumber_camp": 1,
+          "quarry_pit": 2,
+          "metal_mine": 2,
+          "workshop": 2,
+          "kiln": 2,
+          "hearth_circle": 2,
+          "archive": 2,
+          "barter_post": 2,
+          "harbor_wharf": 1
+        },
+        "weather": "sunny",
+        "season": "spring",
+        "dayProgress": 0.3333333333333333,
+        "wonderStages": {
+          "stone": 0,
+          "bronze": 4,
+          "iron": 0
+        },
+        "eco": {
+          "biomass": 82,
+          "hydro": 84,
+          "atmo": 88
+        },
+        "webIntegrity": 20,
+        "activeEvents": []
+      }
+    },
+    {
+      "id": "SNAP300_IRON_BUILT",
+      "category": "snap300",
+      "snapshot": {
+        "schemaVersion": "3.0.0",
+        "era": 3,
+        "layer": "L2",
+        "habitat": "valley",
+        "isAquatic": false,
+        "planetBiome": "grassland",
+        "planetAffix": "magnetic_iron_core",
+        "unlockedZones": [
+          "center",
+          "farm",
+          "industry",
+          "quarry",
+          "river",
+          "academy",
+          "wonder_stone",
+          "wonder_bronze"
+        ],
+        "zoneStages": {
+          "center": 2,
+          "farm": 2,
+          "industry": 2,
+          "quarry": 2,
+          "river": 2,
+          "academy": 0,
+          "wonder_stone": 0,
+          "wonder_bronze": 2,
+          "wonder_iron": 0
+        },
+        "zoneProgress": {
+          "center": 0.72,
+          "farm": 0.72,
+          "industry": 0.72,
+          "quarry": 0.72,
+          "river": 0.72,
+          "academy": 0,
+          "wonder_stone": 0,
+          "wonder_bronze": 1,
+          "wonder_iron": 0
+        },
+        "zoneEraStyle": {
+          "center": 2,
+          "farm": 2,
+          "industry": 3,
+          "quarry": 2,
+          "river": 2,
+          "academy": 2,
+          "wonder_stone": 1,
+          "wonder_bronze": 2,
+          "wonder_iron": 3
+        },
+        "buildingTiers": {
+          "hut": 2,
+          "longhouse": 3,
+          "amphora_depot": 2,
+          "farm": 2,
+          "irrigation": 1,
+          "lumber_camp": 1,
+          "quarry_pit": 2,
+          "metal_mine": 2,
+          "workshop": 2,
+          "kiln": 2,
+          "bronze_smelter": 2,
+          "hearth_circle": 2,
+          "archive": 2,
+          "barter_post": 2,
+          "harbor_wharf": 1,
+          "blast_furnace": 1
+        },
+        "weather": "sunny",
+        "season": "spring",
+        "dayProgress": 0.3333333333333333,
+        "wonderStages": {
+          "stone": 0,
+          "bronze": 4,
+          "iron": 0
+        },
+        "eco": {
+          "biomass": 82,
+          "hydro": 84,
+          "atmo": 88
+        },
+        "webIntegrity": 20,
+        "activeEvents": []
+      }
+    },
+    {
+      "id": "C01_river_locked_s0",
+      "category": "d1_real",
+      "snapshot": {
+        "schemaVersion": "3.0.0",
+        "era": 2,
+        "layer": "L2",
+        "habitat": "valley",
+        "isAquatic": false,
+        "planetBiome": "grassland",
+        "planetAffix": "magnetic_iron_core",
+        "unlockedZones": [
+          "center",
+          "industry"
+        ],
+        "zoneStages": {
+          "center": 1,
+          "farm": 0,
+          "industry": 0,
+          "quarry": 0,
+          "river": 0,
+          "academy": 0,
+          "wonder_stone": 0,
+          "wonder_bronze": 0,
+          "wonder_iron": 0
+        },
+        "zoneProgress": {
+          "center": 0.35000000000000003,
+          "farm": 0,
+          "industry": 0,
+          "quarry": 0,
+          "river": 0,
+          "academy": 0,
+          "wonder_stone": 0,
+          "wonder_bronze": 0,
+          "wonder_iron": 0
+        },
+        "zoneEraStyle": {
+          "center": 1,
+          "farm": 1,
+          "industry": 1,
+          "quarry": 1,
+          "river": 1,
+          "academy": 2,
+          "wonder_stone": 1,
+          "wonder_bronze": 2,
+          "wonder_iron": 3
+        },
+        "buildingTiers": {
+          "hut": 1,
+          "hearth_circle": 1
+        },
+        "weather": "sunny",
+        "season": "spring",
+        "dayProgress": 0.3333333333333333,
+        "wonderStages": {
+          "stone": 0,
+          "bronze": 0,
+          "iron": 0
+        },
+        "eco": {
+          "biomass": 82,
+          "hydro": 84,
+          "atmo": 88
+        },
+        "webIntegrity": 0,
+        "activeEvents": []
+      }
+    },
+    {
+      "id": "H01_malformed_missing_fields",
+      "category": "d1_real",
+      "snapshot": {
+        "era": 2,
+        "layer": "L2",
+        "habitat": "land"
+      }
+    }
+  ]
+}
