@@ -1,0 +1,144 @@
+{
+  "schema": "starfire.harbor.e7.full_qa_audit.v1",
+  "generatedAtUtc": "2026-12-16T02:19:34Z",
+  "layerOffRestorationMaxDiffLsb": {
+    "work": 0,
+    "lookback": 0
+  },
+  "stanceFootSlipWorkPx": {
+    "holdCount": 5,
+    "reusedE6FootLock": true,
+    "medianPx": 0.062,
+    "p95Px": 0.914,
+    "maxPx": 1.1203,
+    "gatePass": true,
+    "holds": [
+      {
+        "holdId": "L_H0",
+        "side": "L",
+        "frames": [
+          0,
+          4
+        ],
+        "validFrames": 5,
+        "maxPxCount": 59,
+        "maxDriftPx": 0.0
+      },
+      {
+        "holdId": "L_H1",
+        "side": "L",
+        "frames": [
+          13,
+          59
+        ],
+        "validFrames": 47,
+        "maxPxCount": 54,
+        "maxDriftPx": 0.0888
+      },
+      {
+        "holdId": "R_H0",
+        "side": "R",
+        "frames": [
+          0,
+          12
+        ],
+        "validFrames": 11,
+        "maxPxCount": 59,
+        "maxDriftPx": 1.1203
+      },
+      {
+        "holdId": "R_H1",
+        "side": "R",
+        "frames": [
+          21,
+          49
+        ],
+        "validFrames": 29,
+        "maxPxCount": 52,
+        "maxDriftPx": 0.062
+      },
+      {
+        "holdId": "R_H2",
+        "side": "R",
+        "frames": [
+          55,
+          59
+        ],
+        "validFrames": 5,
+        "maxPxCount": 40,
+        "maxDriftPx": 0.0
+      }
+    ]
+  },
+  "luminanceAudit": {
+    "workDeckMeanSrgbLumaRedline": 134.79,
+    "e5PorterReferenceMeanLuma": 98.4,
+    "e5PorterReferenceJitterP50": 0.636,
+    "role2WorkMeanSrgbLuma": 95.15,
+    "role2WorkP90SrgbLuma": 155.18,
+    "role2WorkBelowDeckRedline": true,
+    "role2WorkTemporalJitterP50": 0.347,
+    "role2WorkTemporalJitterP95": 1.534,
+    "role2WorkTemporalJitterMax": 3.313,
+    "role2LookbackMeanSrgbLuma": 93.18,
+    "role2LookbackTemporalJitterP50": 0.373,
+    "role2LookbackTemporalJitterMax": 4.588
+  },
+  "t3ShadowStats": {
+    "workActiveShadowPxMean": 3514.8,
+    "lookbackActiveShadowPxMean": 2324.7
+  },
+  "dualCopresenceAudit": {
+    "f111": {
+      "worldFrame": 111,
+      "role2Frame": 8,
+      "desc": "Walk + Crouch",
+      "separation3dM": 6.18,
+      "overlap2dWorkPx": 0,
+      "shadowOverlapWorkPx": 0,
+      "shadowUnionFormula": "pixel-wise max(porter_T3, role2_T3) — zero double-darkening",
+      "porterMeanLumaWork": 106.4,
+      "role2MeanLumaWork": 96.75
+    },
+    "f136": {
+      "worldFrame": 136,
+      "role2Frame": 25,
+      "desc": "Mallet Raise + T7 Drop",
+      "separation3dM": 5.599,
+      "overlap2dWorkPx": 0,
+      "shadowOverlapWorkPx": 0,
+      "shadowUnionFormula": "pixel-wise max(porter_T3, role2_T3) — zero double-darkening",
+      "porterMeanLumaWork": 109.21,
+      "role2MeanLumaWork": 95.52
+    },
+    "f161": {
+      "worldFrame": 161,
+      "role2Frame": 54,
+      "desc": "Harbor Inspect + Return",
+      "separation3dM": 4.412,
+      "overlap2dWorkPx": 0,
+      "shadowOverlapWorkPx": 0,
+      "shadowUnionFormula": "pixel-wise max(porter_T3, role2_T3) — zero double-darkening",
+      "porterMeanLumaWork": 97.88,
+      "role2MeanLumaWork": 96.14
+    }
+  },
+  "catchableErrorTraps": {
+    "trap1_stale_depth_and_shadow": {
+      "verdict": "FAIL_REJECT_STALE_DEPTH_SHADOW",
+      "missingDepthPx": 169,
+      "changedShadowPx": 596,
+      "compositeChangedPxGt2Lsb": 656,
+      "compositeMaxDiffLsb": 121,
+      "whyCatchable": "只换颜色不更新深度/T3投影导致宽檐帽边与青铜木槌在 0-AA RG16 缺失深度、合成裁切残缺，且甲板阴影退回无帽无槌旧轮廓。"
+    },
+    "trap2_detached_mallet_140mm": {
+      "verdict": "FAIL_REJECT_TOOL_DETACH",
+      "injectedGapMm": 140.0,
+      "gateMaxMm": 3.0,
+      "compositeChangedPxGt2Lsb": 130,
+      "compositeMaxDiffLsb": 113,
+      "whyCatchable": "右手挂点(pass_index 107)与青铜木槌(pass_index 108)3D间隙由 0.000mm 恶化至 140.0mm，画面出现明显悬空脱手木槌。"
+    }
+  }
+}

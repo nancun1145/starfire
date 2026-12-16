@@ -1,0 +1,35 @@
+{
+  "schema": "starfire.harbor.e7.movies_manifest.v1",
+  "generatedAtUtc": "2026-12-16T02:19:52Z",
+  "elapsedSec": 15.85,
+  "clips": {
+    "work_solo_60f": {
+      "file": "e7_role2_work_f000_059_720p_unmarked.mp4",
+      "relPath": "movies/e7_role2_work_f000_059_720p_unmarked.mp4",
+      "decodedFrames": 60,
+      "fps": 24,
+      "durationSec": 2.5,
+      "resolution": [
+        1280,
+        720
+      ],
+      "unmarked": true,
+      "bytes": 459520,
+      "sha256": "da94a6a72d3fe98dc24c4413759d6f9be8614829ee9737c56e598d66ae8704a8"
+    },
+    "lookback_solo_60f": {
+      "file": "e7_role2_lookback_f000_059_720p_unmarked.mp4",
+      "relPath": "movies/e7_role2_lookback_f000_059_720p_unmarked.mp4",
+      "decodedFrames": 60,
+      "fps": 24,
+      "durationSec": 2.5,
+      "resolution": [
+        1280,
+        720
+      ],
+      "unmarked": true,
+      "bytes": 404495,
+      "sha256": "08ff50d467a6b5ca42f922db38c565b8bb3334840e48b1f6616c0969624ce442"
+    }
+  }
+}

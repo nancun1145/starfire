@@ -1,0 +1,69 @@
+{
+  "schema": "starfire.harbor.e7.browser_qa.v1",
+  "generatedAtUtc": "2026-12-16T02:20:41Z",
+  "serveRootLabel": "starfire_harbor_e7",
+  "viewports": {
+    "720p": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "httpErrors": 0,
+      "c01BlockedZeroAlpha": true,
+      "missingIdRejectedZeroAlpha": true,
+      "simDispatch": 0,
+      "dualCamSwitchVerified": true,
+      "layerOffToggleVerified": true,
+      "faultTrapsVerified": true,
+      "pureModeVerified": true,
+      "moviesDecoded": {
+        "work": {
+          "width": 1280,
+          "height": 720,
+          "durationSec": 2.5,
+          "readyState": 4
+        },
+        "lookback": {
+          "width": 1280,
+          "height": 720,
+          "durationSec": 2.5,
+          "readyState": 4
+        }
+      }
+    },
+    "1080p": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "httpErrors": 0,
+      "c01BlockedZeroAlpha": true,
+      "missingIdRejectedZeroAlpha": true,
+      "simDispatch": 0,
+      "dualCamSwitchVerified": true,
+      "layerOffToggleVerified": true,
+      "faultTrapsVerified": true,
+      "pureModeVerified": true,
+      "moviesDecoded": {
+        "work": {
+          "width": 1280,
+          "height": 720,
+          "durationSec": 2.5,
+          "readyState": 4
+        },
+        "lookback": {
+          "width": 1280,
+          "height": 720,
+          "durationSec": 2.5,
+          "readyState": 4
+        }
+      }
+    }
+  },
+  "verdict": "PASS",
+  "browserVersion": "159.0.8154.6"
+}

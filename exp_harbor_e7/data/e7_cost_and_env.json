@@ -1,0 +1,86 @@
+{
+  "schema": "starfire.harbor.e7.cost_and_env.v1",
+  "generatedAtUtc": "2026-12-16T02:24:37Z",
+  "environment": {
+    "os": "Linux 6.18.65 (x86_64)",
+    "blender": "4.0.2 (CPU Cycles, no GPU)",
+    "pythonSystem": "3.12.3",
+    "numpy": "1.26.4",
+    "pillow": "10.2.0",
+    "chromiumHeadless": "159.0.8154.6",
+    "pyavVideoCodec": "libx264 (yuv420p, crf=17, preset=slow, +faststart)",
+    "externalApiCalls": 0,
+    "newAiArtCalls": 0
+  },
+  "storageBytes": {
+    "role2WorkRuntime60f": {
+      "files": 180,
+      "bytes": 806458,
+      "mib": 0.77
+    },
+    "role2LookbackRuntime60f": {
+      "files": 180,
+      "bytes": 478478,
+      "mib": 0.46
+    },
+    "role2DualCamRuntimeTotal": {
+      "files": 360,
+      "bytes": 1284936,
+      "mib": 1.23
+    },
+    "reviewFrames720p": {
+      "files": 130,
+      "bytes": 28366290,
+      "mib": 27.05
+    },
+    "movies720pUnmarked": {
+      "files": 2,
+      "bytes": 864015,
+      "mib": 0.82
+    },
+    "qaBoards": {
+      "files": 5,
+      "bytes": 5882839,
+      "mib": 5.61
+    },
+    "sceneBlend": {
+      "files": 1,
+      "bytes": 16730241,
+      "mib": 15.96
+    },
+    "replayStandaloneCode": {
+      "files": 3,
+      "bytes": 131721,
+      "mib": 0.13
+    },
+    "metadataJson": {
+      "files": 7,
+      "bytes": 53877,
+      "mib": 0.05
+    },
+    "scripts": {
+      "files": 8,
+      "bytes": 198903,
+      "mib": 0.19
+    }
+  },
+  "timingsSec": {
+    "step1_build_role2_and_gray_audit_round1": 16.71,
+    "step1_build_role2_and_gray_audit_round2_final": 16.58,
+    "step2_render_60f_dualcam_rgba_rg16_sunvis_and_fault": 136.38,
+    "step3_pack_composite_copresence_and_boards": 85.53,
+    "step4_encode_2_unmarked_720p_mp4s": 15.85,
+    "step5_chromium_720p_1080p_qa": 13.5,
+    "singlePassProductionPipelineSec": 267.84
+  },
+  "processAccounting": {
+    "humanManualInterventions": 0,
+    "modelingAndPoseIterations": 2,
+    "modelingReworkReason": "Round 1 gray-silhouette & 3D audit caught +49.56mm stance foot lift from pelvis reach cap, sideways mallet orientation, and slightly wide rear under-tunic hem -> Round 2 fixed all 3 cleanly (sole delta 0.006mm, vertical mallet arc, sleek back hem).",
+    "scriptDebugReworks": 2,
+    "scriptDebugReworkReasons": [
+      "Aligned m3_replay_bundle.js parser regex to window.__M3_BUNDLE__ and M3 berthed ship asset frame to f092.",
+      "Shortened Board 1/Board 4 tile captions by 4 chars for crisp visual spacing."
+    ]
+  }
+}

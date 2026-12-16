@@ -1,0 +1,2832 @@
+{
+  "schema": "starfire.harbor.e7.freeze.v1",
+  "bundleId": "harbor_e7_v1",
+  "generatedAtUtc": "2026-12-16T02:24:37Z",
+  "branch": "exp/harbor-e7",
+  "baseCommit": "4f3ab5e14198159aa823f7c2eb2ee277c08cce16",
+  "experimentDir": "exp_harbor_e7",
+  "handoffDir": "exp_harbor_e7/exchange/harbor_e7_v1",
+  "secondRoleIdentity": "河港围裙木匠 (Dockyard Apron Carpenter): 6 E7_Role2_* modules on strictly unmodified 26-bone E2_WorkerRig + 17 E5_Base_* (1.7400 m).",
+  "lockedUpstreamInputs": {
+    "E5": {
+      "repo": "https://github.com/nancun1145/starfire",
+      "commit": "41dbe3a21f3f94d7215de690f44ecbf0f21b7f07",
+      "relPath": "exp_harbor_e5/",
+      "freezeJsonSha256": "793b5b849f1da15fb8f0ba77d4083f8a26cae8a6c855713eef078bf682a8cc4d",
+      "usage": "Unmodified 26-bone E2_WorkerRig, 17 E5_Base_* body meshes (1.7400 m, pass_index 102..107), F1 analytical shader kernel & first-build cost baseline."
+    },
+    "E6": {
+      "repo": "https://github.com/nancun1145/starfire",
+      "commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "relPath": "exp_harbor_e6/exchange/motion_e6_v1/",
+      "freezeJsonSha256": "266ab0b94a84548fec6c921b5f603fab3a5614e1a17e8d3bc66b64a57545d85d",
+      "usage": "scene_e6_motion.blend, foot-lock 2-bone IK methodology, stance foot-slip metric, and locked Porter trajectory for f111/136/161 dual co-presence."
+    },
+    "M1b": {
+      "repo": "https://github.com/nancun1145/starfire",
+      "commit": "58be51168c2d30f4ef295117f5536641922d4895",
+      "relPath": "exp_harbor_m1b/exchange/work_bridge_m1b_v1/static/",
+      "freezeJsonSha256": "a77dfe634119f1138ae13baf29a4d4381dde7e6515113063c13383aba4d3267a",
+      "usage": "Locked bridged Work plate & static occlusion masks (read via M3 runtime pack)."
+    },
+    "M3": {
+      "repo": "https://github.com/nancun1145/starfire",
+      "commit": "55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "relPath": "exp_harbor_m3/",
+      "freezeJsonSha256": "b6b29c9f622ed6720f84eed3e5d9fff945c9e6caeff7c1177c21ed0c6cfd1516",
+      "usage": "Cam_E0_Work & Cam_M1_Lookback static plates/RG16/masks, water/ship/porter/crate runtime layers, and T3 deck shadow conventions."
+    },
+    "M3b": {
+      "repo": "https://github.com/nancun1145/starfire",
+      "commit": "ab4ad8cb577a515cbabdf0e9cc99353669fc0161",
+      "relPath": "exp_harbor_m3b/replay/state_gate_e2.js",
+      "freezeJsonSha256": "30b768ab570a2721cd75f90d7d58d5f1207a065155afe7d7bc552dfb6b0bd9a5",
+      "stateGateJsSha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de",
+      "usage": "Hardened read-only E2 visual-state gate & C01/missing-id clear enforcement."
+    },
+    "M5": {
+      "repo": "https://github.com/nancun1145/starfire",
+      "commit": "4f3ab5e14198159aa823f7c2eb2ee277c08cce16",
+      "relPath": "exp_harbor_m5/exchange/harbor_m5_v1/meta/",
+      "freezeJsonSha256": "1e03d4d8ae0a5a696e831099a45649a38138df450181b7ab8d5a444ed078ac9e",
+      "presentOnBranchAncestry": true,
+      "usage": "Unified dual-camera f060..f161 world-frame & spatial reference."
+    }
+  },
+  "dependencyRecovery": {
+    "note": "Read-only detached worktrees for full upstream Blender reproduction (NEVER merge branches). M5 already exists on exp/harbor-e7 ancestry.",
+    "commands": [
+      "git worktree add --detach ../starfire_ref_e5 41dbe3a21f3f94d7215de690f44ecbf0f21b7f07",
+      "git worktree add --detach ../starfire_ref_e6 221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "git worktree add --detach ../starfire_ref_m3 55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "git worktree add --detach ../starfire_ref_m3b ab4ad8cb577a515cbabdf0e9cc99353669fc0161"
+    ]
+  },
+  "conventions": {
+    "clipTimeline": "Role 2 loop/work clip f000..f059 (60 frames, 24 fps, 2.5000 s). Dual co-presence references M3/M5 world frames f111 / f136 / f161 paired with Role 2 f008 / f025 / f054.",
+    "coordinateSystem": "Blender right-handed Z-up meters (1 unit = 1 m); jetty deck Z = 1.500 m; base body height strictly 1.7400 m; image origin top-left (0,0) at 1344x756 lossless / 1280x720 review & MP4.",
+    "passIndices": "101=body/garments, 102=L_heel, 103=L_forefoot, 104=R_heel, 105=R_forefoot, 106=L_hand, 107=R_hand, 108=E7_Role2_BronzeMallet.",
+    "colorAndDepth": "Straight 8-bit sRGB RGBA (Cycles Standard, Narkowicz ACES analytical F1 shader); 0-AA RG16+ID (depthStepM=0.003, zTol=0.008, tieBreak=1e-4, neighbor8 Work=True / Lookback=False); Work T3 shadow floor [0.022,0.017,0.012], Lookback T3 tint [0.30,0.36,0.42]; dual shadow union via pixel-wise max()."
+  },
+  "entryPoints": {
+    "standaloneReviewEntry": {
+      "requiresUpstreamRecovery": false,
+      "worksInCleanDirectoryOfExpHarborE7": true,
+      "launchCommand": "python3 exp_harbor_e7/scripts/serve_replay.py --port 8797",
+      "browserUrl": "http://127.0.0.1:8797/exp_harbor_e7/replay/",
+      "directMp4Paths": [
+        "exp_harbor_e7/movies/e7_role2_work_f000_059_720p_unmarked.mp4",
+        "exp_harbor_e7/movies/e7_role2_lookback_f000_059_720p_unmarked.mp4"
+      ],
+      "note": "Clean directory containing exp_harbor_e7/ runs the full interactive review bench (dual-cam, layer-off, co-presence, fault traps, MP4s, boards) with ZERO upstream recovery. exchange/harbor_e7_v1/ alone ships the complete Role 2 runtime layers (1.23 MiB), editable .blend, both 720p MP4s, all 5 QA boards, metadata & docs."
+    },
+    "upstreamRestoredReproductionEntry": {
+      "requiresUpstreamRecovery": true,
+      "commands": [
+        "env -u PYENV_VERSION -u PYENV_ROOT PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /usr/bin/blender --background --python-exit-code 1 --python exp_harbor_e7/scripts/step1_build_e7_role2_and_gray_audit.py -- --e5-dir ../starfire_ref_e5/exp_harbor_e5 --e6-dir ../starfire_ref_e6/exp_harbor_e6 --out-dir ./exp_harbor_e7",
+        "/usr/bin/python3 exp_harbor_e7/scripts/step1b_make_gray_silhouette_board.py",
+        "env -u PYENV_VERSION -u PYENV_ROOT PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /usr/bin/blender --background --python-exit-code 1 --python exp_harbor_e7/scripts/step2_render_e7_dualcam_f1.py -- --scene ./exp_harbor_e7/scene/scene_e7_second_role.blend --raw-dir /tmp/e7_raw_renders --out-dir ./exp_harbor_e7",
+        "/usr/bin/python3 exp_harbor_e7/scripts/step3_pack_composite_and_audit_e7.py --raw-dir /tmp/e7_raw_renders --m3-dir ../starfire_ref_m3/exp_harbor_m3 --e5-dir ../starfire_ref_e5/exp_harbor_e5 --e6-dir ../starfire_ref_e6/exp_harbor_e6 --comp-cache /tmp/e7_comp_cache",
+        "/opt/pyenv/shims/python3 exp_harbor_e7/scripts/step4_encode_e7_720p_clips.py --comp-cache /tmp/e7_comp_cache",
+        "/opt/pyenv/shims/python3 exp_harbor_e7/scripts/verify_e7_replay_browser.py",
+        "/usr/bin/python3 exp_harbor_e7/scripts/step5_freeze_e7_handoff.py"
+      ]
+    }
+  },
+  "manifestExcludesSelf": true,
+  "fileCount": 390,
+  "totalBytes": 25172599,
+  "totalMib": 24.01,
+  "files": [
+    {
+      "relPath": "docs/HANDOFF.md",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/docs/HANDOFF.md",
+      "purpose": "Handoff & reproduction guide separating standalone clean-directory review from upstream-restored full reproduction.",
+      "bytes": 5113,
+      "sha256": "153da147f28a6e6498b693a9d348777f087df4e858ed35b1b526c0f4f3ddecd5"
+    },
+    {
+      "relPath": "docs/README.md",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/docs/README.md",
+      "purpose": "Quick-start review entry points and directory map for exp_harbor_e7/.",
+      "bytes": 1522,
+      "sha256": "7f3a76ac27cd3b3e179ea3a753cdf7b5b6004ec35df9f36fb3ee52e47d5d9b91"
+    },
+    {
+      "relPath": "docs/REPORT.md",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/docs/REPORT.md",
+      "purpose": "Full Chinese E7 experiment report with normal-frame conclusion, E5-vs-E7 savings ledger, Roles 3-5 bottleneck & 4-way evidence split.",
+      "bytes": 16984,
+      "sha256": "c9a65ccc064aa3da2b3063ceb82a362c68f7657e2b0ff8bdb9af77be98b74716"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f000.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f000.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3114,
+      "sha256": "33531bef1e2b44a7f4ad7303f37192d07ea769d26e651041cbdacb16d00613c1"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f001.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f001.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3130,
+      "sha256": "34cba27a0afc0172455e991d889fbe33766bddf44810ac70e6ab0029138abf87"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f002.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f002.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3139,
+      "sha256": "ee1ef1118cd4e24aaa6a0298d2c4983368b61339da53eadcb439e76170840477"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f003.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f003.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3091,
+      "sha256": "2c455e5673f8792756da3e1a4ed6c917e5631745d04a12b0ea3fa2a8e8135b6a"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f004.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f004.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3111,
+      "sha256": "dbff2736be67ce65f504e8afde37ddcca7da6f88f80a70adc1d80f4abc7cd689"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f005.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f005.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3082,
+      "sha256": "c85f7b5b9648f04fc53fb88e18e25824f3dbf632628dad608d76610649bc2d54"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f006.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f006.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3105,
+      "sha256": "54426a0ebdad10515708b2061555f42cada30bdfa220188842496652774612cd"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f007.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f007.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3110,
+      "sha256": "06576231c09eecfdbc7f47850e8dca0e506dc66e8bdb70e8c82f94753b5d0bc4"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f008.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f008.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3085,
+      "sha256": "2bdcde6a7b239a3445e0b9c9346edcf672a834a18d115a106bb843c2b02dcb9e"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f009.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f009.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3141,
+      "sha256": "e85fc090b3f1fe8ce560ae9ae938b8f4dc18923d830e9d4eab5fab58554559ee"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f010.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f010.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3154,
+      "sha256": "3628d38e1e1afa7a1d18bb1b9f97647a306c17911becd732070e8df349152d76"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f011.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f011.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3151,
+      "sha256": "3d9a7755f3b7fb488f4496abf7e4ffac3a070d2bf77f5c70c68a90049ae3a6a7"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f012.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f012.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3148,
+      "sha256": "7b7baf92eb4875659b518572ac0a34076240b28189e1f34a05e16939e693a2a2"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f013.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f013.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3149,
+      "sha256": "0a02db1a9adbdc3536b8266313379774e16e34619dbb5f36428fd994d91e9a71"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f014.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f014.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3166,
+      "sha256": "f18f7373cfea271bd13135b73f1f03b1b59191160a4e643d60fa99a56f21cb0c"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f015.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f015.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3182,
+      "sha256": "6cccbfdaa7892c92a0f93f02c3e11365a9349b88c83095012874ec3c79b2a945"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f016.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f016.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3188,
+      "sha256": "381c5ef4d6f2fcfc0035ef2aa1f9b16c684e3e909b1f1b23def82fa81a069e7f"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f017.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f017.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3214,
+      "sha256": "c2f52a13b31322d08028c89cfd650cf062ef98784339ba204b548a15f5c5b483"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f018.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f018.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3170,
+      "sha256": "156af9e220779b4b47f69baef664c567c37f69b2569f00ce813914999d36bc5f"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f019.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f019.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3153,
+      "sha256": "31589eb56fef3a516dfb288b00bf02c8c57791b40440315a29b780d39fe15a47"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f020.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f020.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3132,
+      "sha256": "644851a44ca40d12409f314ee1821a047c92685e7d25b74d2e56a19de3e593de"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f021.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f021.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3119,
+      "sha256": "60e535efdb7d856477e95ad0362db9ba1f32ee44de0300947b56a8d37783e717"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f022.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f022.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3132,
+      "sha256": "7d26ea7ee60782fa991577103984f90b6d9bb9dff44df749a9add64132c346d7"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f023.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f023.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3138,
+      "sha256": "43e05ccee6f34b72055ad87784da4ad7193f8ea439322c7aca22abd52e02254f"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f024.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f024.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3168,
+      "sha256": "2267c0d88077538b2069233a4c8174756426ab63d496ebc210ebf52c3b442faa"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f025.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f025.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3143,
+      "sha256": "45e706f6bcf850878c962ac687ebd37139ea10a6901a739ed493d98b682622a4"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f026.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f026.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3171,
+      "sha256": "0939214cd080a984c9caa8e7909225179e8bba44f2863438903aab1d1c10f2e2"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f027.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f027.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3148,
+      "sha256": "ff809d263055bfb835296c4b1b066b49e93ea80c557c9de9bd1d0a1fe5a82342"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f028.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f028.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3122,
+      "sha256": "fda43d7b78aef861be8bae9fb0d2086c1637c8d8d12861350889968b44cd7808"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f029.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f029.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3161,
+      "sha256": "a383fbef176e8d75b3bd6df3f3bfcbcbbf73ce97fa010fdece1b870d2d004614"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f030.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f030.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3172,
+      "sha256": "bfa7020c14e2b400d872b3539186eb208323a0a25d519277fbba9e050e9d0e2a"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f031.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f031.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3181,
+      "sha256": "8435df5bccb563a3b217416b1d649295a6d9fe01f8c72f20c2f4b8450434de89"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f032.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f032.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3151,
+      "sha256": "3dbb8455862ecd8bdd79b11d459caa49fe437445be38b3357ad87445efa4af63"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f033.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f033.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3115,
+      "sha256": "21e96056ef9e489d189b4b820add90dd0336b3eeb1d91c2665dd44cde5119cd4"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f034.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f034.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3148,
+      "sha256": "e830b0c76bde71985e0780ecdcb22dd898145e078821d45caa179e32ff8b4d83"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f035.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f035.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3147,
+      "sha256": "0a33577dc06339ca6f7353bdd337fba4899c38b8179db2ab7a2d976cfc2c63ac"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f036.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f036.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3154,
+      "sha256": "4b6e3bb89cd5a6563e8283423a53d16361327f0fcd2730a2a4bddfc74cc7837c"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f037.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f037.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3147,
+      "sha256": "c40766747eafad509970aaae00976143d7bf31c51071dc6a4ba46fb98a3fd522"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f038.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f038.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3123,
+      "sha256": "4fb6de95f1143664cf06315dda7f3a25542baefc9ed7acb1620c0d7e99129613"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f039.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f039.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3163,
+      "sha256": "8319f6f65e7de728c29094300d6697760d9df6e515e84e9607be5e6012f093e3"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f040.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f040.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3178,
+      "sha256": "81831014339bcc685de7c65474cd0809ece3857ce003dfb6d0f02ba556cb0317"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f041.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f041.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3180,
+      "sha256": "14052404831efbba6bd9084c03ef563eae5849b9c936b7fc589f793f00b490a6"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f042.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f042.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3139,
+      "sha256": "16797d614cb6e2a713f8cd18fcac7e9df888f049c94984697d86ad71def25ec0"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f043.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f043.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3124,
+      "sha256": "083b8c883bfdcb951cf91e78af70c8f94d64a126d111032b36a014d0b8f6dc90"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f044.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f044.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3160,
+      "sha256": "f092c190fddec32d03d5955ac2a77c3c39f4b01312784709ac2f1a78f9b261b6"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f045.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f045.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3131,
+      "sha256": "0494f275546915e043e6e2dd22d13a0e3e4a4e35ededc05d85334c16e549f41c"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f046.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f046.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3168,
+      "sha256": "4def39bfa1dfd4ab0a1f7f0fcb7c7874d608e4b3a4b85d9bbaed2d919c7d3b54"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f047.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f047.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3142,
+      "sha256": "372aeca9a7f78732ca0f4507537845e914357185988364e95a761f776a765c16"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f048.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f048.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3159,
+      "sha256": "c96d951fca743391bcbea85db678a7d1363ea78713e92b6e52d03d7a485f7d9c"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f049.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f049.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3144,
+      "sha256": "e5bbbe02c6292fbdde61b4ad8856504c5759fe41bbd3e48083e34c5b58600dad"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f050.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f050.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3168,
+      "sha256": "cfcb011dcb365db56163e8020b989ee870440f71dc4b8c11645499edcf3327bf"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f051.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f051.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3191,
+      "sha256": "50c460255cbbb71070ea789453bab2a1609857543813edb9c6642186a39016f7"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f052.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f052.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3214,
+      "sha256": "6c6f8d528ae1761f55547fdcca21abaf8a48a8a29f2763c815af3f6bb47e5d1b"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f053.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f053.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3251,
+      "sha256": "32a17f0698b48bb40eeefa726f8a5733b15cf9a6e6193b579dbfed06c02f517c"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f054.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f054.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3231,
+      "sha256": "5b1a7255bf0f47eda42559c594cf109c881a1795c0939b5842159cea9917eb86"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f055.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f055.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3236,
+      "sha256": "d5afa7b7848f36759dbc80ac1b62b84dc33eba8af79cc5bb9cb2a75e0bbf25d4"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f056.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f056.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3243,
+      "sha256": "a898d2c0d89a13b7a795fa713fbc32a82f840769e71dbc4213f03037fae19aec"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f057.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f057.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3245,
+      "sha256": "30a595bc9cae452a1d7128444c39a13ae29dd30336607ae0b453d932ae25b79c"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f058.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f058.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3243,
+      "sha256": "a21007e2223c6727c8843d0b7328f2626ae4aca8c3f339e07ab89d2ac04321b9"
+    },
+    {
+      "relPath": "layers/role2_lookback/deck_t3_alpha/f059.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/deck_t3_alpha/f059.png",
+      "purpose": "Cam_M1_Lookback Cycles raytraced differential T3 deck shadow alpha.",
+      "bytes": 3209,
+      "sha256": "a918df1e8c8375eeec609c64faf152332279ecc3c73df2afbd987cba37b6305b"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f000.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f000.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1198,
+      "sha256": "d6fbc7d3ae485349a48ee505e37142035640549e2ffc59acffc9b823ce5edecc"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f001.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f001.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1170,
+      "sha256": "eca5f3042834c7e453c94efa79fa03508d9d411310144aafd3a60ec25ea025ef"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f002.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f002.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1161,
+      "sha256": "349be9c967a2094bd5382f235291fb5b4d89d539145701d46221dccfe49feea7"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f003.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f003.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1177,
+      "sha256": "7eee73f080314b014c120b0a764149f5f6a1070b7c8c9eb40a440947ee7fae3c"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f004.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f004.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1178,
+      "sha256": "e079fb2d354128d6997c70f195da7c19f528b20d6fdfb67511847f2cc6e7272e"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f005.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f005.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1173,
+      "sha256": "04ea0c86c09c5567fa3f0f98ce2c91885a52681a2672c8f8a8e6635cea7aa86f"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f006.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f006.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1175,
+      "sha256": "c94072f1ef9161da9df720556eb92902de3a468ceada88eff5a20e582c58c11f"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f007.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f007.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1133,
+      "sha256": "1311c2dff9ff7e248f51f59024789245d217481bb759950db0b0319b6dcb1631"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f008.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f008.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1146,
+      "sha256": "38d0c7d93339b8ab1137fa64e02b79a901b1ef2f3636dedea117ae8757b49d6f"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f009.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f009.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1284,
+      "sha256": "d0097477378f652d658eeb171666828741097637554bbc9820341d2f613c5691"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f010.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f010.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1250,
+      "sha256": "14bedd8ab9668856272dd567e0e87d35053c6321cba3c6b80f4739adf0399972"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f011.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f011.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1312,
+      "sha256": "f43da69c9aeb57353b20bbd8c1368b4f048681297a1df37ed72af86e0b7e580c"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f012.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f012.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1343,
+      "sha256": "b14dffcc63936338e75449c47b00712312ccf8fddbef2643693cd8e991223833"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f013.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f013.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1336,
+      "sha256": "80faf049c9e1110cbacb930f8910fa2a38a4da9b7d5870f92a52dcd5fd2177e7"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f014.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f014.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1352,
+      "sha256": "3440173daaebf7a130b7eb05cfb38ee625ba28fef6f889c9ff9a04b7efea415d"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f015.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f015.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1314,
+      "sha256": "eea73aa7a9c4d0d735d221dda3a677581a345c38c869334606e3f099ec1ad5ed"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f016.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f016.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1321,
+      "sha256": "fbee93114d96b3d664fed5491898a57cb008e9ac96fbb91825d39dd1f1ea6220"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f017.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f017.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1314,
+      "sha256": "ef2b364b5c0a0f3f337d63daa3d3a7b2fc015fc01844a87ce363d53c6d01d6f1"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f018.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f018.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1395,
+      "sha256": "a9795722e51c93cf92c7b7b9725bcbc3d030f8da348cb0a011e88c259e92de9a"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f019.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f019.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1398,
+      "sha256": "74bd1a61be8053795a89a56414dbaf619300dbeb316177b0dd45b5f41b15299a"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f020.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f020.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1366,
+      "sha256": "890a3e999103cfc7ede0d78c60cd0eb95122618f669819089d49346a591c3a67"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f021.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f021.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1379,
+      "sha256": "82c207006bf213636b37f422c1bfe4d22dff21f57c5318d424b17c228060d437"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f022.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f022.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1381,
+      "sha256": "c8df6acfef961d2d1e03e2bad422a44d126077c4e7ae96be371a9d6ac9c69e43"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f023.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f023.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1360,
+      "sha256": "66bed7c9789f5b6e1416e0d872333453c09e50753ed854d3ddd6ca805d5e660a"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f024.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f024.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1351,
+      "sha256": "1fa800120550c676c59fc2724a7888cfdfceffead070d0d4675d4179506c1799"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f025.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f025.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1359,
+      "sha256": "1eb9970c8c67a6eb12fbd11cdd861f4207afc706f7e6f849ca1725bf2d258abb"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f026.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f026.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1357,
+      "sha256": "1805ff583e3053e03841b47ea396c712f5d9863fa1fc87dfaaba78d98de876ea"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f027.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f027.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1351,
+      "sha256": "4478af67270435d9fa4b6414fd69e620aaa75704280c7b14fdb13e340877b813"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f028.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f028.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1336,
+      "sha256": "d61a6f050f49bfcbcf1efb845dcf324b315bfb2ba0a78e2a725083c3180a0a4c"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f029.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f029.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1381,
+      "sha256": "47e71d670e30ccd39c4833c4da1f9c5d2fdae53b532b1109ed9a9538d66e44e3"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f030.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f030.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1386,
+      "sha256": "193e426ae9f5cb68b3bc6f4d127f0d052e02d0c3e1faee0c96ef8395cbeca5f2"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f031.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f031.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1396,
+      "sha256": "4295ad421994cd0cd6e198bc8832f20eeab87ba937e488876e60560c0af5e3b5"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f032.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f032.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1360,
+      "sha256": "fc3f83faa50bbb6cc4cc79c4062844e3066140feb12b7a252309846636fa805e"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f033.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f033.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1366,
+      "sha256": "fd10490b10ebc7bbe3aa5043671c74e519595c2d72258b396587e5b21b9cca3f"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f034.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f034.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1345,
+      "sha256": "f8b10b50ff7180f783008617b72bee547314385547910b5f7dff803020364b2e"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f035.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f035.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1359,
+      "sha256": "d64f2d35b7ef75de62736867d3ac12b7c1652bd52c15484f8c680a09c88bfda9"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f036.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f036.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1357,
+      "sha256": "dc1fe409f3ec46911767b09b7b33f0a8b58d88aed5e6b31e11dc9b9a11e71690"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f037.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f037.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1352,
+      "sha256": "abd8401c2f375914e0e29c527c993aa713d6cca1bd76fed510579eeb6e260357"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f038.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f038.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1337,
+      "sha256": "23574a4a9ac552e7d28083fda99a94e39cc4a9d012e6ea83cf6cbb7cc8b42f99"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f039.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f039.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1382,
+      "sha256": "0aa3a807be4fbdc936e02142f3b99def42b6f696e361816cfa0a4787195c59b0"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f040.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f040.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1384,
+      "sha256": "b1dd4975b95f33b2ecade7abe2c96cb18bb0f6ce5883e68723ab46234bcce489"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f041.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f041.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1410,
+      "sha256": "ff4f621cca4d6dc394ad563a0ec9804c7570a5cb9df941699d46c3260e5ec7bb"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f042.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f042.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1364,
+      "sha256": "e298116d2e2234465a59e491e67a2b3c4524c80e9966dd60eff85885e7bfd5c3"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f043.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f043.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1365,
+      "sha256": "3557beecd122682f4fa3382229ec3c70015273a66fc28da3fdb3fc2e6eb40f22"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f044.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f044.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1355,
+      "sha256": "7de908ca05676ef4668a7e55f859f5a493cb0f21c7f0ca6af1c3efa8cefc0944"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f045.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f045.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1352,
+      "sha256": "0c6326cbe3e3362f7c3d4b1d08b7db46cde68e714ed607ffc406b508f81fad9f"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f046.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f046.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1345,
+      "sha256": "05aec3ed6e71964ea40a927c48790205bd94e7d7ea3c76166cf236069bafb4d0"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f047.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f047.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1356,
+      "sha256": "9b42722dd23f96b36e841bfe526f79792d7daae3d2ca16960f88b3c53a14f4b1"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f048.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f048.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1369,
+      "sha256": "b5f0dd7bfba50c7f200f6673893f76291b810ca15a6d9522fca6b70892bc3b78"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f049.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f049.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1341,
+      "sha256": "40e61e5bf03fe75f14b7974ec5c4b3a3a91347430a66d20ef2f496b6f6b1f443"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f050.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f050.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1370,
+      "sha256": "8dea7f1ea03a54a656086718e85edbed3f8d680be8fbff68113b7e8658b78adb"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f051.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f051.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1375,
+      "sha256": "b5fd13a57f00d9b6419353de8e0cb9e0c9fec895d42e22fd9e59288d29908f80"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f052.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f052.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1321,
+      "sha256": "8f3949726082c24c44914e70a03b1b809f96cc039f26f16545c1fbf52f51d16f"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f053.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f053.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1312,
+      "sha256": "8b67a20934338ca20de769c0e1be71dcd077c449a932559f9ece16da52bf43bc"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f054.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f054.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1219,
+      "sha256": "87f3969d4dfb0efd1464dddb1cefa0b897b6c2bb9a1a6f74e702574380eb4a37"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f055.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f055.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1187,
+      "sha256": "739adeee4ce70e1586e3893612d9f2d5d27094139b3a744211859cce642d3673"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f056.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f056.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1155,
+      "sha256": "c6da7f45cea69f223dbd6c8827bc0d79ec160c43002fa3f5367e7b19470c72a1"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f057.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f057.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1113,
+      "sha256": "61e73e4cc506149d8b934fa97401d35655081ed3a1aa202d2fdb18df0911691a"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f058.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f058.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1133,
+      "sha256": "62afdcef809ce9d5f7648668462c98b5adbad86b2824ec9b9d7ddb637d6f826f"
+    },
+    {
+      "relPath": "layers/role2_lookback/rg16_id/f059.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rg16_id/f059.png",
+      "purpose": "Cam_M1_Lookback tight-ROI 0-AA RG16+ID runtime depth/ID frame.",
+      "bytes": 1128,
+      "sha256": "2eeb7f10ca032a18fa2ac013f51674188739f262b3eac7f16fab200fcfae7aa3"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f000.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f000.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3123,
+      "sha256": "fddef59b903ebecfcfdaf8ed1332ded91f7e3fb2db0d81351786414d63567855"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f001.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f001.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3135,
+      "sha256": "d2ece2d5aac5aab146636861cf3419b8b81814ed7abd77188aa61519b372b055"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f002.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f002.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3084,
+      "sha256": "1d7e615f3ce4e4adf369855cbb5db32a38ee5c605c718110164d6c3d1520ef02"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f003.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f003.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3071,
+      "sha256": "c8e163ee58d635fe1eae2f7feece3aa06fbb35db136c0713dffde82873e5f6ce"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f004.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f004.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3078,
+      "sha256": "0f725b0c17a15ed7c955af67fd284a27e1cd7057eb8a720bbcae26cf02835de3"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f005.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f005.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3136,
+      "sha256": "be599b0d7ca2e48879745184d07154e24e51a3aebe3c07e9b54e63cc64fbcd8f"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f006.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f006.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3090,
+      "sha256": "61249d15304c624beb82b572a0ac7ba0d67d4b9de433ad36397d7b2db7ad4e2b"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f007.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f007.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 2996,
+      "sha256": "b2ddef027f81bfe7779c6db5e52f7e1bb627430a19c23f3ac7628d59ab97c1ad"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f008.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f008.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3064,
+      "sha256": "2173da894be0058eb6de06185c57265ff3178e9bd51ea49f9a28b36ee1235b4b"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f009.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f009.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3346,
+      "sha256": "91d57ac295860613546ed85a1478d615757ddf9770694a7187f338ad9c80a76e"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f010.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f010.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3494,
+      "sha256": "4e1eb30d74a443e0aa58932e6849246634e33a16153b731f06b21d5d295016d1"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f011.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f011.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3598,
+      "sha256": "4a6541756bc499ae724996ca0d64c9a54d3dd1288a4c903e7c6a6398e8f82248"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f012.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f012.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3703,
+      "sha256": "7aeacd8ca82c3992351326044e95f8bab312b4d628c706507958b4106b516b64"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f013.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f013.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3776,
+      "sha256": "4539e3b7dbb0a7c1c02d135b6e4867e6218c1fa94184cdca49f28fae58d08a13"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f014.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f014.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3779,
+      "sha256": "00e574cce2d1f9bab48b87b9a0de72bfc20120113f56008d0928727ac1d77d00"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f015.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f015.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3633,
+      "sha256": "eb2a48e813b685c0b8fbbcf4131bb269a9375989e70dda390dde298769030de8"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f016.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f016.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3544,
+      "sha256": "9b3d81e621d8ed162e03e9a8c46ef325d3b7a16f8db758f302c9aa5ad764554b"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f017.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f017.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3618,
+      "sha256": "84affb6c5316fc18d122e9533cc4f046961b7f4fb4a66ac5c5ada9b73480ad98"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f018.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f018.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3664,
+      "sha256": "9e6556788fc6f2ea3360562d2fcc3ece6ec94db0b0837587051a099fd8ee95dd"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f019.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f019.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3735,
+      "sha256": "6d9a05241650b8c2d87c5b05bb13a09f5e3579f515c1a5a63a62be31b937afba"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f020.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f020.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3677,
+      "sha256": "da274b87ff60f2a1b824e05d6996d821d41367da6ffd8656681dec89823e015d"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f021.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f021.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3665,
+      "sha256": "2bd967489ce979fa6fab587f09991738ddb8441297731b0b46ed545873373752"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f022.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f022.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3627,
+      "sha256": "8d84924264a564ebf791c59d7f5302dae1465430414d6fa80cc41ebe2f5d6a19"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f023.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f023.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3645,
+      "sha256": "426914330ccfa52f15e1e039f90b1de8f6d128a7438c45813ab925d7c3a3cea3"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f024.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f024.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3651,
+      "sha256": "3c0d508779a9a54bc3a567ad60a6a74bc799b57304666f94827d87f053699939"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f025.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f025.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3690,
+      "sha256": "c26b79d470d0a76bc077a29d16dbccba51e8a6d1389cd3ddbb4614ed7d08d128"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f026.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f026.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3692,
+      "sha256": "35aeda32ca680e252f08fe7a5004eaa6829a3fbf66fb43dd3fe8292e759f1a60"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f027.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f027.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3673,
+      "sha256": "de5cbe2fb20131b255d9f88b9f187867d5ee880b58a771b72ce392b25666d4d3"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f028.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f028.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3631,
+      "sha256": "34103af981aca39c364a430e1c2d314ed2d333c6a791d882e0f1b95521d9cd18"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f029.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f029.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3647,
+      "sha256": "fcdac1691ee055fd140977e3004a079d9969f3556b48ff229b35b56c7501ca30"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f030.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f030.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3627,
+      "sha256": "a31dd4963c3c4605f346441688a529e3232669b7f1efaa700de1e13cc1302758"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f031.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f031.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3632,
+      "sha256": "fa10f2f7c3cd1a69e4b428003aed0378cfab4438f711e53fd25995a90e6d893c"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f032.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f032.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3619,
+      "sha256": "48a6db97674de10c0fb1775bd497cd15f00ac4642e1f2b575c8407b0d8eae84f"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f033.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f033.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3594,
+      "sha256": "b42f35d85c9cd35392273706bd0a7ce39f2904b1af9c238c773a3b3054ca1ed1"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f034.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f034.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3654,
+      "sha256": "0d028d9da6aed5dfcfa892710f9de59a921c87fcdaf9d29f8db01fbe45605bd4"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f035.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f035.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3688,
+      "sha256": "1a6f76c2beb3e7fe89ef2af62349c4d138e91a353793bcfafcddbc6f1b6f06dc"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f036.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f036.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3696,
+      "sha256": "41b4fc38c3e080708a3a1b03f90edee10f31095e1d9269b0e6cb8a576965fe3a"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f037.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f037.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3671,
+      "sha256": "5cc2f9b66b00368558f2c40b3bab99a1895e4b036393858c9e0b6ba500c5bc41"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f038.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f038.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3624,
+      "sha256": "794e98f0bd6f5e04d391919d423116eedfc87125789a66d3494aed9a95f93596"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f039.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f039.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3646,
+      "sha256": "fbe6c541a59f490d8a258350063e9e972d7ebb95202100a24d621cd7097d40df"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f040.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f040.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3628,
+      "sha256": "927ff310622dd20853952a756f313a509596bfbe6517c5795446d1b81f178295"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f041.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f041.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3630,
+      "sha256": "296298a498e16ada019cbd92a22935e50ac3c2d3a08c7f4eceb007a139f48002"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f042.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f042.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3653,
+      "sha256": "687601de2ed15f264d1f4378266b090db0c04e85e8d4aa72e57b0ccc1057ad25"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f043.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f043.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3608,
+      "sha256": "4f512016a61e8bb4dcbbe8800f799ea44c1791d40ea5924d2e49d7fefec3cbd1"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f044.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f044.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3618,
+      "sha256": "cda4737510cf89210f3d1916484261cf7a23d082c1d7e918a05d94e89195ebbd"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f045.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f045.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3618,
+      "sha256": "03d2092f8a428a474bacab2641a92a6068020867cc24ce57f31cc23ac336b4a1"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f046.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f046.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3635,
+      "sha256": "a37cf3d8c68f253ad2fa621fc3e966e7ec9cae5f0652c3b35c1864a77e260b23"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f047.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f047.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3647,
+      "sha256": "2b3381fb5fd61a470974ad3ecedec531c3847b4e0932234897d0946f09ad1600"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f048.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f048.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3688,
+      "sha256": "08a9cd12b84cf98507e4093501af031f4cf84f20d19d84c46bff1def6646bff4"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f049.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f049.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3767,
+      "sha256": "b8950260d765bd494dc0a61eefaedf6c0d7fe2b1c298b76704498f2a4f408dc0"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f050.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f050.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3681,
+      "sha256": "470d77a25e44c949e40c3f05e15b6269e735805f121890c7eaf794d81078d6d2"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f051.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f051.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3669,
+      "sha256": "53385752dea28bdd45c11a9f6b03ae9264ecef406889cc6d435c78a8f4b5d3e6"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f052.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f052.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3655,
+      "sha256": "7acac487563cf8a97f8027ab94bdde921dafd7f6cb8f10fd36d93e4458362110"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f053.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f053.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3549,
+      "sha256": "9fbc09ca5215c82ee4fec209e6cc83a74d3be8f3c118fdb04cf3a63e6e6bf5e5"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f054.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f054.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3330,
+      "sha256": "c81f42e87dd8d903094213b9e1b2a4fd4b24091e0bf0f4cb9460fac89d92e230"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f055.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f055.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3223,
+      "sha256": "9ef6bf8928481b60ce7849a130efe4431e77b7c8f54f58ce83ad6985afc1a46c"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f056.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f056.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3158,
+      "sha256": "86636a60042519bd5b5b74450392c71169ab64db9bf9f578b674aa174a5255a6"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f057.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f057.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3055,
+      "sha256": "d82ef218b28e254809e3d3071a1ffc6ede6d490d6d48cb38e637f1e5d94803a9"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f058.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f058.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3068,
+      "sha256": "defaeeac7c92904140196ade9905ea9673910c7f1f74b4295e3b70388bbe7b2c"
+    },
+    {
+      "relPath": "layers/role2_lookback/rgba/f059.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_lookback/rgba/f059.png",
+      "purpose": "Cam_M1_Lookback tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 3063,
+      "sha256": "f1a2d0ddeba7cc858d7c5ebf6769afde1f141ed849208652ed27a3a2014a0375"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f000.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f000.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2808,
+      "sha256": "b5b70fadbcfdb91f4200724978694c23bbed96dfb2d279c799cfa564c87677ec"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f001.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f001.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2789,
+      "sha256": "244179c8f7ee6ce32ad54ea3f6a2a7e799672e14d47537e2ba30d3a6b60ca14f"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f002.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f002.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2795,
+      "sha256": "43962228fb9e956d0f7153c35f4cef78632b90c2b17952c728878aa7a0b4b683"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f003.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f003.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2796,
+      "sha256": "7c620664cc87ca6e8d024032576d17baba20da8b7f5929f9bf9a9b4054e546b0"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f004.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f004.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2807,
+      "sha256": "328c21a52e7006f2150e26d095cf7f699d6abcf85da32fde5e89ce9679c0a296"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f005.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f005.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2762,
+      "sha256": "6fa4f7ec6e5f1276dd78f3498a1ee152692e40fcce63fc20aba6323f6a373ac1"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f006.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f006.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2699,
+      "sha256": "a4a4f1ed8ab184174aaf46c125f5f0f2b890763d30f7f1a5680bf480ea025a26"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f007.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f007.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2732,
+      "sha256": "2a99f410e5b4e479140c834756d8903f26f7c3ff3acc8fb62eb6d9d2363dceae"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f008.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f008.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2712,
+      "sha256": "357e9679b9a295989ced5961b32b22d4fc94763071d6875c4fdd23d30de1af2b"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f009.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f009.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2913,
+      "sha256": "c3c908b7ed9cc14abdfc078006818174343f97d75f9d73852bab3ae5e259c6a0"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f010.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f010.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2953,
+      "sha256": "b709871f43fad025bab71b7ce1d79695f4201105a60f5d6da02e1f2cf23a7c58"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f011.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f011.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2966,
+      "sha256": "d98ca2dad464bf8051c377a402a8c966642566c63f7b11f4788290dcbfe63937"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f012.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f012.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 3018,
+      "sha256": "bca66d237ae7eabf03f78388a11b1e96442b8550e075f2ae59bfeace7eeb5737"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f013.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f013.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 3040,
+      "sha256": "8d242b0af72627fb221a9c90bac32c004b031863d3f0b8931c28f65a7c9bd5ac"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f014.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f014.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2952,
+      "sha256": "55a20a4dc4730e2f8dae663aab334f2a0e35fd7157324100da85109dacd0fdb3"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f015.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f015.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2805,
+      "sha256": "8e3efac63cfcbd87ba4d6543c71d619484d760dd6916b54523adb1ee7204452b"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f016.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f016.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2818,
+      "sha256": "8ae8192a77f22e297f1950b5cbeff666b9894247f3f3af757ea60e5994c2f0a3"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f017.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f017.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2815,
+      "sha256": "fdc9bd421d7f7b70e45931aeecb47730eb2a502746fa9257db2ad06fa34356a2"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f018.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f018.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2913,
+      "sha256": "6f40152375bc0c640a9ae42227bc04cfcfa07d94bea7ccd1eb48ed09d3d84de2"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f019.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f019.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2962,
+      "sha256": "7feb2e3bb31faab7267dd2fac727c1d8fea4bf58c22075af9ec0f95f8efc2e39"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f020.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f020.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2943,
+      "sha256": "12a1f7454c040d5d9bcef4eddb694a40468a42fd6d23cd34fd58534a88542129"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f021.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f021.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2875,
+      "sha256": "a9bc5d43e8f3dd9bacc4d0359540baea38963d68e30777bf976d792a2fcecbd4"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f022.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f022.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2869,
+      "sha256": "0b00133ab5039890d61384082398bfc19e2bebe5d299b8d42d9b53b2cf182c66"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f023.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f023.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2872,
+      "sha256": "442551acc53933fb6538c1faa4b2eff31b0e13899a4abc188d0cc1fcb471578a"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f024.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f024.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2862,
+      "sha256": "c14a4032071b99aa7e76cc2c0985917d6a7707c6c75a5b682422247a594cd030"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f025.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f025.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2906,
+      "sha256": "210f42a5c912e19b39cb39367206a02616bae5fb09e57da2e4df2a78a5579211"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f026.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f026.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2906,
+      "sha256": "d00ff2c6d704cda3fb9f89f0727924b3dcd1632a68f850dea8a3cc155bc09e51"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f027.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f027.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2856,
+      "sha256": "abce35e3660bb58aced8bb462c0b712b0ec3258f31c217f17facc46017c0d811"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f028.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f028.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2851,
+      "sha256": "639a3d1c833c136aa2dddf571c9be12439c02fdbe50319f97f6e0c60d4ee134b"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f029.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f029.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2853,
+      "sha256": "2e57fb59e2698a75dae236023c7f7f3308569c8e3ba3ae8d69b90816592ef599"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f030.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f030.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2847,
+      "sha256": "69821af3c1dd0b9799bf948c7af919fd5ef138e39f94cf83e1cdeb3cd88be458"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f031.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f031.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2874,
+      "sha256": "ca60997be3e055554768b8adcaf243995758973b6fdd0a7046a4def5ddea908f"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f032.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f032.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2818,
+      "sha256": "8b8356d36ed779faeff397d65426a52b1eeeb7db271d61995eadca4f35979c06"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f033.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f033.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2871,
+      "sha256": "3fb02a0a5b260705ea044bc03ac8b5a0e939c57c1e3664ed17e8cfbff4613862"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f034.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f034.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2864,
+      "sha256": "0429aac3b36ed2feca12ef0ad3da97283e7a20da29354391bb978a9742348cfa"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f035.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f035.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2904,
+      "sha256": "e407b4a104cce65a43aeac9b7d9df3a3017feabd8edcfb51aefc140fbd73e270"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f036.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f036.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2906,
+      "sha256": "d00ff2c6d704cda3fb9f89f0727924b3dcd1632a68f850dea8a3cc155bc09e51"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f037.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f037.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2856,
+      "sha256": "abce35e3660bb58aced8bb462c0b712b0ec3258f31c217f17facc46017c0d811"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f038.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f038.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2851,
+      "sha256": "204bbb21c437845329c083aabd3cbe305f36b72fe72333552e3a2bf33aad0635"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f039.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f039.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2854,
+      "sha256": "64a9e95795bd12c6aa81cd305afdbf36c7a0ab117385813d73c61a8072e7f35e"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f040.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f040.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2823,
+      "sha256": "0997ca53fa1c7f28b5bf309bc446dea8c484ff21a1d7642feef5be6449077456"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f041.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f041.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2859,
+      "sha256": "b0b5586214f92283147c30d3fa43596407a67220c2080c671914e1e9188c3dd9"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f042.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f042.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2862,
+      "sha256": "baab7b7a69335c2ff7b03787baf957651be9055fc1cd5ac4f63f04005281abc4"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f043.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f043.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2843,
+      "sha256": "c435b36511c9ca6c87210e8fe2ab3bc2167bc9f2922f752ffadca28a8274298a"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f044.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f044.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2854,
+      "sha256": "0439ac65a4f8d55ea4a9ad9fded12c0d4cbd3cd52b4874abfdd36cc8dc6bf1e7"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f045.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f045.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2835,
+      "sha256": "9c3e443b3a48bd63aca84404a551193b31cc07654bd4e37c3811696e502211d8"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f046.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f046.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2866,
+      "sha256": "ec52d98845cadf5aab8bd7811b1d02b56b675780ab6af127ab5507eb74a9ddfe"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f047.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f047.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2869,
+      "sha256": "822e2ee0f7a82fb5f2219b73ab9a60d609d3449658e9120825ab05c9c99c64f3"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f048.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f048.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2886,
+      "sha256": "8618e9fef49af0772f5374a17f90300d1ed7a346e77413f6c5532111b76bc64f"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f049.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f049.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2906,
+      "sha256": "22f5acbd87838b6c89f3c3a88e58c11e5b82c347bf8b92857cee18220fe4c321"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f050.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f050.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2947,
+      "sha256": "3c5582c7a350771e2abb66d6a552453cb52ec7e7bd08a224c68d62efc3c5d377"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f051.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f051.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2886,
+      "sha256": "e13d166bd022b047a99534bbd01ed37f038ce377b013ac997cac0c5ad2807822"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f052.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f052.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2834,
+      "sha256": "c3910ca97b9c12b198fb04c735781f1c5dd90828e5dd5d34a9385668db9ad707"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f053.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f053.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2784,
+      "sha256": "aa84dbbb3fd5e9a33c2c7a3fc3b093d92c722678dd84f94ca1914aa00e6254b7"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f054.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f054.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2743,
+      "sha256": "d61ee0b6bff7442315010e31af083d007aa0727f7186722c24114d8fd1700198"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f055.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f055.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2720,
+      "sha256": "6b261d9c40a487f9c6a1d6d40d6feb4c5f4a774dff9f292a180e0481536d8b7b"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f056.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f056.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2721,
+      "sha256": "8e4c227fc0361e1d81edd8dd6f76e0bdcf41de0049cbea766dcf45da77d9c655"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f057.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f057.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2683,
+      "sha256": "f0ad0119a50feaa52ea3159258b6f1040361fc0931ed4e7998ca8f9c1d8a6539"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f058.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f058.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2681,
+      "sha256": "21353574167e5e5e60ade5311e21af39fc3f1553ed34cfa770ff3a8e92332edc"
+    },
+    {
+      "relPath": "layers/role2_work/deck_t3_alpha/f059.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/deck_t3_alpha/f059.png",
+      "purpose": "Cam_E0_Work updated T3 analytical deck shadow alpha reflecting Role 2 hat/apron/mallet silhouette.",
+      "bytes": 2681,
+      "sha256": "21353574167e5e5e60ade5311e21af39fc3f1553ed34cfa770ff3a8e92332edc"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f000.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f000.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2441,
+      "sha256": "286935064c2c7925e150f0c687b177080d75dc3e76281f0f7f47e85f6f7d7e7f"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f001.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f001.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2380,
+      "sha256": "89011109e506f99288f1ae9f32be0cff5bca113fb2722d0121000b349b1e10de"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f002.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f002.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2375,
+      "sha256": "568441f40bd5216b7c1b23128f658f38f208e0d1248dd9f06c14f35affb08105"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f003.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f003.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2435,
+      "sha256": "a0abc8de7b9ae58b03b801d71f4c73f55c9775cf4586cf3683dead1b949dc179"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f004.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f004.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2405,
+      "sha256": "155da4cabc1d1bf008fcbc14d6f2eb554ee2eaec63d951e3c3f666a2c5f31f11"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f005.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f005.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2461,
+      "sha256": "e3a1c11359466e325513849e70d7d6a4dbab29d1b8a36e570afb49bbea5bfeb6"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f006.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f006.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2352,
+      "sha256": "a9de6caaf3bc1d75d8f8bdb2e2c4425cf213552e8b52c933726685f8e356d780"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f007.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f007.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2318,
+      "sha256": "b8954cd12a3c60c9ee0fc4e22858abb6b77740319b918f29e1806b479097b2cd"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f008.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f008.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2278,
+      "sha256": "0f6800037082b79ff1e0ab867ad9418031ed481fc6d8e959baef1827e209c23f"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f009.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f009.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2426,
+      "sha256": "c364d627d0d78901e1951b2d0fdb0bb4815510cd74e40a82fb0c637d0675691f"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f010.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f010.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2527,
+      "sha256": "8f77580fee73bd5de610a32b4f5d31dc7f3bddeeb38bd65d0ad0a17e042b1b1f"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f011.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f011.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2556,
+      "sha256": "c0d33c69046cbd45320831a601ad682e0e69bd323e5f9237b3fb021c3a6d1f84"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f012.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f012.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2693,
+      "sha256": "afce83dfa833e04a2447858142e2606f94371398ef5e4ad378c66868862cf33c"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f013.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f013.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2738,
+      "sha256": "a59b37cd7eab4743e47eaa17221d4445f96a64daa99c16cbb5e649f65ca9d631"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f014.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f014.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2729,
+      "sha256": "1910f88e177ca713913d3c8424abfbf34b091ba28bc7583f623bcd18851ca803"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f015.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f015.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2717,
+      "sha256": "e23f35173c98f1c4c93d7be85bf3bf1ea7a3b00d05504a9b2eb14e3231cdf77f"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f016.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f016.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2679,
+      "sha256": "8b384ae7678d35be3f304dc0306ca54810d711aafafdc6024d60b04ad61f3386"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f017.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f017.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2678,
+      "sha256": "bf25bf0f96beb5cf68d73054f07b4277f56dd1948467bffc3ef2a11d81b954b2"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f018.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f018.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2742,
+      "sha256": "f3f9af28151297b5705a443d909f858b89abad7ca16e05ff86a64e8056a5966f"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f019.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f019.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2750,
+      "sha256": "480aa9f8e71167e9d5509e8eab9ea3ab1e5c7928145e41e3a0b969e3b12761a6"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f020.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f020.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2790,
+      "sha256": "c654a74c5e4892a4f1c6dbafafc95dff53f48b790bea6e8485d4869ca2e14e1f"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f021.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f021.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2708,
+      "sha256": "39b99059d75a67b186cffeabea92d023dfc4c5294c0fd31b22ff02c02263e685"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f022.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f022.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2678,
+      "sha256": "ac9a0044369c9ae613655fe6fb4b16cbf7fe957221309603c147f1bd1ea26495"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f023.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f023.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2712,
+      "sha256": "a2d267f79b569fec24a2f0ddc9e7122e7f415d18f92a776ad377fe91994ea10b"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f024.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f024.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2696,
+      "sha256": "c1821efd43c5a022b861ce99394e74a3c9cd0db1b4f261dbe0acd6dfa371c23d"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f025.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f025.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2760,
+      "sha256": "db9480468564b8397144305a83d9f227bb34d48553abb47c536319d60e6262e6"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f026.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f026.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2781,
+      "sha256": "70bb18f512f34e3175a0f6efa07d7dc9925bb088215d49f3dfbad07c5cf685db"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f027.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f027.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2695,
+      "sha256": "cc084c44dc0118de2916ce99149c8061d979864e0c0e9f20aaec5b04d7eb63dc"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f028.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f028.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2724,
+      "sha256": "8b9c72fd000c4ce5f5fb833955c3fa98eb55fccb1ac02e289d7440153497a149"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f029.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f029.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2789,
+      "sha256": "fec630c962d651fc5d5b280c90176c404bae313da6f04a3c4f5a0be858d0420b"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f030.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f030.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2823,
+      "sha256": "08c02c7b5adc3f5b3d2b58d2e22f0df800a5342da3ebcaa34814dcf2c3f2efe3"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f031.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f031.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2775,
+      "sha256": "dfd01451fdfd8ad776395d6c68bbc665b47ef717e1d568ee93b3e9d6a322e908"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f032.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f032.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2721,
+      "sha256": "837f0e8400cf2e156019d1692d9fecd3d62fcbdb68273967f1c3dd5e30739dc2"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f033.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f033.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2759,
+      "sha256": "cb3b212e0ba60de1b292d2e76ba625ee8aaffedc042564d108f216c96e0b13ac"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f034.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f034.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2700,
+      "sha256": "049bc54bee17a594ce74b8f9289d8fa1bcaf6b8bd28a9cb269d50eae618ec203"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f035.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f035.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2772,
+      "sha256": "12851581936e59ba922fb834c1593515ef38dee0b6691f69165786d0b5fa30a9"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f036.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f036.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2780,
+      "sha256": "d0f97a2077b86946eeeb7dbc9acfe33224c707ea4a2c062b879b3428f5e2bd1a"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f037.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f037.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2700,
+      "sha256": "ddd633227922fe0dc010be144de48672326c42e4740b810b033b3c3d231c67e6"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f038.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f038.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2726,
+      "sha256": "876ebe5fa763c780a091f8c0b302557a3b1e1eed0091896350c34822cebba698"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f039.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f039.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2769,
+      "sha256": "a63679b88235253d6f43e86d9b5148d4837be2b55d3e804a2f3d2adda704db53"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f040.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f040.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2853,
+      "sha256": "3155d163d764a327b0c2e9071ad598c867e0a6ac82ed172fc69fcf1e343675a9"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f041.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f041.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2798,
+      "sha256": "6eb1d20f50475a57b13687b82030e066ae35f84f297088ef6e0e9904fb366283"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f042.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f042.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2763,
+      "sha256": "512761f0e92767adc1715e25339c7844f7a51d90f1f106dd612b2ffefe1da540"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f043.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f043.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2724,
+      "sha256": "d95fc709d46956a15f64b2e35ceffd5ef0dc0441e68a217c55dadf5335646d0c"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f044.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f044.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2753,
+      "sha256": "205be224b4c314c2d071f8abac731e84e3d9562ab11c2280fc2a5e234404d779"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f045.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f045.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2748,
+      "sha256": "17e307d044f847f41959fcd3624d40459001436f0010575d4e3f31d819b5e075"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f046.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f046.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2710,
+      "sha256": "7ea1b7d39b0a318f85ffa715bfd4366b7a5c357f8c2e4598d3067002f9375448"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f047.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f047.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2740,
+      "sha256": "e7d7fab6d10d14382ed466a2eff9870c145b2ab59a09c2484fc8406c00f1e01f"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f048.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f048.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2736,
+      "sha256": "2261622e089720f464f59a52fdc792ef63c55e928d98036c424d114dbf850d0b"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f049.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f049.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2669,
+      "sha256": "e5c9ebb269a493fcb774d67bb7888a50669e2150e20ee3ba4d3a9243b2f65cf9"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f050.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f050.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2791,
+      "sha256": "fa3449eaf9d1950828dd219a1dc17f02dd46c350137192d9a600f1eff04d201d"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f051.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f051.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2721,
+      "sha256": "0c3f9d52b597e946a33f54c3f8a9351ab4df217219efbfc694457d8718e45be0"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f052.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f052.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2687,
+      "sha256": "c65b85e4dbe3cf826431afdb555740cba1b3a4cdb6d710aa16b3cd8f046f5e36"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f053.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f053.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2629,
+      "sha256": "4da5a11f5464b2c6f120d48bd746461a1eaead73641021bf3522eae85ef2288c"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f054.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f054.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2509,
+      "sha256": "b3796738d8c78911ea1ffc731780c5f22c588d40fa2f65f408b8e6d1740c1d70"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f055.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f055.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2344,
+      "sha256": "927bd8e8a6f8740e3314d47528dee3d959df34bef7545417548bde499b8bbc09"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f056.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f056.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2332,
+      "sha256": "2feb6cf2de15d40722ff9d37b57144ff592d10373448133c535414a410b34680"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f057.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f057.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2198,
+      "sha256": "2bcb5744fdac8321719701df355d161607d50e7b94c5e149e5f5243aaf40c2e4"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f058.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f058.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2252,
+      "sha256": "cf7e44ed24f0911efb5b53c0ad3dcb250f0270f01e378f002228594308ec7997"
+    },
+    {
+      "relPath": "layers/role2_work/rg16_id/f059.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rg16_id/f059.png",
+      "purpose": "Cam_E0_Work tight-ROI 0-AA RG16+ID runtime depth/ID frame (depthStepM=0.003, IDs 101..108).",
+      "bytes": 2234,
+      "sha256": "898c746680ccc4195345e158ac4f9faf064c93b4a88ed1edf55ec38c7ccc0bd9"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f000.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f000.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7156,
+      "sha256": "afb5aa3bcfd1d45b8ac499050158f0afedd723b132316993c2e79b452278870f"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f001.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f001.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7053,
+      "sha256": "d52bf14dcdacf9443741350c93e07bda1664796c59703b2af1ab84507f20b283"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f002.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f002.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7023,
+      "sha256": "1c7e4c15e03aed90f5af97a87be623cefc8df87a5451e955fbd32a4440b7c041"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f003.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f003.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7030,
+      "sha256": "8b5a0e7afe228bafee06e93a3eadc06facf415d0c2fdef6482372cd719f963bc"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f004.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f004.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7078,
+      "sha256": "8b9d24ffe7f3e65f71c7a1ec1f2db32745b4e9db07e165cd34473c49d166cf51"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f005.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f005.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 6975,
+      "sha256": "fc0db99f5a2635b5d6212b0cd02774204411babeeaca4b83c3146e3c8f72849f"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f006.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f006.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 6890,
+      "sha256": "32a99399bee4c607fb5d5ea1b64c03e85fb8e503365e2b95ce83748893664089"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f007.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f007.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 6875,
+      "sha256": "30bec75a0747d8c99ad212aec5e3b1637a9eaf22227523099d35f172f5222bae"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f008.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f008.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7130,
+      "sha256": "0c3600fd68a0cdecdfe383480bf5e4d746056366b448c8fe47f7fee382c086ea"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f009.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f009.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7539,
+      "sha256": "7411675e1d7c2719d5b6314211a8649c66a9dd09a6bebee16fa656ec6caf9443"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f010.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f010.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7956,
+      "sha256": "558114bb8278373fc6412e9a86542ee076a483971f1e85eec5d31dfde33739f1"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f011.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f011.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8151,
+      "sha256": "3e552a25d26ec73abe14bedf23e62a79c81263047f9e30b33b04cad9e645ac8e"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f012.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f012.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8405,
+      "sha256": "28a7d2024437b49d33cd1be9292d903d400a8f4a3b72fd2722ce09b79920f046"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f013.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f013.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8525,
+      "sha256": "f02bc229d5f01b670fec5271d19f0c2698bd3f893687d74a039283b79e14a7b4"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f014.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f014.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8500,
+      "sha256": "eb370593dad83630378440ecbdcd394fd64fb0865e019c8e048ba670c2f5b882"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f015.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f015.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8473,
+      "sha256": "27906db56db821ba7b452e8b8b85fc72c1de1f2671a346e4ed3320239f1c12c4"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f016.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f016.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8079,
+      "sha256": "3a7597f8cb55b61bf911aebbe4a4201e41e6abe7ad6ab2942a35530ebadf0878"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f017.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f017.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8184,
+      "sha256": "69113d7b87a95eb0dffbcecf96ec02ada90a0555921070ff21be5a77bb077c38"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f018.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f018.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8388,
+      "sha256": "e2d8490394579523c3c10ebb16ae2fafc909baa3c783dc7a3172dd6c18499803"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f019.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f019.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8421,
+      "sha256": "a810660193b783e9c3130ab1a0879f02193412fc00af3b71eba10290b1f6f3fa"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f020.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f020.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8318,
+      "sha256": "a29b2618b136fb61ec4ec0a819ce7fe0aab5149f434fa77d2ccc0401cbcebb0f"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f021.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f021.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8130,
+      "sha256": "7d2c815b373a9a213c6ddafdf559b1b229cec6e8f27aa57055feddcaf4caa491"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f022.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f022.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8185,
+      "sha256": "4daa230b4aa4991240fa44ec5461198aa2d2c2e96f80ae5133caa7a2e947ec73"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f023.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f023.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8089,
+      "sha256": "4a84fb17d423ab3d13aea57391aebc87fb4b61e6c9564a8715c12bdf54170682"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f024.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f024.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8250,
+      "sha256": "ff075abfd59099f55b1f7dd5b5f9f4fff8d325a947484998985346c8080bace6"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f025.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f025.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8336,
+      "sha256": "9eb5dad1952d9c255067cb6f72ad7c999f6fdbe94ee5970295ec66a3cbecda77"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f026.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f026.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8351,
+      "sha256": "3e351f08eb701dfe21cf4d833c4618b0a1cd13d0bcfe21a593c97fe472a8625e"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f027.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f027.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8187,
+      "sha256": "b355875b36de804f50efd66e65cef95cd2a460a37307df662ecc0a7b9ada7bce"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f028.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f028.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8169,
+      "sha256": "4ec400e50ab3ea2922a62a3369f90e93621ecc6819b6cbacc2c5a5af383937c0"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f029.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f029.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8314,
+      "sha256": "60f12c164fd39c2ad9c2feb7c51455ad459aab92917d460a04f8311b7710ad56"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f030.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f030.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8328,
+      "sha256": "6b8a15e36bad6708aebf2c8f28e366432d35807be1e83b224d3c50d6c643abf6"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f031.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f031.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8255,
+      "sha256": "2bd12a23a76088a35bef9fb4ab48cef2a3a51f90bff68e89e0716b8f239c04fb"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f032.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f032.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8180,
+      "sha256": "bd37927d45ede61519021255de39e591126bac52c6e0060775ddca555798d5b6"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f033.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f033.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8143,
+      "sha256": "7b2fba78b2dc2bd1ffcfd4642fc04a747292b65bc71f3a4879424c0daebe0c63"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f034.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f034.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8259,
+      "sha256": "73b6d4fea9aa29b21df9406188ab106d9e7408674d6056a3ce622df274ec0345"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f035.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f035.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8352,
+      "sha256": "ea74e05d9f42eca2a098c877598e40064b2b0b34f5aade2512375e8972fc0133"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f036.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f036.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8349,
+      "sha256": "5aa03067a1f5ad982000db2bf457faaebf6902b925d90d4039750f09c67d72ff"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f037.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f037.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8186,
+      "sha256": "2a33ace31e1118af66c47afd1d606dc83011c2dfa6451b3ec7a7fb637fe454d4"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f038.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f038.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8164,
+      "sha256": "1022f44cc2e634ff367130b2ede8dabe17d9913fe2b888ce8c8030fc3f40e9f7"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f039.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f039.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8304,
+      "sha256": "260d0544829b50771bfe08b8ac1c2db7eb25f15c1dbb165d8aa5c33ee57f753e"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f040.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f040.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8289,
+      "sha256": "f05ea4dad2228b609f681af69776ea7661bc71783972c84f755aa8acf326792e"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f041.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f041.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8323,
+      "sha256": "317d05e80eadd5d6eb2845ea07313a2c64bba51e031d3b60bf4809a67689591f"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f042.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f042.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8220,
+      "sha256": "c0ec78cc290248928a9c5e063517024e1d5781337dd5aed2d1a0c25426a86908"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f043.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f043.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8202,
+      "sha256": "e4743669f1520d58f0aa81c79a05eaf162c2109a242603dcad20aa82c63d7065"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f044.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f044.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8210,
+      "sha256": "5c7bdff921c7265e7c7f78b989a71dee8c2295751df5658e2e3907deadf5077b"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f045.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f045.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8124,
+      "sha256": "29bf418b897ffb00f08f3cc13b84b8a14b6fba92c6eed895797f4adb2871edad"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f046.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f046.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8192,
+      "sha256": "fd34b6eb05a3a21d7465876277c5015e3624883383e7e060523dad004c063a42"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f047.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f047.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8248,
+      "sha256": "9cf1c7a12f675f05041ddb49df6d06bd6bfcb01bc1f8a97008e150f2306f4fe7"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f048.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f048.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8346,
+      "sha256": "9b63ee724206d3eccd0c89f5bfe27c5132481481fc10e9d8cfbb70942e8ede39"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f049.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f049.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8488,
+      "sha256": "d4e3b4f3b6475d9c94f1dfcad6152bbb319f1082994dc06d92fd27e8ac447aba"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f050.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f050.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8463,
+      "sha256": "269961ada2e1f6ac4b47e40b8c962d4ef1b3573b0027c281aaf78ac8526d9c06"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f051.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f051.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8414,
+      "sha256": "381207a5715fd78fa86a651c925b1e1ae78e3d4e5a58e67d415a90ca42ce0dfa"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f052.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f052.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8277,
+      "sha256": "3eec68fd74a8b58961c6e80b8c00a4526ef314ca19d5f80a12dae62391c0cf4d"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f053.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f053.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 8007,
+      "sha256": "1e8af14e94ca0c6ade8088b559cfbd9192c0fdcbea85564a5b09b0c0f834e326"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f054.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f054.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7704,
+      "sha256": "68d99c7b1dbd8c3003e51022df8b4cc8b35d8e8e545fc7c8c64ccf8837d92a56"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f055.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f055.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7347,
+      "sha256": "a89404f4fa90bdb9af2b5fe27b211c0d4b991a9f16e919cea3efd511e157c402"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f056.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f056.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7277,
+      "sha256": "2ac3196b13ad355dc7ef2866948ac9961686a544844215725cae5a1b83f405b3"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f057.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f057.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7037,
+      "sha256": "97a94c1042524ad7ea0d9b0f73747c56b964634e493bdbfea1819484ae9f572f"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f058.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f058.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7056,
+      "sha256": "0d06e8df3e0d27e2c73610ec10a16546053ffa39127578f4879571dd71f90cdb"
+    },
+    {
+      "relPath": "layers/role2_work/rgba/f059.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/layers/role2_work/rgba/f059.png",
+      "purpose": "Cam_E0_Work tight-ROI Role 2 F1 straight-sRGB RGBA runtime frame.",
+      "bytes": 7049,
+      "sha256": "be374e5db94f410025cacbcc36346ad9f84ba7cc8b1990d76d05a86fc242e232"
+    },
+    {
+      "relPath": "meta/e7_browser_qa_report.json",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/meta/e7_browser_qa_report.json",
+      "purpose": "Headless Chromium 720p & 1080p automated review bench QA report (0 errors, C01/missing-id 0-alpha clear, simDispatch=0).",
+      "bytes": 1613,
+      "sha256": "94802df48517d152440724bc11c0aad32a393dbe096cae8fd4e38519aa40a6b6"
+    },
+    {
+      "relPath": "meta/e7_cost_and_env.json",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/meta/e7_cost_and_env.json",
+      "purpose": "Structured runtime byte sizes, wall-clock generation/debug timings, manual tweaks, rework count, and software environment.",
+      "bytes": 2448,
+      "sha256": "28a7309632a09cbc5cef01229d31535c8bf9c4679a04c9a40d100d39c24cfadc"
+    },
+    {
+      "relPath": "meta/e7_full_qa_audit.json",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/meta/e7_full_qa_audit.json",
+      "purpose": "Full QA metrics: E6-standard stance foot-slip, luma redline, temporal jitter, 0-LSB layer-off, dual co-presence f111/136/161, and 2 error traps.",
+      "bytes": 3919,
+      "sha256": "cfe4bfd70425151ab9cbfb7c32e5355ea744d48a90d88da2c1a0fd36cd799132"
+    },
+    {
+      "relPath": "meta/e7_geometry_and_contact_audit.json",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/meta/e7_geometry_and_contact_audit.json",
+      "purpose": "3D zero-drift reuse proof, 60f hand-mallet SDF contact, apron-leg clip audit, sole ground contact, and foot holds.",
+      "bytes": 21649,
+      "sha256": "fcd59a0c3a967777946f771e08c2287b6605e929f2e58fd6769a1d1196fd06f9"
+    },
+    {
+      "relPath": "meta/e7_gray_silhouette_metrics.json",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/meta/e7_gray_silhouette_metrics.json",
+      "purpose": "Cam_E0_Work native-scale gray silhouette bbox, opaque area & top-20% head/hat width ratios vs E5 Porter.",
+      "bytes": 1141,
+      "sha256": "5b08c5b542050193b77b3c381fc4ad3e6e7ed4deb6c3f75986e5ddad71aedd49"
+    },
+    {
+      "relPath": "meta/e7_movies_manifest.json",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/meta/e7_movies_manifest.json",
+      "purpose": "PyAV decode-verified metadata & SHA-256 for both unmarked 720p MP4 clips.",
+      "bytes": 978,
+      "sha256": "ca8ef0444c23289c6127dbb65a8fdfe48d6d3964322589a646c046e6764e2169"
+    },
+    {
+      "relPath": "meta/e7_reuse_savings_ledger.json",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/meta/e7_reuse_savings_ledger.json",
+      "purpose": "Structured E5-vs-E7 reuse savings ledger and Roles 3-5 scaling bottleneck & manual-review joint analysis.",
+      "bytes": 3282,
+      "sha256": "c84fbf8707026b3ad7c7d19538973d38e4c04553794b987ae01307c58dc7efea"
+    },
+    {
+      "relPath": "meta/e7_role2_layers_manifest.json",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/meta/e7_role2_layers_manifest.json",
+      "purpose": "Per-frame tight ROI, opaque pixel count, mean luma & runtime byte totals for both cameras.",
+      "bytes": 21295,
+      "sha256": "dd240cc422f3daa887d3d9c5845d34319f1c94a0edad769e25deb8cd32a09f51"
+    },
+    {
+      "relPath": "movies/e7_role2_lookback_f000_059_720p_unmarked.mp4",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/movies/e7_role2_lookback_f000_059_720p_unmarked.mp4",
+      "purpose": "Cam_M1_Lookback Role 2 unmarked 720p 24fps 60f (2.50s) H.264 clip.",
+      "bytes": 404495,
+      "sha256": "08ff50d467a6b5ca42f922db38c565b8bb3334840e48b1f6616c0969624ce442"
+    },
+    {
+      "relPath": "movies/e7_role2_work_f000_059_720p_unmarked.mp4",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/movies/e7_role2_work_f000_059_720p_unmarked.mp4",
+      "purpose": "Cam_E0_Work Role 2 unmarked 720p 24fps 60f (2.50s) H.264 clip.",
+      "bytes": 459520,
+      "sha256": "da94a6a72d3fe98dc24c4413759d6f9be8614829ee9737c56e598d66ae8704a8"
+    },
+    {
+      "relPath": "qa_boards/e7_board1_gray_silhouette_audit.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/qa_boards/e7_board1_gray_silhouette_audit.png",
+      "purpose": "QA Board 1: Step-1 gray-clay silhouette comparison (E5 Porter vs E7 Carpenter at 1x Work pixels + 4-view close turnaround).",
+      "bytes": 316804,
+      "sha256": "2504cacfeb092f73ca7e094b2d3bf87b7a8145da61ddc0d699eb6f8b318440a9"
+    },
+    {
+      "relPath": "qa_boards/e7_board2_dualcam_f1_keyframes.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/qa_boards/e7_board2_dualcam_f1_keyframes.png",
+      "purpose": "QA Board 2: Dual-camera F1 painterly integration keyframes (Work & Lookback + close-up crops + T3 shadows).",
+      "bytes": 2512091,
+      "sha256": "041a08f1cb177d8233bb0fce11e25d1ce6bf748507421aaa79e6c8511aca62b6"
+    },
+    {
+      "relPath": "qa_boards/e7_board3_dual_copresence_f111_136_161.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/qa_boards/e7_board3_dual_copresence_f111_136_161.png",
+      "purpose": "QA Board 3: Dual-character co-presence (E6 Porter + E7 Carpenter on f111/136/161, >4.1m apart, max() shadow union).",
+      "bytes": 1833951,
+      "sha256": "ab031c2525d97ee527df04fc92802086ec8b2f15f51f1dfc71880b2d36e830eb"
+    },
+    {
+      "relPath": "qa_boards/e7_board4_error_traps_and_metrics.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/qa_boards/e7_board4_error_traps_and_metrics.png",
+      "purpose": "QA Board 4: Machine-catchable error traps (stale depth/shadow & +140mm detached mallet) + quantitative gate summary.",
+      "bytes": 230478,
+      "sha256": "2e2e3a23573542c8dd56d363b7de9e7b458561ee4f750640025a6539bf327071"
+    },
+    {
+      "relPath": "qa_boards/e7_board5_browser_qa_proof.png",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/qa_boards/e7_board5_browser_qa_proof.png",
+      "purpose": "QA Board 5: Live Headless Chromium 1080p verification proof of review bench, co-presence, fault trap & C01 clear.",
+      "bytes": 989515,
+      "sha256": "927aff0fe85f21d7ce3089b0621de2aa7a54a2bd8dacc9d02a71ee1ad2b7fe83"
+    },
+    {
+      "relPath": "replay/e2_samples.json",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/replay/e2_samples.json",
+      "purpose": "Locked M3/E2 sample snapshot registry (SHA-256 ef34ea87...).",
+      "bytes": 55610,
+      "sha256": "ef34ea87e967ad1272aa1e216d394353daf080d97884d50a00aebfab6f6d64ad"
+    },
+    {
+      "relPath": "replay/index.html",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/replay/index.html",
+      "purpose": "Standalone offline interactive E7 review bench (copy of exp_harbor_e7/replay/index.html).",
+      "bytes": 28313,
+      "sha256": "91317e018e7d3759ee8d6bd082f277e76d51b244fe680a6a0008c8c5670cb939"
+    },
+    {
+      "relPath": "replay/state_gate_e2.js",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/replay/state_gate_e2.js",
+      "purpose": "Locked M3b read-only E2 visual-state gate (SHA-256 38031399...).",
+      "bytes": 47798,
+      "sha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de"
+    },
+    {
+      "relPath": "scene/scene_e7_second_role.blend",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/scene/scene_e7_second_role.blend",
+      "purpose": "Editable Blender 4.0.2 master scene with unmodified 26-bone E2_WorkerRig + 17 E5_Base_* + 6 new E7_Role2_* modules + 60f E7_Role2Action + dual cameras.",
+      "bytes": 16730241,
+      "sha256": "ded5015a0860c7ebde88fd7d44e57fbaa81ed0531eca137d604bc81b4772ca82"
+    },
+    {
+      "relPath": "scripts/serve_replay.py",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/scripts/serve_replay.py",
+      "purpose": "E7 reproducible build / audit / freeze script.",
+      "bytes": 3407,
+      "sha256": "9bf236fd5737455b1360cbb771c6614675d796259a36c958496037648da968ba"
+    },
+    {
+      "relPath": "scripts/step1_build_e7_role2_and_gray_audit.py",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/scripts/step1_build_e7_role2_and_gray_audit.py",
+      "purpose": "E7 reproducible build / audit / freeze script.",
+      "bytes": 79430,
+      "sha256": "13a468bdc56589451f1c5976e413537ca91b6ec70b64b899cf336154d67ecdbf"
+    },
+    {
+      "relPath": "scripts/step1b_make_gray_silhouette_board.py",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/scripts/step1b_make_gray_silhouette_board.py",
+      "purpose": "E7 reproducible build / audit / freeze script.",
+      "bytes": 7656,
+      "sha256": "d7ba369c80e81bc9710871174ffb60ef2e6e7fbaad856c143166e6ea62bab953"
+    },
+    {
+      "relPath": "scripts/step2_render_e7_dualcam_f1.py",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/scripts/step2_render_e7_dualcam_f1.py",
+      "purpose": "E7 reproducible build / audit / freeze script.",
+      "bytes": 15085,
+      "sha256": "992feb2eff3347888c83b6f0fdb6498cb9e27bdbb7fd00190f180f808d7e5156"
+    },
+    {
+      "relPath": "scripts/step3_pack_composite_and_audit_e7.py",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/scripts/step3_pack_composite_and_audit_e7.py",
+      "purpose": "E7 reproducible build / audit / freeze script.",
+      "bytes": 55880,
+      "sha256": "4a8553b58feb5b04df7e0305c338814a09b34d375a0a8aeb64f26ef02f2a1991"
+    },
+    {
+      "relPath": "scripts/step4_encode_e7_720p_clips.py",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/scripts/step4_encode_e7_720p_clips.py",
+      "purpose": "E7 reproducible build / audit / freeze script.",
+      "bytes": 3596,
+      "sha256": "1d8e19ba8a11c652da7e7c0759fe3f99bc728f878ad958527cde58cff064cec0"
+    },
+    {
+      "relPath": "scripts/step5_freeze_e7_handoff.py",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/scripts/step5_freeze_e7_handoff.py",
+      "purpose": "E7 reproducible build / audit / freeze script.",
+      "bytes": 22672,
+      "sha256": "3ea0db5483a9ec906887d43aa4745591feb738b22a2f1e5c44f46f62ce4728a7"
+    },
+    {
+      "relPath": "scripts/verify_e7_replay_browser.py",
+      "repoRelPath": "exp_harbor_e7/exchange/harbor_e7_v1/scripts/verify_e7_replay_browser.py",
+      "purpose": "E7 reproducible build / audit / freeze script.",
+      "bytes": 11177,
+      "sha256": "6a1a358422d80780c5921cc55493fafddc7e6d9567645b0f06217cbe0c9d3090"
+    }
+  ]
+}

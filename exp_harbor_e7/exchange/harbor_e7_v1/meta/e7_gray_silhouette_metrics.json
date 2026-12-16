@@ -1,0 +1,67 @@
+{
+  "metricsByPose": {
+    "e5_work_walk_f038.png": {
+      "wPx": 36,
+      "hPx": 84,
+      "opaquePx": 1267,
+      "headTop20WidthPx": 15,
+      "bbox": [
+        899,
+        324,
+        934,
+        407
+      ]
+    },
+    "e5_work_crouch_f111.png": {
+      "wPx": 35,
+      "hPx": 84,
+      "opaquePx": 1198,
+      "headTop20WidthPx": 18,
+      "bbox": [
+        630,
+        294,
+        664,
+        377
+      ]
+    },
+    "e7_work_walk_f008.png": {
+      "wPx": 48,
+      "hPx": 91,
+      "opaquePx": 1467,
+      "headTop20WidthPx": 29,
+      "bbox": [
+        921,
+        337,
+        968,
+        427
+      ]
+    },
+    "e7_work_mallet_f025.png": {
+      "wPx": 55,
+      "hPx": 92,
+      "opaquePx": 1739,
+      "headTop20WidthPx": 28,
+      "bbox": [
+        877,
+        337,
+        931,
+        428
+      ]
+    },
+    "e7_work_inspect_f054.png": {
+      "wPx": 49,
+      "hPx": 96,
+      "opaquePx": 1546,
+      "headTop20WidthPx": 28,
+      "bbox": [
+        891,
+        333,
+        939,
+        428
+      ]
+    }
+  },
+  "headTop20WidthRatioWalk": 1.93,
+  "opaqueAreaRatioWalk": 1.158,
+  "opaqueAreaRatioMallet": 1.373
+}

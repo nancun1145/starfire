@@ -1,0 +1,57 @@
+{
+  "schema": "starfire.harbor.e7.reuse_savings_ledger.v1",
+  "generatedAtUtc": "2026-12-16T02:19:34Z",
+  "comparison": {
+    "E5_first_role_porter": {
+      "bonesReusedRatioPct": 100.0,
+      "baseBodyMeshesReused": "0 / 17 (all 17 E5_Base_* sculpted from scratch: 3,308v / 3,724f)",
+      "newGarmentModulesBuilt": "7 E5_Mod_* (2,063v / 2,026f)",
+      "totalNewMeshesBuilt": 24,
+      "totalNewVertsFaces": [
+        5371,
+        5750
+      ],
+      "shaderKernelReused": "0% (10 F1 analytical materials built & calibrated from scratch)",
+      "kinematicsFootLockReused": "Inherited E2 action (reworked in E6 across 240f / 43,680 keyframes)",
+      "keyframesAuthoredOrBaked": "E5 inherited 240f; E6 reworked 240f x 26 bones = 43,680 linear KFs",
+      "modelingBuildRounds": 3,
+      "renderSecPerFrameSingleCam": 0.222,
+      "singleCam240fRuntimeBytes": 3367780,
+      "singleCamPerFrameAvgBytes": 14032,
+      "machinePipelineWallSec": 284.9
+    },
+    "E7_second_role_carpenter": {
+      "bonesReusedRatioPct": 100.0,
+      "baseBodyMeshesReusedRatioPct": 100.0,
+      "baseBodyMeshCountReused": "17 / 17 E5_Base_* (3,308v / 3,724f, 0.0000m drift)",
+      "vertexReuseRatioPct": 58.2,
+      "faceReuseRatioPct": 64.9,
+      "meshCountReuseRatioPct": 73.9,
+      "newGarmentModulesBuilt": "6 E7_Role2_* (2,374v / 2,016f)",
+      "totalNewMeshesBuilt": 6,
+      "newMeshReductionVsE5Pct": 75.0,
+      "newVertReductionVsE5Pct": 55.8,
+      "shaderKernelReused": "100% same E5 F1 analytical node graph (only 7 new palette presets; 3 base mats reused)",
+      "kinematicsFootLockReused": "100% E6 2-bone IK + zero-slip foot-hold solver reused; only upper-body mallet/inspect arc authored",
+      "keyframesAuthoredOrBaked": "60f x 26 bones = 10,920 baked linear KFs driven by ~14 parametric upper-body control anchors + 5 foot holds",
+      "modelingBuildRounds": 2,
+      "buildAndGrayAuditSec": 16.58,
+      "dualCam60fRenderSec": 136.38,
+      "work60fRuntimeBytes": 806458,
+      "lookback60fRuntimeBytes": 478478,
+      "dualCam60fRuntimeTotalBytes": 1284936,
+      "workPerFrameAvgBytes": 13441,
+      "lookbackPerFrameAvgBytes": 7975
+    }
+  },
+  "scaleToRoles3To5Analysis": {
+    "primaryBottleneck": "第 3–5 个类人职业的首要瓶颈不在基础建模或 F1 着色（均已模板化），而在「服饰下摆/外挂道具的蒙皮修穿插」与「上肢持械手腕/肘部局部动作微调」的迭代循环。",
+    "evidenceFromE7": "E7 建型+灰模第 1 轮仅耗 16.7s 即完成 6 件服饰，但真正触发第 2 轮返工的是：① 跨步时 pelvis_z 触顶致支撑脚离地 49.56mm（下肢腿长钳位）；② 右手持青铜木槌的掌骨旋转轴偏外侧；③ 后摆略宽。",
+    "jointsRequiringManualReview": [
+      "pelvis + knee_L/R + ankle_L/R（验证步态极端跨步时腿长上界与脚底 Z=1.500m 零离地/零滑步）",
+      "thigh_L/R + skirt_F/B/L/R（验证长围裙/长袍/披风在抬腿与微蹲时是否穿模或退化为僵硬灯罩筒）",
+      "palm_R / fingers_R / thumb_R + forearm_R（手持长柄工具或看板时，最易出现握柄漂移、挥动轴偏转或工具穿手腕）",
+      "neck + head（宽檐帽/头盔/披肩领口在低头与转头时，最易与肩袖或后领穿插）"
+    ]
+  }
+}

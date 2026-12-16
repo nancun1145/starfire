@@ -1,0 +1,1109 @@
+{
+  "reusedCoreVerified": {
+    "boneCount": 26,
+    "baseMeshCount": 17,
+    "baseVerts": 3308,
+    "baseFaces": 3724,
+    "baseRestHeightM": 1.74,
+    "baseRestZRangeM": [
+      0.0,
+      1.74
+    ],
+    "bonePivotMaxDriftM": 0.0,
+    "baseMeshMaxRestDriftM": 0.0
+  },
+  "newRole2Modules": [
+    {
+      "name": "E7_Role2_ArtisanTunic",
+      "verts": 392,
+      "faces": 337,
+      "passIndex": 101
+    },
+    {
+      "name": "E7_Role2_BronzeMallet",
+      "verts": 222,
+      "faces": 184,
+      "passIndex": 108
+    },
+    {
+      "name": "E7_Role2_LongLeatherApron",
+      "verts": 856,
+      "faces": 718,
+      "passIndex": 101
+    },
+    {
+      "name": "E7_Role2_Sleeves",
+      "verts": 224,
+      "faces": 194,
+      "passIndex": 101
+    },
+    {
+      "name": "E7_Role2_WaistKit",
+      "verts": 316,
+      "faces": 274,
+      "passIndex": 101
+    },
+    {
+      "name": "E7_Role2_WideStrawHat",
+      "verts": 364,
+      "faces": 309,
+      "passIndex": 101
+    }
+  ],
+  "newRole2Totals": {
+    "moduleCount": 6,
+    "verts": 2374,
+    "faces": 2016
+  },
+  "handMalletContact60f": {
+    "handToHandleGapMinMm": 0.0,
+    "handToHandleGapMaxMm": 0.0,
+    "palmToHandleSurfaceMaxMm": 3.308,
+    "wristToMalletHeadMinClearanceMm": 233.79,
+    "floatingFrames": 0,
+    "wristPenetrationFrames": 0
+  },
+  "apronLegClippingAudit60f": {
+    "penetratingFrames": 0,
+    "maxPenetratingVertsInFrame": 0,
+    "verdict": "PASS_ZERO_KNEE_CLIP"
+  },
+  "footSoleGroundContact60f": {
+    "minSoleDeltaMm": -0.006,
+    "maxSoleDeltaMm": 0.005,
+    "absMaxSoleDeltaMm": 0.006
+  },
+  "schema": "starfire.harbor.e7.geometry_and_contact_audit.v1",
+  "generatedAtUtc": "2026-12-16T02:10:21Z",
+  "removedE5ModModules": [
+    "E5_Mod_BeltAndPouch",
+    "E5_Mod_ShoulderCloth",
+    "E5_Mod_SleeveCuffs_L",
+    "E5_Mod_SleeveCuffs_R",
+    "E5_Mod_TunicHem",
+    "E5_Mod_TunicUpper",
+    "E5_Mod_WorkApron"
+  ],
+  "frameCount": 60,
+  "fps": 24,
+  "durationSec": 2.5,
+  "footHolds": {
+    "L": [
+      {
+        "id": "L_H0",
+        "f0": 0,
+        "f1": 4,
+        "origin_xy": [
+          -10.446280479431152,
+          108.4068832397461
+        ],
+        "yaw": 2.380127376763557
+      },
+      {
+        "id": "L_H1",
+        "f0": 13,
+        "f1": 59,
+        "origin_xy": [
+          -11.033845901489258,
+          108.99295806884766
+        ],
+        "yaw": 3.2876985878006084
+      }
+    ],
+    "R": [
+      {
+        "id": "R_H0",
+        "f0": 0,
+        "f1": 12,
+        "origin_xy": [
+          -10.547484397888184,
+          108.79348754882812
+        ],
+        "yaw": 2.380127376763557
+      },
+      {
+        "id": "R_H1",
+        "f0": 21,
+        "f1": 49,
+        "origin_xy": [
+          -11.189067840576172,
+          109.3238296508789
+        ],
+        "yaw": 3.2876985878006084
+      },
+      {
+        "id": "R_H2",
+        "f0": 55,
+        "f1": 59,
+        "origin_xy": [
+          -10.932730674743652,
+          109.21754455566406
+        ],
+        "yaw": 2.624473472042763
+      }
+    ]
+  },
+  "tracks": [
+    {
+      "frame": 0,
+      "timeSec": 0.0,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.4969,
+        108.6002,
+        1.5
+      ],
+      "bodyYawRad": 2.3801,
+      "stanceL": true,
+      "holdL": "L_H0",
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 1,
+      "timeSec": 0.0417,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.4969,
+        108.6002,
+        1.5
+      ],
+      "bodyYawRad": 2.3801,
+      "stanceL": true,
+      "holdL": "L_H0",
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 2,
+      "timeSec": 0.0833,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.4969,
+        108.6002,
+        1.5
+      ],
+      "bodyYawRad": 2.3801,
+      "stanceL": true,
+      "holdL": "L_H0",
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 3,
+      "timeSec": 0.125,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.4969,
+        108.6002,
+        1.5
+      ],
+      "bodyYawRad": 2.3821,
+      "stanceL": true,
+      "holdL": "L_H0",
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 4,
+      "timeSec": 0.1667,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.4969,
+        108.6002,
+        1.5
+      ],
+      "bodyYawRad": 2.3947,
+      "stanceL": true,
+      "holdL": "L_H0",
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 5,
+      "timeSec": 0.2083,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.4996,
+        108.6029,
+        1.5
+      ],
+      "bodyYawRad": 2.4244,
+      "stanceL": false,
+      "holdL": null,
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 6,
+      "timeSec": 0.25,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.5207,
+        108.6237,
+        1.5
+      ],
+      "bodyYawRad": 2.4741,
+      "stanceL": false,
+      "holdL": null,
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 7,
+      "timeSec": 0.2917,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.5622,
+        108.664,
+        1.5
+      ],
+      "bodyYawRad": 2.5435,
+      "stanceL": false,
+      "holdL": null,
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 8,
+      "timeSec": 0.3333,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.6194,
+        108.7189,
+        1.5
+      ],
+      "bodyYawRad": 2.6299,
+      "stanceL": false,
+      "holdL": null,
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 9,
+      "timeSec": 0.375,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.6818,
+        108.7786,
+        1.5
+      ],
+      "bodyYawRad": 2.7287,
+      "stanceL": false,
+      "holdL": null,
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 10,
+      "timeSec": 0.4167,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.7372,
+        108.8321,
+        1.5
+      ],
+      "bodyYawRad": 2.8339,
+      "stanceL": false,
+      "holdL": null,
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 11,
+      "timeSec": 0.4583,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.7757,
+        108.8703,
+        1.5
+      ],
+      "bodyYawRad": 2.9392,
+      "stanceL": false,
+      "holdL": null,
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 12,
+      "timeSec": 0.5,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.7931,
+        108.8891,
+        1.5
+      ],
+      "bodyYawRad": 3.0379,
+      "stanceL": false,
+      "holdL": null,
+      "stanceR": true,
+      "holdR": "R_H0",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 13,
+      "timeSec": 0.5417,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.7937,
+        108.8957,
+        1.5
+      ],
+      "bodyYawRad": 3.1243,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.0
+    },
+    {
+      "frame": 14,
+      "timeSec": 0.5833,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.8165,
+        108.9146,
+        1.5
+      ],
+      "bodyYawRad": 3.1938,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.0
+    },
+    {
+      "frame": 15,
+      "timeSec": 0.625,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.8616,
+        108.9512,
+        1.5
+      ],
+      "bodyYawRad": 3.2434,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.0
+    },
+    {
+      "frame": 16,
+      "timeSec": 0.6667,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.9239,
+        109.0009,
+        1.5
+      ],
+      "bodyYawRad": 3.2731,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.0
+    },
+    {
+      "frame": 17,
+      "timeSec": 0.7083,
+      "phase": "walk_in",
+      "rootWorld": [
+        -10.9918,
+        109.0549,
+        1.5
+      ],
+      "bodyYawRad": 3.2857,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.0
+    },
+    {
+      "frame": 18,
+      "timeSec": 0.75,
+      "phase": "walk_in",
+      "rootWorld": [
+        -11.0523,
+        109.1031,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.0
+    },
+    {
+      "frame": 19,
+      "timeSec": 0.7917,
+      "phase": "walk_in",
+      "rootWorld": [
+        -11.0944,
+        109.1376,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.002
+    },
+    {
+      "frame": 20,
+      "timeSec": 0.8333,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1136,
+        109.1545,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.011
+    },
+    {
+      "frame": 21,
+      "timeSec": 0.875,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.05
+    },
+    {
+      "frame": 22,
+      "timeSec": 0.9167,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.163
+    },
+    {
+      "frame": 23,
+      "timeSec": 0.9583,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.397
+    },
+    {
+      "frame": 24,
+      "timeSec": 1.0,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.717
+    },
+    {
+      "frame": 25,
+      "timeSec": 1.0417,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.963
+    },
+    {
+      "frame": 26,
+      "timeSec": 1.0833,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.959
+    },
+    {
+      "frame": 27,
+      "timeSec": 1.125,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.676
+    },
+    {
+      "frame": 28,
+      "timeSec": 1.1667,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.208
+    },
+    {
+      "frame": 29,
+      "timeSec": 1.2083,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.312
+    },
+    {
+      "frame": 30,
+      "timeSec": 1.25,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.589
+    },
+    {
+      "frame": 31,
+      "timeSec": 1.2917,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.416
+    },
+    {
+      "frame": 32,
+      "timeSec": 1.3333,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.024
+    },
+    {
+      "frame": 33,
+      "timeSec": 1.375,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.357
+    },
+    {
+      "frame": 34,
+      "timeSec": 1.4167,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.712
+    },
+    {
+      "frame": 35,
+      "timeSec": 1.4583,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.963
+    },
+    {
+      "frame": 36,
+      "timeSec": 1.5,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.959
+    },
+    {
+      "frame": 37,
+      "timeSec": 1.5417,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.676
+    },
+    {
+      "frame": 38,
+      "timeSec": 1.5833,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": 0.208
+    },
+    {
+      "frame": 39,
+      "timeSec": 1.625,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.314
+    },
+    {
+      "frame": 40,
+      "timeSec": 1.6667,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.6
+    },
+    {
+      "frame": 41,
+      "timeSec": 1.7083,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.466
+    },
+    {
+      "frame": 42,
+      "timeSec": 1.75,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.187
+    },
+    {
+      "frame": 43,
+      "timeSec": 1.7917,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.04
+    },
+    {
+      "frame": 44,
+      "timeSec": 1.8333,
+      "phase": "mallet_inspect",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.005
+    },
+    {
+      "frame": 45,
+      "timeSec": 1.875,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.0
+    },
+    {
+      "frame": 46,
+      "timeSec": 1.9167,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.0
+    },
+    {
+      "frame": 47,
+      "timeSec": 1.9583,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.0
+    },
+    {
+      "frame": 48,
+      "timeSec": 2.0,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.2877,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.0
+    },
+    {
+      "frame": 49,
+      "timeSec": 2.0417,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -11.1115,
+        109.1584,
+        1.5
+      ],
+      "bodyYawRad": 3.28,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H1",
+      "malletLift": -0.0
+    },
+    {
+      "frame": 50,
+      "timeSec": 2.0833,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -11.1073,
+        109.1565,
+        1.5
+      ],
+      "bodyYawRad": 3.237,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.0
+    },
+    {
+      "frame": 51,
+      "timeSec": 2.125,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -11.0889,
+        109.1472,
+        1.5
+      ],
+      "bodyYawRad": 3.1485,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.0
+    },
+    {
+      "frame": 52,
+      "timeSec": 2.1667,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -11.0545,
+        109.1332,
+        1.5
+      ],
+      "bodyYawRad": 3.0246,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.0
+    },
+    {
+      "frame": 53,
+      "timeSec": 2.2083,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -11.0178,
+        109.1194,
+        1.5
+      ],
+      "bodyYawRad": 2.8876,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.0
+    },
+    {
+      "frame": 54,
+      "timeSec": 2.25,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -10.9938,
+        109.1104,
+        1.5
+      ],
+      "bodyYawRad": 2.7637,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": false,
+      "holdR": null,
+      "malletLift": 0.0
+    },
+    {
+      "frame": 55,
+      "timeSec": 2.2917,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -10.9833,
+        109.1053,
+        1.5
+      ],
+      "bodyYawRad": 2.6752,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H2",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 56,
+      "timeSec": 2.3333,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -10.9833,
+        109.1053,
+        1.5
+      ],
+      "bodyYawRad": 2.6321,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H2",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 57,
+      "timeSec": 2.375,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -10.9833,
+        109.1053,
+        1.5
+      ],
+      "bodyYawRad": 2.6245,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H2",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 58,
+      "timeSec": 2.4167,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -10.9833,
+        109.1053,
+        1.5
+      ],
+      "bodyYawRad": 2.6245,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H2",
+      "malletLift": 0.0
+    },
+    {
+      "frame": 59,
+      "timeSec": 2.4583,
+      "phase": "rise_and_pivot",
+      "rootWorld": [
+        -10.9833,
+        109.1053,
+        1.5
+      ],
+      "bodyYawRad": 2.6245,
+      "stanceL": true,
+      "holdL": "L_H1",
+      "stanceR": true,
+      "holdR": "R_H2",
+      "malletLift": 0.0
+    }
+  ],
+  "step1BuildAndGrayElapsedSec": 16.58
+}
