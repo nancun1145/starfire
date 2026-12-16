@@ -1,0 +1,137 @@
+{
+  "schema": "starfire_w4_eval_metrics_v1",
+  "m3_work_f136_dry_parity_max_lsb": 0,
+  "e0_layers": {
+    "roi_xywh": [
+      0,
+      0,
+      1344,
+      329
+    ],
+    "writable_px": 167644,
+    "rgba_bytes": 161759,
+    "wl_l8_bytes": 13999,
+    "total_C_bytes": 175758,
+    "b_zero_saved_vs_full_rgb_bytes": 72061,
+    "b_writable_l8_bytes": 2267,
+    "halfres_rgba_bytes": 55404,
+    "protected_roi_bytes": 2285,
+    "channel_B_max": 0
+  },
+  "m1_layers": {
+    "roi_xywh": [
+      92,
+      242,
+      1252,
+      316
+    ],
+    "writable_px": 198454,
+    "rgba_bytes": 176592,
+    "wl_l8_bytes": 7291,
+    "total_C_bytes": 183883,
+    "b_zero_saved_vs_full_rgb_bytes": 76510,
+    "b_writable_l8_bytes": 2408,
+    "halfres_rgba_bytes": 60231,
+    "protected_roi_bytes": 2434,
+    "channel_B_max": 0,
+    "waterline_halfres_l8_bytes": 3258,
+    "m1_halfres_total_runtime_bytes": 65897,
+    "m1_halfres_bytes_saved_vs_full": 117986,
+    "m1_halfres_pct_saved_vs_full": 64.16
+  },
+  "e0_f136_4states_and_ABC": {
+    "T0_Clean_Dry": {
+      "max_lsb_vs_A": 0,
+      "mean_delta_luma_C": 0.0,
+      "mean_long_term_eff": 0.0,
+      "mean_short_rain_W": 0.0
+    },
+    "T1_Fresh_Rain": {
+      "mean_delta_luma_C": -12.4859,
+      "mean_delta_luma_B": -12.483,
+      "abs_mean_luma_match_err_255": 0.0029,
+      "uniform_B_linear_mul": 0.76831,
+      "mean_long_term_eff": 0.0216,
+      "mean_short_rain_W": 0.5291,
+      "structural_diff_C_vs_B_720p_bridge_mean_255": 4.131,
+      "structural_diff_C_vs_B_720p_bridge_p95_255": 8.333,
+      "structural_diff_C_vs_B_720p_full_mean_255": 0.683,
+      "zone_mean_delta_luma_255": {
+        "sunlit_mid_wall": -16.01,
+        "shaded_90deg_side": -8.55,
+        "cutwater_under_lip": -8.57,
+        "arch_soffit": -1.95,
+        "waterline_z_le_1p2m": -11.67
+      }
+    },
+    "T2_Aged_Dry": {
+      "mean_delta_luma_C": -3.7816,
+      "mean_delta_luma_B": -3.7844,
+      "abs_mean_luma_match_err_255": 0.0028,
+      "uniform_B_linear_mul": 0.92607,
+      "mean_long_term_eff": 0.1898,
+      "mean_short_rain_W": 0.0,
+      "structural_diff_C_vs_B_720p_bridge_mean_255": 4.283,
+      "structural_diff_C_vs_B_720p_bridge_p95_255": 11.333,
+      "structural_diff_C_vs_B_720p_full_mean_255": 0.709,
+      "zone_mean_delta_luma_255": {
+        "sunlit_mid_wall": -1.24,
+        "shaded_90deg_side": -2.88,
+        "cutwater_under_lip": -11.51,
+        "arch_soffit": -6.93,
+        "waterline_z_le_1p2m": -9.24
+      }
+    },
+    "T3_Aged_Maintained": {
+      "mean_delta_luma_C": -1.6502,
+      "mean_delta_luma_B": -1.6515,
+      "abs_mean_luma_match_err_255": 0.0013,
+      "uniform_B_linear_mul": 0.96661,
+      "mean_long_term_eff": 0.0869,
+      "mean_short_rain_W": 0.0,
+      "structural_diff_C_vs_B_720p_bridge_mean_255": 1.986,
+      "structural_diff_C_vs_B_720p_bridge_p95_255": 5.667,
+      "structural_diff_C_vs_B_720p_full_mean_255": 0.329,
+      "zone_mean_delta_luma_255": {
+        "sunlit_mid_wall": -0.42,
+        "shaded_90deg_side": -1.0,
+        "cutwater_under_lip": -4.03,
+        "arch_soffit": -2.44,
+        "waterline_z_le_1p2m": -5.65
+      }
+    }
+  },
+  "maintenance_differential_T2_to_T3": {
+    "cutwater_under_lip_grime_cleaned_pct": 65.0,
+    "waterline_base_retained_pct": 61.1,
+    "no_whole_wall_bleaching": true
+  },
+  "cross_camera_E0_vs_M1_3d_consistency": {
+    "covisible_eligible_px": 157983,
+    "R_long_term_pearson_r": 0.9722,
+    "R_mean_abs_diff": 0.0311,
+    "G_short_rain_pearson_r": 0.9636,
+    "G_mean_abs_diff": 0.0284,
+    "WL_waterline_pearson_r": 0.997,
+    "WL_mean_abs_diff": 0.003
+  },
+  "m1_distant_tier_ablation_720p": {
+    "T2_Aged_Dry": {
+      "C_full_mean_delta_luma": -2.4153,
+      "B_uniform_match_err": 0.0059,
+      "C_halfres_vs_C_full_720p_bridge_mean_255": 0.135,
+      "C_halfres_vs_C_full_720p_bridge_p95_255": 0.667,
+      "B_uniform_vs_C_full_720p_bridge_mean_255": 2.97,
+      "B_uniform_vs_C_full_720p_bridge_p95_255": 8.333
+    },
+    "T1_Fresh_Rain": {
+      "C_full_mean_delta_luma": -6.6843,
+      "B_uniform_match_err": 0.0001,
+      "C_halfres_vs_C_full_720p_bridge_mean_255": 0.148,
+      "C_halfres_vs_C_full_720p_bridge_p95_255": 0.667,
+      "B_uniform_vs_C_full_720p_bridge_mean_255": 3.038,
+      "B_uniform_vs_C_full_720p_bridge_p95_255": 6.0
+    }
+  },
+  "elapsed_ms": 24555.73
+}

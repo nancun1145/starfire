@@ -1,0 +1,43 @@
+{
+  "schema": "starfire_w4_blind_answer_key_v1",
+  "camera": "Cam_E0_Work (M3 f136, Pier 1 + Pier 2 + Arches)",
+  "resolution": [
+    1280,
+    720
+  ],
+  "critical_note": "Zero text/borders on blind_w4_e0_*.png. Author self-review is NOT external human blind testing (external human blind review is explicitly listed as UNTESTED).",
+  "T2_Aged_Dry_items": [
+    {
+      "file": "shots/blind_w4_e0_T2_01.png",
+      "version": "B",
+      "description": "B 档：等均值均匀调色（误差 ≤ 0.01/255，整桥均匀压暗无水线/挑檐分层）"
+    },
+    {
+      "file": "shots/blind_w4_e0_T2_02.png",
+      "version": "C",
+      "description": "C 档：多通道结构风化（T2 雨后干透：水线青苔潮渍 + 挑檐下积垢 + 拱腹暗渍，迎光石面保持清亮）"
+    },
+    {
+      "file": "shots/blind_w4_e0_T2_03.png",
+      "version": "A",
+      "description": "A 档：M1b/M3 原清底晴天干画基准（f136）"
+    }
+  ],
+  "T1_Fresh_Rain_items": [
+    {
+      "file": "shots/blind_w4_e0_T1_01.png",
+      "version": "C",
+      "description": "C 档：多通道结构风化（T1 刚停雨：挑檐下背雨干带 + 分水尖滴水流痕 + 露天湿石膜）"
+    },
+    {
+      "file": "shots/blind_w4_e0_T1_02.png",
+      "version": "A",
+      "description": "A 档：M1b/M3 原清底晴天干画基准（f136）"
+    },
+    {
+      "file": "shots/blind_w4_e0_T1_03.png",
+      "version": "B",
+      "description": "B 档：等均值均匀调色（误差 ≤ 0.01/255，无挑檐干带与流痕）"
+    }
+  ]
+}

@@ -1,0 +1,384 @@
+{
+  "schema": "starfire_w4_m3_joint_verify_audit_v1",
+  "keyframes_verified": [
+    111,
+    136,
+    161
+  ],
+  "m3_dry_parity_0_lsb": {
+    "f111": {
+      "work_max_lsb": 0,
+      "lookback_max_lsb": 0
+    },
+    "f136": {
+      "work_max_lsb": 0,
+      "lookback_max_lsb": 0
+    },
+    "f161": {
+      "work_max_lsb": 0,
+      "lookback_max_lsb": 0
+    }
+  },
+  "t0_clean_dry_rollback_0_lsb": {
+    "f111": {
+      "work_max_lsb": 0,
+      "lookback_max_lsb": 0
+    },
+    "f136": {
+      "work_max_lsb": 0,
+      "lookback_max_lsb": 0
+    },
+    "f161": {
+      "work_max_lsb": 0,
+      "lookback_max_lsb": 0
+    }
+  },
+  "protection_zero_leakage_audit": {
+    "Cam_E0_Work": {
+      "f111": {
+        "facade_only_zero_leakage": {
+          "water": {
+            "px": 592741,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "stone_quay_id21": {
+            "px": 167273,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "wood_jetty_and_piles_id23_26": {
+            "px": 36938,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "far_bank_quay_id11": {
+            "px": 21446,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "terrain_id1": {
+            "px": 4466,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "props_id27": {
+            "px": 12628,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "opaque_ship_worker_crate": {
+            "px": 32552,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "all_non_bridge_static": {
+            "px": 848420,
+            "changed_px": 0,
+            "max_lsb": 0
+          }
+        },
+        "joint_facade_plus_w3b_ground_opaque_actors_changed_px": 0,
+        "joint_facade_plus_w3b_ground_water_changed_px": 0,
+        "joint_facade_plus_w3b_ground_far_quay_changed_px": 0,
+        "semi_transparent_actor_aa_over_bridge_px": 0
+      },
+      "f136": {
+        "facade_only_zero_leakage": {
+          "water": {
+            "px": 592741,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "stone_quay_id21": {
+            "px": 167273,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "wood_jetty_and_piles_id23_26": {
+            "px": 36938,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "far_bank_quay_id11": {
+            "px": 21446,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "terrain_id1": {
+            "px": 4466,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "props_id27": {
+            "px": 12628,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "opaque_ship_worker_crate": {
+            "px": 32423,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "all_non_bridge_static": {
+            "px": 848420,
+            "changed_px": 0,
+            "max_lsb": 0
+          }
+        },
+        "joint_facade_plus_w3b_ground_opaque_actors_changed_px": 0,
+        "joint_facade_plus_w3b_ground_water_changed_px": 0,
+        "joint_facade_plus_w3b_ground_far_quay_changed_px": 0,
+        "semi_transparent_actor_aa_over_bridge_px": 0
+      },
+      "f161": {
+        "facade_only_zero_leakage": {
+          "water": {
+            "px": 592741,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "stone_quay_id21": {
+            "px": 167273,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "wood_jetty_and_piles_id23_26": {
+            "px": 36938,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "far_bank_quay_id11": {
+            "px": 21446,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "terrain_id1": {
+            "px": 4466,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "props_id27": {
+            "px": 12628,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "opaque_ship_worker_crate": {
+            "px": 32219,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "all_non_bridge_static": {
+            "px": 848420,
+            "changed_px": 0,
+            "max_lsb": 0
+          }
+        },
+        "joint_facade_plus_w3b_ground_opaque_actors_changed_px": 0,
+        "joint_facade_plus_w3b_ground_water_changed_px": 0,
+        "joint_facade_plus_w3b_ground_far_quay_changed_px": 0,
+        "semi_transparent_actor_aa_over_bridge_px": 0
+      }
+    },
+    "Cam_M1_Lookback": {
+      "f111": {
+        "facade_only_zero_leakage": {
+          "water": {
+            "px": 277129,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "braziers_parapet_id9": {
+            "px": 40200,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "sky_id0": {
+            "px": 220724,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "stone_quay_id21": {
+            "px": 81183,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "wood_jetty_id23": {
+            "px": 6884,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "opaque_ship_worker_crate": {
+            "px": 10159,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "all_non_bridge_static": {
+            "px": 817610,
+            "changed_px": 0,
+            "max_lsb": 0
+          }
+        },
+        "joint_opaque_actors_changed_px": 0,
+        "joint_braziers_id9_changed_px": 0,
+        "joint_water_changed_px": 0
+      },
+      "f136": {
+        "facade_only_zero_leakage": {
+          "water": {
+            "px": 277129,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "braziers_parapet_id9": {
+            "px": 40200,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "sky_id0": {
+            "px": 220724,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "stone_quay_id21": {
+            "px": 81183,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "wood_jetty_id23": {
+            "px": 6884,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "opaque_ship_worker_crate": {
+            "px": 9982,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "all_non_bridge_static": {
+            "px": 817610,
+            "changed_px": 0,
+            "max_lsb": 0
+          }
+        },
+        "joint_opaque_actors_changed_px": 0,
+        "joint_braziers_id9_changed_px": 0,
+        "joint_water_changed_px": 0
+      },
+      "f161": {
+        "facade_only_zero_leakage": {
+          "water": {
+            "px": 277129,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "braziers_parapet_id9": {
+            "px": 40200,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "sky_id0": {
+            "px": 220724,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "stone_quay_id21": {
+            "px": 81183,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "wood_jetty_id23": {
+            "px": 6884,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "opaque_ship_worker_crate": {
+            "px": 9940,
+            "changed_px": 0,
+            "max_lsb": 0
+          },
+          "all_non_bridge_static": {
+            "px": 817610,
+            "changed_px": 0,
+            "max_lsb": 0
+          }
+        },
+        "joint_opaque_actors_changed_px": 0,
+        "joint_braziers_id9_changed_px": 0,
+        "joint_water_changed_px": 0
+      }
+    }
+  },
+  "static_bridge_facade_temporal_drift_max_lsb": {
+    "Cam_E0_Work": 0,
+    "Cam_M1_Lookback": 0
+  },
+  "mast_crossing_pier_stress_test": {
+    "purpose": "In real M3 f111/136/161 the docked ship yardarm sits cleanly below/beside Pier 1 (0 px overlap); shifting ship_rgba by (-165, -65) px forces mast, yardarm & rigging directly across Pier 1 to prove Layer-3 depth-sorted opaque protection.",
+    "real_m3_f111_136_161_ship_bridge_overlap_px": 0,
+    "synthetic_shift_dx_dy_px": [
+      -165,
+      -65
+    ],
+    "synthetic_opaque_mast_crossing_bridge_px": 5045,
+    "synthetic_opaque_mast_changed_px": 0,
+    "synthetic_opaque_mast_max_lsb": 0,
+    "synthetic_aa_rigging_over_bridge_px": 2019,
+    "verdict": "PASS_0_PX_OPAQUE_LEAK"
+  },
+  "fault_gates": {
+    "fault1_uniform_mud_wash": {
+      "description": "整桥均匀盖黑污染（无结构分层、无暗部底线保护）",
+      "healthy_W4_T2": {
+        "waterline_dl": -12.16,
+        "sunlit_clean_dl": -0.62,
+        "dark_crevice_dl": -4.31,
+        "wl_to_sun_contrast_ratio": 19.69,
+        "gate_verdict": "PASS"
+      },
+      "fault_injected": {
+        "waterline_dl": -27.77,
+        "sunlit_clean_dl": -46.63,
+        "dark_crevice_dl": -20.4,
+        "wl_to_sun_contrast_ratio": 0.6,
+        "gate_verdict": "FAIL_CAUGHT (SPATIAL_STRUCTURE_COLLAPSE + SHADOW_FLOOR_CRUSH)"
+      },
+      "thresholds": {
+        "min_wl_to_sun_contrast_ratio": 3.0,
+        "max_dark_crevice_abs_dl": 6.0
+      }
+    },
+    "fault2_timescale_coupled_fault": {
+      "description": "长期积垢误绑短期雨钟（dry=90 min 时老垢与水线青苔被错误一起清零）",
+      "healthy_W4_T2": {
+        "dry_time_min": 90.0,
+        "age": 0.88,
+        "mean_long_term_eff": 0.1898,
+        "waterline_dl": -12.16,
+        "gate_verdict": "PASS"
+      },
+      "fault_injected": {
+        "dry_time_min": 90.0,
+        "age": 0.88,
+        "mean_long_term_eff": 0.0,
+        "waterline_dl": 0.0,
+        "gate_verdict": "FAIL_CAUGHT (LONG_TERM_WIPED_BY_RAIN_CLOCK)"
+      },
+      "thresholds": {
+        "min_t2_long_term_eff": 0.12,
+        "min_t2_waterline_abs_dl": 5.0
+      }
+    }
+  },
+  "facade_runtime_cost_summary": {
+    "shared_w4_json_bytes": 5641,
+    "Cam_E0_Work_C_full_bytes": 175758,
+    "Cam_E0_Work_B_zero_saved_bytes": 72061,
+    "Cam_M1_Lookback_C_halfres_recommended_bytes": 65897,
+    "Cam_M1_Lookback_C_full_ref_bytes": 183883,
+    "Cam_M1_Lookback_halfres_saved_bytes": 117986,
+    "dual_cam_recommended_facade_runtime_bytes": 241655,
+    "w3b_3cam_ground_runtime_bytes_unchanged": 280780
+  },
+  "elapsed_ms": 22854.71
+}

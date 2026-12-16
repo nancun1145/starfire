@@ -1,0 +1,240 @@
+{
+  "schema_version": "starfire_w4_freeze_v1",
+  "generated_utc": "2026-12-16T02:33:47Z",
+  "experiment_dir": "exp_weathering_w4",
+  "handoff_dir": "exp_weathering_w4/exchange/weathering_w4_v1",
+  "target_branch": "exp/weathering-w4",
+  "parent_commit": "48b0f931953168ef03fc63da9ef0de5f9c8429be",
+  "manifest_self_excluded": true,
+  "fixed_upstream_inputs": [
+    {
+      "id": "w3b_shelter_rain",
+      "repo": "nancun1145/starfire",
+      "commit": "48b0f931953168ef03fc63da9ef0de5f9c8429be",
+      "path": "exp_weathering_w3b/",
+      "role": "Parent commit; shared SUN_DIR, Blender Z-up meters, dry_time_min [0..90] rain timeline & ground wetness masks",
+      "recovery_cmd": "git worktree add ../starfire_w4 exp/weathering-w4"
+    },
+    {
+      "id": "w1_distant_pier_ref",
+      "repo": "nancun1145/starfire",
+      "commit": "9ec050f551b360ee30b1efaf32c5ddd48cbb5925",
+      "path": "exp_weathering_w1/",
+      "role": "Historical reference only (distant 2.24% bridge pier deferred at 720p; B=0 policy baseline)",
+      "recovery_cmd": "git worktree add --detach ../starfire_ro_w1 9ec050f551b360ee30b1efaf32c5ddd48cbb5925"
+    },
+    {
+      "id": "work_bridge_m1b",
+      "repo": "nancun1145/starfire",
+      "commit": "58be51168c2d30f4ef295117f5536641922d4895",
+      "path": "exp_harbor_m1b/exchange/work_bridge_m1b_v1/",
+      "role": "Cam_E0_Work repaired bridge plate, e0_bridge_painted_stone_mask, bridge_visible_mask, depth_m.exr, id.png, water.png & pinhole camera matrices",
+      "recovery_cmd": "git worktree add --detach ../starfire_ro_m1b 58be51168c2d30f4ef295117f5536641922d4895"
+    },
+    {
+      "id": "lookback_m1",
+      "repo": "nancun1145/starfire",
+      "commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "path": "exp_harbor_m1/",
+      "role": "Shared 3D proxy geometry (M1_Bridge_Body_Arches id=7, braziers id=9), Cam_M1_Lookback static plate, EXR depth & masks",
+      "recovery_cmd": "git worktree add --detach ../starfire_ro_m1 c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431"
+    },
+    {
+      "id": "harbor_m3",
+      "repo": "nancun1145/starfire",
+      "commit": "55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "path": "exp_harbor_m3/",
+      "role": "Dual-camera M3 dynamic layers (f111/f136/f161 ship, worker, crate, water, deck shadow) & Linear Rec.709 compositor + qa_parity_refs",
+      "recovery_cmd": "git worktree add --detach ../starfire_ro_m3 55e01c79e48a570c1396add3c42a07bddcfd76d3"
+    }
+  ],
+  "frame_coordinate_and_color_conventions": {
+    "resolution_and_fps": "1344x756 (16:9), 24 fps, verified keyframes f111/f136/f161; dry_time_min [0..90], age [0..1], maintenance [0..1] orthogonal and decoupled from action frame f",
+    "world_coordinates": "Blender Z-up right-handed meters (water Z=0.0m, tidal band Z=0..+1.2m, bridge span D_B=[+0.836225,-0.548387], front normal N_B=[-0.548387,-0.836225], Pier1->Pier2=21.65m)",
+    "sun_vector": "Blender Cycles SUN_DIR = (+0.55127, -0.52120, +0.65150) at 40.65 deg elevation (synced with W3b)",
+    "image_coordinates": "Top-left origin (0,0), OpenCV pinhole P=K[R|t]",
+    "plates_and_output_color": "sRGB 8-bit",
+    "facade_masks_color": "Linear Non-sRGB (RGBA8 with B strictly 0 + L8 waterline persistence, 8px zero-alpha RGB dilation)",
+    "compositing_working_space": "Linear Rec.709 (W4 facade + W3b ground on Layer 0 BEFORE M3 deck shadow, water V2, and depth-sorted ship/worker/crate)"
+  },
+  "clean_directory_read_boundaries": {
+    "standalone_review_entry": "exp_weathering_w4/index.html (100% self-contained inside exp_weathering_w4/; verified in isolated /tmp clean directory with zero parent/upstream reads)",
+    "downstream_compositor_handoff": "exp_weathering_w4/exchange/weathering_w4_v1/ (minimal parameters, masks & specs; cannot standalone-play full M3 sequences without upstream layers)",
+    "offline_regeneration_scripts": "tools/step1..3 require read-only worktrees of fixed_upstream_inputs above"
+  },
+  "recommended_runtime_config": {
+    "Cam_E0_Work_facade": {
+      "tier": "C_full (16.50% screen share, 7.4x W1; clear 720p advantage over equal-mean B)",
+      "files": [
+        "e0_bridge_C_mask_rgba.png",
+        "e0_bridge_waterline_persist_l8.png"
+      ],
+      "runtime_bytes": 175758,
+      "channel_B": 0
+    },
+    "Cam_M1_Lookback_facade": {
+      "tier": "C_halfres_recommended (0.5x RG + 0.5x WL + native L8 edge; saves 64.2% vs C_full at 0.135/255 720p diff)",
+      "files": [
+        "m1_bridge_C_halfres_rgba.png",
+        "m1_bridge_waterline_halfres_l8.png",
+        "m1_bridge_B_writable_l8.png"
+      ],
+      "runtime_bytes": 65897,
+      "channel_B": 0
+    }
+  },
+  "files_count": 25,
+  "total_bytes_excluding_freeze_json": 5580378,
+  "files": [
+    {
+      "relative_path": "CHANNEL_SPEC.md",
+      "purpose": "v4 第三章立面多通道规范、B=0 诚实核查、坐标/色彩约定与 M3 联用合成顺序",
+      "bytes": 5234,
+      "sha256": "a9f20ed513c0c12910dc70c339abe472f85839da9f38150c5c8f8e6757e2d9f4"
+    },
+    {
+      "relative_path": "FACADE_REUSE_AND_THRESHOLD_GUIDE.md",
+      "purpose": "高占屏立面结构遮罩投入价值、W1→W4 占屏/视距分级阈值与省通道护栏",
+      "bytes": 3531,
+      "sha256": "51b8368ad46b8f7f0e4e54e771184808f6337725ec132a1cb601501f8b0d8df5"
+    },
+    {
+      "relative_path": "blind_w4_answer_key.json",
+      "purpose": "Cam_E0_Work f136 720p 无字盲切样本答案键（T2 与 T1）",
+      "bytes": 1545,
+      "sha256": "180d97c974f68d13fa4b10be72c88ad38f9c59e726ab61466e902c3e8fbd3b17"
+    },
+    {
+      "relative_path": "board0_w4_facade_zones_and_tricam.png",
+      "purpose": "图板 0：高占屏石桥三层立面分区覆盖图与原画砖缝登记",
+      "bytes": 1179804,
+      "sha256": "db7b2cd99ba053de80f5605b129cc8a5fa6d7f086bfdce467225969fd0610220"
+    },
+    {
+      "relative_path": "board1_w4_e0_ABC_and_4states.png",
+      "purpose": "图板 1：Cam_E0_Work f136 A/B/C 公平对照与 T0–T3 四态解耦（720p + 1:1）",
+      "bytes": 1282720,
+      "sha256": "fb24e6ac30f27968d0b6ff9b1985d3eb8bc5ec56db67e7e67bcc9a532969f4f7"
+    },
+    {
+      "relative_path": "board2_w4_cross_cam_and_m1_tiers.png",
+      "purpose": "图板 2：E0 ↔ M1 跨机位 3D 一致性与 M1 远距降级对照",
+      "bytes": 868428,
+      "sha256": "d7d64135be2b8d6ad85ddf9080bc07a78ca5df0172f028b6f386084d95592e01"
+    },
+    {
+      "relative_path": "board3_w4_m3_joint_3frames_and_mast_guard.png",
+      "purpose": "图板 3：W4 立面 + W3b 地表三帧联用核查与船桅跨桥墩压力保护",
+      "bytes": 936549,
+      "sha256": "471a57351fb225c6156805b5c947181912e3fa519720ffbd9a1579ea66d2becc"
+    },
+    {
+      "relative_path": "board4_w4_catchable_faults.png",
+      "purpose": "图板 4：双可机检拦截故障例（整桥均匀盖黑 + 老垢误绑短期雨钟）",
+      "bytes": 890433,
+      "sha256": "22b4dc9637dfeee650793f9b357c8421cf9aa7503606261035517018e9da3f03"
+    },
+    {
+      "relative_path": "e0_bridge_C_mask_rgba.png",
+      "purpose": "E0 主桥立面全分辨率运行图（C_full，Linear RGBA8，B 严格恒 0，8px 外扩）",
+      "bytes": 161759,
+      "sha256": "8fa9302a0a7697e5df8b0bdf55da29139413e5394eb78b13889cc1a908541050"
+    },
+    {
+      "relative_path": "e0_bridge_protected_roi.png",
+      "purpose": "E0 主桥立面不可写保护区 ROI 回归真值（河水/远岸码头 id=11/石岸/木栈桥/2px 保护边）",
+      "bytes": 2285,
+      "sha256": "0b0b7b59c48feb8ec4b315fa9ef57596e576a38fa1bfccee96fa913ce6aa7765"
+    },
+    {
+      "relative_path": "e0_bridge_waterline_persist_l8.png",
+      "purpose": "E0 主桥近水 Z=0→+1.2m 潮差持久化辅助图（L8，控制水线青苔色相与 T3 维护留痕）",
+      "bytes": 13999,
+      "sha256": "24bb05dbe43610420b55c21bc421de08bfb235b1048374b6598f534fcd5a5043"
+    },
+    {
+      "relative_path": "m1_bridge_B_writable_l8.png",
+      "purpose": "M1 远距桥身原生分辨率可写边界掩码（L8，配 C_halfres 保持锐利边缘并隔离 id=9 火盆）",
+      "bytes": 2408,
+      "sha256": "7004ea543c14c1475d22139478081f40108c797068fb241406b6ca426e180db4"
+    },
+    {
+      "relative_path": "m1_bridge_C_halfres_rgba.png",
+      "purpose": "M1 远距桥身推荐降级运行图（0.5× 半分辨率 RG，B=0，比全清省 64.2% 字节）",
+      "bytes": 60231,
+      "sha256": "eaeae1a4db87c56bc8dcf907da6d1e81de206da9eaec7abccd6d7345922b72e2"
+    },
+    {
+      "relative_path": "m1_bridge_protected_roi.png",
+      "purpose": "M1 远距桥身不可写保护区 ROI 回归真值",
+      "bytes": 2434,
+      "sha256": "b8a39e088b6678f68de64669b55f79a7745c449acd03ce7067be41c0470f2b9a"
+    },
+    {
+      "relative_path": "m1_bridge_waterline_halfres_l8.png",
+      "purpose": "M1 远距桥身半分辨率水线持久化辅助图（L8）",
+      "bytes": 3258,
+      "sha256": "4bd54d844cadd20c752b80ec56a8eccac1051eed3fef6dbe8d6562f0f7082b71"
+    },
+    {
+      "relative_path": "presets_w4.json",
+      "purpose": "共用参数：W4 四阶段独立时间态预设（T0/T1/T2/T3 + 联调 S3），短/长期与维护正交解耦",
+      "bytes": 1658,
+      "sha256": "f9e58f3df126aa0ef5e7a7e44540344d983b9fff84e338f4aeb2b70f1b4c6151"
+    },
+    {
+      "relative_path": "run_w4_browser_qa.py",
+      "purpose": "复现脚本：干净目录离线 Headless Chromium 720p/1080p QA",
+      "bytes": 9938,
+      "sha256": "f816bea5eae678381482fee0387a4e0aad503fc1842835903ee840fd79e95bd7"
+    },
+    {
+      "relative_path": "step1_audit_bridge_facade_3d.py",
+      "purpose": "复现脚本：步骤 1 3D 桥面分区、原画登记、B=0 核查与跨镜共视",
+      "bytes": 28099,
+      "sha256": "0fefaee451b9c48b41101d23cfc2e9e5957d969762bad49f88e18d4d63006a96"
+    },
+    {
+      "relative_path": "step2_build_w4_facade_and_eval.py",
+      "purpose": "复现脚本：步骤 2 共享多时间尺度掩码、等均值 A/B/C 与 M1 降级消融",
+      "bytes": 62502,
+      "sha256": "fc42eb52227a3842bac7e1bb3c9cd48c5778a261627d9c44bbf50e700a0df98a"
+    },
+    {
+      "relative_path": "step3_composite_m3_w4_and_verify.py",
+      "purpose": "复现脚本：步骤 3 M3 联调、零越界/船桅压力测试与双故障门禁",
+      "bytes": 40127,
+      "sha256": "00c29eef966c6565dcaaa39f390305ac3de78d59309671dde0ada7a492d704e4"
+    },
+    {
+      "relative_path": "w4_browser_qa_report.json",
+      "purpose": "实测审计：干净目录离线 Headless Chromium 720p/1080p 零报错 QA 报告",
+      "bytes": 726,
+      "sha256": "ae680f2c75eac539627a9b4680467f9e9f643d1a73c48ecd07f36933b9668c2f"
+    },
+    {
+      "relative_path": "w4_eval_metrics.json",
+      "purpose": "实测审计：步骤 2 等均值 A/B/C 公平对照（误差≤0.003/255）、四态解耦、跨镜相关性与 M1 降级账单",
+      "bytes": 4319,
+      "sha256": "c42227bef64cca7b28ec86f2475fc91cd6d02e35630088b472483e29d4bb4b58"
+    },
+    {
+      "relative_path": "w4_facade_3d_audit.json",
+      "purpose": "实测审计：步骤 1 高占屏立面三层分区（16.50% vs W1 2.24%）、原画登记、B=0 核查与跨镜共视",
+      "bytes": 3931,
+      "sha256": "2ee5a3c167ea43e9ba7e03e62d31b52721101ef76ac207911258f8be5f6ec66e"
+    },
+    {
+      "relative_path": "w4_m3_joint_verify_audit.json",
+      "purpose": "实测审计：步骤 3 M3 f111/136/161 联用 0-LSB 对位/回零/零越界、船桅压力测试与双故障门禁",
+      "bytes": 10477,
+      "sha256": "c189a515d9141697e8c03843b8e7020fc2d6d70eaecde7070f731f5d7f3b3d29"
+    },
+    {
+      "relative_path": "w4_shared_facade_state.json",
+      "purpose": "共用参数：桥身共享 3D 局部坐标系、分水尖挑檐浮雕、材料着色参数与双镜推荐运行配置",
+      "bytes": 3983,
+      "sha256": "23d2ea94f09d29101d58c7a52c2272138df2c4f1043800a74d37cd6f86df60a8"
+    }
+  ]
+}

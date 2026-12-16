@@ -1,0 +1,28 @@
+{
+  "schema": "starfire_w4_browser_qa_v1",
+  "clean_dir_isolated": true,
+  "viewports_tested": [
+    "1280x720",
+    "1920x1080"
+  ],
+  "console_error_count": 0,
+  "page_error_count": 0,
+  "http_error_count": 0,
+  "console_errors": [],
+  "page_errors": [],
+  "http_errors": [],
+  "interactive_checks": {
+    "no_nan_in_stats": true,
+    "camera_switch_preserves_dry_age_maint": true,
+    "frame_switch_preserves_state": true,
+    "t0_clean_dry_zero_dl": true,
+    "t1_t2_t3_distinct_decoupled": true,
+    "fault1_live_gate_caught": true,
+    "fault2_live_gate_caught": true,
+    "blind_switch_and_key": true,
+    "cost_table_rendered": true,
+    "all_5_boards_loaded": true
+  },
+  "all_pass": true,
+  "elapsed_ms": 11979.65
+}

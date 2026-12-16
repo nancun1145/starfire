@@ -1,0 +1,51 @@
+{
+  "schema_version": "w4-presets-v1",
+  "description": "Independent multi-timescale presets for W4 bridge facade + W3b unified ground rain clock (dry_time_min, age, and maintenance are orthogonal and never reset when switching cameras).",
+  "presets": {
+    "T0_Clean_Dry": {
+      "label_zh": "T0 · 新建/维护晴天干画 (0 LSB 还原)",
+      "enabled": false,
+      "rain_wetness": 0.0,
+      "dry_time_min": 90.0,
+      "age": 0.0,
+      "maintenance": 0.0,
+      "ground_preset_sync": "S1_dry"
+    },
+    "T1_Fresh_Rain": {
+      "label_zh": "T1 · 刚停雨 + 低老垢 (dry=0m, age=0.10, maint=0)",
+      "enabled": true,
+      "rain_wetness": 1.0,
+      "dry_time_min": 0.0,
+      "age": 0.1,
+      "maintenance": 0.0,
+      "ground_preset_sync": "S2_just_stopped"
+    },
+    "T2_Aged_Dry": {
+      "label_zh": "T2 · 雨后干透 + 高长期积垢/水线青苔 (dry=90m, age=0.88, maint=0)",
+      "enabled": true,
+      "rain_wetness": 1.0,
+      "dry_time_min": 90.0,
+      "age": 0.88,
+      "maintenance": 0.0,
+      "ground_preset_sync": "S4_dried"
+    },
+    "T3_Aged_Maintained": {
+      "label_zh": "T3 · 长期积垢经维护恢复 (dry=90m, age=0.88, maint=0.75)",
+      "enabled": true,
+      "rain_wetness": 1.0,
+      "dry_time_min": 90.0,
+      "age": 0.88,
+      "maintenance": 0.75,
+      "ground_preset_sync": "S4_dried"
+    },
+    "T_Joint_S3_28m": {
+      "label_zh": "联调态 · 停雨 28 min + 中度老垢 (dry=28m, age=0.65, maint=0)",
+      "enabled": true,
+      "rain_wetness": 1.0,
+      "dry_time_min": 28.0,
+      "age": 0.65,
+      "maintenance": 0.0,
+      "ground_preset_sync": "S3_partial_damp"
+    }
+  }
+}

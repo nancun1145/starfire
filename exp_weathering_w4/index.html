@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starfire W4 · 高占屏石桥立面的多时间尺度风化（审片工作台）</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --panel: #171d27;
+      --panel2: #1e2633;
+      --border: #2c384a;
+      --text: #e4ecf5;
+      --muted: #93a6bd;
+      --accent: #55de92;
+      --gold: #f2d28b;
+      --warn: #f06565;
+      --blue: #5eaef8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.42;
+    }
+    header {
+      padding: 7px 14px;
+      background: linear-gradient(180deg, #161c26, #11161e);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--gold);
+      font-weight: 650;
+    }
+    .title-wrap .sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: #1f3d32;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    main {
+      padding: 7px 12px 18px;
+      max-width: 1700px;
+      margin: 0 auto;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .controls-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      align-items: center;
+    }
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+    button.pill {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    button.pill:hover { border-color: #4f6785; }
+    button.pill.active {
+      background: #203c32;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    select.sel {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      width: 92px;
+    }
+    .slider-val {
+      font-size: 11px;
+      min-width: 36px;
+      color: var(--text);
+    }
+    .telemetry-strip {
+      background: #121821;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      margin-bottom: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      align-items: center;
+    }
+    .telemetry-strip strong { color: var(--text); }
+    .badge-ok { color: var(--accent); font-weight: 650; }
+    .badge-warn { color: var(--warn); font-weight: 650; }
+    .badge-blue { color: var(--blue); font-weight: 650; }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+    .stage-grid.single-mode {
+      grid-template-columns: 1fr;
+    }
+    .cam-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px;
+      overflow: auto;
+    }
+    .cam-card.hidden { display: none; }
+    .cam-card.highlight-e0 { border-color: #3d7559; }
+    .cam-card.fault-card { border-color: var(--warn); }
+    .cam-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--gold);
+      margin-bottom: 4px;
+      padding: 0 2px;
+      gap: 6px;
+    }
+    .cam-card-head .cam-stat { color: var(--muted); font-size: 10.5px; }
+    canvas.stage-canvas {
+      display: block;
+      margin: 0 auto;
+      background: #090c11;
+      border-radius: 4px;
+      max-width: 100%;
+      max-height: calc(100vh - 230px);
+      width: 100%;
+      height: auto;
+    }
+    .stage-grid.single-mode canvas.stage-canvas {
+      width: auto;
+      max-width: 100%;
+      max-height: calc(100vh - 230px);
+    }
+    canvas.stage-canvas.native-1to1 {
+      max-width: none !important;
+      max-height: none !important;
+      width: 1344px !important;
+      height: 756px !important;
+    }
+
+    .blind-img-wrap {
+      background: #090c11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      overflow: auto;
+    }
+    .blind-img-wrap img {
+      display: inline-block;
+      max-width: 100%;
+      max-height: calc(100vh - 155px);
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+    }
+    .blind-img-wrap img.native-1to1 {
+      max-width: none;
+      max-height: none;
+      width: 1280px;
+      height: 720px;
+    }
+    .answer-box {
+      margin-top: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+    }
+    .answer-box.hidden { display: none; }
+
+    .boards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .board-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .board-card h3 {
+      margin: 0 0 5px;
+      font-size: 14px;
+      color: var(--gold);
+    }
+    .board-card p {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .board-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    table.cost-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    table.cost-table th, table.cost-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    table.cost-table th {
+      background: var(--panel2);
+      color: var(--gold);
+    }
+    .note-banner {
+      background: #1a212e;
+      border-left: 3px solid var(--gold);
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: #d6e2ef;
+      margin-bottom: 8px;
+      border-radius: 4px;
+    }
+    @media (max-width: 980px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1>Starfire W4 · 高占屏石桥立面的多时间尺度风化（审片台）</h1>
+      <div class="sub">1344×756 Linear Rec.709 · E0 主桥立面 16.50% (7.4× W1) → 采纳全清 C (171.6 KiB, B=0) · M1 远距降级 C_halfres (64.4 KiB, 省 64.2%) · 离线独立运行</div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="live_facade">1. 双镜多时间尺度联调台 (E0 + M1)</button>
+      <button class="tab-btn" data-tab="blind_e0">2. E0 f136 720p 无字盲切 (A/B/C)</button>
+      <button class="tab-btn" data-tab="boards_cost">3. 分区覆盖 · 故障门禁 · 成本阈值</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TAB 1: LIVE DUAL-CAMERA MULTI-TIMESCALE FACADE + GROUND WORKBENCH -->
+    <section id="tab_live_facade" class="view-section active">
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">机位</span>
+          <button class="pill active" data-cam="both">双镜同屏</button>
+          <button class="pill" data-cam="work">E0 主桥立面</button>
+          <button class="pill" data-cam="lookback">M1 远距桥身</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">动作帧</span>
+          <button class="pill" data-frame="111">f111</button>
+          <button class="pill active" data-frame="136">f136</button>
+          <button class="pill" data-frame="161">f161</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">四阶段预设</span>
+          <button class="pill" data-preset="T0_Clean_Dry">T0 晴干(0 LSB)</button>
+          <button class="pill" data-preset="T1_Fresh_Rain">T1 刚停雨</button>
+          <button class="pill active" data-preset="T2_Aged_Dry">T2 干透老垢</button>
+          <button class="pill" data-preset="T3_Aged_Maintained">T3 维护恢复</button>
+          <button class="pill" data-preset="T_Joint_S3_28m">联调 S3(28m)</button>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">档位/故障</span>
+          <select id="modeSel" class="sel" aria-label="立面风化档位或故障注入">
+            <option value="C_struct" selected>C 档 · 多通道结构风化 (推荐)</option>
+            <option value="B_uniform">B 档 · 等均值均匀调色</option>
+            <option value="A_dry">A 档 · 原清底晴天干画</option>
+            <option value="uniform_mud_wash">故障 1 · 整桥均匀盖黑 (触发门禁)</option>
+            <option value="timescale_coupled_fault">故障 2 · 老垢误绑雨钟 (触发门禁)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <label style="font-size:11px;display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input id="chkGroundSync" type="checkbox" checked /> W3b 地表联用
+          </label>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">比例</span>
+          <button class="pill active" data-scale="fit">适配</button>
+          <button class="pill" data-scale="native">1:1 原寸</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">短期雨后时钟 (dry_time_min)</span>
+          <input id="drySlider" type="range" min="0" max="90" step="1" value="90" aria-label="停雨后分钟数" />
+          <span id="dryVal" class="slider-val">90m</span>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">长期积垢/水线青苔 (age)</span>
+          <input id="ageSlider" type="range" min="0" max="100" step="1" value="88" aria-label="长期积垢强度" />
+          <span id="ageVal" class="slider-val">88%</span>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">维护恢复 (maintenance)</span>
+          <input id="maintSlider" type="range" min="0" max="100" step="1" value="0" aria-label="维护清理比例" />
+          <span id="maintVal" class="slider-val">0%</span>
+        </div>
+      </div>
+
+      <div id="telemetryStrip" class="telemetry-strip">正在加载 W4 独立审片资源...</div>
+
+      <div id="stageGrid" class="stage-grid">
+        <div id="cardWork" class="cam-card highlight-e0">
+          <div class="cam-card-head">
+            <span id="headWork">Cam_E0_Work · 高占屏双桥墩主测面 (16.50%, C_full)</span>
+            <span id="statWork" class="cam-stat">--</span>
+          </div>
+          <canvas id="canvasWork" class="stage-canvas" width="1344" height="756"></canvas>
+        </div>
+
+        <div id="cardLookback" class="cam-card">
+          <div class="cam-card-head">
+            <span id="headLookback">Cam_M1_Lookback · 同一 3D 桥身 (19.53%, C_halfres 推荐降级)</span>
+            <span id="statLookback" class="cam-stat">--</span>
+          </div>
+          <canvas id="canvasLookback" class="stage-canvas" width="1344" height="756"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: UNLABELED 720p E0 f136 A/B/C BLIND SWITCH -->
+    <section id="tab_blind_e0" class="view-section">
+      <div class="note-banner">
+        <strong>720p 无字盲切说明：</strong>画面无任何文字、边框或版本提示，B 与 C 严格按桥面亮度均值对齐（误差 ≤ 0.003/255），支持键盘 <code>1 / 2 / 3</code> 切换。注意：<strong>作者自检不计入外部真人盲评（外部真人盲评为未测项）</strong>。
+      </div>
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">盲切状态 (Cam_E0_Work f136)</span>
+          <button class="pill active" data-bstate="T2_Aged_Dry">T2 · 干透老垢/水线青苔</button>
+          <button class="pill" data-bstate="T1_Fresh_Rain">T1 · 刚停雨/挑檐干带与流痕</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">无字样本</span>
+          <button class="pill active" data-bidx="0">样本 1</button>
+          <button class="pill" data-bidx="1">样本 2</button>
+          <button class="pill" data-bidx="2">样本 3</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">显示尺寸</span>
+          <button class="pill active" data-bscale="fit">适配视窗</button>
+          <button class="pill" data-bscale="native">1:1 720p (1280×720)</button>
+        </div>
+        <div class="ctrl-group">
+          <button id="btnRevealKey" class="pill">展开对照答案</button>
+        </div>
+      </div>
+
+      <div class="blind-img-wrap">
+        <img id="blindImg" src="shots/blind_w4_e0_T2_01.png" alt="Cam_E0_Work f136 无字盲切样本" />
+      </div>
+      <div id="answerBox" class="answer-box hidden"></div>
+    </section>
+
+    <!-- TAB 3: BOARDS & COST/THRESHOLD TABLE -->
+    <section id="tab_boards_cost" class="view-section">
+      <div class="boards-stack">
+        <div class="board-card">
+          <h3>高占屏垂直立面运行时成本与跨场景占屏/视距阈值（实测字节）</h3>
+          <p>严格核实 B = 0（石桥无金属件，省 72,061 B [70.4 KiB] / 76,510 B [74.7 KiB]）；M1 远距降级为半分辨率 C_halfres 省 64.2% 字节且 720p 均值差仅 0.135/255。</p>
+          <div id="costTableWrap">加载中...</div>
+        </div>
+
+        <div class="board-card">
+          <h3>图板 0 · 高占屏石桥立面三层结构分区图（E0 16.50% vs M1 19.53%）</h3>
+          <p>E0 可靠石桥立面 167,644 px (16.50%，W1 2.24% 的 7.4×)，清晰标出挑檐遮雨、迎光/90° 暗侧、拱腹、Z=0→+1.2m 水线带、已有砖缝与金属 B=0 核查。</p>
+          <img src="shots/board0_w4_facade_zones_and_tricam.png" alt="W4 石桥三层立面分区图" loading="lazy" />
+        </div>
+
+        <div class="board-card">
+          <h3>图板 1 · Cam_E0_Work f136 A/B/C 公平对照与四阶段时间解耦（720p + 1:1 细节）</h3>
+          <p>T0=0 LSB、T1 挑檐干带+角流痕、T2 雨退后水线青苔+檐垢留存、T3 维护清理 65.0% 上部积垢而水线基座留 61.1% 轻痕。</p>
+          <img src="shots/board1_w4_e0_ABC_and_4states.png" alt="W4 A/B/C 公平对照与四态" loading="lazy" />
+        </div>
+
+        <div class="board-card">
+          <h3>图板 2 · E0 ↔ M1 跨机位 3D 一致性与 M1 远距立面降级实测</h3>
+          <p>同一 3D 桥墩跨镜相关性 R=0.9722 / G=0.9636 / WL=0.9970；M1 采用 C_halfres 仅 65,897 B（省 64.2%）。</p>
+          <img src="shots/board2_w4_cross_cam_and_m1_tiers.png" alt="W4 跨机位一致性与 M1 降级" loading="lazy" />
+        </div>
+
+        <div class="board-card">
+          <h3>图板 3 · W4 立面 + W3b 地表联用核查（f111/f136/f161）与船桅跨桥墩压力保护</h3>
+          <p>河水、货船、船桅、人物、木栈桥、桥顶火盆越界严格 0 px，静桥面跨帧漂移 0 LSB；船层平移 (-165,-65) px 横穿 Pier 1 压力测试不透明船桅仍 0 LSB！</p>
+          <img src="shots/board3_w4_m3_joint_3frames_and_mast_guard.png" alt="W4 M3 联调与船桅保护" loading="lazy" />
+        </div>
+
+        <div class="board-card">
+          <h3>图板 4 · 双可机检拦截故障对照（整桥均匀盖黑 + 积垢误绑短期雨钟）</h3>
+          <p>空间结构反差门禁、暗部底线门禁与长短期解耦门禁均真实可触发、可量化报错。</p>
+          <img src="shots/board4_w4_catchable_faults.png" alt="W4 双故障门禁" loading="lazy" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="w4_app.js"></script>
+</body>
+</html>

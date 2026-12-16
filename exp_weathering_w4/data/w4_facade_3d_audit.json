@@ -1,0 +1,178 @@
+{
+  "schema": "starfire_w4_facade_3d_audit_v1",
+  "w1_historical_comparison": {
+    "w1_commit": "9ec050f551b360ee30b1efaf32c5ddd48cbb5925",
+    "w1_pier_px": 22793,
+    "w1_screen_pct": 2.24,
+    "w4_e0_reliable_px": 167644,
+    "w4_e0_screen_pct": 16.5,
+    "area_ratio_w4_vs_w1": 7.37
+  },
+  "bridge_3d_frame": {
+    "origin_xy_m": [
+      -19.54,
+      130.75
+    ],
+    "d_span_unit": [
+      0.836225,
+      -0.548387
+    ],
+    "n_front_unit": [
+      -0.548387,
+      -0.836225
+    ],
+    "sun_dir_toward_sun": [
+      0.55127,
+      -0.5212,
+      0.6515
+    ],
+    "pier1_to_pier2_span_m": 21.65,
+    "cutwaters_3d_inferred_relief": [
+      {
+        "id": "pier1_cutwater",
+        "s_ridge_m": -0.35,
+        "s_left_m": -2.65,
+        "s_right_m": 2.35,
+        "z_lip_m": 3.55,
+        "z_peak_m": 4.95,
+        "under_lip_shelter_m": 0.9,
+        "drip_s_offsets_m": [
+          -1.85,
+          -0.35,
+          1.35
+        ]
+      },
+      {
+        "id": "pier2_cutwater",
+        "s_ridge_m": 21.85,
+        "s_left_m": 19.15,
+        "s_right_m": 24.45,
+        "z_lip_m": 3.68,
+        "z_peak_m": 5.15,
+        "under_lip_shelter_m": 0.95,
+        "drip_s_offsets_m": [
+          20.15,
+          21.85,
+          23.45
+        ]
+      }
+    ],
+    "parapet_top_profile_s_z_m": [
+      [
+        -18.0,
+        10.6
+      ],
+      [
+        -10.0,
+        11.35
+      ],
+      [
+        -5.0,
+        12.06
+      ],
+      [
+        0.0,
+        12.53
+      ],
+      [
+        5.0,
+        12.89
+      ],
+      [
+        10.0,
+        12.99
+      ],
+      [
+        15.0,
+        12.84
+      ],
+      [
+        20.0,
+        12.45
+      ],
+      [
+        22.0,
+        12.25
+      ],
+      [
+        27.0,
+        11.34
+      ],
+      [
+        32.0,
+        10.31
+      ],
+      [
+        37.0,
+        9.6
+      ]
+    ]
+  },
+  "Cam_E0_Work_facade": {
+    "raw_id7_and_painted_px": 172996,
+    "raw_screen_pct": 17.03,
+    "reliable_writable_px": 167644,
+    "reliable_screen_pct": 16.5,
+    "margin_2px_excluded_px": 5352,
+    "excluded_far_bank_quay_id11_px": 21446,
+    "excluded_far_shore_id1_px": 4432,
+    "overlap_with_water_px": 0,
+    "zones_px": {
+      "sunlit_wall": 115782,
+      "shaded_side_90deg_and_cutwater_L": 28801,
+      "arch_soffit": 23061,
+      "cornice_cutwater_under_lip": 10649,
+      "waterline_tidal_z_le_1p2m": 23154
+    },
+    "painted_base_registration": {
+      "painted_mortar_seam_px": 29728,
+      "painted_mortar_pct": 17.73,
+      "inherent_dark_shadow_px": 21843,
+      "inherent_dark_pct": 13.03,
+      "verdigris_metal_cand_px": 209,
+      "mean_rgb_srgb": [
+        0.5015,
+        0.4043,
+        0.2781
+      ],
+      "mean_luma_255": 106.04
+    },
+    "metal_fixtures_present": false,
+    "channel_B_policy": "STRICT_ZERO (0 verifiable metal fixtures on E0 Pier 1 + Pier 2 masonry; no fake verdigris)",
+    "covisible_in_M1_px": 159831,
+    "covisible_in_M1_pct": 95.34,
+    "no_correspondence_px": 7813
+  },
+  "Cam_M1_Lookback_facade": {
+    "raw_id7_px": 202606,
+    "reliable_writable_px": 198454,
+    "reliable_screen_pct": 19.53,
+    "excluded_parapet_braziers_id9_px": 40200,
+    "zones_px": {
+      "sunlit_wall": 165385,
+      "shaded_side_90deg_and_cutwater_L": 19236,
+      "arch_soffit": 13833,
+      "cornice_parapet_under_lip": 35488,
+      "waterline_tidal_z_le_1p2m": 9577
+    },
+    "painted_base_registration": {
+      "painted_mortar_seam_px": 33004,
+      "painted_mortar_pct": 16.63,
+      "inherent_dark_shadow_px": 43281,
+      "inherent_dark_pct": 21.81,
+      "verdigris_metal_cand_px": 225,
+      "mean_rgb_srgb": [
+        0.3583,
+        0.2848,
+        0.1875
+      ],
+      "mean_luma_255": 74.82
+    },
+    "metal_fixtures_inside_id7": false,
+    "covisible_in_E0_px": 64630,
+    "covisible_in_E0_pct": 32.57
+  },
+  "board0_path": "shots/board0_w4_facade_zones_and_tricam.png",
+  "board0_bytes": 1179804,
+  "elapsed_ms": 4668.02
+}
