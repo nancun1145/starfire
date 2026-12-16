@@ -1,0 +1,2866 @@
+{
+  "schema": "h5c_gpu_bench_report_v1",
+  "schemaVersion": "h5c_gpu_bench_report_v1",
+  "formatVersion": "1.0.0",
+  "generatedAtIso": "2026-12-16T10:24:48.294Z",
+  "totalSuiteWallMs": 311319.5,
+  "realHardwareGpuTested": false,
+  "backendClassification": {
+    "backendClass": "software_swiftshader",
+    "classificationReason": "Matched software WebGL rasterizer signature (\"SwiftShader\").",
+    "isSoftwareBackend": true,
+    "hardwareGpuMeasured": false,
+    "unmaskedVendor": "Google Inc. (Google)",
+    "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "effectiveVendor": "Google Inc. (Google)",
+    "effectiveRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "timerQuerySupported": true,
+    "devicePixelRatio": 1,
+    "canvasPhysicalPx": "1280x720",
+    "hardwareConcurrency": 2,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  "environment": {
+    "backendClass": "software_swiftshader",
+    "classificationReason": "Matched software WebGL rasterizer signature (\"SwiftShader\").",
+    "isSoftwareBackend": true,
+    "hardwareGpuMeasured": false,
+    "hasDebugRendererInfo": true,
+    "unmaskedVendor": "Google Inc. (Google)",
+    "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "maskedVendor": "WebKit",
+    "maskedRenderer": "WebKit WebGL",
+    "effectiveVendor": "Google Inc. (Google)",
+    "effectiveRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "glslVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "timerQuerySupported": true,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "platform": "Linux x86_64",
+    "hardwareConcurrency": 2,
+    "devicePixelRatio": 1,
+    "canvasPhysicalWidth": 1280,
+    "canvasPhysicalHeight": 720,
+    "canvasPhysicalPx": "1280x720",
+    "canvasCssWidth": 1280,
+    "canvasCssHeight": 720
+  },
+  "benchmarkConfig": {
+    "rafWarmup": 2,
+    "rafFrames": 6,
+    "syncWarmup": 2,
+    "syncRounds": 2,
+    "syncFramesPerRound": 5,
+    "includeDisposeAudit": false
+  },
+  "shaderCompileMs": {
+    "totalCompileLinkMs": 942.5,
+    "coldRecompileTotalMs": 465.1,
+    "capturedPlayerBootTotalMs": 477.4,
+    "coldRecompilePipelines": [
+      {
+        "id": "planet_orbit_h5b",
+        "ok": true,
+        "error": null,
+        "compileVertMs": 5.5,
+        "compileFragMs": 0.8,
+        "linkMs": 1,
+        "shaderCompileMs": 7.3,
+        "vertChars": 279,
+        "fragChars": 19329
+      },
+      {
+        "id": "coast_plate_h5c",
+        "ok": true,
+        "error": null,
+        "compileVertMs": 451.3,
+        "compileFragMs": 0.7,
+        "linkMs": 5.8,
+        "shaderCompileMs": 457.8,
+        "vertChars": 222,
+        "fragChars": 7789
+      }
+    ],
+    "capturedPlayerBootPipelines": [
+      {
+        "label": "planet_orbit_h5b",
+        "compileAndLinkMs": 16.5,
+        "atMs": 757.7,
+        "vertChars": 279,
+        "fragChars": 19329
+      },
+      {
+        "label": "planet_orbit_h5b_depth",
+        "compileAndLinkMs": 6.9,
+        "atMs": 764.7,
+        "vertChars": 279,
+        "fragChars": 991
+      },
+      {
+        "label": "coast_plate_h5c",
+        "compileAndLinkMs": 454,
+        "atMs": 1237.7,
+        "vertChars": 222,
+        "fragChars": 7789
+      }
+    ],
+    "zeroTempHandleLeak": true
+  },
+  "shaderCompile": {
+    "coldRecompilePipelines": [
+      {
+        "id": "planet_orbit_h5b",
+        "ok": true,
+        "error": null,
+        "compileVertMs": 5.5,
+        "compileFragMs": 0.8,
+        "linkMs": 1,
+        "shaderCompileMs": 7.3,
+        "vertChars": 279,
+        "fragChars": 19329
+      },
+      {
+        "id": "coast_plate_h5c",
+        "ok": true,
+        "error": null,
+        "compileVertMs": 451.3,
+        "compileFragMs": 0.7,
+        "linkMs": 5.8,
+        "shaderCompileMs": 457.8,
+        "vertChars": 222,
+        "fragChars": 7789
+      }
+    ],
+    "coldRecompileTotalMs": 465.1,
+    "capturedPlayerBootPipelines": [
+      {
+        "label": "planet_orbit_h5b",
+        "compileAndLinkMs": 16.5,
+        "atMs": 757.7,
+        "vertChars": 279,
+        "fragChars": 19329
+      },
+      {
+        "label": "planet_orbit_h5b_depth",
+        "compileAndLinkMs": 6.9,
+        "atMs": 764.7,
+        "vertChars": 279,
+        "fragChars": 991
+      },
+      {
+        "label": "coast_plate_h5c",
+        "compileAndLinkMs": 454,
+        "atMs": 1237.7,
+        "vertChars": 222,
+        "fragChars": 7789
+      }
+    ],
+    "capturedPlayerBootTotalMs": 477.4,
+    "totalPipelinesMeasured": 2,
+    "zeroTempHandleLeak": true
+  },
+  "frameIntervals_raf_continuous": [
+    {
+      "scenarioId": "tier0_coast_shot1",
+      "scenarioGroup": 1,
+      "label": "Tier 0 Coast \u00b7 Shot 1 Establishing",
+      "tier": "tier0_coast",
+      "p50Ms": 16.65,
+      "p95Ms": 16.775,
+      "p99Ms": 16.795,
+      "meanMs": 16.667,
+      "minMs": 16.6,
+      "maxMs": 16.8,
+      "estFpsP50": 60.06,
+      "cpuRenderP50Ms": 0.75,
+      "samplesMs": [
+        16.8,
+        16.6,
+        16.6,
+        16.7,
+        16.7,
+        16.6
+      ],
+      "draws": {
+        "total": 1,
+        "main": 0,
+        "globalShadow": 0,
+        "localShadow": 0,
+        "planet": 0,
+        "coast": 1
+      },
+      "totalDraws": 1,
+      "mainDraws": 0,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "ring0EffectiveWeight": 0,
+      "gpuTimerQuery": {
+        "supported": true,
+        "queryCountIssued": 6,
+        "availableCount": 0,
+        "disjointDetected": false,
+        "gpuP50Ms": null,
+        "gpuP95Ms": null,
+        "gpuMeanMs": null,
+        "samplesMs": []
+      }
+    },
+    {
+      "scenarioId": "tier1_global_u0",
+      "scenarioGroup": 2,
+      "label": "Tier 1 Global L0 \u00b7 u=0.0 Display",
+      "tier": "tier1_global",
+      "p50Ms": 25.05,
+      "p95Ms": 33.375,
+      "p99Ms": 33.395,
+      "meanMs": 25.017,
+      "minMs": 16.6,
+      "maxMs": 33.4,
+      "estFpsP50": 39.92,
+      "cpuRenderP50Ms": 1.3,
+      "samplesMs": [
+        33.3,
+        16.8,
+        16.6,
+        33.3,
+        33.4,
+        16.7
+      ],
+      "draws": {
+        "total": 1,
+        "main": 0,
+        "globalShadow": 0,
+        "localShadow": 0,
+        "planet": 1,
+        "coast": 0
+      },
+      "totalDraws": 1,
+      "mainDraws": 0,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "ring0EffectiveWeight": 0,
+      "gpuTimerQuery": {
+        "supported": true,
+        "queryCountIssued": 6,
+        "availableCount": 0,
+        "disjointDetected": false,
+        "gpuP50Ms": null,
+        "gpuP95Ms": null,
+        "gpuMeanMs": null,
+        "samplesMs": []
+      }
+    },
+    {
+      "scenarioId": "tier2_approach_1800m",
+      "scenarioGroup": 3,
+      "label": "Tier 2 Approach \u00b7 D=1800 m Display",
+      "tier": "tier2_approach",
+      "p50Ms": 25.05,
+      "p95Ms": 100.1,
+      "p99Ms": 113.46,
+      "meanMs": 41.683,
+      "minMs": 16.5,
+      "maxMs": 116.8,
+      "estFpsP50": 39.92,
+      "cpuRenderP50Ms": 1.35,
+      "samplesMs": [
+        16.7,
+        16.7,
+        50,
+        33.4,
+        16.5,
+        116.8
+      ],
+      "draws": {
+        "total": 11,
+        "main": 9,
+        "globalShadow": 0,
+        "localShadow": 0,
+        "planet": 2,
+        "coast": 0
+      },
+      "totalDraws": 11,
+      "mainDraws": 9,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "ring0EffectiveWeight": 0,
+      "gpuTimerQuery": {
+        "supported": true,
+        "queryCountIssued": 6,
+        "availableCount": 0,
+        "disjointDetected": false,
+        "gpuP50Ms": null,
+        "gpuP95Ms": null,
+        "gpuMeanMs": null,
+        "samplesMs": []
+      }
+    },
+    {
+      "scenarioId": "tier3_overview_t1p0",
+      "scenarioGroup": 4,
+      "label": "Tier 3 Local Overview \u00b7 t=1.0 s RingAuto w=0",
+      "tier": "tier3_local",
+      "p50Ms": 25,
+      "p95Ms": 1141.6,
+      "p99Ms": 1348.24,
+      "meanMs": 308.317,
+      "minMs": 16.6,
+      "maxMs": 1399.9,
+      "estFpsP50": 40,
+      "cpuRenderP50Ms": 2.35,
+      "samplesMs": [
+        16.6,
+        16.7,
+        16.7,
+        1399.9,
+        366.7,
+        33.3
+      ],
+      "draws": {
+        "total": 22,
+        "main": 20,
+        "globalShadow": 0,
+        "localShadow": 0,
+        "planet": 2,
+        "coast": 0
+      },
+      "totalDraws": 22,
+      "mainDraws": 20,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "ring0EffectiveWeight": 0,
+      "gpuTimerQuery": {
+        "supported": true,
+        "queryCountIssued": 6,
+        "availableCount": 0,
+        "disjointDetected": false,
+        "gpuP50Ms": null,
+        "gpuP95Ms": null,
+        "gpuMeanMs": null,
+        "samplesMs": []
+      }
+    },
+    {
+      "scenarioId": "tier3_crossing_t4p8_ringOff",
+      "scenarioGroup": 5,
+      "label": "Tier 3 Crossing \u00b7 t=4.8 s RingOff",
+      "tier": "tier3_local",
+      "p50Ms": 16.7,
+      "p95Ms": 16.7,
+      "p99Ms": 16.7,
+      "meanMs": 16.667,
+      "minMs": 16.6,
+      "maxMs": 16.7,
+      "estFpsP50": 59.88,
+      "cpuRenderP50Ms": 1.3,
+      "samplesMs": [
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6
+      ],
+      "draws": {
+        "total": 22,
+        "main": 20,
+        "globalShadow": 0,
+        "localShadow": 0,
+        "planet": 2,
+        "coast": 0
+      },
+      "totalDraws": 22,
+      "mainDraws": 20,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "ring0EffectiveWeight": 0,
+      "gpuTimerQuery": {
+        "supported": true,
+        "queryCountIssued": 6,
+        "availableCount": 0,
+        "disjointDetected": false,
+        "gpuP50Ms": null,
+        "gpuP95Ms": null,
+        "gpuMeanMs": null,
+        "samplesMs": []
+      }
+    },
+    {
+      "scenarioId": "tier3_crossing_t4p8_ringAuto",
+      "scenarioGroup": 5,
+      "label": "Tier 3 Crossing \u00b7 t=4.8 s RingAuto w=1.0",
+      "tier": "tier3_local",
+      "p50Ms": 16.7,
+      "p95Ms": 16.7,
+      "p99Ms": 16.7,
+      "meanMs": 16.667,
+      "minMs": 16.6,
+      "maxMs": 16.7,
+      "estFpsP50": 59.88,
+      "cpuRenderP50Ms": 1.3,
+      "samplesMs": [
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6
+      ],
+      "draws": {
+        "total": 22,
+        "main": 20,
+        "globalShadow": 0,
+        "localShadow": 0,
+        "planet": 2,
+        "coast": 0
+      },
+      "totalDraws": 22,
+      "mainDraws": 20,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "ring0EffectiveWeight": 1,
+      "gpuTimerQuery": {
+        "supported": true,
+        "queryCountIssued": 6,
+        "availableCount": 0,
+        "disjointDetected": false,
+        "gpuP50Ms": null,
+        "gpuP95Ms": null,
+        "gpuMeanMs": null,
+        "samplesMs": []
+      }
+    },
+    {
+      "scenarioId": "tier3_docked_t9p6",
+      "scenarioGroup": 6,
+      "label": "Tier 3 Docked Hold \u00b7 t=9.6 s RingAuto",
+      "tier": "tier3_local",
+      "p50Ms": 16.65,
+      "p95Ms": 16.775,
+      "p99Ms": 16.795,
+      "meanMs": 16.667,
+      "minMs": 16.6,
+      "maxMs": 16.8,
+      "estFpsP50": 60.06,
+      "cpuRenderP50Ms": 1.8,
+      "samplesMs": [
+        16.6,
+        16.8,
+        16.6,
+        16.6,
+        16.7,
+        16.7
+      ],
+      "draws": {
+        "total": 22,
+        "main": 20,
+        "globalShadow": 0,
+        "localShadow": 0,
+        "planet": 2,
+        "coast": 0
+      },
+      "totalDraws": 22,
+      "mainDraws": 20,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "ring0EffectiveWeight": 0.155,
+      "gpuTimerQuery": {
+        "supported": true,
+        "queryCountIssued": 6,
+        "availableCount": 0,
+        "disjointDetected": false,
+        "gpuP50Ms": null,
+        "gpuP95Ms": null,
+        "gpuMeanMs": null,
+        "samplesMs": []
+      }
+    }
+  ],
+  "frameIntervals_readpixels_sync_h5b_matched": [
+    {
+      "scenarioId": "tier0_coast_shot1",
+      "scenarioGroup": 1,
+      "label": "Tier 0 Coast \u00b7 Shot 1 Establishing",
+      "tier": "tier0_coast",
+      "p50Ms": 150.2,
+      "medianMs": 150.2,
+      "p95Ms": 179.085,
+      "p99Ms": 185.817,
+      "meanMs": 152.87,
+      "minMs": 138.9,
+      "maxMs": 187.5,
+      "estFpsP50": 6.66,
+      "roundMediansMs": [
+        144.9,
+        151.4
+      ],
+      "samplesMs": [
+        150.8,
+        138.9,
+        144.9,
+        155.5,
+        141.7,
+        139.6,
+        151.4,
+        187.5,
+        168.8,
+        149.6
+      ],
+      "forceShadowRedraw": false,
+      "rounds": 2,
+      "sampleFramesPerRound": 5,
+      "draws": {
+        "total": 1,
+        "main": 0,
+        "globalShadow": 0,
+        "localShadow": 0,
+        "planet": 0,
+        "coast": 1
+      },
+      "totalDraws": 1,
+      "mainDraws": 0,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "ring0EffectiveWeight": 0
+    },
+    {
+      "scenarioId": "tier1_global_u0",
+      "scenarioGroup": 2,
+      "label": "Tier 1 Global L0 \u00b7 u=0.0 Display",
+      "tier": "tier1_global",
+      "p50Ms": 680.85,
+      "medianMs": 680.85,
+      "p95Ms": 711.745,
+      "p99Ms": 728.989,
+      "meanMs": 684.78,
+      "minMs": 671.5,
+      "maxMs": 733.3,
+      "estFpsP50": 1.47,
+      "roundMediansMs": [
+        684.1,
+        675
+      ],
+      "samplesMs": [
+        733.3,
+        677.7,
+        684.1,
+        685.4,
+        678.3,
+        671.5,
+        683.4,
+        684.3,
+        675,
+        674.8
+      ],
+      "forceShadowRedraw": false,
+      "rounds": 2,
+      "sampleFramesPerRound": 5,
+      "draws": {
+        "total": 1,
+        "main": 0,
+        "globalShadow": 0,
+        "localShadow": 0,
+        "planet": 1,
+        "coast": 0
+      },
+      "totalDraws": 1,
+      "mainDraws": 0,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "ring0EffectiveWeight": 0
+    },
+    {
+      "scenarioId": "tier2_approach_1800m",
+      "scenarioGroup": 3,
+      "label": "Tier 2 Approach \u00b7 D=1800 m Display",
+      "tier": "tier2_approach",
+      "p50Ms": 1327.7,
+      "medianMs": 1327.7,
+      "p95Ms": 1424.195,
+      "p99Ms": 1442.519,
+      "meanMs": 1352.37,
+      "minMs": 1309.5,
+      "maxMs": 1447.1,
+      "estFpsP50": 0.75,
+      "roundMediansMs": [
+        1390.9,
+        1318.6
+      ],
+      "samplesMs": [
+        1319.5,
+        1396.2,
+        1390.9,
+        1447.1,
+        1369.4,
+        1317.1,
+        1309.5,
+        1318.6,
+        1323.1,
+        1332.3
+      ],
+      "forceShadowRedraw": true,
+      "rounds": 2,
+      "sampleFramesPerRound": 5,
+      "draws": {
+        "total": 20,
+        "main": 9,
+        "globalShadow": 9,
+        "localShadow": 0,
+        "planet": 2,
+        "coast": 0
+      },
+      "totalDraws": 20,
+      "mainDraws": 9,
+      "globalShadowDraws": 9,
+      "localShadowDraws": 0,
+      "ring0EffectiveWeight": 0
+    },
+    {
+      "scenarioId": "tier3_overview_t1p0",
+      "scenarioGroup": 4,
+      "label": "Tier 3 Local Overview \u00b7 t=1.0 s RingAuto w=0",
+      "tier": "tier3_local",
+      "p50Ms": 670.95,
+      "medianMs": 670.95,
+      "p95Ms": 718.635,
+      "p99Ms": 735.087,
+      "meanMs": 673.71,
+      "minMs": 634.1,
+      "maxMs": 739.2,
+      "estFpsP50": 1.49,
+      "roundMediansMs": [
+        659.1,
+        679.7
+      ],
+      "samplesMs": [
+        634.1,
+        739.2,
+        693.5,
+        641.8,
+        659.1,
+        662.2,
+        654.4,
+        688.2,
+        684.9,
+        679.7
+      ],
+      "forceShadowRedraw": true,
+      "rounds": 2,
+      "sampleFramesPerRound": 5,
+      "draws": {
+        "total": 42,
+        "main": 20,
+        "globalShadow": 20,
+        "localShadow": 0,
+        "planet": 2,
+        "coast": 0
+      },
+      "totalDraws": 42,
+      "mainDraws": 20,
+      "globalShadowDraws": 20,
+      "localShadowDraws": 0,
+      "ring0EffectiveWeight": 0
+    },
+    {
+      "scenarioId": "tier3_crossing_t4p8_ringOff",
+      "scenarioGroup": 5,
+      "label": "Tier 3 Crossing \u00b7 t=4.8 s RingOff",
+      "tier": "tier3_local",
+      "p50Ms": 3276.9,
+      "medianMs": 3276.9,
+      "p95Ms": 3983.605,
+      "p99Ms": 4086.241,
+      "meanMs": 3389.06,
+      "minMs": 3120.5,
+      "maxMs": 4111.9,
+      "estFpsP50": 0.31,
+      "roundMediansMs": [
+        3272.8,
+        3343.8
+      ],
+      "samplesMs": [
+        3281,
+        3234.7,
+        3272.8,
+        3359.8,
+        3188,
+        3343.8,
+        3120.5,
+        3151.3,
+        3826.8,
+        4111.9
+      ],
+      "forceShadowRedraw": true,
+      "rounds": 2,
+      "sampleFramesPerRound": 5,
+      "draws": {
+        "total": 62,
+        "main": 20,
+        "globalShadow": 20,
+        "localShadow": 20,
+        "planet": 2,
+        "coast": 0
+      },
+      "totalDraws": 62,
+      "mainDraws": 20,
+      "globalShadowDraws": 20,
+      "localShadowDraws": 20,
+      "ring0EffectiveWeight": 0
+    },
+    {
+      "scenarioId": "tier3_crossing_t4p8_ringAuto",
+      "scenarioGroup": 5,
+      "label": "Tier 3 Crossing \u00b7 t=4.8 s RingAuto w=1.0",
+      "tier": "tier3_local",
+      "p50Ms": 3207.15,
+      "medianMs": 3207.15,
+      "p95Ms": 3301.685,
+      "p99Ms": 3305.537,
+      "meanMs": 3233.46,
+      "minMs": 3185.1,
+      "maxMs": 3306.5,
+      "estFpsP50": 0.31,
+      "roundMediansMs": [
+        3250.6,
+        3203.8
+      ],
+      "samplesMs": [
+        3204.5,
+        3306.5,
+        3250.6,
+        3208.8,
+        3295.8,
+        3275.5,
+        3198.5,
+        3203.8,
+        3185.1,
+        3205.5
+      ],
+      "forceShadowRedraw": true,
+      "rounds": 2,
+      "sampleFramesPerRound": 5,
+      "draws": {
+        "total": 62,
+        "main": 20,
+        "globalShadow": 20,
+        "localShadow": 20,
+        "planet": 2,
+        "coast": 0
+      },
+      "totalDraws": 62,
+      "mainDraws": 20,
+      "globalShadowDraws": 20,
+      "localShadowDraws": 20,
+      "ring0EffectiveWeight": 1
+    },
+    {
+      "scenarioId": "tier3_docked_t9p6",
+      "scenarioGroup": 6,
+      "label": "Tier 3 Docked Hold \u00b7 t=9.6 s RingAuto",
+      "tier": "tier3_local",
+      "p50Ms": 1342,
+      "medianMs": 1342,
+      "p95Ms": 1390.825,
+      "p99Ms": 1404.325,
+      "meanMs": 1342.95,
+      "minMs": 1302.3,
+      "maxMs": 1407.7,
+      "estFpsP50": 0.75,
+      "roundMediansMs": [
+        1338.9,
+        1345.1
+      ],
+      "samplesMs": [
+        1407.7,
+        1326.2,
+        1370.2,
+        1338.9,
+        1317,
+        1350.4,
+        1362.6,
+        1302.3,
+        1345.1,
+        1309.1
+      ],
+      "forceShadowRedraw": true,
+      "rounds": 2,
+      "sampleFramesPerRound": 5,
+      "draws": {
+        "total": 62,
+        "main": 20,
+        "globalShadow": 20,
+        "localShadow": 20,
+        "planet": 2,
+        "coast": 0
+      },
+      "totalDraws": 62,
+      "mainDraws": 20,
+      "globalShadowDraws": 20,
+      "localShadowDraws": 20,
+      "ring0EffectiveWeight": 0.155
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "tier0_coast_shot1",
+      "scenarioGroup": 1,
+      "label": "Tier 0 Coast \u00b7 Shot 1 Establishing",
+      "tier": "tier0_coast",
+      "setupAndFirstFrameMs": 329.7,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 16.65,
+        "p95Ms": 16.775,
+        "p99Ms": 16.795,
+        "meanMs": 16.667,
+        "minMs": 16.6,
+        "maxMs": 16.8,
+        "estFpsP50": 60.06,
+        "samplesMs": [
+          16.8,
+          16.6,
+          16.6,
+          16.7,
+          16.7,
+          16.6
+        ],
+        "cpuRenderP50Ms": 0.75,
+        "cpuRenderP95Ms": 1.125,
+        "draws": {
+          "total": 1,
+          "main": 0,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 0,
+          "coast": 1
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": false,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 150.2,
+        "medianMs": 150.2,
+        "p95Ms": 179.085,
+        "p99Ms": 185.817,
+        "meanMs": 152.87,
+        "minMs": 138.9,
+        "maxMs": 187.5,
+        "estFpsP50": 6.66,
+        "roundMediansMs": [
+          144.9,
+          151.4
+        ],
+        "samplesMs": [
+          150.8,
+          138.9,
+          144.9,
+          155.5,
+          141.7,
+          139.6,
+          151.4,
+          187.5,
+          168.8,
+          149.6
+        ],
+        "draws": {
+          "total": 1,
+          "main": 0,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 0,
+          "coast": 1
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier0_coast",
+        "camera": "Cam_H6_Shot1_CoastEstablish",
+        "tLocal": 0,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": false,
+        "ring0EffectiveWeight": 0,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 1,
+        "triangles": 1
+      }
+    },
+    {
+      "id": "tier1_global_u0",
+      "scenarioGroup": 2,
+      "label": "Tier 1 Global L0 \u00b7 u=0.0 Display",
+      "tier": "tier1_global",
+      "setupAndFirstFrameMs": 6.5,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 25.05,
+        "p95Ms": 33.375,
+        "p99Ms": 33.395,
+        "meanMs": 25.017,
+        "minMs": 16.6,
+        "maxMs": 33.4,
+        "estFpsP50": 39.92,
+        "samplesMs": [
+          33.3,
+          16.8,
+          16.6,
+          33.3,
+          33.4,
+          16.7
+        ],
+        "cpuRenderP50Ms": 1.3,
+        "cpuRenderP95Ms": 6.15,
+        "draws": {
+          "total": 1,
+          "main": 0,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 1,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": false,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 680.85,
+        "medianMs": 680.85,
+        "p95Ms": 711.745,
+        "p99Ms": 728.989,
+        "meanMs": 684.78,
+        "minMs": 671.5,
+        "maxMs": 733.3,
+        "estFpsP50": 1.47,
+        "roundMediansMs": [
+          684.1,
+          675
+        ],
+        "samplesMs": [
+          733.3,
+          677.7,
+          684.1,
+          685.4,
+          678.3,
+          671.5,
+          683.4,
+          684.3,
+          675,
+          674.8
+        ],
+        "draws": {
+          "total": 1,
+          "main": 0,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 1,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier1_global",
+        "camera": "tier1_global_l0",
+        "tLocal": 0,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": false,
+        "ring0EffectiveWeight": 0,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 1,
+        "triangles": 2
+      }
+    },
+    {
+      "id": "tier2_approach_1800m",
+      "scenarioGroup": 3,
+      "label": "Tier 2 Approach \u00b7 D=1800 m Display",
+      "tier": "tier2_approach",
+      "setupAndFirstFrameMs": 3075.4,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 25.05,
+        "p95Ms": 100.1,
+        "p99Ms": 113.46,
+        "meanMs": 41.683,
+        "minMs": 16.5,
+        "maxMs": 116.8,
+        "estFpsP50": 39.92,
+        "samplesMs": [
+          16.7,
+          16.7,
+          50,
+          33.4,
+          16.5,
+          116.8
+        ],
+        "cpuRenderP50Ms": 1.35,
+        "cpuRenderP95Ms": 5.6,
+        "draws": {
+          "total": 11,
+          "main": 9,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": true,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 1327.7,
+        "medianMs": 1327.7,
+        "p95Ms": 1424.195,
+        "p99Ms": 1442.519,
+        "meanMs": 1352.37,
+        "minMs": 1309.5,
+        "maxMs": 1447.1,
+        "estFpsP50": 0.75,
+        "roundMediansMs": [
+          1390.9,
+          1318.6
+        ],
+        "samplesMs": [
+          1319.5,
+          1396.2,
+          1390.9,
+          1447.1,
+          1369.4,
+          1317.1,
+          1309.5,
+          1318.6,
+          1323.1,
+          1332.3
+        ],
+        "draws": {
+          "total": 20,
+          "main": 9,
+          "globalShadow": 9,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier2_approach",
+        "camera": "tier2_approach",
+        "tLocal": 0,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": false,
+        "ring0EffectiveWeight": 0,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 11,
+        "triangles": 72184
+      }
+    },
+    {
+      "id": "tier3_overview_t1p0",
+      "scenarioGroup": 4,
+      "label": "Tier 3 Local Overview \u00b7 t=1.0 s RingAuto w=0",
+      "tier": "tier3_local",
+      "setupAndFirstFrameMs": 484.7,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 25,
+        "p95Ms": 1141.6,
+        "p99Ms": 1348.24,
+        "meanMs": 308.317,
+        "minMs": 16.6,
+        "maxMs": 1399.9,
+        "estFpsP50": 40,
+        "samplesMs": [
+          16.6,
+          16.7,
+          16.7,
+          1399.9,
+          366.7,
+          33.3
+        ],
+        "cpuRenderP50Ms": 2.35,
+        "cpuRenderP95Ms": 2.95,
+        "draws": {
+          "total": 22,
+          "main": 20,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": true,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 670.95,
+        "medianMs": 670.95,
+        "p95Ms": 718.635,
+        "p99Ms": 735.087,
+        "meanMs": 673.71,
+        "minMs": 634.1,
+        "maxMs": 739.2,
+        "estFpsP50": 1.49,
+        "roundMediansMs": [
+          659.1,
+          679.7
+        ],
+        "samplesMs": [
+          634.1,
+          739.2,
+          693.5,
+          641.8,
+          659.1,
+          662.2,
+          654.4,
+          688.2,
+          684.9,
+          679.7
+        ],
+        "draws": {
+          "total": 42,
+          "main": 20,
+          "globalShadow": 20,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier3_local",
+        "camera": "cam_scale_tracking_10s",
+        "tLocal": 1,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": false,
+        "ring0EffectiveWeight": 0,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 22,
+        "triangles": 81496
+      }
+    },
+    {
+      "id": "tier3_crossing_t4p8_ringOff",
+      "scenarioGroup": 5,
+      "label": "Tier 3 Crossing \u00b7 t=4.8 s RingOff",
+      "tier": "tier3_local",
+      "setupAndFirstFrameMs": 7,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 16.7,
+        "p95Ms": 16.7,
+        "p99Ms": 16.7,
+        "meanMs": 16.667,
+        "minMs": 16.6,
+        "maxMs": 16.7,
+        "estFpsP50": 59.88,
+        "samplesMs": [
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.6
+        ],
+        "cpuRenderP50Ms": 1.3,
+        "cpuRenderP95Ms": 1.575,
+        "draws": {
+          "total": 22,
+          "main": 20,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": true,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 3276.9,
+        "medianMs": 3276.9,
+        "p95Ms": 3983.605,
+        "p99Ms": 4086.241,
+        "meanMs": 3389.06,
+        "minMs": 3120.5,
+        "maxMs": 4111.9,
+        "estFpsP50": 0.31,
+        "roundMediansMs": [
+          3272.8,
+          3343.8
+        ],
+        "samplesMs": [
+          3281,
+          3234.7,
+          3272.8,
+          3359.8,
+          3188,
+          3343.8,
+          3120.5,
+          3151.3,
+          3826.8,
+          4111.9
+        ],
+        "draws": {
+          "total": 62,
+          "main": 20,
+          "globalShadow": 20,
+          "localShadow": 20,
+          "planet": 2,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier3_local",
+        "camera": "cam_scale_tracking_10s",
+        "tLocal": 4.8,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingOff",
+        "ringStructReady": false,
+        "ring0EffectiveWeight": 0,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 22,
+        "triangles": 23256
+      }
+    },
+    {
+      "id": "tier3_crossing_t4p8_ringAuto",
+      "scenarioGroup": 5,
+      "label": "Tier 3 Crossing \u00b7 t=4.8 s RingAuto w=1.0",
+      "tier": "tier3_local",
+      "setupAndFirstFrameMs": 126.4,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 16.7,
+        "p95Ms": 16.7,
+        "p99Ms": 16.7,
+        "meanMs": 16.667,
+        "minMs": 16.6,
+        "maxMs": 16.7,
+        "estFpsP50": 59.88,
+        "samplesMs": [
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.6
+        ],
+        "cpuRenderP50Ms": 1.3,
+        "cpuRenderP95Ms": 1.45,
+        "draws": {
+          "total": 22,
+          "main": 20,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": true,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 3207.15,
+        "medianMs": 3207.15,
+        "p95Ms": 3301.685,
+        "p99Ms": 3305.537,
+        "meanMs": 3233.46,
+        "minMs": 3185.1,
+        "maxMs": 3306.5,
+        "estFpsP50": 0.31,
+        "roundMediansMs": [
+          3250.6,
+          3203.8
+        ],
+        "samplesMs": [
+          3204.5,
+          3306.5,
+          3250.6,
+          3208.8,
+          3295.8,
+          3275.5,
+          3198.5,
+          3203.8,
+          3185.1,
+          3205.5
+        ],
+        "draws": {
+          "total": 62,
+          "main": 20,
+          "globalShadow": 20,
+          "localShadow": 20,
+          "planet": 2,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier3_local",
+        "camera": "cam_scale_tracking_10s",
+        "tLocal": 4.8,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": true,
+        "ring0EffectiveWeight": 1,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 22,
+        "triangles": 23256
+      }
+    },
+    {
+      "id": "tier3_docked_t9p6",
+      "scenarioGroup": 6,
+      "label": "Tier 3 Docked Hold \u00b7 t=9.6 s RingAuto",
+      "tier": "tier3_local",
+      "setupAndFirstFrameMs": 8.1,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 16.65,
+        "p95Ms": 16.775,
+        "p99Ms": 16.795,
+        "meanMs": 16.667,
+        "minMs": 16.6,
+        "maxMs": 16.8,
+        "estFpsP50": 60.06,
+        "samplesMs": [
+          16.6,
+          16.8,
+          16.6,
+          16.6,
+          16.7,
+          16.7
+        ],
+        "cpuRenderP50Ms": 1.8,
+        "cpuRenderP95Ms": 5.55,
+        "draws": {
+          "total": 22,
+          "main": 20,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": true,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 1342,
+        "medianMs": 1342,
+        "p95Ms": 1390.825,
+        "p99Ms": 1404.325,
+        "meanMs": 1342.95,
+        "minMs": 1302.3,
+        "maxMs": 1407.7,
+        "estFpsP50": 0.75,
+        "roundMediansMs": [
+          1338.9,
+          1345.1
+        ],
+        "samplesMs": [
+          1407.7,
+          1326.2,
+          1370.2,
+          1338.9,
+          1317,
+          1350.4,
+          1362.6,
+          1302.3,
+          1345.1,
+          1309.1
+        ],
+        "draws": {
+          "total": 62,
+          "main": 20,
+          "globalShadow": 20,
+          "localShadow": 20,
+          "planet": 2,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier3_local",
+        "camera": "cam_scale_tracking_10s",
+        "tLocal": 9.6,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": true,
+        "ring0EffectiveWeight": 0.155,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 22,
+        "triangles": 30536
+      }
+    }
+  ],
+  "scenariosById": {
+    "tier0_coast_shot1": {
+      "id": "tier0_coast_shot1",
+      "scenarioGroup": 1,
+      "label": "Tier 0 Coast \u00b7 Shot 1 Establishing",
+      "tier": "tier0_coast",
+      "setupAndFirstFrameMs": 329.7,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 16.65,
+        "p95Ms": 16.775,
+        "p99Ms": 16.795,
+        "meanMs": 16.667,
+        "minMs": 16.6,
+        "maxMs": 16.8,
+        "estFpsP50": 60.06,
+        "samplesMs": [
+          16.8,
+          16.6,
+          16.6,
+          16.7,
+          16.7,
+          16.6
+        ],
+        "cpuRenderP50Ms": 0.75,
+        "cpuRenderP95Ms": 1.125,
+        "draws": {
+          "total": 1,
+          "main": 0,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 0,
+          "coast": 1
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": false,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 150.2,
+        "medianMs": 150.2,
+        "p95Ms": 179.085,
+        "p99Ms": 185.817,
+        "meanMs": 152.87,
+        "minMs": 138.9,
+        "maxMs": 187.5,
+        "estFpsP50": 6.66,
+        "roundMediansMs": [
+          144.9,
+          151.4
+        ],
+        "samplesMs": [
+          150.8,
+          138.9,
+          144.9,
+          155.5,
+          141.7,
+          139.6,
+          151.4,
+          187.5,
+          168.8,
+          149.6
+        ],
+        "draws": {
+          "total": 1,
+          "main": 0,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 0,
+          "coast": 1
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier0_coast",
+        "camera": "Cam_H6_Shot1_CoastEstablish",
+        "tLocal": 0,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": false,
+        "ring0EffectiveWeight": 0,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 1,
+        "triangles": 1
+      }
+    },
+    "tier1_global_u0": {
+      "id": "tier1_global_u0",
+      "scenarioGroup": 2,
+      "label": "Tier 1 Global L0 \u00b7 u=0.0 Display",
+      "tier": "tier1_global",
+      "setupAndFirstFrameMs": 6.5,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 25.05,
+        "p95Ms": 33.375,
+        "p99Ms": 33.395,
+        "meanMs": 25.017,
+        "minMs": 16.6,
+        "maxMs": 33.4,
+        "estFpsP50": 39.92,
+        "samplesMs": [
+          33.3,
+          16.8,
+          16.6,
+          33.3,
+          33.4,
+          16.7
+        ],
+        "cpuRenderP50Ms": 1.3,
+        "cpuRenderP95Ms": 6.15,
+        "draws": {
+          "total": 1,
+          "main": 0,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 1,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": false,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 680.85,
+        "medianMs": 680.85,
+        "p95Ms": 711.745,
+        "p99Ms": 728.989,
+        "meanMs": 684.78,
+        "minMs": 671.5,
+        "maxMs": 733.3,
+        "estFpsP50": 1.47,
+        "roundMediansMs": [
+          684.1,
+          675
+        ],
+        "samplesMs": [
+          733.3,
+          677.7,
+          684.1,
+          685.4,
+          678.3,
+          671.5,
+          683.4,
+          684.3,
+          675,
+          674.8
+        ],
+        "draws": {
+          "total": 1,
+          "main": 0,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 1,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier1_global",
+        "camera": "tier1_global_l0",
+        "tLocal": 0,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": false,
+        "ring0EffectiveWeight": 0,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 1,
+        "triangles": 2
+      }
+    },
+    "tier2_approach_1800m": {
+      "id": "tier2_approach_1800m",
+      "scenarioGroup": 3,
+      "label": "Tier 2 Approach \u00b7 D=1800 m Display",
+      "tier": "tier2_approach",
+      "setupAndFirstFrameMs": 3075.4,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 25.05,
+        "p95Ms": 100.1,
+        "p99Ms": 113.46,
+        "meanMs": 41.683,
+        "minMs": 16.5,
+        "maxMs": 116.8,
+        "estFpsP50": 39.92,
+        "samplesMs": [
+          16.7,
+          16.7,
+          50,
+          33.4,
+          16.5,
+          116.8
+        ],
+        "cpuRenderP50Ms": 1.35,
+        "cpuRenderP95Ms": 5.6,
+        "draws": {
+          "total": 11,
+          "main": 9,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": true,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 1327.7,
+        "medianMs": 1327.7,
+        "p95Ms": 1424.195,
+        "p99Ms": 1442.519,
+        "meanMs": 1352.37,
+        "minMs": 1309.5,
+        "maxMs": 1447.1,
+        "estFpsP50": 0.75,
+        "roundMediansMs": [
+          1390.9,
+          1318.6
+        ],
+        "samplesMs": [
+          1319.5,
+          1396.2,
+          1390.9,
+          1447.1,
+          1369.4,
+          1317.1,
+          1309.5,
+          1318.6,
+          1323.1,
+          1332.3
+        ],
+        "draws": {
+          "total": 20,
+          "main": 9,
+          "globalShadow": 9,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier2_approach",
+        "camera": "tier2_approach",
+        "tLocal": 0,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": false,
+        "ring0EffectiveWeight": 0,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 11,
+        "triangles": 72184
+      }
+    },
+    "tier3_overview_t1p0": {
+      "id": "tier3_overview_t1p0",
+      "scenarioGroup": 4,
+      "label": "Tier 3 Local Overview \u00b7 t=1.0 s RingAuto w=0",
+      "tier": "tier3_local",
+      "setupAndFirstFrameMs": 484.7,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 25,
+        "p95Ms": 1141.6,
+        "p99Ms": 1348.24,
+        "meanMs": 308.317,
+        "minMs": 16.6,
+        "maxMs": 1399.9,
+        "estFpsP50": 40,
+        "samplesMs": [
+          16.6,
+          16.7,
+          16.7,
+          1399.9,
+          366.7,
+          33.3
+        ],
+        "cpuRenderP50Ms": 2.35,
+        "cpuRenderP95Ms": 2.95,
+        "draws": {
+          "total": 22,
+          "main": 20,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": true,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 670.95,
+        "medianMs": 670.95,
+        "p95Ms": 718.635,
+        "p99Ms": 735.087,
+        "meanMs": 673.71,
+        "minMs": 634.1,
+        "maxMs": 739.2,
+        "estFpsP50": 1.49,
+        "roundMediansMs": [
+          659.1,
+          679.7
+        ],
+        "samplesMs": [
+          634.1,
+          739.2,
+          693.5,
+          641.8,
+          659.1,
+          662.2,
+          654.4,
+          688.2,
+          684.9,
+          679.7
+        ],
+        "draws": {
+          "total": 42,
+          "main": 20,
+          "globalShadow": 20,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier3_local",
+        "camera": "cam_scale_tracking_10s",
+        "tLocal": 1,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": false,
+        "ring0EffectiveWeight": 0,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 22,
+        "triangles": 81496
+      }
+    },
+    "tier3_crossing_t4p8_ringOff": {
+      "id": "tier3_crossing_t4p8_ringOff",
+      "scenarioGroup": 5,
+      "label": "Tier 3 Crossing \u00b7 t=4.8 s RingOff",
+      "tier": "tier3_local",
+      "setupAndFirstFrameMs": 7,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 16.7,
+        "p95Ms": 16.7,
+        "p99Ms": 16.7,
+        "meanMs": 16.667,
+        "minMs": 16.6,
+        "maxMs": 16.7,
+        "estFpsP50": 59.88,
+        "samplesMs": [
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.6
+        ],
+        "cpuRenderP50Ms": 1.3,
+        "cpuRenderP95Ms": 1.575,
+        "draws": {
+          "total": 22,
+          "main": 20,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": true,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 3276.9,
+        "medianMs": 3276.9,
+        "p95Ms": 3983.605,
+        "p99Ms": 4086.241,
+        "meanMs": 3389.06,
+        "minMs": 3120.5,
+        "maxMs": 4111.9,
+        "estFpsP50": 0.31,
+        "roundMediansMs": [
+          3272.8,
+          3343.8
+        ],
+        "samplesMs": [
+          3281,
+          3234.7,
+          3272.8,
+          3359.8,
+          3188,
+          3343.8,
+          3120.5,
+          3151.3,
+          3826.8,
+          4111.9
+        ],
+        "draws": {
+          "total": 62,
+          "main": 20,
+          "globalShadow": 20,
+          "localShadow": 20,
+          "planet": 2,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier3_local",
+        "camera": "cam_scale_tracking_10s",
+        "tLocal": 4.8,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingOff",
+        "ringStructReady": false,
+        "ring0EffectiveWeight": 0,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 22,
+        "triangles": 23256
+      }
+    },
+    "tier3_crossing_t4p8_ringAuto": {
+      "id": "tier3_crossing_t4p8_ringAuto",
+      "scenarioGroup": 5,
+      "label": "Tier 3 Crossing \u00b7 t=4.8 s RingAuto w=1.0",
+      "tier": "tier3_local",
+      "setupAndFirstFrameMs": 126.4,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 16.7,
+        "p95Ms": 16.7,
+        "p99Ms": 16.7,
+        "meanMs": 16.667,
+        "minMs": 16.6,
+        "maxMs": 16.7,
+        "estFpsP50": 59.88,
+        "samplesMs": [
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.6
+        ],
+        "cpuRenderP50Ms": 1.3,
+        "cpuRenderP95Ms": 1.45,
+        "draws": {
+          "total": 22,
+          "main": 20,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": true,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 3207.15,
+        "medianMs": 3207.15,
+        "p95Ms": 3301.685,
+        "p99Ms": 3305.537,
+        "meanMs": 3233.46,
+        "minMs": 3185.1,
+        "maxMs": 3306.5,
+        "estFpsP50": 0.31,
+        "roundMediansMs": [
+          3250.6,
+          3203.8
+        ],
+        "samplesMs": [
+          3204.5,
+          3306.5,
+          3250.6,
+          3208.8,
+          3295.8,
+          3275.5,
+          3198.5,
+          3203.8,
+          3185.1,
+          3205.5
+        ],
+        "draws": {
+          "total": 62,
+          "main": 20,
+          "globalShadow": 20,
+          "localShadow": 20,
+          "planet": 2,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier3_local",
+        "camera": "cam_scale_tracking_10s",
+        "tLocal": 4.8,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": true,
+        "ring0EffectiveWeight": 1,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 22,
+        "triangles": 23256
+      }
+    },
+    "tier3_docked_t9p6": {
+      "id": "tier3_docked_t9p6",
+      "scenarioGroup": 6,
+      "label": "Tier 3 Docked Hold \u00b7 t=9.6 s RingAuto",
+      "tier": "tier3_local",
+      "setupAndFirstFrameMs": 8.1,
+      "raf_continuous": {
+        "method": "raf_continuous",
+        "warmupFrames": 2,
+        "sampleFrames": 6,
+        "p50Ms": 16.65,
+        "p95Ms": 16.775,
+        "p99Ms": 16.795,
+        "meanMs": 16.667,
+        "minMs": 16.6,
+        "maxMs": 16.8,
+        "estFpsP50": 60.06,
+        "samplesMs": [
+          16.6,
+          16.8,
+          16.6,
+          16.6,
+          16.7,
+          16.7
+        ],
+        "cpuRenderP50Ms": 1.8,
+        "cpuRenderP95Ms": 5.55,
+        "draws": {
+          "total": 22,
+          "main": 20,
+          "globalShadow": 0,
+          "localShadow": 0,
+          "planet": 2,
+          "coast": 0
+        },
+        "gpuTimerQuery": {
+          "supported": true,
+          "queryCountIssued": 6,
+          "availableCount": 0,
+          "disjointDetected": false,
+          "gpuP50Ms": null,
+          "gpuP95Ms": null,
+          "gpuMeanMs": null,
+          "samplesMs": []
+        }
+      },
+      "readpixels_sync_h5b_matched": {
+        "method": "readpixels_sync_h5b_matched",
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "forceShadowRedraw": true,
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "totalSampleFrames": 10,
+        "p50Ms": 1342,
+        "medianMs": 1342,
+        "p95Ms": 1390.825,
+        "p99Ms": 1404.325,
+        "meanMs": 1342.95,
+        "minMs": 1302.3,
+        "maxMs": 1407.7,
+        "estFpsP50": 0.75,
+        "roundMediansMs": [
+          1338.9,
+          1345.1
+        ],
+        "samplesMs": [
+          1407.7,
+          1326.2,
+          1370.2,
+          1338.9,
+          1317,
+          1350.4,
+          1362.6,
+          1302.3,
+          1345.1,
+          1309.1
+        ],
+        "draws": {
+          "total": 62,
+          "main": 20,
+          "globalShadow": 20,
+          "localShadow": 20,
+          "planet": 2,
+          "coast": 0
+        }
+      },
+      "telemetrySummary": {
+        "activeTier": "tier3_local",
+        "camera": "cam_scale_tracking_10s",
+        "tLocal": 9.6,
+        "displayMode": "display_enhanced",
+        "ringStructMode": "RingAuto",
+        "ringStructReady": true,
+        "ring0EffectiveWeight": 0.155,
+        "coastStatus": "ready",
+        "coastFallbackActive": false,
+        "drawCalls": 22,
+        "triangles": 30536
+      }
+    }
+  },
+  "pairedRingAutoDelta": {
+    "baselineId": "tier3_crossing_t4p8_ringOff",
+    "treatmentId": "tier3_crossing_t4p8_ringAuto",
+    "ring0WeightOff": 0,
+    "ring0WeightAuto": 1,
+    "raf_continuous": {
+      "ringOffP50Ms": 16.7,
+      "ringAutoP50Ms": 16.7,
+      "deltaP50Ms": 0,
+      "deltaP50Pct": 0,
+      "ringOffMeanMs": 16.667,
+      "ringAutoMeanMs": 16.667,
+      "deltaMeanMs": 0,
+      "deltaMeanPct": 0,
+      "gpuTimerDeltaP50Ms": null,
+      "gpuTimerDeltaP50Pct": null
+    },
+    "readpixels_sync_h5b_matched": {
+      "ringOffP50Ms": 3276.9,
+      "ringAutoP50Ms": 3207.15,
+      "deltaP50Ms": -69.75,
+      "deltaP50Pct": -2.13,
+      "ringOffMeanMs": 3389.06,
+      "ringAutoMeanMs": 3233.46,
+      "deltaMeanMs": -155.6,
+      "deltaMeanPct": -4.59
+    }
+  },
+  "progressiveLoadWaitsMs": {
+    "tier1_global": 636.7,
+    "tier0_coast": 320.2,
+    "tier2_approach": 3071,
+    "tier3_local": 475.6,
+    "stageUploadMs": {
+      "tier0_coast": 317.8,
+      "tier1_global": 67.5,
+      "tier2_approach": 3053.3,
+      "tier3_local": 467.5
+    },
+    "initialBootDownloadBytes": 141356,
+    "coastDownloadBytes": 1727244,
+    "orbitalGlbDownloadBytes": 7254128,
+    "totalDownloadBytes": 10047413
+  },
+  "progressiveLoading": {
+    "initialBootDownloadBytes": 141356,
+    "coastDownloadBytes": 1727244,
+    "orbitalGlbDownloadBytes": 7254128,
+    "totalDownloadBytes": 10047413,
+    "totalVramBytes": 94310480,
+    "loadedStages": {
+      "tier1_global": true,
+      "tier2_approach": true,
+      "tier3_local": true,
+      "tier3_ring_struct": true,
+      "tier0_coast": true
+    },
+    "firstValidFrameWaitsMs": {
+      "tier1_global": 636.7,
+      "tier0_coast": 320.2,
+      "tier2_approach": 3071,
+      "tier3_local": 475.6
+    },
+    "stageUploadMs": {
+      "tier0_coast": 317.8,
+      "tier1_global": 67.5,
+      "tier2_approach": 3053.3,
+      "tier3_local": 467.5
+    }
+  },
+  "vramAndHandleLifecycle": {
+    "peakGpuHandles": 297,
+    "peakEstimatedVramBytes": 94330964,
+    "peakEstimatedVramMb": 89.96,
+    "perTierHandleSnapshots": {
+      "pre_suite_tier1_global": {
+        "totalHandles": 6,
+        "vaos": 2,
+        "buffers": 0,
+        "textures": 1,
+        "programs": 3,
+        "framebuffers": 0,
+        "livePrototypes": 0,
+        "coastTexHandles": 0,
+        "totalGpuBytes": 2797601
+      },
+      "tier0_coast_shot1": {
+        "totalHandles": 7,
+        "vaos": 2,
+        "buffers": 0,
+        "textures": 2,
+        "programs": 3,
+        "framebuffers": 0,
+        "livePrototypes": 0,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 6484001
+      },
+      "tier1_global_u0": {
+        "totalHandles": 7,
+        "vaos": 2,
+        "buffers": 0,
+        "textures": 2,
+        "programs": 3,
+        "framebuffers": 0,
+        "livePrototypes": 0,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 6484001
+      },
+      "tier2_approach_1800m": {
+        "totalHandles": 147,
+        "vaos": 20,
+        "buffers": 64,
+        "textures": 51,
+        "programs": 10,
+        "framebuffers": 2,
+        "livePrototypes": 4,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 50123351
+      },
+      "tier3_overview_t1p0": {
+        "totalHandles": 296,
+        "vaos": 42,
+        "buffers": 141,
+        "textures": 100,
+        "programs": 10,
+        "framebuffers": 3,
+        "livePrototypes": 7,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 88738559
+      },
+      "tier3_crossing_t4p8_ringOff": {
+        "totalHandles": 296,
+        "vaos": 42,
+        "buffers": 141,
+        "textures": 100,
+        "programs": 10,
+        "framebuffers": 3,
+        "livePrototypes": 7,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 88738559
+      },
+      "tier3_crossing_t4p8_ringAuto": {
+        "totalHandles": 297,
+        "vaos": 42,
+        "buffers": 141,
+        "textures": 101,
+        "programs": 10,
+        "framebuffers": 3,
+        "livePrototypes": 7,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 94330964
+      },
+      "tier3_docked_t9p6": {
+        "totalHandles": 297,
+        "vaos": 42,
+        "buffers": 141,
+        "textures": 101,
+        "programs": 10,
+        "framebuffers": 3,
+        "livePrototypes": 7,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 94330964
+      }
+    },
+    "lifecycle": {
+      "status": "live_session_not_disposed",
+      "performed": false,
+      "note": "Live viewer retained active after benchmark; pass includeDisposeAudit=true or invoke disposeAndVerify() to verify zero-leak disposal."
+    },
+    "postBenchDispose": {
+      "before": {
+        "vaos": 42,
+        "baseVaos": 22,
+        "instancedVaos": 20,
+        "buffers": 141,
+        "rendererBuffers": 1,
+        "meshBuffers": 140,
+        "textures": 101,
+        "programs": 10,
+        "framebuffers": 3,
+        "renderbuffers": 0,
+        "totalHandles": 297,
+        "livePrototypes": 7,
+        "livePrototypeIds": [
+          "cladding_bone_ceramic_v1",
+          "climber_body",
+          "climber_brake_pad",
+          "climber_roller_wheel",
+          "coupling_ring",
+          "standard_segment_core",
+          "tether_core"
+        ],
+        "totalGpuBytes": 94330964,
+        "prototypeGpuBytes": 75240072,
+        "sharedTextureVramBytes": 19070412,
+        "instanceVboBytes": 20480,
+        "liveInstanceCount": 43,
+        "activeRafCount": 0,
+        "disposed": false,
+        "ringStructLoaded": true,
+        "ringStructVramBytes": 5592405,
+        "ringStructTexHandleId": 1,
+        "loadedStages": {
+          "tier1_global": true,
+          "tier2_approach": true,
+          "tier3_local": true,
+          "tier3_ring_struct": true,
+          "tier0_coast": true
+        },
+        "activeTier": "tier1_global",
+        "coastTexHandles": 1,
+        "coastVramBytes": 3686400,
+        "coastLoadedShots": [
+          "C:coast_establishing:base_18_5m:720p"
+        ],
+        "orbitalGlbLivePrototypes": 7,
+        "coast1080pTexHandles": 0,
+        "coast720pTexHandles": 1,
+        "coast1080pVramBytes": 0,
+        "coastLoadedVariants": [
+          "C:coast_establishing:base_18_5m:720p"
+        ],
+        "released1080pTexCount": 0
+      },
+      "after": {
+        "vaos": 0,
+        "baseVaos": 0,
+        "instancedVaos": 0,
+        "buffers": 0,
+        "rendererBuffers": 0,
+        "meshBuffers": 0,
+        "textures": 0,
+        "programs": 0,
+        "framebuffers": 0,
+        "renderbuffers": 0,
+        "totalHandles": 0,
+        "livePrototypes": 0,
+        "livePrototypeIds": [],
+        "totalGpuBytes": 0,
+        "prototypeGpuBytes": 0,
+        "sharedTextureVramBytes": 0,
+        "instanceVboBytes": 0,
+        "liveInstanceCount": 0,
+        "activeRafCount": 0,
+        "disposed": true,
+        "ringStructLoaded": false,
+        "ringStructVramBytes": 0,
+        "ringStructTexHandleId": 0,
+        "loadedStages": {
+          "tier1_global": true,
+          "tier2_approach": true,
+          "tier3_local": true,
+          "tier3_ring_struct": true,
+          "tier0_coast": false
+        },
+        "activeTier": "tier1_global",
+        "coastTexHandles": 0,
+        "coastVramBytes": 0,
+        "coastLoadedShots": [],
+        "orbitalGlbLivePrototypes": 0,
+        "coast1080pTexHandles": 0,
+        "coast720pTexHandles": 0,
+        "coast1080pVramBytes": 0,
+        "coastLoadedVariants": [],
+        "released1080pTexCount": 0
+      },
+      "remainingHandles": {
+        "vaos": 0,
+        "buffers": 0,
+        "textures": 0,
+        "programs": 0,
+        "framebuffers": 0,
+        "renderbuffers": 0
+      },
+      "totalRemainingHandles": 0,
+      "activeRafCount": 0,
+      "zeroLeak": true
+    }
+  },
+  "resourcePeaks": {
+    "peakGpuHandles": 297,
+    "peakEstimatedVramBytes": 94330964,
+    "peakEstimatedVramMb": 89.96,
+    "perTierHandleSnapshots": {
+      "pre_suite_tier1_global": {
+        "totalHandles": 6,
+        "vaos": 2,
+        "buffers": 0,
+        "textures": 1,
+        "programs": 3,
+        "framebuffers": 0,
+        "livePrototypes": 0,
+        "coastTexHandles": 0,
+        "totalGpuBytes": 2797601
+      },
+      "tier0_coast_shot1": {
+        "totalHandles": 7,
+        "vaos": 2,
+        "buffers": 0,
+        "textures": 2,
+        "programs": 3,
+        "framebuffers": 0,
+        "livePrototypes": 0,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 6484001
+      },
+      "tier1_global_u0": {
+        "totalHandles": 7,
+        "vaos": 2,
+        "buffers": 0,
+        "textures": 2,
+        "programs": 3,
+        "framebuffers": 0,
+        "livePrototypes": 0,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 6484001
+      },
+      "tier2_approach_1800m": {
+        "totalHandles": 147,
+        "vaos": 20,
+        "buffers": 64,
+        "textures": 51,
+        "programs": 10,
+        "framebuffers": 2,
+        "livePrototypes": 4,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 50123351
+      },
+      "tier3_overview_t1p0": {
+        "totalHandles": 296,
+        "vaos": 42,
+        "buffers": 141,
+        "textures": 100,
+        "programs": 10,
+        "framebuffers": 3,
+        "livePrototypes": 7,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 88738559
+      },
+      "tier3_crossing_t4p8_ringOff": {
+        "totalHandles": 296,
+        "vaos": 42,
+        "buffers": 141,
+        "textures": 100,
+        "programs": 10,
+        "framebuffers": 3,
+        "livePrototypes": 7,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 88738559
+      },
+      "tier3_crossing_t4p8_ringAuto": {
+        "totalHandles": 297,
+        "vaos": 42,
+        "buffers": 141,
+        "textures": 101,
+        "programs": 10,
+        "framebuffers": 3,
+        "livePrototypes": 7,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 94330964
+      },
+      "tier3_docked_t9p6": {
+        "totalHandles": 297,
+        "vaos": 42,
+        "buffers": 141,
+        "textures": 101,
+        "programs": 10,
+        "framebuffers": 3,
+        "livePrototypes": 7,
+        "coastTexHandles": 1,
+        "totalGpuBytes": 94330964
+      }
+    }
+  },
+  "lifecycle": {
+    "status": "live_session_not_disposed",
+    "performed": false,
+    "note": "Live viewer retained active after benchmark; pass includeDisposeAudit=true or invoke disposeAndVerify() to verify zero-leak disposal."
+  },
+  "honestyNotes": [
+    "SOFTWARE RASTERIZER WARNING: WebGL2 renderer \"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\" is a CPU software rasterizer (software_swiftshader, realHardwareGpuTested=false). Frame times reflect CPU emulation and MUST NOT be reported as real hardware GPU performance.",
+    "METHODOLOGY SEPARATION \u2014 Method A (raf_continuous, 6 frames): measures real requestAnimationFrame inter-frame cadence (compositor/vsync paced on real displays; reflects interactive smoothness).",
+    "METHODOLOGY SEPARATION \u2014 Method B (readpixels_sync_h5b_matched, 2x5 frames, forceShadowRedraw=true): injects a synchronous 1x1 gl.readPixels pipeline flush after every frame to match H5b serial benchmarks apples-to-apples; on real GPUs this stall adds readback overhead not present in rAF playback.",
+    "GPU TIMER QUERY: EXT_disjoint_timer_query_webgl2 (TIME_ELAPSED_EXT) is supported and reported alongside Method A for asynchronous GPU execution timing (disjoint frames excluded).",
+    "TIER 0 COAST ASSET GRADE: Tier 0 Coast renders swappable H6 unmarked 720p plate placeholders via h5c_gpu_coast_spec.json / setCoastAssetPack(), ready for zero-code swap to H6b art-polish assets.",
+    "H5d COAST & DIAGNOSTICS: Active Tier 0 Coast pack \"h6b_coast_tierC_controlledF2_v1\" (Tier C \u00b7 720p, deck=base_18_5m, orbitCladding=default_ceramic); KHR_parallel_shader_compile=false; Tier 2 4-phase cold-entry breakdown measured=true."
+  ],
+  "h5dDiagnostics": {
+    "extensionVersion": "h5d_diagnostics_v1",
+    "parallelShaderCompile": {
+      "extensionName": "KHR_parallel_shader_compile",
+      "supported": false,
+      "completionStatusEnum": null,
+      "completionStatusHex": null,
+      "note": "KHR_parallel_shader_compile not exposed by this WebGL2 driver; shader compile/link runs synchronously."
+    },
+    "tier2ColdEntryBreakdown": {
+      "measured": true,
+      "networkFetchMs": 161.3,
+      "glbParseMs": 2576.4,
+      "shaderCompileMs": 192.4,
+      "textureUploadMs": 105.9,
+      "meshBufferUploadMs": 2.4,
+      "otherSetupMs": 15.6,
+      "totalTier2FirstEntryMs": 3054,
+      "totalColdEntryMs": 3054,
+      "fetchMs": 161.3,
+      "shaderCompileLinkMs": 192.4,
+      "textureDecodeUploadMs": 105.9,
+      "firstRenderMs": 0,
+      "wasWarmCacheHit": false,
+      "parallelFetchEnabled": true,
+      "bytesDownloaded": 4738477,
+      "assetsLoadedCount": 6,
+      "rawSumsMs": {
+        "fetchSumMs": 996.8,
+        "glbLoadSumMs": 9306.3,
+        "shaderCompileSumMs": 192.4,
+        "texUploadSumMs": 105.9,
+        "meshBufSumMs": 2.4
+      },
+      "shaderPrograms": [
+        {
+          "label": "clay_neutral",
+          "compileAndLinkMs": 28.3
+        },
+        {
+          "label": "f1_elevator_painterly",
+          "compileAndLinkMs": 50.2
+        },
+        {
+          "label": "f3_elevator_brushstroke",
+          "compileAndLinkMs": 43.9
+        },
+        {
+          "label": "elevator_h4b_shadow",
+          "compileAndLinkMs": 4.9
+        },
+        {
+          "label": "copy_tex",
+          "compileAndLinkMs": 6.5
+        },
+        {
+          "label": "planet_depth",
+          "compileAndLinkMs": 11.6
+        },
+        {
+          "label": "planet_ray_sphere",
+          "compileAndLinkMs": 47
+        }
+      ],
+      "assets": [
+        {
+          "id": "f3_impasto_brush_512.png",
+          "url": "http://127.0.0.1:8184/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+          "kind": "texture",
+          "bytes": 519576,
+          "fetchMs": 141.9,
+          "parseMs": 0,
+          "parseOrDecodeMs": 0,
+          "gpuUploadMs": 17.65
+        },
+        {
+          "id": "diag_uv_checker_1024.png",
+          "url": "http://127.0.0.1:8184/exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+          "kind": "texture",
+          "bytes": 82593,
+          "fetchMs": 115.1,
+          "parseMs": 0,
+          "parseOrDecodeMs": 0,
+          "gpuUploadMs": 17.65
+        },
+        {
+          "id": "tether_core.glb",
+          "url": "http://127.0.0.1:8184/exp_elevator_h4/assets/meshes/tether_core.glb",
+          "kind": "glb",
+          "bytes": 1073572,
+          "fetchMs": 131.2,
+          "parseMs": 2183.5,
+          "parseOrDecodeMs": 2183.5,
+          "gpuUploadMs": 0
+        },
+        {
+          "id": "standard_segment_core.glb",
+          "url": "http://127.0.0.1:8184/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+          "kind": "glb",
+          "bytes": 1501288,
+          "fetchMs": 140.7,
+          "parseMs": 2561.4,
+          "parseOrDecodeMs": 2561.4,
+          "gpuUploadMs": 0
+        },
+        {
+          "id": "cladding_bone_ceramic_v1.glb",
+          "url": "http://127.0.0.1:8184/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+          "kind": "glb",
+          "bytes": 765408,
+          "fetchMs": 139.4,
+          "parseMs": 2056.4,
+          "parseOrDecodeMs": 2056.4,
+          "gpuUploadMs": 0
+        },
+        {
+          "id": "coupling_ring.glb",
+          "url": "http://127.0.0.1:8184/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+          "kind": "glb",
+          "bytes": 796040,
+          "fetchMs": 174,
+          "parseMs": 2505,
+          "parseOrDecodeMs": 2505,
+          "gpuUploadMs": 0
+        }
+      ],
+      "parallelShaderCompileSupported": false
+    },
+    "facilityBuildState": {
+      "coastDeckState": "base_18_5m",
+      "orbitCladdingState": "default_ceramic",
+      "coastDeckElevationM": 18.5,
+      "coastDeckDeltaM": 0,
+      "seg5CladdingPrototype": "cladding_bone_ceramic_v1",
+      "pendingOrbitCladdingSync": false
+    },
+    "coastAssetPack": {
+      "tier": "C",
+      "resolution": "720p",
+      "hero1080pRequested": false,
+      "packId": "h6b_coast_tierC_controlledF2_v1",
+      "grade": "style_e_controlled_f2_final",
+      "gradeLabel": "H6b C \u6863\uff08Style E \u53d7\u63a7\u5c40\u90e8 F2 \u00b7 \u9ed8\u8ba4\uff09",
+      "activeShot": "coast_establishing",
+      "activeDeckState": "base_18_5m",
+      "coast1080pDownloadBytes": 0,
+      "released1080pTexCount": 0
+    }
+  },
+  "postBenchDispose": {
+    "before": {
+      "vaos": 42,
+      "baseVaos": 22,
+      "instancedVaos": 20,
+      "buffers": 141,
+      "rendererBuffers": 1,
+      "meshBuffers": 140,
+      "textures": 101,
+      "programs": 10,
+      "framebuffers": 3,
+      "renderbuffers": 0,
+      "totalHandles": 297,
+      "livePrototypes": 7,
+      "livePrototypeIds": [
+        "cladding_bone_ceramic_v1",
+        "climber_body",
+        "climber_brake_pad",
+        "climber_roller_wheel",
+        "coupling_ring",
+        "standard_segment_core",
+        "tether_core"
+      ],
+      "totalGpuBytes": 94330964,
+      "prototypeGpuBytes": 75240072,
+      "sharedTextureVramBytes": 19070412,
+      "instanceVboBytes": 20480,
+      "liveInstanceCount": 43,
+      "activeRafCount": 0,
+      "disposed": false,
+      "ringStructLoaded": true,
+      "ringStructVramBytes": 5592405,
+      "ringStructTexHandleId": 1,
+      "loadedStages": {
+        "tier1_global": true,
+        "tier2_approach": true,
+        "tier3_local": true,
+        "tier3_ring_struct": true,
+        "tier0_coast": true
+      },
+      "activeTier": "tier1_global",
+      "coastTexHandles": 1,
+      "coastVramBytes": 3686400,
+      "coastLoadedShots": [
+        "C:coast_establishing:base_18_5m:720p"
+      ],
+      "orbitalGlbLivePrototypes": 7,
+      "coast1080pTexHandles": 0,
+      "coast720pTexHandles": 1,
+      "coast1080pVramBytes": 0,
+      "coastLoadedVariants": [
+        "C:coast_establishing:base_18_5m:720p"
+      ],
+      "released1080pTexCount": 0
+    },
+    "after": {
+      "vaos": 0,
+      "baseVaos": 0,
+      "instancedVaos": 0,
+      "buffers": 0,
+      "rendererBuffers": 0,
+      "meshBuffers": 0,
+      "textures": 0,
+      "programs": 0,
+      "framebuffers": 0,
+      "renderbuffers": 0,
+      "totalHandles": 0,
+      "livePrototypes": 0,
+      "livePrototypeIds": [],
+      "totalGpuBytes": 0,
+      "prototypeGpuBytes": 0,
+      "sharedTextureVramBytes": 0,
+      "instanceVboBytes": 0,
+      "liveInstanceCount": 0,
+      "activeRafCount": 0,
+      "disposed": true,
+      "ringStructLoaded": false,
+      "ringStructVramBytes": 0,
+      "ringStructTexHandleId": 0,
+      "loadedStages": {
+        "tier1_global": true,
+        "tier2_approach": true,
+        "tier3_local": true,
+        "tier3_ring_struct": true,
+        "tier0_coast": false
+      },
+      "activeTier": "tier1_global",
+      "coastTexHandles": 0,
+      "coastVramBytes": 0,
+      "coastLoadedShots": [],
+      "orbitalGlbLivePrototypes": 0,
+      "coast1080pTexHandles": 0,
+      "coast720pTexHandles": 0,
+      "coast1080pVramBytes": 0,
+      "coastLoadedVariants": [],
+      "released1080pTexCount": 0
+    },
+    "remainingHandles": {
+      "vaos": 0,
+      "buffers": 0,
+      "textures": 0,
+      "programs": 0,
+      "framebuffers": 0,
+      "renderbuffers": 0
+    },
+    "totalRemainingHandles": 0,
+    "activeRafCount": 0,
+    "zeroLeak": true
+  }
+}

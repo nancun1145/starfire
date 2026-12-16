@@ -1,0 +1,1657 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H5D_COAST_SWAP_AND_STATE_SYNC",
+  "task_id": "04-H5d-CoastSwapAndStateSync",
+  "title": "星火 04 · 实时联调 ｜ H5d H6b 精修海岸接入、跨尺度建设状态同步与首进冷启动诊断",
+  "parent_baseline": {
+    "experiment_id": "H5C_GPU_BENCH_AND_COAST_ANCHOR",
+    "task_id": "04-H5c-GpuBenchAndCoast",
+    "pinned_commit_sha": "a95d3435731c244cb71cd131955d0814a80cb621",
+    "spec_repo_rel_path": "exp_elevator_h5c/h5c_gpu_coast_spec.json"
+  },
+  "d_principle_adopted": "同一状态同一画面、查看不触发建设 (Deterministic state-to-image across all 4 tiers; inspecting any tier or switching cameras never triggers construction, never mutates facility build state, and never resets or duplicates the orbital transport climber)",
+  "fallback_entries": {
+    "h5c_realtime_player": "/exp_elevator_h5c/web/index.html",
+    "h5b_realtime_player": "/exp_elevator_h5b/web/index.html",
+    "h4d_local_ring_prototype": "/exp_elevator_h4d/web/index.html"
+  },
+  "facility_and_task": {
+    "facility_id": "sf_orbital_elevator_eq01",
+    "facility_name": "Starfire Equatorial Space Elevator #01 (H6b Polished Coastal Surface Anchor L0 -> Planet Panorama -> LEO Transfer -> GEO Hub)",
+    "anchor_id": "anchor_eq_coast_01",
+    "terminal_id": "sf_orbital_elevator_10seg",
+    "terminal_length_m": 480.0,
+    "terminal_y_range_m": [-48.0, 432.0],
+    "local_reference_ring_id": "ring_0",
+    "local_reference_origin_m": [0.0, 0.0, 0.0],
+    "transport_task_id": "trip_h4b_seg0_to_seg1_local56m",
+    "local_trip_start_y_m": -28.0,
+    "local_trip_stop_y_m": 28.0,
+    "local_trip_distance_m": 56.0,
+    "local_trip_duration_s": 10.0,
+    "fraction_of_480m_terminal": 0.11666667,
+    "fraction_of_480m_terminal_pct": 11.67,
+    "fraction_of_leo_842km": 0.0000665083,
+    "fraction_of_leo_842km_pct": 0.00665,
+    "fraction_of_geo_35786km": 0.0000015649,
+    "fraction_of_geo_35786km_pct": 0.000156,
+    "browsing_tiers": [
+      "tier0_coast",
+      "tier1_global",
+      "tier2_approach",
+      "tier3_local"
+    ],
+    "decoupled_from_active_camera": true,
+    "honesty_and_decoupling_policy": "The active browsing camera tier (Tier 0 Coast / Tier 1 Global / Tier 2 Approach / Tier 3 Local) is strictly decoupled from both the orbital climber transport task trip_h4b_seg0_to_seg1_local56m (-28.0 -> +28.0 m = 56.0 m = 11.67% of 480 m terminal = 0.00665% of 842 km LEO = 0.000156% of 35,786 km GEO) and facility build state mutations. Viewing any tier never triggers construction and never resets or duplicates climber_body."
+  },
+  "facility_build_state_contract": {
+    "facility_id": "sf_orbital_elevator_eq01",
+    "anchor_id": "anchor_eq_coast_01",
+    "transport_task_id": "trip_h4b_seg0_to_seg1_local56m",
+    "d_principle_rule": "同一状态同一画面、查看不触发建设 — build state is explicit, deterministic, synchronized across all 4 tiers, and never mutated by camera browsing or tier switches.",
+    "coastDeckState": {
+      "values": [
+        "base_18_5m",
+        "upgraded_26_5m"
+      ],
+      "default": "base_18_5m",
+      "deck_y_m": {
+        "base_18_5m": 18.5,
+        "upgraded_26_5m": 26.5
+      },
+      "delta_y_m": 8.0,
+      "target_structure": "maint_deck_01",
+      "h6b_oil_bg_leak_px_verified": 0,
+      "h6b_delta_locked_unmoved_drift_px": [0, 0],
+      "requires_orbital_glbs": false,
+      "applies_to_coast_tiers": ["C", "B"],
+      "applies_to_coast_shots": [
+        "coast_establishing",
+        "coast_waterline_upward"
+      ]
+    },
+    "orbitCladdingState": {
+      "values": [
+        "default_ceramic",
+        "seg5_ochre_upgrade"
+      ],
+      "default": "default_ceramic",
+      "target_segment": "seg_5",
+      "default_glb_repo_rel_path": "exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+      "ochre_glb_repo_rel_path": "exp_elevator_h4/assets/meshes/cladding_ochre_service_v1.glb",
+      "ochre_glb_url": "/exp_elevator_h4/assets/meshes/cladding_ochre_service_v1.glb",
+      "ochre_glb_bytes": 1176552,
+      "ochre_glb_sha256": "3a73add6a6fb2fd00df53d037597ea38fab4a395949cd43ae2299ad2db6ec836",
+      "zero_orbital_glb_when_on_t0_t1": true,
+      "lazy_materialize_on_t2_t3_entry": true
+    },
+    "cross_tier_invariants": [
+      "Toggling orbitCladdingState while on Tier 0 Coast or Tier 1 Global records state immediately and downloads 0 B of orbital GLBs; cladding_ochre_service_v1.glb (1,176,552 B) is fetched lazily only when entering Tier 2 or Tier 3.",
+      "Toggling coastDeckState while on Tier 2 or Tier 3 records state immediately and downloads 0 B of H6b coast PNGs until entering Tier 0 Coast.",
+      "Switching between Shot 1 / Shot 2 and H6b Tier C / Tier B while on Tier 0 Coast preserves coastDeckState deterministically.",
+      "Toggling coastDeckState or orbitCladdingState never resets, pauses, or duplicates climber_body (climber_body == 1) in trip_h4b_seg0_to_seg1_local56m."
+    ]
+  },
+  "scale_separation": {
+    "test_physical_layout": {
+      "is_canon": false,
+      "label": "Non-Canon Engineering Test Physical Layout",
+      "status_disclaimer": "NON-CANON Earth-like engineering test layout for multi-scale visual continuity ONLY; NOT verified structural force equilibrium, construction schedule, or final game-world canon.",
+      "planet_equatorial_radius_km": 6378.0,
+      "planet_equatorial_radius_m": 6378000.0,
+      "node_leo_transfer_01_altitude_km": 842.0,
+      "node_leo_transfer_01_y_rp": 0.13201630605205393,
+      "node_leo_transfer_01_r_rp": 1.132016306052054,
+      "hub_geo_01_altitude_km": 35786.0,
+      "hub_geo_01_y_rp": 5.610849796174349,
+      "hub_geo_01_r_rp": 6.610849796174349,
+      "cw_schematic_01_altitude_km": 62000.0,
+      "cw_schematic_01_y_rp": 9.720915647538413,
+      "cw_schematic_01_r_rp": 10.720915647538413,
+      "spin_axis_unit_sf": [-0.906308, 0.0, -0.422618],
+      "equator_orthogonality_dot": 0.0,
+      "equator_anchor_lat_deg": 0.0,
+      "equator_anchor_lon_deg": 0.0,
+      "nodes_along_plus_y": [
+        {
+          "id": "anchor_eq_coast_01",
+          "label": "Equatorial Surface Anchor",
+          "altitude_km": 0.0,
+          "y_rp": 0.0,
+          "r_rp": 1.0
+        },
+        {
+          "id": "node_leo_transfer_01",
+          "label": "LEO Orbital Transfer Terminal (sf_orbital_elevator_10seg)",
+          "altitude_km": 842.0,
+          "y_rp": 0.13201630605205393,
+          "r_rp": 1.132016306052054
+        },
+        {
+          "id": "hub_geo_01",
+          "label": "Geosynchronous Orbital Hub (GEO)",
+          "altitude_km": 35786.0,
+          "y_rp": 5.610849796174349,
+          "r_rp": 6.610849796174349
+        },
+        {
+          "id": "cw_schematic_01",
+          "label": "Outer Extension & Counterweight Schematic",
+          "altitude_km": 62000.0,
+          "y_rp": 9.720915647538413,
+          "r_rp": 10.720915647538413
+        }
+      ]
+    },
+    "h4b_local_framing_sphere": {
+      "allowed_tier_only": "tier3_local",
+      "strict_warning": "H4b local framing sphere (radius_world_m = 3600.0 m @ center_world_m = [0, -3720, -240] m) is STRICTLY confined to Tier 3 Local for untouched H4b/H4d composition parity; NEVER used as the physical planet in Tier 0 Coast, Tier 1 Global, or Tier 2 Approach.",
+      "radius_world_m": 3600.0,
+      "center_world_m": [0.0, -3720.0, -240.0],
+      "axial_tilt_rad": 0.22,
+      "rot_y_fixed_rad": 0.16,
+      "tether_planet_entry_y_m": -128.009,
+      "seg0_bottom_clearance_to_limb_m": 79.832
+    },
+    "local_guideway_and_climber_trip": {
+      "terminal_id": "sf_orbital_elevator_10seg",
+      "num_segments": 10,
+      "num_rings": 9,
+      "segment_length_m": 48.0,
+      "guideway_length_m": 480.0,
+      "guideway_y_range_m": [-48.0, 432.0],
+      "ring_y_world_m": [0.0, 48.0, 96.0, 144.0, 192.0, 240.0, 288.0, 336.0, 384.0],
+      "tether_width_m": 1.30,
+      "ring_outer_radius_m": 12.40,
+      "ring_outer_span_m": 24.80,
+      "ring_bore_radius_m": 6.20,
+      "climber_trip_id": "trip_h4b_seg0_to_seg1_local56m",
+      "climber_trip_y_range_m": [-28.0, 28.0],
+      "climber_trip_distance_m": 56.0,
+      "climber_trip_duration_s": 10.0,
+      "climber_dock_hold_window_s": [9.2, 10.0]
+    }
+  },
+  "coast_anchor_contract": {
+    "source_h6_spec": "exp_elevator_h6/exchange/elevator_h6_v1/spec/h6_coast_spec.json",
+    "source_h6_uv_audit": "exp_elevator_h6/exchange/elevator_h6_v1/reports/h6_anchor_uv_audit.json",
+    "source_h6_commit_sha": "630eb63e81153818761e1b19c8844dd74c87fa14",
+    "source_h6b_spec": "exp_elevator_h6b/exchange/elevator_h6b_v1/spec/h6b_coast_polish_spec.json",
+    "source_h6b_commit_sha": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+    "facility_id": "sf_orbital_elevator_eq01",
+    "anchor_id": "anchor_eq_coast_01",
+    "ground_datum_y_m": 0.0,
+    "sea_level_y_m": -4.2,
+    "vertical_axis": "+Y",
+    "vertical_axis_description": "+Y (exact radial zenith away from planet center)",
+    "albedo_texture": "exp_elevator_h4/assets/textures/planet_albedo_land.webp",
+    "albedo_resolution_px": [1024, 512],
+    "verified_uv": [0.5, 0.5],
+    "verified_pixel": [512, 256],
+    "km_per_texel_equator": 39.13,
+    "seaward_direction_sf": "+Z/+X",
+    "seaward_direction_detail": "+Z and +X (turquoise equatorial bay & open ocean)",
+    "inland_direction_sf": "-X/-Z",
+    "inland_direction_detail": "-X and -Z (continental headland cliffs & viaduct approach)",
+    "local_coastline_status": "Supplemental Local Design (补充设计) consistent with macro UV sea/land vectors; H6b adds 6 marine viaduct piers, 68+36+20 riprap boulders, piled workboat jetty, and Style E painterly shading without altering canonical anchor coordinates.",
+    "blender_axis_conversion": "Starfire (X, Y, Z) -> Blender Z-up (X_bl = X_sf, Y_bl = -Z_sf, Z_bl = Y_sf); determinant = +1",
+    "sun_dir_world_sf": [0.780146, 0.340064, 0.525098],
+    "solar_elevation_deg": 19.88,
+    "solar_azimuth_from_posZ_deg": 56.06,
+    "lighting_rule": "Warm sunlit upper-right front (+X/+Y/+Z) strictly locked across H6b Coast, H5 Global L0, and H4b/H4d Orbital Terminal; cast shadows fall back-left inland (-X/-Z).",
+    "tier1_anchor_world_rp": [0.0, 0.0, 0.0],
+    "ground_visibility_truth": {
+      "leo_altitude_km": 842.0,
+      "leo_altitude_m": 842000.0,
+      "terminal_length_m": 480.0,
+      "segment_length_m": 48.0,
+      "coupling_ring_outer_span_m": 24.8,
+      "reference_fov_v_deg": 42.0,
+      "reference_height_px": 720,
+      "subtended_angle_deg": 0.0327,
+      "terminal_px_720p": 0.5346,
+      "single_segment_px_720p": 0.0535,
+      "single_ring_px_720p": 0.0276,
+      "visible_as_structural_detail_from_ground": false,
+      "summary": "At 842 km altitude, the 480 m H4b 10-segment terminal subtends 0.0327 deg (0.5346 px total at 720p, FOV 42 deg; 0.0535 px per 48 m segment; 0.0276 px per 24.8 m coupling ring) — strictly invisible as structural detail from the coastal ground anchor."
+    }
+  },
+  "h6b_coast_asset_packs": {
+    "default_tier": "C",
+    "supported_tiers": ["C", "B"],
+    "pinned_commit_sha": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+    "h6b_spec_repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/spec/h6b_coast_polish_spec.json",
+    "h6b_freeze_repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/freeze.json",
+    "default_shot_id": "coast_establishing",
+    "default_deck_state": "base_18_5m",
+    "default_resolution_mode": "720p",
+    "supported_resolution_modes": ["720p", "1080p_hero"],
+    "swap_contract": {
+      "manifest_driven_swap": true,
+      "zero_h5c_core_rewrite": true,
+      "zero_binary_copy_into_h5d": true,
+      "invariants": [
+        "All 10 H6b frames are served read-only from /exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/* and verified by SHA-256 against H6b freeze.json.",
+        "Default active coast pack is H6b Tier C (Style E controlled local F2), with live zero-code switch to Tier B (pure 3D + Style E F1), +8.0 m deck upgrade state, and optional Shot 1 1080p hero.",
+        "Fetching any Tier 0 H6b plate downloads strictly 0 B of orbital GLBs and 0 B of H4c ring maps."
+      ]
+    },
+    "tiers": {
+      "C": {
+        "tier_id": "C",
+        "asset_pack_id": "h6b_coast_tierC_controlledF2_v1",
+        "asset_pack_version": "1.0.0",
+        "label_zh": "H6b C 档（Style E 受控局部 F2 · 默认）",
+        "label_en": "H6b Tier C (Style E Controlled Local F2 · Default)",
+        "grade": "style_e_controlled_f2_final",
+        "pinned_commit_sha": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "shots": {
+          "coast_establishing": {
+            "id": "coast_establishing",
+            "h6_camera_id": "Cam_H6_Shot1_CoastEstablish",
+            "label_zh": "海岸建立镜 (Shot 1)",
+            "label_en": "Coast Establishing (Shot 1)",
+            "pos_sf_m": [-82.0, 46.0, 178.0],
+            "tgt_sf_m": [-14.0, 46.5, 0.0],
+            "fov_v_deg": 42.0,
+            "distance_to_anchor_m": 201.3,
+            "base_18_5m_720p": {
+              "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_720p.png",
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_720p.png",
+              "bytes": 1727244,
+              "sha256": "4c20b2569432ff07df176607f8da29de2f13d29e6a8bc0d618921a8137eed7ac",
+              "width": 1280,
+              "height": 720
+            },
+            "base_18_5m_1080p": {
+              "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_1080p.png",
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_1080p.png",
+              "bytes": 3351055,
+              "sha256": "daa131201808e0f03a18134e80ecb5b7ecd872128a71a632ab46310eaa069abd",
+              "width": 1920,
+              "height": 1080
+            },
+            "upgraded_26_5m_720p": {
+              "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_localEdit_deckUp8m_720p.png",
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_localEdit_deckUp8m_720p.png",
+              "bytes": 1722048,
+              "sha256": "a5139874388370520e8183b2d05f2ca3dc8f67403ff1c8349f09b9027d9e8e4d",
+              "width": 1280,
+              "height": 720
+            }
+          },
+          "coast_waterline_upward": {
+            "id": "coast_waterline_upward",
+            "h6_camera_id": "Cam_H6_Shot2_LocalUpward",
+            "label_zh": "临水仰看镜 (Shot 2)",
+            "label_en": "Waterline Upward (Shot 2)",
+            "pos_sf_m": [-28.0, 9.0, 104.0],
+            "tgt_sf_m": [2.0, 26.0, 0.0],
+            "fov_v_deg": 45.0,
+            "distance_to_anchor_m": 108.1,
+            "base_18_5m_720p": {
+              "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_controlledF2_720p.png",
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_controlledF2_720p.png",
+              "bytes": 1742293,
+              "sha256": "561bb9b611ef0e5d42ae8f856c0cce44585892fea3cb06749f2b3a76bc75a505",
+              "width": 1280,
+              "height": 720
+            },
+            "upgraded_26_5m_720p": {
+              "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png",
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png",
+              "bytes": 1726787,
+              "sha256": "ce204e605ea238d16174179d974b1549515129ea1357e4c7511b261a9e84ff64",
+              "width": 1280,
+              "height": 720
+            }
+          }
+        }
+      },
+      "B": {
+        "tier_id": "B",
+        "asset_pack_id": "h6b_coast_tierB_pure3d_f1_v1",
+        "asset_pack_version": "1.0.0",
+        "label_zh": "H6b B 档（纯 3D + Style E F1 对照）",
+        "label_en": "H6b Tier B (Pure 3D + Style E F1 Deterministic Comparison)",
+        "grade": "style_e_pure_3d_f1_deterministic",
+        "pinned_commit_sha": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "shots": {
+          "coast_establishing": {
+            "id": "coast_establishing",
+            "h6_camera_id": "Cam_H6_Shot1_CoastEstablish",
+            "label_zh": "海岸建立镜 (Shot 1)",
+            "label_en": "Coast Establishing (Shot 1)",
+            "pos_sf_m": [-82.0, 46.0, 178.0],
+            "tgt_sf_m": [-14.0, 46.5, 0.0],
+            "fov_v_deg": 42.0,
+            "distance_to_anchor_m": 201.3,
+            "base_18_5m_720p": {
+              "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_720p.png",
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_720p.png",
+              "bytes": 1703869,
+              "sha256": "9c2c74de4e5d38ea24fe918aa7a3af2354d3d368d3ee2756385d86155bd00ec6",
+              "width": 1280,
+              "height": 720
+            },
+            "base_18_5m_1080p": {
+              "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_1080p.png",
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_1080p.png",
+              "bytes": 3345838,
+              "sha256": "2c0d8c0a7d90137054fe1eb426d3269f4dfef765b757e4824599015bdc9a263f",
+              "width": 1920,
+              "height": 1080
+            },
+            "upgraded_26_5m_720p": {
+              "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_localEdit_deckUp8m_720p.png",
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_localEdit_deckUp8m_720p.png",
+              "bytes": 1705929,
+              "sha256": "49bbf6fdb741f457c75320e2ce852cc96460519445432000ad17e721c67d0be6",
+              "width": 1280,
+              "height": 720
+            }
+          },
+          "coast_waterline_upward": {
+            "id": "coast_waterline_upward",
+            "h6_camera_id": "Cam_H6_Shot2_LocalUpward",
+            "label_zh": "临水仰看镜 (Shot 2)",
+            "label_en": "Waterline Upward (Shot 2)",
+            "pos_sf_m": [-28.0, 9.0, 104.0],
+            "tgt_sf_m": [2.0, 26.0, 0.0],
+            "fov_v_deg": 45.0,
+            "distance_to_anchor_m": 108.1,
+            "base_18_5m_720p": {
+              "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_unmarked_720p.png",
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_unmarked_720p.png",
+              "bytes": 1689624,
+              "sha256": "bfaa62455f993a9bd06eff29664501d22b05952fbfee851572983039d788e7be",
+              "width": 1280,
+              "height": 720
+            },
+            "upgraded_26_5m_720p": {
+              "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_localEdit_deckUp8m_720p.png",
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_localEdit_deckUp8m_720p.png",
+              "bytes": 1692680,
+              "sha256": "94e74050fe359ebb0d02c6980aacee198cd696687a291a91fb0b6b1679ac8d36",
+              "width": 1280,
+              "height": 720
+            }
+          }
+        }
+      }
+    }
+  },
+  "coast_asset_pack": {
+    "asset_pack_id": "h6b_coast_tierC_controlledF2_v1",
+    "asset_pack_version": "1.0.0",
+    "asset_pack_grade": "style_e_controlled_f2_final",
+    "asset_pack_grade_zh": "H6b C 档（Style E 受控局部 F2 · 默认，已替换 H6 占位稿）",
+    "swappable_for": "h6b_tierB_or_future_realtime_coast",
+    "pinned_commit_sha": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+    "default_shot_id": "coast_establishing",
+    "shots": {
+      "coast_establishing": {
+        "id": "coast_establishing",
+        "h6_camera_id": "Cam_H6_Shot1_CoastEstablish",
+        "label_zh": "海岸建立镜 (Shot 1)",
+        "label_en": "Coast Establishing (Shot 1)",
+        "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_720p.png",
+        "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_720p.png",
+        "bytes": 1727244,
+        "sha256": "4c20b2569432ff07df176607f8da29de2f13d29e6a8bc0d618921a8137eed7ac",
+        "width": 1280,
+        "height": 720,
+        "pos_sf_m": [-82.0, 46.0, 178.0],
+        "tgt_sf_m": [-14.0, 46.5, 0.0],
+        "fov_v_deg": 42.0,
+        "distance_to_anchor_m": 201.3
+      },
+      "coast_waterline_upward": {
+        "id": "coast_waterline_upward",
+        "h6_camera_id": "Cam_H6_Shot2_LocalUpward",
+        "label_zh": "临水仰看镜 (Shot 2)",
+        "label_en": "Waterline Upward (Shot 2)",
+        "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_controlledF2_720p.png",
+        "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_controlledF2_720p.png",
+        "bytes": 1742293,
+        "sha256": "561bb9b611ef0e5d42ae8f856c0cce44585892fea3cb06749f2b3a76bc75a505",
+        "width": 1280,
+        "height": 720,
+        "pos_sf_m": [-28.0, 9.0, 104.0],
+        "tgt_sf_m": [2.0, 26.0, 0.0],
+        "fov_v_deg": 45.0,
+        "distance_to_anchor_m": 108.1
+      }
+    }
+  },
+  "legacy_h6_placeholder_pack": {
+    "asset_pack_id": "h6_coast_anchor_v1_placeholder",
+    "asset_pack_version": "1.0.0",
+    "asset_pack_grade": "engineering_layout_and_spatial_validation_placeholder",
+    "pinned_commit_sha": "630eb63e81153818761e1b19c8844dd74c87fa14",
+    "shots": {
+      "coast_establishing": {
+        "url": "/exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot1_final_unmarked_720p.png",
+        "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot1_final_unmarked_720p.png",
+        "bytes": 1683140,
+        "sha256": "659b0c4e838efb629a7cbc3499a337697e455152fe4f37896daecabea6f00298",
+        "width": 1280,
+        "height": 720
+      },
+      "coast_waterline_upward": {
+        "url": "/exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot2_final_unmarked_720p.png",
+        "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot2_final_unmarked_720p.png",
+        "bytes": 1627766,
+        "sha256": "b0d9853786255fbd07855b77b5a5a7c50efe30fdb072da1366bcb21167813e78",
+        "width": 1280,
+        "height": 720
+      }
+    }
+  },
+  "rtx3050_hardware_archive": {
+    "pinned_commit_sha": "3532398ad996a6e9dfdecb7f10f42e7e4b6af09d",
+    "branch": "exp/gpu-bench-hw-rtx3050",
+    "source_h5c_commit_sha": "a95d3435731c244cb71cd131955d0814a80cb621",
+    "url": "/exp_gpu_bench_hw/h5c_gpu_bench_hardware_gpu_2026-12-16T04-20-50-660Z.json",
+    "repo_rel_path": "exp_gpu_bench_hw/h5c_gpu_bench_hardware_gpu_2026-12-16T04-20-50-660Z.json",
+    "bytes": 76412,
+    "sha256": "f98774729d9025eb4af580ae5e7fcd2fda45119cbe50169db81e4a627c415694",
+    "schema": "h5c_gpu_bench_report_v1",
+    "realHardwareGpuTested": true,
+    "zero_copy_policy": "Mounted read-only at /exp_gpu_bench_hw/*; NEVER copied into exp_elevator_h5d/.",
+    "gpu_summary": {
+      "gpu_name": "RTX 3050 Laptop GPU",
+      "unmasked_vendor": "Google Inc. (NVIDIA)",
+      "unmasked_renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "backend_class": "hardware_gpu",
+      "display_mode": "2560x1313 @ 170Hz",
+      "canvas_physical_px": "2560x1313",
+      "display_refresh_hz": 170,
+      "timer_query_supported": true,
+      "timer_query_valid_samples": "24/24",
+      "bootCompileMs": 1543.6,
+      "planetOrbitCompileMs": 1193.8,
+      "planetOrbitDepthCompileMs": 18.3,
+      "coastPlateBootCompileMs": 331.5,
+      "coldRecompileTotalMs": 201.5,
+      "totalCompileLinkMs": 1745.1,
+      "tier2SetupAndFirstFrameMs": 2684.7,
+      "tier2StageUploadMs": 2678.6,
+      "raf_p50_ms_all_7_scenarios": 5.9,
+      "raf_est_fps_p50_all_7_scenarios": 169.49,
+      "gpu_timer_p50_ms": {
+        "tier0_coast_shot1": 0.169,
+        "tier1_global_u0": 0.761,
+        "tier2_approach_1800m": 2.155,
+        "tier3_overview_t1p0": 1.162,
+        "tier3_crossing_t4p8_ringOff": 2.615,
+        "tier3_crossing_t4p8_ringAuto": 2.767,
+        "tier3_docked_t9p6": 1.671
+      },
+      "ring_auto_gpu_delta_p50_ms": 0.152,
+      "ring_auto_gpu_delta_p50_pct": 5.81,
+      "sync_readpixels_p50_ms": {
+        "tier0_coast_shot1": 0.65,
+        "tier1_global_u0": 1.6,
+        "tier2_approach_1800m": 3.6,
+        "tier3_overview_t1p0": 2.75,
+        "tier3_crossing_t4p8_ringOff": 4.45,
+        "tier3_crossing_t4p8_ringAuto": 4.65,
+        "tier3_docked_t9p6": 3.3
+      },
+      "peakGpuHandles": 297,
+      "peakEstimatedVramMb": 89.96
+    },
+    "untested_hardware_classes": [
+      "integrated_gpu",
+      "apple_silicon",
+      "mobile_gpu",
+      "non_chromium_browsers"
+    ],
+    "honesty_boundary": "RTX 3050 Laptop GPU (Windows 10 / Chrome 158 / ANGLE D3D11 / 2560x1313 @ 170Hz) is a single discrete laptop GPU measurement; integrated GPUs, Apple Silicon, mobile GPUs, and non-Chromium browsers remain explicitly 未测 (untested)."
+  },
+  "tier2_cold_entry_telemetry_contract": {
+    "motivation": "RTX 3050 hardware archive recorded tier2SetupAndFirstFrameMs = 2684.7 ms (stageUploadMs = 2678.6 ms) and bootCompileMs = 1543.6 ms (planet_orbit_h5b = 1193.8 ms). H5d instruments fine-grained Tier 2 cold-entry telemetry to attribute network fetch, GLB parse, shader compile/link, texture upload, mesh buffer upload, and first render cleanly on both SwiftShader and real hardware GPUs.",
+    "schema_version": "1.0.0",
+    "required_summary_fields": [
+      "totalColdEntryMs",
+      "fetchMs",
+      "glbParseMs",
+      "shaderCompileLinkMs",
+      "textureDecodeUploadMs",
+      "meshBufferUploadMs",
+      "firstRenderMs",
+      "wasWarmCacheHit",
+      "parallelFetchEnabled",
+      "bytesDownloaded",
+      "assetsLoadedCount"
+    ],
+    "required_per_asset_fields": [
+      "id",
+      "url",
+      "bytes",
+      "fetchMs",
+      "parseOrDecodeMs",
+      "gpuUploadMs"
+    ],
+    "invariants": [
+      "Sum of tracked phase timings plus unattributed JS overhead reconciles with totalColdEntryMs.",
+      "Warm re-entry into Tier 2 reports wasWarmCacheHit = true and bytesDownloaded = 0.",
+      "Cold-entry instrumentation never alters H4d/H5b/H5c source files and introduces 0 extra GPU handles or memory leaks."
+    ]
+  },
+  "pinned_upstream_inputs": {
+    "repository": "nancun1145/starfire",
+    "zero_binary_duplication_policy": true,
+    "read_only_upstream_dirs": [
+      "exp_elevator_h4",
+      "exp_elevator_h4b",
+      "exp_elevator_h4c",
+      "exp_elevator_h4d",
+      "exp_elevator_h5",
+      "exp_elevator_h5b",
+      "exp_elevator_h5c",
+      "exp_elevator_h6",
+      "exp_elevator_h6b",
+      "exp_gpu_bench_hw"
+    ],
+    "forbidden_fault_maps": [
+      "exp_elevator_h4c/assets/baked/coupling_ring_fail_climber_shadow_1024.png"
+    ],
+    "exp_elevator_h4": {
+      "pinned_commit_sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+      "upstream_root_rel": "../exp_elevator_h4",
+      "files": [
+        {
+          "id": "planet_albedo_land",
+          "repo_rel_path": "exp_elevator_h4/assets/textures/planet_albedo_land.webp",
+          "bytes": 141356,
+          "sha256": "853558a5a23e9205862c66d1acd9cd68d2772dbdc81f42492dc427d93e6a3d51",
+          "role": "Equirectangular L0 homeworld planet land albedo texture (Tier 1 Global boot)"
+        },
+        {
+          "id": "f3_impasto_brush_512",
+          "repo_rel_path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+          "bytes": 519576,
+          "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+          "role": "F3 object-space painterly impasto brushstroke texture (Tier 2 Approach)"
+        },
+        {
+          "id": "diag_uv_checker_1024",
+          "repo_rel_path": "exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+          "bytes": 82593,
+          "sha256": "fdb73b071547039f5e3a9febfa39f1ad3f23b13a3cc4e02a37063839889c8eaf",
+          "role": "Diagnostic UV checker texture for shader inspection (Tier 2 Approach)"
+        },
+        {
+          "id": "tether_core",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/tether_core.glb",
+          "bytes": 1073572,
+          "sha256": "795685b70361fce6fc770c99925b84d78b6e6d586e0c0d594d186b2371ed3eff",
+          "role": "Continuous carbon-nanotube tether ribbon y in [-900, +900] m (Tier 2 Approach)"
+        },
+        {
+          "id": "standard_segment_core",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+          "bytes": 1501288,
+          "sha256": "52565bf6056e2a9823a7424d24bd127f706c44c661ab5db42b468acb95ce1aa4",
+          "role": "Reusable 48.0 m open X-truss standard segment with dual guide rails (Tier 2 Approach)"
+        },
+        {
+          "id": "cladding_bone_ceramic_v1",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+          "bytes": 765408,
+          "sha256": "6256a0822494bcd6141dc1f85dcaabd6128c1f6175d1f921788a8438beb3f7f3",
+          "role": "Default bone-white ceramic side cladding prototype (Tier 2 Approach)"
+        },
+        {
+          "id": "coupling_ring",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/coupling_ring.glb",
+          "bytes": 796040,
+          "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+          "role": "Octagonal coupling ring prototype R_outer=12.40 m, R_bore=6.20 m (Tier 2 Approach)"
+        },
+        {
+          "id": "climber_body",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_body.glb",
+          "bytes": 1400288,
+          "sha256": "d755405a8a0579d319eb3d482411aac5795fc9c202946521fd702806b6a4c560",
+          "role": "14.0 m rail climber chassis, bridge pods, and bogie yokes (Tier 3 Local)"
+        },
+        {
+          "id": "climber_roller_wheel",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+          "bytes": 1063532,
+          "sha256": "7eb87a52e1eda938ffedc6f494558647664c57e4971acfa79408159c3e9c0504",
+          "role": "6-spoked guide roller wheel R_wheel=0.70 m, 4 instances (Tier 3 Local)"
+        },
+        {
+          "id": "climber_brake_pad",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_brake_pad.glb",
+          "bytes": 654000,
+          "sha256": "e520346acb125812fbc04f9aeb01e98bce9adae73ec0f0450c88b2072b3efaf8",
+          "role": "Opposing friction brake caliper pad, 8 instances (Tier 3 Local)"
+        },
+        {
+          "id": "cladding_ochre_service_v1",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/cladding_ochre_service_v1.glb",
+          "bytes": 1176552,
+          "sha256": "3a73add6a6fb2fd00df53d037597ea38fab4a395949cd43ae2299ad2db6ec836",
+          "role": "On-demand ochre-gold service cladding prototype for seg_5 orbitCladdingState=seg5_ochre_upgrade (lazy on Tier 2/3)"
+        },
+        {
+          "id": "ce_coupling_ring_shrunk_bore",
+          "repo_rel_path": "exp_elevator_h4/assets/meshes/ce_coupling_ring_shrunk_bore.glb",
+          "bytes": 715460,
+          "sha256": "ecd1833c3d216faddd750bc87abdc575902dba5b0af637bca825b0f4f9309313",
+          "role": "Retained H4/H4d counterexample shrunk-bore ring (excluded from Tier B structure map)"
+        }
+      ]
+    },
+    "exp_elevator_h4b": {
+      "pinned_commit_sha": "cf17f76a196b02902dd302636d5f070f745d43f7",
+      "upstream_root_rel": "../exp_elevator_h4b",
+      "files": [
+        {
+          "id": "h4b_spec",
+          "repo_rel_path": "exp_elevator_h4b/elevator_h4b_spec.json",
+          "bytes": 37017,
+          "sha256": "5de5c3cb1f38514cab094827d214dadd5535bb796f2196a54f2ba834e121a381",
+          "role": "Pinned H4b 10-segment scale, instancing, local shadow cascade & 10s rail specification"
+        },
+        {
+          "id": "h4b_instance_table_10seg",
+          "repo_rel_path": "exp_elevator_h4b/assets/instance_table_10seg.json",
+          "bytes": 29033,
+          "sha256": "716e301257f08a72c1743a89122e6f723c5b7e95986c6c1008022ad1f7848b62",
+          "role": "Canonical 10-segment (43 instances, 9 coupling rings) deterministic instance table"
+        },
+        {
+          "id": "h4b_math_js",
+          "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_math.js",
+          "bytes": 84289,
+          "sha256": "2962ed0a00a7dd59b2499ce53889f6475626a6b1711c2030a1d22c4650d4394a",
+          "role": "H4b math, frustum culling, Mode C local shadow cascade, PCHIP 10s camera rail, and kinematics"
+        },
+        {
+          "id": "h4b_loader_js",
+          "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_loader.js",
+          "bytes": 33839,
+          "sha256": "0ab395038ba7534feea9cdb75412d772c49f32b04004502a34152655b42779d0",
+          "role": "H4b read-only GLB and texture asset loader"
+        },
+        {
+          "id": "h4b_renderer_js",
+          "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_renderer.js",
+          "bytes": 104306,
+          "sha256": "30d7e97873c3e8eb54b55d933de5e47ff17e0a771fe860f01d509df1b401b822",
+          "role": "H4b WebGL2 instanced renderer baseline"
+        }
+      ]
+    },
+    "exp_elevator_h4c": {
+      "pinned_commit_sha": "c73b071fcded3661580b9f635198a4b949b66d66",
+      "upstream_root_rel": "../exp_elevator_h4c",
+      "fallback_ref_rel": "../../upstream_refs/h4c_c73b071/exp_elevator_h4c",
+      "forbidden_fault_maps": [
+        "exp_elevator_h4c/assets/baked/coupling_ring_fail_climber_shadow_1024.png"
+      ],
+      "files": [
+        {
+          "id": "h4c_coupling_ring_struct_B_1024",
+          "repo_rel_path": "exp_elevator_h4c/assets/baked/coupling_ring_struct_B_1024.png",
+          "bytes": 322516,
+          "sha256": "112873dd1d7ab0f0a3846ed50958971b631d6a077c147757871857b75d0a6d99",
+          "role": "Single shared 1024x1024 RGBA8 linear local structure atlas (Tier 3 RingAuto lazy)"
+        },
+        {
+          "id": "h4c_ring_struct_spec",
+          "repo_rel_path": "exp_elevator_h4c/RING_STRUCT_SPEC.md",
+          "bytes": 6170,
+          "sha256": "92cd33c0b5879a45f5f1a263ebd21c8526e98c993c2099f0279a636d65e37c94",
+          "role": "H4c Tier B coupling_ring local structure integration contract"
+        }
+      ]
+    },
+    "exp_elevator_h4d": {
+      "pinned_commit_sha": "e248d8eeb1046095da2cfc28f8657a604e52fd97",
+      "upstream_root_rel": "../exp_elevator_h4d",
+      "files": [
+        {
+          "id": "h4d_spec",
+          "repo_rel_path": "exp_elevator_h4d/elevator_h4d_spec.json",
+          "bytes": 20272,
+          "sha256": "3edc24b39fe7685c688640b693ff46de6649034dac5967c8a71f513eddc05fc8",
+          "role": "Pinned H4d 10-segment tracking + per-ring RingAuto specification"
+        },
+        {
+          "id": "h4d_index_html",
+          "repo_rel_path": "exp_elevator_h4d/web/index.html",
+          "bytes": 22162,
+          "sha256": "5a70c61f8ea63d31efe6c26527c5251edcb48d1eb055093ae937170d31c6dadd",
+          "role": "Untouched H4d standalone fallback entry page"
+        },
+        {
+          "id": "h4d_renderer_js",
+          "repo_rel_path": "exp_elevator_h4d/web/js/elevator_h4d_renderer.js",
+          "bytes": 71424,
+          "sha256": "c23c32450fbfca32edf9c580ba63bae6ba143ef3732d7f9b7a7e6457d2630c2f",
+          "role": "H4d WebGL2 renderer with Mode C local shadow + per-ring Tier B uRingStructMap (unit 8)"
+        },
+        {
+          "id": "h4d_app_js",
+          "repo_rel_path": "exp_elevator_h4d/web/js/elevator_h4d_app.js",
+          "bytes": 34258,
+          "sha256": "8a31909e49bf0031528d1f3316b688aa60e09115c3583e76bd92e842730f91ef",
+          "role": "H4d standalone application controller & fallback reference"
+        },
+        {
+          "id": "h4d_common_vert",
+          "repo_rel_path": "exp_elevator_h4d/web/shaders/elevator_h4d_common.vert.glsl",
+          "bytes": 3284,
+          "sha256": "0f03c71044e87e0d48252833fc982572c01afc72dbd2b7d419bc055d5f3621d2",
+          "role": "H4d common instanced vertex shader unpacking per-ring ringStructWeight"
+        },
+        {
+          "id": "h4d_f1_ring_frag",
+          "repo_rel_path": "exp_elevator_h4d/web/shaders/f1_elevator_h4d_ring.frag.glsl",
+          "bytes": 18043,
+          "sha256": "15ca66114e6ba5be5f635f7d6659329f38377e6e89ebeab1285b7c9b6a7ab4bb",
+          "role": "H4d F1 painterly fragment shader with dual-cascade shadow + Tier B ring modulation"
+        },
+        {
+          "id": "h4d_f3_ring_frag",
+          "repo_rel_path": "exp_elevator_h4d/web/shaders/f3_elevator_h4d_ring.frag.glsl",
+          "bytes": 22005,
+          "sha256": "7121c054241079af06da6c0f181d79dbf94aeba6f5bc26a7f0b1cb483db639f0",
+          "role": "H4d F3 brushstroke fragment shader with dual-cascade shadow + Tier B ring modulation"
+        },
+        {
+          "id": "h4d_freeze_json",
+          "repo_rel_path": "exp_elevator_h4d/exchange/elevator_h4d_v1/freeze.json",
+          "bytes": 25745,
+          "sha256": "fd7e8883a4138f4dce5a61ab8e859b96204367a1efa9e291649fc9383f835f83",
+          "role": "Pinned H4d frozen verification manifest (elevator_h4d_v1)"
+        }
+      ]
+    },
+    "exp_elevator_h5": {
+      "pinned_commit_sha": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+      "upstream_root_rel": "../exp_elevator_h5",
+      "fallback_ref_rel": "../../upstream_refs/h5_f2287c4/exp_elevator_h5",
+      "files": [
+        {
+          "id": "h5_orbit_spec",
+          "repo_rel_path": "exp_elevator_h5/h5_orbit_spec.json",
+          "bytes": 15376,
+          "sha256": "a697b52ceb77a814bf49670bfd487f6415b432504c3ee76c888e59d64a8cad6c",
+          "role": "Pinned H5 3-tier offline orbit-to-elevator specification and camera authority"
+        },
+        {
+          "id": "h5_continuity_audit",
+          "repo_rel_path": "exp_elevator_h5/deliverables/reports/h5_continuity_audit.json",
+          "bytes": 6221,
+          "sha256": "259122013a196f239c79095cac229068e9aa0628fcca1763c48ec807918ec323",
+          "role": "Pinned H5 horizon/sun/scale continuity audit baseline"
+        },
+        {
+          "id": "h5_planet_ray_sphere_f64",
+          "repo_rel_path": "exp_elevator_h5/tools/planet_ray_sphere_f64.py",
+          "bytes": 24100,
+          "sha256": "815d604898b5885c9e7dc474d62ef493f4139b0637196442a5112d7d05cb0512",
+          "role": "Pinned H5 float64 ray-sphere planet reference math & basis construction"
+        },
+        {
+          "id": "h5_build_and_render",
+          "repo_rel_path": "exp_elevator_h5/tools/build_and_render_h5.py",
+          "bytes": 57138,
+          "sha256": "0d49b3ae3614b2eeb3f1319506af2be949b460a10d05a8c30f7325e42bcaf7bd",
+          "role": "Pinned H5 Shot 1/Shot 2 trajectory and rendering reference"
+        },
+        {
+          "id": "h5_video_9p4s_720p30",
+          "repo_rel_path": "exp_elevator_h5/deliverables/videos/h5_orbit_to_elevator_9p4s_720p30.mp4",
+          "bytes": 3291198,
+          "sha256": "0ce6e78729d41c5afff9fbd1656cc32336e31d3ba4823d5619def226907a36c7",
+          "role": "Pinned H5 offline 9.4s 720p30 visual comparison reference reel"
+        },
+        {
+          "id": "h5_ref_shot1_global_display_720p",
+          "repo_rel_path": "exp_elevator_h5/deliverables/frames/shot1_global_display_720p.png",
+          "bytes": 160278,
+          "sha256": "2a546080364c15487aad8b969d5efeb80df46ca39c3ebbe226fe5ca430815f85",
+          "role": "H5 Shot 1 Global L0 Display-Enhanced 720p comparison reference frame"
+        },
+        {
+          "id": "h5_ref_cut1_before_s1_f083",
+          "repo_rel_path": "exp_elevator_h5/deliverables/frames/cut_boundaries/cut1_before_s1_f083.png",
+          "bytes": 237157,
+          "sha256": "a7fc287b195a83bea1d7abae67aa123fa98dc3b49601bdaccdbe8dba7dfa186d",
+          "role": "H5 Cut 1 pre-transition frame (end of Shot 1, f083) comparison reference"
+        },
+        {
+          "id": "h5_ref_cut1_after_s2_f084",
+          "repo_rel_path": "exp_elevator_h5/deliverables/frames/cut_boundaries/cut1_after_s2_f084.png",
+          "bytes": 189165,
+          "sha256": "46f746ec24c2c36608a2ffb7ef66b285bcf0f2422ff8a0235e83c87a20177eeb",
+          "role": "H5 Cut 1 post-transition frame (start of Shot 2, f084) comparison reference"
+        },
+        {
+          "id": "h5_ref_shot2_mid_display_720p",
+          "repo_rel_path": "exp_elevator_h5/deliverables/frames/shot2_mid_display_720p.png",
+          "bytes": 190995,
+          "sha256": "f744fe0b8e134002c28385a38382ccbdab2be08974c10423636cfe7d6bc6a291",
+          "role": "H5 Shot 2 Mid-Orbit 1800m Display-Enhanced 720p comparison reference frame"
+        },
+        {
+          "id": "h5_ref_cut2_before_s2_f155",
+          "repo_rel_path": "exp_elevator_h5/deliverables/frames/cut_boundaries/cut2_before_s2_f155.png",
+          "bytes": 217139,
+          "sha256": "fafa4411368a5bebc51d737dcc7c90993532d26d4342f9482bea015d4c76e07d",
+          "role": "H5 Cut 2 pre-transition frame (end of Shot 2 @ 840.7m, f155) comparison reference"
+        },
+        {
+          "id": "h5_ref_cut2_after_s3_h4b_f156",
+          "repo_rel_path": "exp_elevator_h5/deliverables/frames/cut_boundaries/cut2_after_s3_h4b_f156.png",
+          "bytes": 369370,
+          "sha256": "d4ce6f9431bd20864e8e2405504230d66b5ae371ad3936e61ed71bc56b0c0838",
+          "role": "H5 Cut 2 post-transition frame (entry into H4b t=1.0s, f156) comparison reference"
+        }
+      ]
+    },
+    "exp_elevator_h5b": {
+      "pinned_commit_sha": "d45d812f1560c6340ba210ce20fc2dadc23fb935",
+      "upstream_root_rel": "../exp_elevator_h5b",
+      "files": [
+        {
+          "id": "h5b_orbit_player_spec",
+          "repo_rel_path": "exp_elevator_h5b/h5b_orbit_player_spec.json",
+          "bytes": 28537,
+          "sha256": "1f7f4f52bc16e038dce5b155b3d2c13a513651e6a0e93b7be6ea234eb62ccad1",
+          "role": "Inherited H5b 3-tier realtime player specification"
+        },
+        {
+          "id": "h5b_index_html",
+          "repo_rel_path": "exp_elevator_h5b/web/index.html",
+          "bytes": 23524,
+          "sha256": "c0152d0e2819da0e0c12b528914c6478be1e2773acc00cb069a10257c06048e7",
+          "role": "Untouched H5b standalone 3-tier fallback entry page"
+        },
+        {
+          "id": "h5b_serve_py",
+          "repo_rel_path": "exp_elevator_h5b/web/serve.py",
+          "bytes": 17894,
+          "sha256": "d3fe0e50522806e48b8ca412d05679ac82765f5323bcfc1cbe6af3c26a5d9410",
+          "role": "H5b 6-mount static HTTP server reference"
+        },
+        {
+          "id": "h5b_orbit_math_js",
+          "repo_rel_path": "exp_elevator_h5b/web/js/h5b_orbit_math.js",
+          "bytes": 26614,
+          "sha256": "1309fc9d4563506d5c75aef78ece821b1d68a5599fd182f2df4598d549d5ff02",
+          "role": "H5b UMD float64 multi-scale orbit, planet basis, projection & tether math module"
+        },
+        {
+          "id": "h5b_orbit_player_js",
+          "repo_rel_path": "exp_elevator_h5b/web/js/h5b_orbit_player.js",
+          "bytes": 90431,
+          "sha256": "c5ae688f13f6cf9dd40ad49f3b3b743d33bec4307fc62391693674b49c905ca0",
+          "role": "H5b WebGL2 3-tier realtime player subclassing ElevatorH4dRenderer"
+        },
+        {
+          "id": "h5b_orbit_app_js",
+          "repo_rel_path": "exp_elevator_h5b/web/js/h5b_orbit_app.js",
+          "bytes": 29712,
+          "sha256": "9c6142d511af1c81948d7564f7beed8df7b18d0a5886a9c16a065489393bcf32",
+          "role": "H5b application controller & HUD wiring reference"
+        },
+        {
+          "id": "h5b_planet_orbit_frag",
+          "repo_rel_path": "exp_elevator_h5b/web/shaders/planet_orbit_h5b.frag.glsl",
+          "bytes": 19331,
+          "sha256": "4ba10ae0fce681fb5ecd60454be8b9a39d364b0dc5c6d5c0944d5adbce4d7ae3",
+          "role": "H5b analytical ray-sphere planet, atmosphere, tether & node glint fragment shader"
+        },
+        {
+          "id": "h5b_inputs_audit",
+          "repo_rel_path": "exp_elevator_h5b/deliverables/h5b_inputs_audit.json",
+          "bytes": 44286,
+          "sha256": "9ce46adf0d9d8855c63c9d4e073c6889a8778beb59c88a58a87409932f3b4ba3",
+          "role": "H5b upstream input & float64 camera math audit baseline"
+        },
+        {
+          "id": "h5b_stage1_report",
+          "repo_rel_path": "exp_elevator_h5b/deliverables/h5b_stage1_report.json",
+          "bytes": 165539,
+          "sha256": "d3ab0891a1b0a4015a4638d9b87f08ebcd7d13dcce6276d2d0222580abdf62dd",
+          "role": "H5b Stage 1 visual continuity report baseline"
+        },
+        {
+          "id": "h5b_eval_report",
+          "repo_rel_path": "exp_elevator_h5b/deliverables/h5b_eval_report.json",
+          "bytes": 49431,
+          "sha256": "8301b481d25031c08d005361d51871c01f6682caf64e90605e50efda83be672d",
+          "role": "H5b Stage 2 QA & SwiftShader serial benchmark baseline"
+        },
+        {
+          "id": "h5b_freeze_json",
+          "repo_rel_path": "exp_elevator_h5b/exchange/elevator_h5b_v1/freeze.json",
+          "bytes": 36432,
+          "sha256": "ed7f79ec4c1f6e08ea897efbdf050a440ba85714af33f257783fa1236fb85934",
+          "role": "Pinned H5b frozen verification manifest (elevator_h5b_v1)"
+        }
+      ]
+    },
+    "exp_elevator_h5c": {
+      "pinned_commit_sha": "a95d3435731c244cb71cd131955d0814a80cb621",
+      "upstream_root_rel": "../exp_elevator_h5c",
+      "files": [
+        {
+          "id": "h5c_gpu_coast_spec",
+          "repo_rel_path": "exp_elevator_h5c/h5c_gpu_coast_spec.json",
+          "bytes": 56798,
+          "sha256": "a3677f78a502e236ed7cfd3f7d7aaabb6ccdfb03953e7ac25b228536bb143d1a",
+          "role": "Parent H5c 4-tier GPU benchmark & coastal anchor specification"
+        },
+        {
+          "id": "h5c_index_html",
+          "repo_rel_path": "exp_elevator_h5c/web/index.html",
+          "bytes": 33578,
+          "sha256": "318c06ce180e3b22ec6869a039012fafa506840bebe3b94bafb5be3f0196f38f",
+          "role": "Untouched H5c standalone 4-tier + ?bench=1 fallback entry page"
+        },
+        {
+          "id": "h5c_serve_py",
+          "repo_rel_path": "exp_elevator_h5c/web/serve.py",
+          "bytes": 21020,
+          "sha256": "01af2b6d87859cb259f75a848a1c0a184d934047cc29ef1afed14f9899e3bb7b",
+          "role": "H5c 8-mount static HTTP server reference"
+        },
+        {
+          "id": "h5c_orbit_coast_player_js",
+          "repo_rel_path": "exp_elevator_h5c/web/js/h5c_orbit_coast_player.js",
+          "bytes": 64941,
+          "sha256": "0ac8007b0419c987f58e49703a0a1b198668bd1411a554bf59e5d7891d4e2cea",
+          "role": "H5c WebGL2 4-tier player subclassing ElevatorH5bOrbitPlayer with setCoastAssetPack()"
+        },
+        {
+          "id": "h5c_orbit_coast_app_js",
+          "repo_rel_path": "exp_elevator_h5c/web/js/h5c_orbit_coast_app.js",
+          "bytes": 48947,
+          "sha256": "53085da2e10bad96600446fa464c1a45d3b81be01d6ab569fb9750561231d964",
+          "role": "H5c application controller & HUD wiring reference"
+        },
+        {
+          "id": "h5c_gpu_bench_js",
+          "repo_rel_path": "exp_elevator_h5c/web/js/h5c_gpu_bench.js",
+          "bytes": 49500,
+          "sha256": "852adb6d38b829d66d7a92b12149ac777cd43bb3b7f3dfb3d03e26f3de926c38",
+          "role": "H5c dual-methodology WebGL2 GPU benchmark engine (h5c_gpu_bench_report_v1)"
+        },
+        {
+          "id": "h5c_coast_plate_frag",
+          "repo_rel_path": "exp_elevator_h5c/web/shaders/coast_plate_h5c.frag.glsl",
+          "bytes": 7791,
+          "sha256": "4dce0144e1b3a7bcd3e79d50d2a29179e2659ca0fa0382472ff0f7f5219c2a33",
+          "role": "H5c raw sRGB pass-through & procedural fallback Tier 0 coast plate fragment shader"
+        },
+        {
+          "id": "h5c_inputs_audit",
+          "repo_rel_path": "exp_elevator_h5c/deliverables/h5c_inputs_audit.json",
+          "bytes": 65350,
+          "sha256": "bc2e5e9f31ca4c5fac016c336cdf3dd621948fc56a43bfa4b48b94cc0c41619a",
+          "role": "H5c 7-upstream inputs & math audit baseline"
+        },
+        {
+          "id": "h5c_eval_report",
+          "repo_rel_path": "exp_elevator_h5c/deliverables/h5c_eval_report.json",
+          "bytes": 74657,
+          "sha256": "8852313c8983b96ecc8da8c9c1a6ca8cbad2fba665ebacd26f0eba8fed9c592d",
+          "role": "H5c 4-tier QA, slow-net, CE-H5C-1 & fallback eval baseline"
+        },
+        {
+          "id": "h5c_gpu_bench_swiftshader",
+          "repo_rel_path": "exp_elevator_h5c/deliverables/h5c_gpu_bench_swiftshader.json",
+          "bytes": 68314,
+          "sha256": "aeb2f0015a3cb4a798719f780bb7a66d0deff23483d9077d264ec3f62bceb0c6",
+          "role": "H5c SwiftShader software WebGL2 baseline benchmark report"
+        },
+        {
+          "id": "h5c_freeze_json",
+          "repo_rel_path": "exp_elevator_h5c/exchange/elevator_h5c_v1/freeze.json",
+          "bytes": 44614,
+          "sha256": "98e71b204c161fa24a651d9741a2f2f84b732df50e1d8d787b21237a941fa2db",
+          "role": "Pinned H5c frozen verification manifest (elevator_h5c_v1)"
+        }
+      ]
+    },
+    "exp_elevator_h6": {
+      "pinned_commit_sha": "630eb63e81153818761e1b19c8844dd74c87fa14",
+      "upstream_root_rel": "../exp_elevator_h6",
+      "fallback_ref_rel": "../../upstream_refs/h6_630eb63/exp_elevator_h6",
+      "files": [
+        {
+          "id": "h6_coast_spec",
+          "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/spec/h6_coast_spec.json",
+          "bytes": 7112,
+          "sha256": "653faa79259d98f1f92c43d65904f20aa32540a7fcd1a0afa95eb3a3bbdf8101",
+          "role": "Canonical H6 equatorial coastal anchor site, coordinate, lighting & camera specification"
+        },
+        {
+          "id": "h6_anchor_uv_audit",
+          "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/reports/h6_anchor_uv_audit.json",
+          "bytes": 9444,
+          "sha256": "52239824abb9e46e5a93856521ba7c22179106187070c28800c9feade75b9339",
+          "role": "H6 equatorial UV (0.5, 0.5) verification and 8-sector sea/land compass audit"
+        },
+        {
+          "id": "h6_coast_audit",
+          "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/reports/h6_coast_audit.json",
+          "bytes": 2431,
+          "sha256": "f4883276473a1e67f8b6d48c2b5282defa7dfc535b4f1de7c0fd91d054d01140",
+          "role": "H6 quantitative 2-shot coastal continuity, shadow & 842 km visibility audit"
+        },
+        {
+          "id": "h6_errata_h5_md",
+          "repo_rel_path": "exp_elevator_h6/errata_h5/ERRATA_H5.md",
+          "bytes": 6188,
+          "sha256": "18fc1f983ced0e7439cec23a35245410800550db088cc4cfedd21b0e881f1083",
+          "role": "H5 continuity audit errata & track-04 eye_y=455.0 m vs 440.5 m technical note"
+        },
+        {
+          "id": "h6_errata_h5_audit",
+          "repo_rel_path": "exp_elevator_h6/errata_h5/errata_h5_audit.json",
+          "bytes": 15131,
+          "sha256": "c28bb888f2dc2d97519753badd24e1bba62098d727a0aa554894ed87fab3ff11",
+          "role": "Structured H5 errata measurements preserving old H5 values verbatim"
+        },
+        {
+          "id": "h6_shot1_final_unmarked_720p",
+          "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot1_final_unmarked_720p.png",
+          "bytes": 1683140,
+          "sha256": "659b0c4e838efb629a7cbc3499a337697e455152fe4f37896daecabea6f00298",
+          "role": "Legacy H6 Tier A placeholder Shot 1 (retained read-only for H5c fallback & A/B/C comparison)"
+        },
+        {
+          "id": "h6_shot2_final_unmarked_720p",
+          "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot2_final_unmarked_720p.png",
+          "bytes": 1627766,
+          "sha256": "b0d9853786255fbd07855b77b5a5a7c50efe30fdb072da1366bcb21167813e78",
+          "role": "Legacy H6 Tier A placeholder Shot 2 (retained read-only for H5c fallback & A/B/C comparison)"
+        },
+        {
+          "id": "h6_equatorial_anchor_location_map",
+          "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/maps/h6_equatorial_anchor_location_map.png",
+          "bytes": 654906,
+          "sha256": "2d71f65ccd4ebdecf60809f8de8d92a3b0d227bc812084105511b66657f980d7",
+          "role": "H6 equatorial anchor UV (0.50, 0.50) compass & macro land/sea reference map"
+        },
+        {
+          "id": "h6_freeze_json",
+          "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/freeze.json",
+          "bytes": 22042,
+          "sha256": "76e32ebaeb36267eeb4bf8161b8c9f17d4c30c0059ce35751661ea89f0d244ba",
+          "role": "Pinned H6 frozen verification manifest (elevator_h6_v1)"
+        }
+      ]
+    },
+    "exp_elevator_h6b": {
+      "pinned_commit_sha": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+      "upstream_root_rel": "../exp_elevator_h6b",
+      "fallback_ref_rel": "../../upstream_refs/h6b_3fce90c/exp_elevator_h6b",
+      "files": [
+        {
+          "id": "h6b_coast_polish_spec",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/spec/h6b_coast_polish_spec.json",
+          "bytes": 4500,
+          "sha256": "94853278f9339db7ec0261862e586c3735c3f7783ca3c025d31ce02e75290d1d",
+          "role": "Canonical H6b locked contracts & R13 defect fix specification"
+        },
+        {
+          "id": "h6b_polish_audit",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/reports/h6b_polish_audit.json",
+          "bytes": 6515,
+          "sha256": "e5fd09510bc0d1b7c023bff778013534fa9bf1fd16d7fa1c021d0f30a2b620a0",
+          "role": "H6b quantitative gate audit (chiaroscuro, waterline darkening, reflection gain, +8m leak=0)"
+        },
+        {
+          "id": "h6b_tierC_f2_audit",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/reports/h6b_tierC_f2_audit.json",
+          "bytes": 1852,
+          "sha256": "9a0e3d875b79e27fd3c00e0862313b163b09152c475493cc6606c3cbac1af057",
+          "role": "H6b Tier C controlled F2 mask-lock & delta-locked vs naive edit drift audit"
+        },
+        {
+          "id": "h6b_shot1_fg_mask_audit",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/reports/shot1_fg_mask_audit.json",
+          "bytes": 1177,
+          "sha256": "230d4e14ca87a783d01c960298eb13ee4fac778133c0f12a407997e3556bb57f",
+          "role": "H6b Shot 1 painted palm contour mask vs old H6 ellipsoid sand-leak audit"
+        },
+        {
+          "id": "h6b_freeze_json",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/freeze.json",
+          "bytes": 20189,
+          "sha256": "c83638a49d1c8c923f829daf25da5e6c14a672f4077bdadb1e82dc8e919e1601",
+          "role": "Pinned H6b frozen verification manifest (elevator_h6b_v1)"
+        },
+        {
+          "id": "h6b_shot1_tierC_base_720p",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_720p.png",
+          "bytes": 1727244,
+          "sha256": "4c20b2569432ff07df176607f8da29de2f13d29e6a8bc0d618921a8137eed7ac",
+          "role": "Tier 0 default Shot 1 Establishing — H6b Tier C (controlled local F2) base_18_5m 1280x720"
+        },
+        {
+          "id": "h6b_shot1_tierC_base_1080p",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_1080p.png",
+          "bytes": 3351055,
+          "sha256": "daa131201808e0f03a18134e80ecb5b7ecd872128a71a632ab46310eaa069abd",
+          "role": "Tier 0 optional Shot 1 Hero — H6b Tier C (controlled local F2) base_18_5m 1920x1080"
+        },
+        {
+          "id": "h6b_shot1_tierC_deckUp8m_720p",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_localEdit_deckUp8m_720p.png",
+          "bytes": 1722048,
+          "sha256": "a5139874388370520e8183b2d05f2ca3dc8f67403ff1c8349f09b9027d9e8e4d",
+          "role": "Tier 0 Shot 1 Establishing — H6b Tier C upgraded_26_5m (+8.0 m delta-locked) 1280x720"
+        },
+        {
+          "id": "h6b_shot2_tierC_base_720p",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_controlledF2_720p.png",
+          "bytes": 1742293,
+          "sha256": "561bb9b611ef0e5d42ae8f856c0cce44585892fea3cb06749f2b3a76bc75a505",
+          "role": "Tier 0 Shot 2 Waterline Upward — H6b Tier C (controlled local F2) base_18_5m 1280x720"
+        },
+        {
+          "id": "h6b_shot2_tierC_deckUp8m_720p",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png",
+          "bytes": 1726787,
+          "sha256": "ce204e605ea238d16174179d974b1549515129ea1357e4c7511b261a9e84ff64",
+          "role": "Tier 0 Shot 2 Waterline Upward — H6b Tier C upgraded_26_5m (+8.0 m delta-locked) 1280x720"
+        },
+        {
+          "id": "h6b_shot1_tierB_base_720p",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_720p.png",
+          "bytes": 1703869,
+          "sha256": "9c2c74de4e5d38ea24fe918aa7a3af2354d3d368d3ee2756385d86155bd00ec6",
+          "role": "Tier 0 Shot 1 Establishing — H6b Tier B (pure 3D + Style E F1) base_18_5m 1280x720"
+        },
+        {
+          "id": "h6b_shot1_tierB_base_1080p",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_1080p.png",
+          "bytes": 3345838,
+          "sha256": "2c0d8c0a7d90137054fe1eb426d3269f4dfef765b757e4824599015bdc9a263f",
+          "role": "Tier 0 optional Shot 1 Hero — H6b Tier B (pure 3D + Style E F1) base_18_5m 1920x1080"
+        },
+        {
+          "id": "h6b_shot1_tierB_deckUp8m_720p",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_localEdit_deckUp8m_720p.png",
+          "bytes": 1705929,
+          "sha256": "49bbf6fdb741f457c75320e2ce852cc96460519445432000ad17e721c67d0be6",
+          "role": "Tier 0 Shot 1 Establishing — H6b Tier B upgraded_26_5m (+8.0 m local edit) 1280x720"
+        },
+        {
+          "id": "h6b_shot2_tierB_base_720p",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_unmarked_720p.png",
+          "bytes": 1689624,
+          "sha256": "bfaa62455f993a9bd06eff29664501d22b05952fbfee851572983039d788e7be",
+          "role": "Tier 0 Shot 2 Waterline Upward — H6b Tier B (pure 3D + Style E F1) base_18_5m 1280x720"
+        },
+        {
+          "id": "h6b_shot2_tierB_deckUp8m_720p",
+          "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_localEdit_deckUp8m_720p.png",
+          "bytes": 1692680,
+          "sha256": "94e74050fe359ebb0d02c6980aacee198cd696687a291a91fb0b6b1679ac8d36",
+          "role": "Tier 0 Shot 2 Waterline Upward — H6b Tier B upgraded_26_5m (+8.0 m local edit) 1280x720"
+        }
+      ]
+    },
+    "exp_gpu_bench_hw": {
+      "pinned_commit_sha": "3532398ad996a6e9dfdecb7f10f42e7e4b6af09d",
+      "upstream_root_rel": "../exp_gpu_bench_hw",
+      "fallback_ref_rel": "../../upstream_refs/hw_bench_3532398/exp_gpu_bench_hw",
+      "files": [
+        {
+          "id": "rtx3050_h5c_gpu_bench_json",
+          "repo_rel_path": "exp_gpu_bench_hw/h5c_gpu_bench_hardware_gpu_2026-12-16T04-20-50-660Z.json",
+          "bytes": 76412,
+          "sha256": "f98774729d9025eb4af580ae5e7fcd2fda45119cbe50169db81e4a627c415694",
+          "role": "Immutable read-only RTX 3050 Laptop GPU hardware benchmark JSON (H5c @ 2560x1313 170Hz)"
+        },
+        {
+          "id": "rtx3050_bench_report_md",
+          "repo_rel_path": "exp_gpu_bench_hw/REPORT.md",
+          "bytes": 5019,
+          "sha256": "8b7a80f5c6c34195cf82244ed794a33b8066ef4fece5db7264d20677b8fc4b46",
+          "role": "RTX 3050 hardware benchmark environment & summary report"
+        },
+        {
+          "id": "rtx3050_sha256sums",
+          "repo_rel_path": "exp_gpu_bench_hw/SHA256SUMS.txt",
+          "bytes": 218,
+          "sha256": "173a6346e068aaf40f559276d09944e3f3c713ac80aeec6f45a36708e0118fcc",
+          "role": "RTX 3050 hardware archive SHA-256 verification list"
+        }
+      ]
+    }
+  },
+  "tiers_and_cameras": {
+    "camera_authority_note": "Orbital tiers strictly sourced from exp_elevator_h5/h5_orbit_spec.json reconciled with exp_elevator_h6/errata_h5/ERRATA_H5.md (eye_end = [351.0, 455.0, 764.0], pitch = -17.31 deg, azimuth = 24.67 deg, radius_xz = 840.7 m; rejecting legacy v1 draft eye_y = 440.5 m). Tier 0 Coast shots strictly locked to H6/H6b cameras (Cam_H6_Shot1_CoastEstablish, Cam_H6_Shot2_LocalUpward).",
+    "demo_timeline_total_s": 14.2,
+    "demo_fps": 30,
+    "fallback_urls": {
+      "h5c_realtime_player": "/exp_elevator_h5c/web/index.html",
+      "h5b_realtime_player": "/exp_elevator_h5b/web/index.html",
+      "h4d_local_ring_prototype": "/exp_elevator_h4d/web/index.html"
+    },
+    "tier0_coast": {
+      "tier_id": "tier0_coast",
+      "label": "Tier 0 — Equatorial Coastal Surface Anchor (anchor_eq_coast_01, H6b Tier C Default / Tier B Switchable)",
+      "altitude_km": 0.0,
+      "anchor_id": "anchor_eq_coast_01",
+      "default_coast_tier": "C",
+      "supported_coast_tiers": ["C", "B"],
+      "asset_pack_id": "h6b_coast_tierC_controlledF2_v1",
+      "default_shot_id": "coast_establishing",
+      "shot_ids": [
+        "coast_establishing",
+        "coast_waterline_upward"
+      ],
+      "default_deck_state": "base_18_5m",
+      "requires_orbital_glbs": false,
+      "entry_from_tier1_hotspot_rp": [0.0, 0.0, 0.0],
+      "ground_visibility_truth_842km_px_720p": 0.5346
+    },
+    "tier1_global": {
+      "tier_id": "tier1_global",
+      "label": "Tier 1 — Global L0 Planet Panorama",
+      "demo_t_range_s": [0.0, 2.8],
+      "interpolation": "smoothstep01 in log(r_xz), azimuth_rad, linear eye_y, linear tgt, linear fov_v_deg",
+      "camera_start_rp": {
+        "pos": [5.25, 1.95, 8.75],
+        "tgt": [0.0, 1.88, 0.0],
+        "up": [0.0, 1.0, 0.0],
+        "fov_v_deg": 48.0
+      },
+      "camera_end_rp": {
+        "pos": [1.45, 0.55, 3.16],
+        "tgt": [0.0, 0.52, 0.0],
+        "up": [0.0, 1.0, 0.0],
+        "fov_v_deg": 42.0
+      },
+      "planet_center_rp": [0.0, -1.0, 0.0],
+      "planet_radius_rp": 1.0,
+      "planet_basis": "equatorial_l0",
+      "coast_anchor_world_rp": [0.0, 0.0, 0.0],
+      "planet_params": {
+        "city_intensity": 0.95,
+        "cloud_opacity": 0.62,
+        "desat_amount": 0.18,
+        "horizon_atmo_gain": 1.0
+      },
+      "display_tether_target_px_720p": 2.0
+    },
+    "tier2_approach": {
+      "tier_id": "tier2_approach",
+      "label": "Tier 2 — Mid-Orbit Approach (h = 842 km LEO Transfer Terminal)",
+      "demo_t_range_s": [2.8, 5.2],
+      "interpolation": "smoothstep01 in log(r_xz) at constant azimuth_deg=24.67 and pitch_deg=-17.31 (eye_y = 193.0 + r_xz * tan(17.31 deg))",
+      "ignored_legacy_advice_eye_y_m": 440.5,
+      "camera_start_m": {
+        "pos": [1002.0, 941.0, 2180.7],
+        "tgt": [0.0, 193.0, 0.0],
+        "up": [0.0, 1.0, 0.0],
+        "fov_v_deg": 41.3,
+        "radius_xz_m": 2400.0,
+        "azimuth_deg": 24.67,
+        "pitch_deg": -17.31
+      },
+      "camera_key_m": {
+        "pos": [751.5, 754.0, 1635.5],
+        "tgt": [0.0, 193.0, 0.0],
+        "up": [0.0, 1.0, 0.0],
+        "fov_v_deg": 41.3,
+        "radius_xz_m": 1800.0,
+        "azimuth_deg": 24.67,
+        "pitch_deg": -17.31
+      },
+      "camera_end_m": {
+        "pos": [351.0, 455.0, 764.0],
+        "tgt": [0.0, 193.0, 0.0],
+        "up": [0.0, 1.0, 0.0],
+        "fov_v_deg": 41.3,
+        "radius_xz_m": 840.7,
+        "azimuth_deg": 24.67,
+        "pitch_deg": -17.31
+      },
+      "planet_center_m": [0.0, -7220000.0, 0.0],
+      "planet_radius_m": 6378000.0,
+      "planet_basis": "h4b_local",
+      "planet_basis_params": {
+        "tilt_rad": 0.22,
+        "rot_y_rad": 0.16
+      },
+      "planet_params": {
+        "city_intensity": 0.80,
+        "cloud_opacity": 0.68,
+        "desat_amount": 0.24,
+        "horizon_atmo_gain": 1.65
+      },
+      "display_tether_target_px_720p": 1.95,
+      "true_tether_1px_dist_m": 1241.0
+    },
+    "tier3_local": {
+      "tier_id": "tier3_local",
+      "label": "Tier 3 — Local Orbital Terminal & Ring Crossing (Untouched H4d Real-Time Integration)",
+      "demo_t_range_s": [5.2, 14.2],
+      "local_t_formula": "local_t = 1.0 + (demo_t - 5.2)",
+      "local_t_entry_s": 1.0,
+      "local_t_h5_end_s": 5.2,
+      "demo_t_h5_end_s": 9.4,
+      "local_t_dock_start_s": 9.2,
+      "demo_t_dock_start_s": 13.4,
+      "local_t_end_s": 10.0,
+      "camera_id": "cam_scale_tracking_10s",
+      "render_mode": "C_instanced_local_shadow",
+      "frustum_culling": true,
+      "ring_struct_mode": "RingAuto",
+      "ring_struct_strength": 1.0,
+      "ring_auto_prefetch_frac": 0.14,
+      "ring_auto_fade_start_frac": 0.28,
+      "ring_auto_fade_full_frac": 0.62,
+      "fallback_h5c_entry_url": "/exp_elevator_h5c/web/index.html",
+      "fallback_h5b_entry_url": "/exp_elevator_h5b/web/index.html",
+      "fallback_h4d_entry_url": "/exp_elevator_h4d/web/index.html"
+    }
+  },
+  "progressive_loading_stages": {
+    "stage_tier1_global": {
+      "files": ["planet_albedo_land.webp"],
+      "repo_rel_paths": ["exp_elevator_h4/assets/textures/planet_albedo_land.webp"],
+      "urls": ["/exp_elevator_h4/assets/textures/planet_albedo_land.webp"],
+      "total_bytes": 141356,
+      "glb_count": 0,
+      "trigger": "Initial boot on Tier 1 Global L0 (zero GLB downloads, zero H6b/H6 PNG downloads)"
+    },
+    "stage_tier2_approach": {
+      "files": [
+        "tether_core.glb",
+        "standard_segment_core.glb",
+        "cladding_bone_ceramic_v1.glb",
+        "coupling_ring.glb",
+        "f3_impasto_brush_512.png",
+        "diag_uv_checker_1024.png"
+      ],
+      "repo_rel_paths": [
+        "exp_elevator_h4/assets/meshes/tether_core.glb",
+        "exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+        "exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+        "exp_elevator_h4/assets/meshes/coupling_ring.glb",
+        "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+        "exp_elevator_h4/assets/textures/diag_uv_checker_1024.png"
+      ],
+      "urls": [
+        "/exp_elevator_h4/assets/meshes/tether_core.glb",
+        "/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+        "/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+        "/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+        "/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+        "/exp_elevator_h4/assets/textures/diag_uv_checker_1024.png"
+      ],
+      "total_bytes": 4738477,
+      "glb_count": 4,
+      "trigger": "Entering or prefetching Tier 2 Mid-Orbit Approach"
+    },
+    "stage_tier3_local": {
+      "files": [
+        "climber_body.glb",
+        "climber_roller_wheel.glb",
+        "climber_brake_pad.glb"
+      ],
+      "repo_rel_paths": [
+        "exp_elevator_h4/assets/meshes/climber_body.glb",
+        "exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+        "exp_elevator_h4/assets/meshes/climber_brake_pad.glb"
+      ],
+      "urls": [
+        "/exp_elevator_h4/assets/meshes/climber_body.glb",
+        "/exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+        "/exp_elevator_h4/assets/meshes/climber_brake_pad.glb"
+      ],
+      "total_bytes": 3117820,
+      "glb_count": 3,
+      "trigger": "Entering Tier 3 Local Terminal (rail climber assembly)"
+    },
+    "stage_tier3_ring_auto_lazy": {
+      "files": ["coupling_ring_struct_B_1024.png"],
+      "repo_rel_paths": ["exp_elevator_h4c/assets/baked/coupling_ring_struct_B_1024.png"],
+      "urls": ["/exp_elevator_h4c/assets/baked/coupling_ring_struct_B_1024.png"],
+      "total_bytes": 322516,
+      "glb_count": 0,
+      "trigger": "Triggered ONLY when a healthy coupling_ring reaches diamFracH >= 0.14 (RingAuto prefetch) or user explicitly selects RingOn"
+    }
+  },
+  "progressive_loading_stages_4tier_h5d": {
+    "tier1_boot": {
+      "tier_id": "tier1_global",
+      "files": ["planet_albedo_land.webp"],
+      "repo_rel_paths": ["exp_elevator_h4/assets/textures/planet_albedo_land.webp"],
+      "urls": ["/exp_elevator_h4/assets/textures/planet_albedo_land.webp"],
+      "total_bytes": 141356,
+      "glb_count": 0,
+      "h6b_png_count": 0,
+      "orbital_glb_bytes": 0,
+      "h4c_bytes": 0,
+      "trigger": "Initial cold boot on Tier 1 Global L0 (141,356 B; 0 GLB; 0 H6b PNG; 0 B H4c)"
+    },
+    "tier0_h6b_tierC_shot1_base_720p": {
+      "tier_id": "tier0_coast",
+      "coast_tier": "C",
+      "shot_id": "coast_establishing",
+      "deck_state": "base_18_5m",
+      "files": ["h6b_shot1_tierC_controlledF2_720p.png"],
+      "repo_rel_paths": ["exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_720p.png"],
+      "urls": ["/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_720p.png"],
+      "total_bytes": 1727244,
+      "glb_count": 0,
+      "h6b_png_count": 1,
+      "orbital_glb_bytes": 0,
+      "h4c_bytes": 0,
+      "trigger": "Entering Tier 0 Coast default (Tier C Shot 1 base_18_5m 720p: +1,727,244 B; 0 B orbital GLB)"
+    },
+    "tier0_h6b_tierC_shot2_base_720p_lazy": {
+      "tier_id": "tier0_coast",
+      "coast_tier": "C",
+      "shot_id": "coast_waterline_upward",
+      "deck_state": "base_18_5m",
+      "files": ["h6b_shot2_tierC_controlledF2_720p.png"],
+      "repo_rel_paths": ["exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_controlledF2_720p.png"],
+      "urls": ["/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_controlledF2_720p.png"],
+      "total_bytes": 1742293,
+      "glb_count": 0,
+      "h6b_png_count": 1,
+      "orbital_glb_bytes": 0,
+      "h4c_bytes": 0,
+      "trigger": "Lazy switch to Tier C Shot 2 base_18_5m 720p (+1,742,293 B; 0 B orbital GLB)"
+    },
+    "tier0_h6b_tierC_shot1_deckUp8m_720p_lazy": {
+      "tier_id": "tier0_coast",
+      "coast_tier": "C",
+      "shot_id": "coast_establishing",
+      "deck_state": "upgraded_26_5m",
+      "files": ["h6b_shot1_tierC_localEdit_deckUp8m_720p.png"],
+      "repo_rel_paths": ["exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_localEdit_deckUp8m_720p.png"],
+      "urls": ["/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_localEdit_deckUp8m_720p.png"],
+      "total_bytes": 1722048,
+      "glb_count": 0,
+      "h6b_png_count": 1,
+      "orbital_glb_bytes": 0,
+      "h4c_bytes": 0,
+      "trigger": "Lazy build upgrade coastDeckState=upgraded_26_5m on Tier C Shot 1 (+1,722,048 B; 0 B orbital GLB)"
+    },
+    "tier0_h6b_tierC_shot1_base_1080p_hero_lazy": {
+      "tier_id": "tier0_coast",
+      "coast_tier": "C",
+      "shot_id": "coast_establishing",
+      "deck_state": "base_18_5m",
+      "resolution_mode": "1080p_hero",
+      "files": ["h6b_shot1_tierC_controlledF2_1080p.png"],
+      "repo_rel_paths": ["exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_1080p.png"],
+      "urls": ["/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_1080p.png"],
+      "total_bytes": 3351055,
+      "glb_count": 0,
+      "h6b_png_count": 1,
+      "orbital_glb_bytes": 0,
+      "h4c_bytes": 0,
+      "trigger": "Optional on-demand 1080p hero toggle on Tier C Shot 1 base_18_5m (+3,351,055 B; 0 B orbital GLB)"
+    },
+    "tier2_tower": {
+      "tier_id": "tier2_approach",
+      "files": [
+        "tether_core.glb",
+        "standard_segment_core.glb",
+        "cladding_bone_ceramic_v1.glb",
+        "coupling_ring.glb",
+        "f3_impasto_brush_512.png",
+        "diag_uv_checker_1024.png"
+      ],
+      "repo_rel_paths": [
+        "exp_elevator_h4/assets/meshes/tether_core.glb",
+        "exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+        "exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+        "exp_elevator_h4/assets/meshes/coupling_ring.glb",
+        "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+        "exp_elevator_h4/assets/textures/diag_uv_checker_1024.png"
+      ],
+      "urls": [
+        "/exp_elevator_h4/assets/meshes/tether_core.glb",
+        "/exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+        "/exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+        "/exp_elevator_h4/assets/meshes/coupling_ring.glb",
+        "/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+        "/exp_elevator_h4/assets/textures/diag_uv_checker_1024.png"
+      ],
+      "total_bytes": 4738477,
+      "glb_count": 4,
+      "h6b_png_count": 0,
+      "orbital_glb_bytes": 4136308,
+      "h4c_bytes": 0,
+      "trigger": "Entering Tier 2 Mid-Orbit Approach (+4,738,477 B; 4 tower GLBs + 2 H4 textures; 0 B H4c)"
+    },
+    "tier3_local": {
+      "tier_id": "tier3_local",
+      "files": [
+        "climber_body.glb",
+        "climber_roller_wheel.glb",
+        "climber_brake_pad.glb"
+      ],
+      "repo_rel_paths": [
+        "exp_elevator_h4/assets/meshes/climber_body.glb",
+        "exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+        "exp_elevator_h4/assets/meshes/climber_brake_pad.glb"
+      ],
+      "urls": [
+        "/exp_elevator_h4/assets/meshes/climber_body.glb",
+        "/exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+        "/exp_elevator_h4/assets/meshes/climber_brake_pad.glb"
+      ],
+      "total_bytes": 3117820,
+      "glb_count": 3,
+      "h6b_png_count": 0,
+      "orbital_glb_bytes": 3117820,
+      "h4c_bytes": 0,
+      "trigger": "Entering Tier 3 Local Terminal (+3,117,820 B; 3 climber GLBs; 0 B H4c until RingAuto threshold)"
+    },
+    "tier3_ring_auto": {
+      "tier_id": "tier3_local",
+      "files": ["coupling_ring_struct_B_1024.png"],
+      "repo_rel_paths": ["exp_elevator_h4c/assets/baked/coupling_ring_struct_B_1024.png"],
+      "urls": ["/exp_elevator_h4c/assets/baked/coupling_ring_struct_B_1024.png"],
+      "total_bytes": 322516,
+      "glb_count": 0,
+      "h6b_png_count": 0,
+      "orbital_glb_bytes": 0,
+      "h4c_bytes": 322516,
+      "trigger": "Lazy RingAuto fetch when healthy coupling_ring reaches diamFracH >= 0.14 (+322,516 B)"
+    },
+    "orbit_seg5_ochre_upgrade_lazy": {
+      "tier_id": "tier2_approach_or_tier3_local",
+      "files": ["cladding_ochre_service_v1.glb"],
+      "repo_rel_paths": ["exp_elevator_h4/assets/meshes/cladding_ochre_service_v1.glb"],
+      "urls": ["/exp_elevator_h4/assets/meshes/cladding_ochre_service_v1.glb"],
+      "total_bytes": 1176552,
+      "glb_count": 1,
+      "h6b_png_count": 0,
+      "orbital_glb_bytes": 1176552,
+      "h4c_bytes": 0,
+      "trigger": "Lazy orbital cladding upgrade when orbitCladdingState=seg5_ochre_upgrade AND viewer is in Tier 2/3 (+1,176,552 B; strictly 0 B while on Tier 0/1)"
+    }
+  },
+  "lighting": {
+    "sun_dir_world_raw": [0.78, 0.34, 0.525],
+    "sun_dir_world": [0.780146, 0.340064, 0.525098],
+    "solar_elevation_deg": 19.88,
+    "solar_azimuth_from_posZ_deg": 56.06,
+    "sun_side_rule": "Upper-Right Front (+X/+Y/+Z) strictly locked across Tier 0 H6b Coast Anchor, Tier 1 Global, Tier 2 Approach, and Tier 3 Local.",
+    "sun_color_linear": [1.0, 0.94, 0.84],
+    "sun_intensity": 2.38,
+    "planet_shine_dir_world": [0.0, -0.997925, -0.064382],
+    "planet_shine_color_linear": [0.34, 0.56, 0.82],
+    "planet_shine_intensity": 0.56,
+    "ambient_space_rgb": [0.032, 0.044, 0.072],
+    "atmo_halo_rgb": [0.24, 0.62, 1.0],
+    "rim_rgb": [0.28, 0.68, 1.0],
+    "night_city_tint_rgb": [1.0, 0.78, 0.36]
+  },
+  "h5_errata_alignment": {
+    "source_errata_md": "exp_elevator_h6/errata_h5/ERRATA_H5.md",
+    "source_errata_audit_json": "exp_elevator_h6/errata_h5/errata_h5_audit.json",
+    "upstream_h5_commit_read_only": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+    "h5_files_modified": [],
+    "errata_1_shot1_end_arc": {
+      "preserved_old_h5_y_left_px": null,
+      "preserved_old_h5_all_horizons_convex_downward_no_flip": false,
+      "preserved_old_h5_overall_3shot_gate_pass": true,
+      "confirmed_root_cause": "DARK_SIDE_UNDER_THRESHOLD_MISS",
+      "x30_analytical_solid_limb_y_px": 677.37,
+      "x30_col_max_B_L_BD": [50.4, 36.5, 39.8],
+      "revised_multipoint_verdict": "PASS_CONVEX_DOWNWARD_MULTIPOINT",
+      "revised_all_horizons_convex_downward_pass": true,
+      "revised_overall_3shot_gate_pass": true,
+      "reversed_arc_counterexample_caught": true
+    },
+    "errata_2_cut2_apex_and_eye_y": {
+      "method_A_visible_halo_shot2_px": 541.0,
+      "method_A_visible_halo_h4b_px": 542.5,
+      "method_A_signed_delta_px": -1.5,
+      "method_A_abs_delta_px": 1.5,
+      "method_B_solid_limb_eye455_px": 538.95,
+      "method_B_solid_limb_eye440p5_px": 554.61,
+      "method_B_solid_limb_h4b_r3600_px": 553.15,
+      "h5d_chosen_camera_policy": "Retain H5 v2 production endpoint eye=[351.0, 455.0, 764.0] (-17.31 deg pitch, 24.67 deg azimuth) aligned to visible atmospheric-halo horizon onset, explicitly rejecting legacy v1 solid-limb draft eye_y=440.5 m."
+    }
+  },
+  "counterexamples": {
+    "ce_h5d_1_stale_coast_variant_hijack": {
+      "id": "ce_h5d_1_stale_coast_variant_hijack",
+      "name": "Stale Async H6b Coast Variant Hijack (Disabled coastVariantToken Guard Across Tier C/B, base_18_5m/upgraded_26_5m, Shot 1/2, or 1080p Hero)",
+      "category": "async_coast_variant_race_condition",
+      "fault": "Disabling the monotonic coastVariantToken guard during a slow H6b PNG fetch (e.g. toggling base_18_5m -> slow upgraded_26_5m -> back to base_18_5m, or Tier C -> slow Tier B -> back to Tier C) causes the late-arriving H6b plate completion to overwrite the active displayed coast frame with the abandoned variant, violating D-Principle ('同一状态同一画面').",
+      "healthy_behavior": "Every coast variant change (coastPackTier, coastDeckState, coastShot, coastResMode) increments coastVariantToken monotonically; any late-completing H6b PNG fetch seeing token !== currentCoastVariantToken may safely populate the decoded cache but strictly refrains from overwriting the active displayed plate or committed state.",
+      "buggy_behavior": "When diagnostic ceStaleCoastVariantHijack=true (or ?ceCoastHijack=1) is enabled, the stale H6b PNG completion ignores coastVariantToken mismatch and overwrites the canvas with the abandoned variant, causing the displayed plate to diverge from committed facilityBuildState.",
+      "verification_hook": "Use exp_elevator_h5d/web/serve.py ?delay_ms=900 on /exp_elevator_h6b/* PNGs: initiate base_18_5m -> upgraded_26_5m, revert to base_18_5m in-flight, wait >1200 ms, and verify healthy mode stays on base_18_5m (MAE=0 vs base_18_5m, staleCoastVariantHijackOccurred=false) while ceCoastHijack=1 reproduces and automatically catches staleCoastVariantHijackOccurred=true.",
+      "expected_qa_detection": "FAIL — stale H6b coast variant overwriting committed facility build state is automatically caught and flagged by H5d QA audit."
+    },
+    "ce_h5c_1_stale_load_hijack": {
+      "id": "ce_h5c_1_stale_load_hijack",
+      "name": "4-Tier Stale Async Load Camera/Tier Hijack (Inherited H5c Navigation Guard)",
+      "category": "async_4tier_race_condition",
+      "fault": "Disabling the monotonic navigationToken guard during a slow Tier 0 Coast PNG or Tier 2/Tier 3 GLB fetch while switching back to Tier 1 causes late completion to hijack activeTier.",
+      "healthy_behavior": "Every tier switch increments navigationToken monotonically; stale load completion detects token !== currentNavigationToken and refrains from mutating activeTier or camera.",
+      "buggy_behavior": "Late load completion ignores navigationToken staleness and forcibly overwrites user's selected tier.",
+      "verification_hook": "Use exp_elevator_h5d/web/serve.py ?delay_ms=900 with ?ceHijack=1 vs healthy mode.",
+      "expected_qa_detection": "FAIL — stale tier load hijacking user-selected tier is caught automatically by navigationToken guard QA audit."
+    }
+  }
+}
