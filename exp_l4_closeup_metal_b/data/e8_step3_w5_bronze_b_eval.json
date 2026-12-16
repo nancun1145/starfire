@@ -1,0 +1,137 @@
+{
+  "schema": "starfire.e8_l4.step3_w5_bronze_b_eval.v1",
+  "generated_at_utc": "2026-12-16T12:46:34.723251+00:00",
+  "elapsed_sec": 47.26,
+  "bronze_coverage_audit": {
+    "native_1344x756_metal_px": 33802,
+    "native_1344x756_metal_pct": 3.3268,
+    "left_bench_bronze_px": 12779,
+    "left_bench_bronze_pct": 1.2577,
+    "right_floor_bronze_px": 21023,
+    "right_floor_bronze_pct": 2.0691,
+    "delivery_720p_metal_px": 30687,
+    "delivery_720p_metal_pct": 3.3298,
+    "overlap_with_60f_actor_crate_px": 0,
+    "ge_2pct_gate_pass": true
+  },
+  "runtime_mask_bytes": {
+    "single_rgba_texture_count": 1,
+    "d3d11_sampler_slots_added": 1,
+    "roi_xywh": [
+      0,
+      0,
+      1344,
+      756
+    ],
+    "rgb_mask_rgba_png_bytes": 346890,
+    "rgb_mask_rgba_png_kib": 338.76,
+    "b0_ablation_mask_png_bytes": 301513,
+    "b0_ablation_mask_png_kib": 294.45,
+    "b_channel_marginal_bytes": 45377,
+    "b_channel_marginal_kib": 44.31
+  },
+  "equal_mean_abc_audit": {
+    "full_interior_C_mean_delta_luma": -6.92219,
+    "full_interior_B_uniform_mul": 0.83899,
+    "full_interior_B_mean_delta_luma": -6.9224,
+    "full_interior_alignment_err_255": 0.00021,
+    "full_interior_align_gate_pass": true,
+    "full_interior_720p_C_vs_B_diff": {
+      "mask_px_720p": 773656,
+      "mask_pct_720p": 83.947,
+      "mask_mean_rgb_diff_255": 3.997,
+      "mask_p95_rgb_diff_255": 12.333,
+      "mask_max_channel_diff_255": 82,
+      "full_720p_mean_rgb_diff_255": 3.362,
+      "full_720p_p95_rgb_diff_255": 11.0
+    },
+    "metal_only_C_mean_delta_luma": -9.84135,
+    "metal_only_B_uniform_mul": 0.78038,
+    "metal_only_B_mean_delta_luma": -9.83883,
+    "metal_only_alignment_err_255": 0.00252,
+    "metal_only_align_gate_pass": true,
+    "metal_only_720p_C_vs_B_diff": {
+      "mask_px_720p": 30687,
+      "mask_pct_720p": 3.3298,
+      "mask_mean_rgb_diff_255": 8.441,
+      "mask_p95_rgb_diff_255": 31.333,
+      "mask_max_channel_diff_255": 61,
+      "full_720p_mean_rgb_diff_255": 0.2846,
+      "full_720p_p95_rgb_diff_255": 0.0
+    }
+  },
+  "b_channel_720p_visibility": {
+    "B_on_vs_B_off_with_RG_720p": {
+      "mask_px_720p": 30687,
+      "mask_pct_720p": 3.3298,
+      "mask_mean_rgb_diff_255": 11.551,
+      "mask_p95_rgb_diff_255": 43.667,
+      "mask_max_channel_diff_255": 79,
+      "full_720p_mean_rgb_diff_255": 0.3903,
+      "full_720p_p95_rgb_diff_255": 0.0
+    },
+    "B_only_vs_A_clean_720p": {
+      "mask_px_720p": 30687,
+      "mask_pct_720p": 3.3298,
+      "mask_mean_rgb_diff_255": 12.533,
+      "mask_p95_rgb_diff_255": 49.667,
+      "mask_max_channel_diff_255": 86,
+      "full_720p_mean_rgb_diff_255": 0.4237,
+      "full_720p_p95_rgb_diff_255": 0.0
+    },
+    "left_bench_cool_lit_bronze_720p": {
+      "mask_px_720p": 11611,
+      "mask_pct_720p": 1.2599,
+      "mask_mean_rgb_diff_255": 9.623,
+      "mask_p95_rgb_diff_255": 32.667,
+      "mask_max_channel_diff_255": 73,
+      "full_720p_mean_rgb_diff_255": 0.3903,
+      "full_720p_p95_rgb_diff_255": 0.0
+    },
+    "right_floor_warm_lamp_bronze_720p": {
+      "mask_px_720p": 19076,
+      "mask_pct_720p": 2.0699,
+      "mask_mean_rgb_diff_255": 12.724,
+      "mask_p95_rgb_diff_255": 47.0,
+      "mask_max_channel_diff_255": 79,
+      "full_720p_mean_rgb_diff_255": 0.3903,
+      "full_720p_p95_rgb_diff_255": 0.0
+    },
+    "w5_l3_reference_0p118pct_full_720p_mean_diff_255": 0.014,
+    "visibility_gain_vs_w5_l3_ratio": 27.9
+  },
+  "maintenance_polish_0_to_0p75": {
+    "exposed_bronze_luma_A": 71.33,
+    "exposed_bronze_luma_aged": 66.23,
+    "exposed_bronze_luma_maint0p75": 68.94,
+    "exposed_polish_recovery_pct": 52.98,
+    "crevice_bronze_luma_A": 115.23,
+    "crevice_bronze_luma_aged": 94.48,
+    "crevice_bronze_luma_maint0p75": 99.1,
+    "crevice_seam_patina_retention_pct": 77.76,
+    "crevice_G_minus_R_clean": -25.13,
+    "crevice_G_minus_R_aged": -8.45,
+    "crevice_G_minus_R_maint0p75": -12.65,
+    "polish_contrast_gate_pass": true
+  },
+  "honesty_and_anti_neon_guards": {
+    "non_metal_B_on_vs_off_max_lsb": 0,
+    "non_metal_B_only_max_lsb": 0,
+    "protected_exterior_and_flame_max_lsb": 0,
+    "non_metal_0_lsb_gate_pass": true,
+    "clean_bronze_max_G_minus_R_255": -1,
+    "aged_bronze_C_RGB_max_G_minus_R_255": 15,
+    "aged_bronze_Bonly_max_G_minus_R_255": 14,
+    "aged_bronze_crevice_mean_G_minus_R_255": -8.45,
+    "anti_neon_green_gate_pass": true,
+    "fault_trap_fake_patina_stone_corrupted_px": 351965,
+    "fault_trap_fake_patina_stone_max_lsb": 67,
+    "fault_trap_caught_pass": true
+  },
+  "w5_threshold_verdict": {
+    "tested_metal_coverage_pct": 3.3268,
+    "clearly_visible_at_720p_normal_frame": true,
+    "ratifies_w5_project_threshold": true,
+    "project_policy": "< 1.5% metal coverage: omit B (use RG only); >= 1.5% - 2.0% metal coverage: enable full single-RGBA8 RGB weathering mask"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "starfire.e8_l4.step2_tierB_render_audit.v1",
+  "generated_at_utc": "2026-12-16T12:41:20.920076+00:00",
+  "frame_count": 60,
+  "samples_rgba": 6,
+  "cycles_seed": 0,
+  "use_denoising": false,
+  "actor_roi_xywh": [
+    215,
+    296,
+    731,
+    460
+  ],
+  "rendered_actor_objects": [
+    "E5_Base_Arm_L",
+    "E5_Base_Arm_R",
+    "E5_Base_Fingers_L",
+    "E5_Base_Fingers_R",
+    "E5_Base_Foot_L_Forefoot",
+    "E5_Base_Foot_L_Heel",
+    "E5_Base_Foot_R_Forefoot",
+    "E5_Base_Foot_R_Heel",
+    "E5_Base_HairBeard",
+    "E5_Base_Head",
+    "E5_Base_Leg_L",
+    "E5_Base_Leg_R",
+    "E5_Base_Palm_L",
+    "E5_Base_Palm_R",
+    "E5_Base_Thumb_L",
+    "E5_Base_Thumb_R",
+    "E5_Base_Torso",
+    "E5_Mod_BeltAndPouch",
+    "E5_Mod_ShoulderCloth",
+    "E5_Mod_SleeveCuffs_L",
+    "E5_Mod_SleeveCuffs_R",
+    "E5_Mod_TunicHem",
+    "E5_Mod_TunicUpper",
+    "E5_Mod_WorkApron",
+    "E8_LOD_Porter_BeltHardware",
+    "E8_LOD_Porter_CollarAndClasp",
+    "E8_LOD_Porter_FaceAndBeardDetail",
+    "E8_LOD_Porter_SandalWrap_L",
+    "E8_LOD_Porter_SandalWrap_R",
+    "E8_LOD_Porter_WristBracer_L",
+    "E8_LOD_Porter_WristBracer_R",
+    "E8_LOD_WoodenCrate"
+  ],
+  "crate_lod_bench_gap_mm_f038_f059": {
+    "min_mm": 0.0,
+    "max_mm": 0.0,
+    "f038_mm": 0.0,
+    "zero_gap_pass": true
+  },
+  "timings_sec": {
+    "tierB_actor_rgba_60f_sec": 131.87,
+    "tierB_actor_rgba_per_frame_sec": 2.198,
+    "tierB_actor_geo_60f_0aa_sec": 86.73,
+    "tierB_actor_geo_per_frame_sec": 1.446,
+    "tierB_total_render_sec": 218.6,
+    "total_step2_elapsed_sec": 229.41
+  }
+}

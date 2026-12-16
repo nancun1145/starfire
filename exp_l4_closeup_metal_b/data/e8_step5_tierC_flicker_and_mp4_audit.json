@@ -1,0 +1,225 @@
+{
+  "schema": "starfire.e8_l4.step5_tierC_and_mp4_audit.v1",
+  "generated_at_utc": "2026-12-16T12:51:14.860209+00:00",
+  "elapsed_sec": 74.17,
+  "tierC_4f_f2_flicker_audit": {
+    "frames_tested": [
+      18,
+      19,
+      20,
+      21
+    ],
+    "tierC_masklocked_static_bg_max_lsb": 0,
+    "tierC_mean_luma_f018_to_f021": [
+      74.63,
+      79.81,
+      71.2,
+      70.2
+    ],
+    "actor_and_crate_motion_comp_summary": {
+      "tier_A_mean_rgb_mae_255": 7.577,
+      "tier_B_mean_rgb_mae_255": 8.763,
+      "tier_C_mean_rgb_mae_255": 24.284,
+      "flicker_ratio_C_over_B": 2.77,
+      "tier_B_mean_luma_step_255": 3.043,
+      "tier_C_mean_luma_step_255": 4.93
+    },
+    "rigid_crate_pure_surface_boil_summary": {
+      "tier_A_crate_rgb_mae_255": 2.432,
+      "tier_B_crate_rgb_mae_255": 3.81,
+      "tier_C_crate_rgb_mae_255": 14.884,
+      "crate_boil_ratio_C_over_B": 3.91
+    },
+    "pairs": [
+      {
+        "pair": "f018->f019",
+        "actor_shift_px": [
+          -11.61,
+          -4.57
+        ],
+        "crate_shift_px": [
+          -12.46,
+          -2.63
+        ],
+        "overlap_actor_inner_px": 16771,
+        "overlap_crate_inner_px": 5753,
+        "actor_tier_A": {
+          "mc_rgb_mae_255": 6.359,
+          "mc_rgb_p95_255": 24.041,
+          "mc_luma_mae_255": 6.472,
+          "mean_luma_step_255": 4.444
+        },
+        "actor_tier_B": {
+          "mc_rgb_mae_255": 7.71,
+          "mc_rgb_p95_255": 26.382,
+          "mc_luma_mae_255": 7.927,
+          "mean_luma_step_255": 4.349
+        },
+        "actor_tier_C": {
+          "mc_rgb_mae_255": 21.251,
+          "mc_rgb_p95_255": 55.92,
+          "mc_luma_mae_255": 21.216,
+          "mean_luma_step_255": 5.181
+        },
+        "crate_tier_A": {
+          "mc_rgb_mae_255": 2.528,
+          "mc_rgb_p95_255": 7.53,
+          "mc_luma_mae_255": 2.534,
+          "mean_luma_step_255": 4.444
+        },
+        "crate_tier_B": {
+          "mc_rgb_mae_255": 3.63,
+          "mc_rgb_p95_255": 11.249,
+          "mc_luma_mae_255": 3.824,
+          "mean_luma_step_255": 4.349
+        },
+        "crate_tier_C": {
+          "mc_rgb_mae_255": 14.666,
+          "mc_rgb_p95_255": 41.869,
+          "mc_luma_mae_255": 14.731,
+          "mean_luma_step_255": 5.181
+        }
+      },
+      {
+        "pair": "f019->f020",
+        "actor_shift_px": [
+          -19.42,
+          10.57
+        ],
+        "crate_shift_px": [
+          -21.39,
+          4.44
+        ],
+        "overlap_actor_inner_px": 16495,
+        "overlap_crate_inner_px": 5891,
+        "actor_tier_A": {
+          "mc_rgb_mae_255": 10.303,
+          "mc_rgb_p95_255": 33.789,
+          "mc_luma_mae_255": 10.163,
+          "mean_luma_step_255": 2.434
+        },
+        "actor_tier_B": {
+          "mc_rgb_mae_255": 11.602,
+          "mc_rgb_p95_255": 34.679,
+          "mc_luma_mae_255": 11.63,
+          "mean_luma_step_255": 2.184
+        },
+        "actor_tier_C": {
+          "mc_rgb_mae_255": 29.148,
+          "mc_rgb_p95_255": 77.369,
+          "mc_luma_mae_255": 30.001,
+          "mean_luma_step_255": 8.609
+        },
+        "crate_tier_A": {
+          "mc_rgb_mae_255": 2.639,
+          "mc_rgb_p95_255": 8.65,
+          "mc_luma_mae_255": 2.523,
+          "mean_luma_step_255": 2.434
+        },
+        "crate_tier_B": {
+          "mc_rgb_mae_255": 4.018,
+          "mc_rgb_p95_255": 12.148,
+          "mc_luma_mae_255": 4.133,
+          "mean_luma_step_255": 2.184
+        },
+        "crate_tier_C": {
+          "mc_rgb_mae_255": 16.035,
+          "mc_rgb_p95_255": 43.543,
+          "mc_luma_mae_255": 16.43,
+          "mean_luma_step_255": 8.609
+        }
+      },
+      {
+        "pair": "f020->f021",
+        "actor_shift_px": [
+          -20.86,
+          6.12
+        ],
+        "crate_shift_px": [
+          -22.41,
+          5.4
+        ],
+        "overlap_actor_inner_px": 18440,
+        "overlap_crate_inner_px": 6211,
+        "actor_tier_A": {
+          "mc_rgb_mae_255": 6.069,
+          "mc_rgb_p95_255": 22.581,
+          "mc_luma_mae_255": 5.887,
+          "mean_luma_step_255": 2.66
+        },
+        "actor_tier_B": {
+          "mc_rgb_mae_255": 6.978,
+          "mc_rgb_p95_255": 25.66,
+          "mc_luma_mae_255": 6.96,
+          "mean_luma_step_255": 2.595
+        },
+        "actor_tier_C": {
+          "mc_rgb_mae_255": 22.452,
+          "mc_rgb_p95_255": 67.287,
+          "mc_luma_mae_255": 22.782,
+          "mean_luma_step_255": 1.0
+        },
+        "crate_tier_A": {
+          "mc_rgb_mae_255": 2.128,
+          "mc_rgb_p95_255": 8.321,
+          "mc_luma_mae_255": 1.909,
+          "mean_luma_step_255": 2.66
+        },
+        "crate_tier_B": {
+          "mc_rgb_mae_255": 3.783,
+          "mc_rgb_p95_255": 12.313,
+          "mc_luma_mae_255": 3.869,
+          "mean_luma_step_255": 2.595
+        },
+        "crate_tier_C": {
+          "mc_rgb_mae_255": 13.95,
+          "mc_rgb_p95_255": 38.587,
+          "mc_luma_mae_255": 13.906,
+          "mean_luma_step_255": 1.0
+        }
+      }
+    ],
+    "verdict": "Tier B Pure Deterministic Close-Up LOD stands on its own at L4 close-up distance with zero texture/costume boil; per-frame Tier C F2 introduces severe motion-compensated surface boil & costume/face drift and is rejected for dynamic characters."
+  },
+  "unmarked_720p24_movies": {
+    "tierA_baseline": {
+      "rel_path": "movies/e8_l4_tierA_baseline_720p24_unmarked.mp4",
+      "bytes": 505590,
+      "mib": 0.482,
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "decoded_frames_pyav": 60,
+      "duration_sec": 2.5,
+      "pyav_verified": true
+    },
+    "tierB_closeup_lod_cleanplate": {
+      "rel_path": "movies/e8_l4_tierB_closeup_lod_cleanplate_720p24_unmarked.mp4",
+      "bytes": 509023,
+      "mib": 0.485,
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "decoded_frames_pyav": 60,
+      "duration_sec": 2.5,
+      "pyav_verified": true
+    },
+    "tierB_lod_plus_bronzeB": {
+      "rel_path": "movies/e8_l4_tierB_lod_plus_bronzeB_720p24_unmarked.mp4",
+      "bytes": 496570,
+      "mib": 0.474,
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "decoded_frames_pyav": 60,
+      "duration_sec": 2.5,
+      "pyav_verified": true
+    }
+  },
+  "qa_boards": [
+    "qa/boards/board_01_lod_A_vs_B_5keyframes_1to1.png",
+    "qa/boards/board_02_tierB_vs_tierC_f2_4f_flicker.png",
+    "qa/boards/board_03_w5_high_coverage_bronze_B_720p.png",
+    "qa/boards/board_04_gates_0lsb_id43_luma_curve.png"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "starfire.e8_l4.step1_build_audit.v1",
+  "generated_at_utc": "2026-12-16T12:37:29.536187+00:00",
+  "elapsed_sec": 2.61,
+  "out_blend_rel": "assets/scenes/scene_e8_l4_closeup_lod_bronze.blend",
+  "rig_and_base_invariance": {
+    "bone_count": 26,
+    "base_mesh_count": 17,
+    "max_bone_rest_drift_m": 0.0,
+    "max_base_mesh_vert_drift_m": 0.0,
+    "max_60f_pose_and_crate_matrix_drift": 5e-07,
+    "zero_modification_pass": true
+  },
+  "geometry_delta": {
+    "tier_a_porter_verts": 5371,
+    "tier_a_porter_polys": 5750,
+    "tier_a_crate_verts": 112,
+    "tier_a_crate_polys": 84,
+    "tier_a_total_verts": 5483,
+    "tier_b_porter_raw_verts": 6741,
+    "tier_b_porter_raw_polys": 7234,
+    "tier_b_porter_eval_verts": 18715,
+    "tier_b_porter_eval_polys": 18782,
+    "tier_b_crate_verts": 3212,
+    "tier_b_crate_polys": 3634,
+    "tier_b_total_eval_verts": 21927,
+    "delta_eval_verts_vs_tier_a": 16444,
+    "crate_lod_audit": {
+      "verts": 3212,
+      "polys": 3634,
+      "bbox_min": [
+        -0.1998,
+        -0.2698,
+        -0.18
+      ],
+      "bbox_max": [
+        0.1998,
+        0.2698,
+        0.1795
+      ],
+      "strict_envelope_pass": true
+    },
+    "porter_detail_objects": [
+      "E8_LOD_Porter_BeltHardware",
+      "E8_LOD_Porter_CollarAndClasp",
+      "E8_LOD_Porter_WristBracer_L",
+      "E8_LOD_Porter_WristBracer_R",
+      "E8_LOD_Porter_SandalWrap_L",
+      "E8_LOD_Porter_SandalWrap_R",
+      "E8_LOD_Porter_FaceAndBeardDetail"
+    ],
+    "hero_bronze_objects": [
+      "E8_Bronze_TripodCauldron",
+      "E8_Bronze_FloorIngotsAndRing",
+      "E8_Bronze_BenchKrater",
+      "E8_Bronze_BenchWeights"
+    ],
+    "hero_bronze_verts": 5326,
+    "hero_bronze_polys": 5580
+  },
+  "bronze_render_meta": {},
+  "preview_tierB_6spp_sec": {}
+}

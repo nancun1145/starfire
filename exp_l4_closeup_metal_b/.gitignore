@@ -1,0 +1,11 @@
+cache/
+*.blend1
+*.blend2
+__pycache__/
+*.pyc
+.DS_Store
+scratch/
+raw_renders/
+layers/tierB_composited_clean/
+layers/tierB_composited_bronzeB/
+layers/w5_bronze_720p/*_full.png

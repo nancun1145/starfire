@@ -1,0 +1,16 @@
+{
+  "blind_B_on_off": {
+    "blind_B_test_01.png": "B_OFF (R+G only, B=0)",
+    "blind_B_test_02.png": "B_ON (R+G+B true bronze oxidation)"
+  },
+  "blind_ABC_full": {
+    "blind_ABC_720p_01.png": "B_Uniform (equal-mean global darken)",
+    "blind_ABC_720p_02.png": "C_W5_RGB (spatial R+G+B weathering)",
+    "blind_ABC_720p_03.png": "A_Clean (base bronze plate)"
+  },
+  "blind_metal_ABC": {
+    "blind_metal_ABC_720p_01.png": "C_Bronze_B_ON (W5 tarnish + crevice verdigris)",
+    "blind_metal_ABC_720p_02.png": "A_Bronze_Clean (unweathered burnished bronze)",
+    "blind_metal_ABC_720p_03.png": "B_Bronze_Uniform (equal-mean flat darken on bronze)"
+  }
+}
