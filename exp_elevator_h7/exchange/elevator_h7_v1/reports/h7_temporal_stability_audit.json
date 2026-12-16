@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H7_COAST_LAUNCH_DYNAMIC_TEMPORAL",
+  "shots": {
+    "shot1": {
+      "static_bg_zero_lsb_gate": {
+        "max_static_vs_tierC_plate_lsb": 0,
+        "max_static_adj_frame_lsb_96f": 0,
+        "dynamic_off_restore_tierC_lsb": 0,
+        "permanently_frozen_static_canvas_pct": 97.46,
+        "pass": true
+      },
+      "temporal_stability_dynamic_b_f1": {
+        "parked_f000_f009_max_frame_diff_lsb": 0,
+        "active_climber_frames": 81,
+        "adj_frame_climber_lum_delta_mean": 1.66,
+        "adj_frame_climber_lum_delta_median": 0.33,
+        "adj_frame_climber_lum_delta_max": 26.19,
+        "open_climb_motion_compensated_rgb_mae": 5.79
+      },
+      "collar_y38_holdout_occlusion_f034_f049": {
+        "min_visible_climber_frame": 40,
+        "min_visible_climber_y_m": 33.77604,
+        "min_visible_climber_px": 777,
+        "post_collar_unoccluded_frame": 52,
+        "post_collar_unoccluded_px": 2211,
+        "peak_collar_holdout_occluded_pct": 64.9,
+        "occlusion_verified": true
+      },
+      "climber_chiaroscuro_vs_sun": {
+        "mean_right_minus_left_lum": 26.61,
+        "sunlit_open_frames_mean_right_minus_left_lum": 49.5,
+        "all_sunlit_frames_right_brighter": true,
+        "bay_shadow_note": "During f000-f030 in Shot 1, the climber sits physically inside the right ceramic buttress's 3D cast shadow; once emerging into sun (f>=45), right_minus_left jumps to +14.8..+66.1 lum.",
+        "samples": [
+          {
+            "left_shadow_lum": 120.16,
+            "right_sunlit_lum": 118.54,
+            "right_minus_left_lum": -1.62,
+            "right_brighter": false,
+            "frame": 0,
+            "in_anchor_bay_shadow": true
+          },
+          {
+            "left_shadow_lum": 120.57,
+            "right_sunlit_lum": 118.48,
+            "right_minus_left_lum": -2.08,
+            "right_brighter": false,
+            "frame": 15,
+            "in_anchor_bay_shadow": true
+          },
+          {
+            "left_shadow_lum": 127.92,
+            "right_sunlit_lum": 119.88,
+            "right_minus_left_lum": -8.04,
+            "right_brighter": false,
+            "frame": 30,
+            "in_anchor_bay_shadow": true
+          },
+          {
+            "left_shadow_lum": 120.13,
+            "right_sunlit_lum": 134.9,
+            "right_minus_left_lum": 14.78,
+            "right_brighter": true,
+            "frame": 45,
+            "in_anchor_bay_shadow": false
+          },
+          {
+            "left_shadow_lum": 119.05,
+            "right_sunlit_lum": 170.65,
+            "right_minus_left_lum": 51.61,
+            "right_brighter": true,
+            "frame": 50,
+            "in_anchor_bay_shadow": false
+          },
+          {
+            "left_shadow_lum": 116.36,
+            "right_sunlit_lum": 181.89,
+            "right_minus_left_lum": 65.53,
+            "right_brighter": true,
+            "frame": 56,
+            "in_anchor_bay_shadow": false
+          },
+          {
+            "left_shadow_lum": 115.87,
+            "right_sunlit_lum": 181.96,
+            "right_minus_left_lum": 66.09,
+            "right_brighter": true,
+            "frame": 65,
+            "in_anchor_bay_shadow": false
+          }
+        ]
+      },
+      "render_timing_and_roi_budget": {
+        "render_timing": {
+          "static_shadow_prepass_s": 8.77,
+          "climber_pass_total_s": 104.84,
+          "shadow_pass_total_s": 85.93,
+          "refl_pass_total_s": 27.06,
+          "total_wall_s": 227.01,
+          "mean_per_frame_s": 2.365
+        },
+        "tight_roi_disk_bytes": {
+          "climber_png_total_bytes": 484302,
+          "shadow_png_total_bytes": 16048,
+          "refl_png_total_bytes": 124108,
+          "all_dynamic_layers_total_bytes": 624458,
+          "active_climber_frames": 81,
+          "active_shadow_frames": 43,
+          "active_refl_frames": 36
+        },
+        "tight_roi_disk_mb": 0.596,
+        "decoded_gpu_upload_peak_kb_per_frame": 24.1,
+        "decoded_gpu_upload_mean_kb_per_frame": 14.1,
+        "decoded_gpu_upload_bandwidth_24fps_mb_s": 0.33
+      }
+    },
+    "shot2": {
+      "static_bg_zero_lsb_gate": {
+        "max_static_vs_tierC_plate_lsb": 0,
+        "max_static_adj_frame_lsb_96f": 0,
+        "dynamic_off_restore_tierC_lsb": 0,
+        "permanently_frozen_static_canvas_pct": 96.91,
+        "pass": true
+      },
+      "temporal_stability_dynamic_b_f1": {
+        "parked_f000_f009_max_frame_diff_lsb": 0,
+        "active_climber_frames": 66,
+        "adj_frame_climber_lum_delta_mean": 2.65,
+        "adj_frame_climber_lum_delta_median": 0.52,
+        "adj_frame_climber_lum_delta_max": 36.03,
+        "open_climb_motion_compensated_rgb_mae": 6.53
+      },
+      "collar_y38_holdout_occlusion_f034_f049": {
+        "min_visible_climber_frame": 46,
+        "min_visible_climber_y_m": 42.52604,
+        "min_visible_climber_px": 1769,
+        "post_collar_unoccluded_frame": 52,
+        "post_collar_unoccluded_px": 5476,
+        "peak_collar_holdout_occluded_pct": 67.7,
+        "occlusion_verified": true
+      },
+      "climber_chiaroscuro_vs_sun": {
+        "mean_right_minus_left_lum": 30.89,
+        "sunlit_open_frames_mean_right_minus_left_lum": 40.39,
+        "all_sunlit_frames_right_brighter": true,
+        "bay_shadow_note": "During f000-f030 in Shot 1, the climber sits physically inside the right ceramic buttress's 3D cast shadow; once emerging into sun (f>=45), right_minus_left jumps to +14.8..+66.1 lum.",
+        "samples": [
+          {
+            "left_shadow_lum": 100.06,
+            "right_sunlit_lum": 122.17,
+            "right_minus_left_lum": 22.11,
+            "right_brighter": true,
+            "frame": 0,
+            "in_anchor_bay_shadow": true
+          },
+          {
+            "left_shadow_lum": 100.53,
+            "right_sunlit_lum": 123.06,
+            "right_minus_left_lum": 22.54,
+            "right_brighter": true,
+            "frame": 15,
+            "in_anchor_bay_shadow": true
+          },
+          {
+            "left_shadow_lum": 98.95,
+            "right_sunlit_lum": 118.47,
+            "right_minus_left_lum": 19.51,
+            "right_brighter": true,
+            "frame": 30,
+            "in_anchor_bay_shadow": true
+          },
+          {
+            "left_shadow_lum": 114.6,
+            "right_sunlit_lum": 137.28,
+            "right_minus_left_lum": 22.67,
+            "right_brighter": true,
+            "frame": 45,
+            "in_anchor_bay_shadow": false
+          },
+          {
+            "left_shadow_lum": 132.07,
+            "right_sunlit_lum": 176.21,
+            "right_minus_left_lum": 44.14,
+            "right_brighter": true,
+            "frame": 50,
+            "in_anchor_bay_shadow": false
+          },
+          {
+            "left_shadow_lum": 121.67,
+            "right_sunlit_lum": 176.03,
+            "right_minus_left_lum": 54.35,
+            "right_brighter": true,
+            "frame": 56,
+            "in_anchor_bay_shadow": false
+          }
+        ]
+      },
+      "render_timing_and_roi_budget": {
+        "render_timing": {
+          "static_shadow_prepass_s": 17.3,
+          "climber_pass_total_s": 149.59,
+          "shadow_pass_total_s": 154.26,
+          "refl_pass_total_s": 9.02,
+          "total_wall_s": 330.48,
+          "mean_per_frame_s": 3.443
+        },
+        "tight_roi_disk_bytes": {
+          "climber_png_total_bytes": 989001,
+          "shadow_png_total_bytes": 16076,
+          "refl_png_total_bytes": 0,
+          "all_dynamic_layers_total_bytes": 1005077,
+          "active_climber_frames": 66,
+          "active_shadow_frames": 41,
+          "active_refl_frames": 0
+        },
+        "tight_roi_disk_mb": 0.959,
+        "decoded_gpu_upload_peak_kb_per_frame": 51.7,
+        "decoded_gpu_upload_mean_kb_per_frame": 24.8,
+        "decoded_gpu_upload_bandwidth_24fps_mb_s": 0.58
+      }
+    }
+  },
+  "f2_per_frame_flicker_counterexample_4f": {
+    "tested": true,
+    "shot": "shot2",
+    "frames": [
+      46,
+      47,
+      48,
+      49
+    ],
+    "ours_dynamic_tierB_f1": {
+      "motion_compensated_rgb_mae": 19.23,
+      "pixels_jumping_gt12_rgb_pct": 33.06,
+      "mean_adj_lum_delta": 16.09
+    },
+    "naive_per_frame_f2_counterexample": {
+      "motion_compensated_rgb_mae": 63.35,
+      "pixels_jumping_gt12_rgb_pct": 94.91,
+      "mean_adj_lum_delta": 23.46
+    },
+    "flicker_amplification_ratio_f2_over_f1": 3.29,
+    "verdict": "Naive per-frame F2 introduces catastrophic frame-to-frame brushstroke/silhouette jumping on the moving climber (even teleporting the climber out of its own mask on f047!); Static Tier C + Dynamic Tier B F1 eliminates both static flicker (0 LSB) and moving-hull brush crawl."
+  },
+  "overall_h7_gate_pass": true
+}

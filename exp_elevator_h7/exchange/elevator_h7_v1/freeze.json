@@ -1,0 +1,683 @@
+{
+  "version": "elevator_h7_v1",
+  "status": "frozen_verified_pass_offline_cpu_human_review_pending",
+  "generated_at_utc": "2026-12-16T10:11:08Z",
+  "manifest_self_excluded": true,
+  "inputs": {
+    "upstream_repository": "nancun1145/starfire",
+    "parent_commit_h6b": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+    "pinned_h4_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+    "reference_h4d_commit_read_only_not_merged": "e248d8eeb1046095da2cfc28f8657a604e52fd97",
+    "dependency_recovery_commands": [
+      "git checkout 3fce90cf9d2f3808a019e871b4387d2a8e50a96b -- exp_elevator_h6b/ exp_elevator_h4/",
+      "blender --background --python-exit-code 1 --python exp_elevator_h7/tools/build_and_render_h7.py -- --mode build",
+      "blender --background --python-exit-code 1 --python exp_elevator_h7/tools/build_and_render_h7.py -- --mode render_seq --shot shot1",
+      "blender --background --python-exit-code 1 --python exp_elevator_h7/tools/build_and_render_h7.py -- --mode render_seq --shot shot2",
+      "python3 exp_elevator_h7/tools/composite_and_encode_h7.py --mode full_videos",
+      "python3 exp_elevator_h7/tools/audit_and_boards_h7.py",
+      "python3 exp_elevator_h7/tools/package_h7_v1.py"
+    ],
+    "zero_upstream_binary_duplication_policy": "Zero upstream GLB/video/.blend duplication; ONLY the 4 static 720p H6b PNG plates (Tier C & Tier B) are bundled in exchange/media/frames/ so the offline Dynamic-OFF 0 LSB toggle works standalone in an isolated directory.",
+    "external_read_only_dependencies_count": 15,
+    "external_read_only_dependencies": [
+      {
+        "path": "exp_elevator_h6b/h6b_coast_polish_spec.json",
+        "pinned_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "bytes": 4500,
+        "sha256": "94853278f9339db7ec0261862e586c3735c3f7783ca3c025d31ce02e75290d1d",
+        "role": "Immutable H6b locked cameras, sun & Style E contract"
+      },
+      {
+        "path": "exp_elevator_h6b/assets/scenes/h6b_coast_anchor_station_styleE.blend",
+        "pinned_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "bytes": 13185139,
+        "sha256": "b8390794081bca4b2fbb851b9bf2d379fc8082ad5b6d139d0169879c05b7c5a3",
+        "role": "Read-only H6b Style E coastal anchor scene"
+      },
+      {
+        "path": "exp_elevator_h6b/deliverables/frames/h6b_shot1_tierC_controlledF2_720p.png",
+        "pinned_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "bytes": 1727244,
+        "sha256": "4c20b2569432ff07df176607f8da29de2f13d29e6a8bc0d618921a8137eed7ac",
+        "role": "Immutable read-only Shot 1 static Tier C oil-painted plate"
+      },
+      {
+        "path": "exp_elevator_h6b/deliverables/frames/h6b_shot2_tierC_controlledF2_720p.png",
+        "pinned_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "bytes": 1742293,
+        "sha256": "561bb9b611ef0e5d42ae8f856c0cce44585892fea3cb06749f2b3a76bc75a505",
+        "role": "Immutable read-only Shot 2 static Tier C oil-painted plate"
+      },
+      {
+        "path": "exp_elevator_h6b/deliverables/frames/h6b_shot1_tierB_unmarked_720p.png",
+        "pinned_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "bytes": 1703869,
+        "sha256": "9c2c74de4e5d38ea24fe918aa7a3af2354d3d368d3ee2756385d86155bd00ec6",
+        "role": "Read-only Shot 1 static Tier B comparison plate"
+      },
+      {
+        "path": "exp_elevator_h6b/deliverables/frames/h6b_shot2_tierB_unmarked_720p.png",
+        "pinned_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "bytes": 1689624,
+        "sha256": "bfaa62455f993a9bd06eff29664501d22b05952fbfee851572983039d788e7be",
+        "role": "Read-only Shot 2 static Tier B comparison plate"
+      },
+      {
+        "path": "exp_elevator_h6b/deliverables/passes/shot1_720p_water_mask_rgba.png",
+        "pinned_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "bytes": 1014902,
+        "sha256": "d8590799bc856eb041862e0902eb7e65408f64ab729920160cd7399369283fe9",
+        "role": "Read-only Shot 1 open ocean water mask"
+      },
+      {
+        "path": "exp_elevator_h6b/deliverables/passes/shot2_720p_water_mask_rgba.png",
+        "pinned_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "bytes": 841884,
+        "sha256": "d7d182435a2935fcf9eb4c331588f1b6b293d00b83226dad49253f14a8c4aa5d",
+        "role": "Read-only Shot 2 open ocean water mask"
+      },
+      {
+        "path": "exp_elevator_h6b/deliverables/passes/shot1_720p_facility_shadowON_rgba.png",
+        "pinned_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "bytes": 738817,
+        "sha256": "aa8e29d1d0c42679428d1be76dbe726ac8281bac6cf60b19e0e604b2e60de338",
+        "role": "Read-only Shot 1 static facility alpha mask"
+      },
+      {
+        "path": "exp_elevator_h6b/deliverables/passes/shot2_720p_facility_shadowON_rgba.png",
+        "pinned_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "bytes": 931977,
+        "sha256": "4f54b5da5da2593e5c8081ed35e7a819dcd10fee02e0291e94759d626bc8f9ce",
+        "role": "Read-only Shot 2 static facility alpha mask"
+      },
+      {
+        "path": "exp_elevator_h6b/assets/masks/shot1_fg_painted_foliage_mask_720p.png",
+        "pinned_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "bytes": 12134,
+        "sha256": "bd9f955b04e9b4d56413a0d2cefdfab0b19f55004398a786af64c58e282bc844",
+        "role": "Read-only Shot 1 painted palm/bush foreground mask"
+      },
+      {
+        "path": "exp_elevator_h4/assets/meshes/climber_body.glb",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 1400288,
+        "sha256": "d755405a8a0579d319eb3d482411aac5795fc9c202946521fd702806b6a4c560",
+        "role": "Canonical H4 climber hull (14.0 m, r_min=1.326 m, r_max=3.797 m)"
+      },
+      {
+        "path": "exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 1063532,
+        "sha256": "7eb87a52e1eda938ffedc6f494558647664c57e4971acfa79408159c3e9c0504",
+        "role": "Canonical H4 zero-slip 6-spoke bogie guide roller (R=0.70 m, 4x instanced)"
+      },
+      {
+        "path": "exp_elevator_h4/assets/meshes/climber_brake_pad.glb",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 654000,
+        "sha256": "e520346acb125812fbc04f9aeb01e98bce9adae73ec0f0450c88b2072b3efaf8",
+        "role": "Canonical H4 opposing brake caliper pad (0.850->1.070 m, 8x instanced)"
+      },
+      {
+        "path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+        "pinned_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 519576,
+        "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+        "role": "Canonical H4 impasto oil brushstroke texture"
+      }
+    ]
+  },
+  "clean_directory_boundary": {
+    "standalone_from_exchange_dir": [
+      "review_page.html (full dual-shot 720p24 MP4 switcher, Tier C / Tier B / Static C toggle, 12-keyframe stepper with Dynamic ON/OFF 0 LSB check, and all QA boards load standalone with 0 external requests)",
+      "REPORT.md, HANDOFF.md, spec/h7_launch_spec.json, reports/*.json"
+    ],
+    "requires_experiment_root_or_upstream_repo": [
+      "exp_elevator_h7/assets/scenes/h7_coast_launch_dynamic.blend, assets/f2_flicker_ce/, deliverables/roi_layers/",
+      "Re-running Blender scripts requires repo root with read-only exp_elevator_h6b/ and exp_elevator_h4/assets/"
+    ],
+    "experiment_root_editable_sources": [
+      {
+        "path": "exp_elevator_h7/assets/scenes/h7_coast_launch_dynamic.blend",
+        "bytes": 17079281,
+        "sha256": "3c0f21e50bff8c1a29b84b81b6c7948c9beffaf7c7b26f300e4078c73e711124",
+        "role": "Editable Blender 4.0.2 animated coastal launch scene (H6b anchor + canonical H4 climber f000..f095)"
+      },
+      {
+        "path": "exp_elevator_h7/index.html",
+        "bytes": 24450,
+        "sha256": "24091195055a8c1b1e6540a336f11a79c81710f9df39b5cd547ec3df263597fa",
+        "role": "Experiment-root interactive dynamic launch reviewer"
+      }
+    ]
+  },
+  "conventions": {
+    "coordinate_system": "Right-handed meters; Starfire (X,Y,Z) -> Blender (X,-Z,Y); anchor_eq_coast_01 @ [0,0,0], sea y=-4.2 m, +Y vertical zenith tether",
+    "locked_cameras": {
+      "shot1_coast_establish": {
+        "id": "Cam_H6_Shot1_CoastEstablish",
+        "pos_sf_m": [
+          -82.0,
+          46.0,
+          178.0
+        ],
+        "tgt_sf_m": [
+          -14.0,
+          46.5,
+          0.0
+        ],
+        "fov_v_deg": 42.0
+      },
+      "shot2_local_upward": {
+        "id": "Cam_H6_Shot2_LocalUpward",
+        "pos_sf_m": [
+          -28.0,
+          9.0,
+          104.0
+        ],
+        "tgt_sf_m": [
+          2.0,
+          26.0,
+          0.0
+        ],
+        "fov_v_deg": 45.0
+      }
+    },
+    "sun_dir_world_sf": [
+      0.780146,
+      0.340064,
+      0.525098
+    ],
+    "video_format": "1280x720 @ 24 fps, 96 frames (4.00 s), unmarked libx264 CRF 18 yuv420p +faststart, verified via PyAV",
+    "color_management": "Blender 4.0.2 Cycles Filmic (exposure 0.14, fixed seed=0) matching H6b Tier B + deterministic tight-ROI sRGB layered composite onto H6b Tier C / Tier B"
+  },
+  "summary_gates": {
+    "overall_h7_gate_pass": true,
+    "shot1_static_bg_0lsb_pass": true,
+    "shot2_static_bg_0lsb_pass": true,
+    "shot1_tight_roi_total_mb": 0.596,
+    "shot2_tight_roi_total_mb": 0.959,
+    "f2_4f_flicker_ce": {
+      "tested": true,
+      "shot": "shot2",
+      "frames": [
+        46,
+        47,
+        48,
+        49
+      ],
+      "ours_dynamic_tierB_f1": {
+        "motion_compensated_rgb_mae": 19.23,
+        "pixels_jumping_gt12_rgb_pct": 33.06,
+        "mean_adj_lum_delta": 16.09
+      },
+      "naive_per_frame_f2_counterexample": {
+        "motion_compensated_rgb_mae": 63.35,
+        "pixels_jumping_gt12_rgb_pct": 94.91,
+        "mean_adj_lum_delta": 23.46
+      },
+      "flicker_amplification_ratio_f2_over_f1": 3.29,
+      "verdict": "Naive per-frame F2 introduces catastrophic frame-to-frame brushstroke/silhouette jumping on the moving climber (even teleporting the climber out of its own mask on f047!); Static Tier C + Dynamic Tier B F1 eliminates both static flicker (0 LSB) and moving-hull brush crawl."
+    },
+    "pyav_all_videos_pass": true,
+    "clean_directory_chromium_verify": {
+      "isolated_temp_dir_tested": true,
+      "interactive_buttons_exercised": 24,
+      "http_404_count": 0,
+      "failed_requests": [],
+      "console_errors": [],
+      "page_errors": [],
+      "images_checked": 5,
+      "broken_images": [],
+      "pass": true
+    },
+    "frozen_file_count": 73,
+    "frozen_total_bytes": 93313197
+  },
+  "untested_or_pending": {
+    "human_visual_review": "待真人观看双镜 720p24 原速 MP4 与穿环 1:1 对照板做最终主观观感确认",
+    "camera_motion_parallax": "未测（本轮严格在锁定双机位验证静态 C 档 + 动态 B 档分离；推轨/环绕动态机位需额外验证 2.5D 投影或纯 B 档方案）",
+    "realtime_player_integration": "未测（已实测完整紧 ROI 字节与 24 fps 显存带宽预算，尚未直接接入 H5d/H5e 播放器代码）",
+    "structural_and_aero_physics": "未测（30 m/s^2 电磁发射曲线与制动释放为视觉可信运动学设计，非气动/结构力学仿真）"
+  },
+  "files": [
+    {
+      "path": "HANDOFF.md",
+      "role": "H7 handoff boundary & reproduction guide",
+      "bytes": 4953,
+      "sha256": "7d91ea7406a674112e111d1890680a81b21db89829c2c42d1050a82793efa964"
+    },
+    {
+      "path": "REPORT.md",
+      "role": "Main Chinese H7 dynamic-static launch & temporal stability report",
+      "bytes": 17355,
+      "sha256": "ee5b4cdd8d447f76268a0a86bde880817189a8345af307c00f7534b1786bebdc"
+    },
+    {
+      "path": "media/boards/board_01_launch_timeline_6key_onTierC.png",
+      "role": "Board 1: Dual-shot 6-keyframe launch timeline on Static H6b Tier C",
+      "bytes": 272597,
+      "sha256": "7f814d95be862410d80d58e08a853625e1d2b891b50702d126542f4c015f8e38"
+    },
+    {
+      "path": "media/boards/board_02_collar_occlusion_1to1_f015_f045.png",
+      "role": "Board 2: Native 1:1 3D Holdout collar-transit occlusion proof (f015-f045)",
+      "bytes": 485510,
+      "sha256": "c399bba889dd165aa8cf5004f4bf522f2db6c69776a1ad2e6025a89f039265ef"
+    },
+    {
+      "path": "media/boards/board_03_dynamic_layers_shadow_refl_and_0lsb.png",
+      "role": "Board 3: Isolated dynamic layers (climber/shadow/reflection) & 0 LSB static proof",
+      "bytes": 418578,
+      "sha256": "c47421078575a053def5578827fc259fb56bc93ddb0095feea06320a715a837f"
+    },
+    {
+      "path": "media/boards/board_04_temporal_stability_and_f2_flicker_ce.png",
+      "role": "Board 4: 4-frame temporal stability vs naive per-frame F2 flicker counterexample",
+      "bytes": 562551,
+      "sha256": "b448b7a9127c3ab1e1b1e081e97658f4329b0184834a556ee3c6545b01f576d5"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f000_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f000)",
+      "bytes": 1705266,
+      "sha256": "720374542b59e9a0e4414b87a0a5994a46f7e5705eb3e84da6b62b4841718629"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f015_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f015)",
+      "bytes": 1705377,
+      "sha256": "26748a4a4e893e02c84f4dce270430f33e3396ffea7641a9c89fb0ff1425f03d"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f025_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f025)",
+      "bytes": 1704877,
+      "sha256": "88e10d8c67266d9fd251309b7b8fb5b4e5af8a4244146cbef84e871b78944685"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f036_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f036)",
+      "bytes": 1704797,
+      "sha256": "ba1cb2fab71e2de76edbde49a67ab3b78327e6acf959d321d6eb6fabe515765a"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f040_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f040)",
+      "bytes": 1704580,
+      "sha256": "c25aaa8241f1de16bdc7188140c9d36d614b6404502dd9b62019c80cd23480af"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f042_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f042)",
+      "bytes": 1704563,
+      "sha256": "11fcbcdb017da4f9c60d14ba1eb68d3aa8e5fbca33a0a3f2fbf67507512ec780"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f045_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f045)",
+      "bytes": 1704378,
+      "sha256": "3e5e813a35cdd8d41c50e3107fa65fcdcbabe61d2ff34717a9df0bcaf3c699f6"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f055_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f055)",
+      "bytes": 1705246,
+      "sha256": "71219912a3399289f480401600b9b17bf498014de0ab9729b0a444c00c099a5a"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f062_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f062)",
+      "bytes": 1705076,
+      "sha256": "6162e50d0a07b91af558444329d22fbf751c3bb45721140a53b90d196903d2e2"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f075_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f075)",
+      "bytes": 1706649,
+      "sha256": "aa72c368efc12f5626e179db2645ffab5ddac6668dce83b77d72c76a11e1d15b"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f085_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f085)",
+      "bytes": 1703869,
+      "sha256": "9c2c74de4e5d38ea24fe918aa7a3af2354d3d368d3ee2756385d86155bd00ec6"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierB_f095_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierB f095)",
+      "bytes": 1703869,
+      "sha256": "9c2c74de4e5d38ea24fe918aa7a3af2354d3d368d3ee2756385d86155bd00ec6"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f000_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f000)",
+      "bytes": 1728414,
+      "sha256": "367dd53be24abfbf460754e584f86e82679490ce7ffaa3213ebc269a1dbebdf5"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f015_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f015)",
+      "bytes": 1728539,
+      "sha256": "2c281482741fc46f58eb259189fd5f7a6e2d3e3420442ff17e197c0cd6a3f4a0"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f025_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f025)",
+      "bytes": 1728189,
+      "sha256": "3110aaf930b57e988552a7754ef9bf59f82422edb87707b2efb8f03f9ceb690b"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f036_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f036)",
+      "bytes": 1728067,
+      "sha256": "c67ea3b5f172a6737995ead6f143080f340d1beae36ad26cc19fead9606ef202"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f040_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f040)",
+      "bytes": 1727749,
+      "sha256": "5456344edbc96944cd6723358d5e4ca5fa5a7d7565132e36e7d3b7a4bc03d9b8"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f042_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f042)",
+      "bytes": 1727733,
+      "sha256": "aeed044feed5ad412c8ec547717d3c25ee9c13b6301b37958882693336d761d4"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f045_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f045)",
+      "bytes": 1727839,
+      "sha256": "ed19d68c3ff37271efd2c2b99220ca62eb86dd07c63ce89b84dec56b354f594c"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f055_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f055)",
+      "bytes": 1728592,
+      "sha256": "72b0a0b8adbc6a9674f7140c8bd5383fe7ee378566ef7dc19aaa7d157398cb2c"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f062_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f062)",
+      "bytes": 1728447,
+      "sha256": "4e2c9d0e390092110aee3d555267afd50b2098aa66103c9606e8d35ef6222756"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f075_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f075)",
+      "bytes": 1729983,
+      "sha256": "120a45d03bb17b76960b42305fbcdb4816507ea4777516a708d38eee6ab9f6a6"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f085_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f085)",
+      "bytes": 1727244,
+      "sha256": "4c20b2569432ff07df176607f8da29de2f13d29e6a8bc0d618921a8137eed7ac"
+    },
+    {
+      "path": "media/frames/h7_shot1_onTierC_f095_720p.png",
+      "role": "Offline keyframe stepper frame (shot1 onTierC f095)",
+      "bytes": 1727244,
+      "sha256": "4c20b2569432ff07df176607f8da29de2f13d29e6a8bc0d618921a8137eed7ac"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f000_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f000)",
+      "bytes": 1693066,
+      "sha256": "b81cc774d818bdf716949b1ae9f4686ff360e43df7b407f0fbe47ba6bb5cf8db"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f015_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f015)",
+      "bytes": 1693187,
+      "sha256": "5728ab19e460747db5663975709b43a86c8f6f65c0788fb1ee648b597d78dd14"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f025_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f025)",
+      "bytes": 1693390,
+      "sha256": "ac7e4cf37480776cf931a73dc2e7137c34553af29edf7293a3f4588102d5f3f6"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f036_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f036)",
+      "bytes": 1692988,
+      "sha256": "06447c6638a67b834001cfd86b80e67a4194895278c871427aa732fd44f5e9ad"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f040_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f040)",
+      "bytes": 1691664,
+      "sha256": "d3ac480b4b28611e29afb4f1285ecc657e9979aacaa4a6a2f29b4f846eecdf95"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f042_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f042)",
+      "bytes": 1691326,
+      "sha256": "c9ba4c4b3139b06839513455ab6c3935d95318529882f691446c1c1503ff0a9e"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f045_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f045)",
+      "bytes": 1691185,
+      "sha256": "b88ac8ef1ec64a6c77ac36f2e6fbc38732aecde598401696f97f893bb818ce5b"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f055_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f055)",
+      "bytes": 1694161,
+      "sha256": "61327019fe9b782441f411cd14b9b386f98de98a61f002e22ff336f29ab704a0"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f062_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f062)",
+      "bytes": 1691657,
+      "sha256": "5c440437dd00f0170caed13610002a78affbca723587cc359e22c4745f04b196"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f075_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f075)",
+      "bytes": 1689624,
+      "sha256": "bfaa62455f993a9bd06eff29664501d22b05952fbfee851572983039d788e7be"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f085_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f085)",
+      "bytes": 1689624,
+      "sha256": "bfaa62455f993a9bd06eff29664501d22b05952fbfee851572983039d788e7be"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierB_f095_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierB f095)",
+      "bytes": 1689624,
+      "sha256": "bfaa62455f993a9bd06eff29664501d22b05952fbfee851572983039d788e7be"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f000_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f000)",
+      "bytes": 1745444,
+      "sha256": "4d5a19edcaf1ac8f925c2b6d72b382c145385d2bdb3eb8986f73a61080ab255f"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f015_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f015)",
+      "bytes": 1745560,
+      "sha256": "ef09becb891eca5c89bd200187eb12b267983ad9dda8cf7ffdc52df89e1bee68"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f025_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f025)",
+      "bytes": 1745549,
+      "sha256": "768063efd9d40fb42bdc317e386b02ad779408276e023c1d9b55bb190a15d2a3"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f036_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f036)",
+      "bytes": 1745353,
+      "sha256": "c91e0cd42cf6debcf20b25154dc96a635a0945d25a293b69b022c7ed28f33e0a"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f040_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f040)",
+      "bytes": 1744361,
+      "sha256": "5e6fa78294cf12302805ac855d7945b2ef15f65ffd4e542080d3654282aa8c3c"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f042_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f042)",
+      "bytes": 1743865,
+      "sha256": "9336a9362304e48f93764adb6df6dfc7143f2cfc38bd322dc1d75eec4bbd47a9"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f045_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f045)",
+      "bytes": 1743551,
+      "sha256": "026417e8a3094ef3ae7160991945ef787c7644a6fbdae940b11cc23c44add7ca"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f055_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f055)",
+      "bytes": 1746729,
+      "sha256": "b15dfd413201fb99f40135f9f23ce8f708eab8b6f7c06412f5985f0defd0192f"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f062_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f062)",
+      "bytes": 1744312,
+      "sha256": "a8f7dee108cc94643dac4010b0058f694ac8002dfd253f5b5b575ff303a35a0f"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f075_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f075)",
+      "bytes": 1742293,
+      "sha256": "561bb9b611ef0e5d42ae8f856c0cce44585892fea3cb06749f2b3a76bc75a505"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f085_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f085)",
+      "bytes": 1742293,
+      "sha256": "561bb9b611ef0e5d42ae8f856c0cce44585892fea3cb06749f2b3a76bc75a505"
+    },
+    {
+      "path": "media/frames/h7_shot2_onTierC_f095_720p.png",
+      "role": "Offline keyframe stepper frame (shot2 onTierC f095)",
+      "bytes": 1742293,
+      "sha256": "561bb9b611ef0e5d42ae8f856c0cce44585892fea3cb06749f2b3a76bc75a505"
+    },
+    {
+      "path": "media/frames/static_h6b_shot1_tierB_720p.png",
+      "role": "Read-only H6b Tier B Shot 1 static plate bundled solely for offline B-tier toggle",
+      "bytes": 1703869,
+      "sha256": "9c2c74de4e5d38ea24fe918aa7a3af2354d3d368d3ee2756385d86155bd00ec6"
+    },
+    {
+      "path": "media/frames/static_h6b_shot1_tierC_720p.png",
+      "role": "Read-only H6b Tier C Shot 1 static plate bundled solely for offline Dynamic-OFF 0 LSB toggle",
+      "bytes": 1727244,
+      "sha256": "4c20b2569432ff07df176607f8da29de2f13d29e6a8bc0d618921a8137eed7ac"
+    },
+    {
+      "path": "media/frames/static_h6b_shot2_tierB_720p.png",
+      "role": "Read-only H6b Tier B Shot 2 static plate bundled solely for offline B-tier toggle",
+      "bytes": 1689624,
+      "sha256": "bfaa62455f993a9bd06eff29664501d22b05952fbfee851572983039d788e7be"
+    },
+    {
+      "path": "media/frames/static_h6b_shot2_tierC_720p.png",
+      "role": "Read-only H6b Tier C Shot 2 static plate bundled solely for offline Dynamic-OFF 0 LSB toggle",
+      "bytes": 1742293,
+      "sha256": "561bb9b611ef0e5d42ae8f856c0cce44585892fea3cb06749f2b3a76bc75a505"
+    },
+    {
+      "path": "media/videos/h7_shot1_launch_onTierB_720p24_unmarked.mp4",
+      "role": "Comparison: Shot 1 4.00 s 720p24 unmarked launch on Static H6b Tier B",
+      "bytes": 475648,
+      "sha256": "9bf6d784bd6ab77a87571b9bf3f288422a6993f0a62cd6fe6bb1e8075e049a44"
+    },
+    {
+      "path": "media/videos/h7_shot1_launch_onTierC_720p24_unmarked.mp4",
+      "role": "Primary deliverable: Shot 1 4.00 s 720p24 unmarked launch on Static H6b Tier C",
+      "bytes": 480524,
+      "sha256": "d4f625d739e726d497375f0316456fc7f9475d4d61e6d5181229e7f74162f46f"
+    },
+    {
+      "path": "media/videos/h7_shot2_launch_onTierB_720p24_unmarked.mp4",
+      "role": "Comparison: Shot 2 4.00 s 720p24 unmarked launch on Static H6b Tier B",
+      "bytes": 486528,
+      "sha256": "a1f45ac90e39359fe916b5974ddfc2515fa3e70c4d9ed8d7e6b69ad20f1cf4b5"
+    },
+    {
+      "path": "media/videos/h7_shot2_launch_onTierC_720p24_unmarked.mp4",
+      "role": "Primary deliverable: Shot 2 4.00 s 720p24 unmarked launch on Static H6b Tier C",
+      "bytes": 501417,
+      "sha256": "0201109147242ee9f27a5e95c506158bc7a45d49c9443a4c61ce15f653c08f2b"
+    },
+    {
+      "path": "reports/h7_kinematics_clearance_audit.json",
+      "role": "3D zero-interpenetration clearance & 96-frame kinematics audit",
+      "bytes": 30271,
+      "sha256": "0e1021b9067cf384ac8cf1500ae35bb994ca2306054bcdb8135712af04afdc28"
+    },
+    {
+      "path": "reports/h7_temporal_stability_audit.json",
+      "role": "0 LSB static background, collar occlusion, ROI budget & 4-frame F2 flicker audit",
+      "bytes": 8760,
+      "sha256": "3271f696d7dfea03b26fca8b3af7e8da678884fa2734d3f98359e52361cbe45c"
+    },
+    {
+      "path": "reports/h7_video_pyav_audit.json",
+      "role": "PyAV independent MP4 decode & faststart verification report",
+      "bytes": 3240,
+      "sha256": "4e8c0da5df9464651c38e3264d299fa00082311c3eab5d8df04aa8ac0c6fe1e0"
+    },
+    {
+      "path": "reports/shot1_roi_manifest.json",
+      "role": "Shot 1 96-frame tight-ROI runtime layer manifest & byte ledger",
+      "bytes": 58666,
+      "sha256": "4befed7db4d314d3c191a1f0bf368f9b8e7a3912d8b5db5c11f3eaa3dc837ac3"
+    },
+    {
+      "path": "reports/shot2_roi_manifest.json",
+      "role": "Shot 2 96-frame tight-ROI runtime layer manifest & byte ledger",
+      "bytes": 47460,
+      "sha256": "ff9ec8dcfeb7ca09b0efa09d10359ca61b950a694ee403c3aaa133b35a55051f"
+    },
+    {
+      "path": "review_page.html",
+      "role": "Standalone offline HTML dynamic launch reviewer (MP4 switcher, keyframe stepper, Dynamic ON/OFF 0 LSB toggle)",
+      "bytes": 23874,
+      "sha256": "339124f92074f7d7ff4ff6c0d6e45525887a18adcfc4006b7207fa86e130a5c1"
+    },
+    {
+      "path": "spec/h7_launch_spec.json",
+      "role": "Canonical H7 launch kinematics & separation architecture spec",
+      "bytes": 6590,
+      "sha256": "b2935a7c91572bc08babbffe35e1f85724dfa5e73ae9d93530cb2a87d3de3d4a"
+    },
+    {
+      "path": "tools/audit_and_boards_h7.py",
+      "role": "Reproducible temporal stability, 0 LSB, ROI budget & F2 flicker auditor",
+      "bytes": 30778,
+      "sha256": "9e9b1f82bf042238a7ec547d113c19c16aa98ed73f45b67311d3d605f5b9ab70"
+    },
+    {
+      "path": "tools/build_and_render_h7.py",
+      "role": "Reproducible H7 Blender launch scene builder & 3-pass tight-ROI renderer",
+      "bytes": 44878,
+      "sha256": "0d8f6df07930678b93d016f60b17632a1201925381ad55677e7b63e3fa2ee3d3"
+    },
+    {
+      "path": "tools/composite_and_encode_h7.py",
+      "role": "Reproducible tight-ROI compositor, libx264 CRF 18 encoder & PyAV verifier",
+      "bytes": 12886,
+      "sha256": "5b2c2d46cd5296a01ea00cc1c8d6a5b9b281964fa46ec28470a14cfc09db9c27"
+    },
+    {
+      "path": "tools/package_h7_v1.py",
+      "role": "Reproducible H7 exchange packager, Chromium verifier & freeze.json writer",
+      "bytes": 47417,
+      "sha256": "5eed43172c7e58c1e0e20453292112364bca46c42d3094008abfd9a4828f55bc"
+    }
+  ]
+}

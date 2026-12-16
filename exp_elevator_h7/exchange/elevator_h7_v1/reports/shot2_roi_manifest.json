@@ -1,0 +1,2161 @@
+{
+  "schema_version": "1.0.0",
+  "shot": "shot2",
+  "camera": "Cam_H6_Shot2_LocalUpward",
+  "resolution": [
+    1280,
+    720
+  ],
+  "fps": 24,
+  "frames_rendered": 96,
+  "samples": {
+    "climber": 28,
+    "shadow": 8,
+    "refl": 12
+  },
+  "timing": {
+    "static_shadow_prepass_s": 17.3,
+    "climber_pass_total_s": 149.59,
+    "shadow_pass_total_s": 154.26,
+    "refl_pass_total_s": 9.02,
+    "total_wall_s": 330.48,
+    "mean_per_frame_s": 3.443
+  },
+  "runtime_tight_roi_bytes": {
+    "climber_png_total_bytes": 989001,
+    "shadow_png_total_bytes": 16076,
+    "refl_png_total_bytes": 0,
+    "all_dynamic_layers_total_bytes": 1005077,
+    "active_climber_frames": 66,
+    "active_shadow_frames": 41,
+    "active_refl_frames": 0
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "t_s": 0.0,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_clamped",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f000_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19534
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f000_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 7.095
+    },
+    {
+      "frame": 1,
+      "t_s": 0.04167,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_clamped",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f001_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19534
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f001_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.5
+    },
+    {
+      "frame": 2,
+      "t_s": 0.08333,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_clamped",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f002_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19534
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f002_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.488
+    },
+    {
+      "frame": 3,
+      "t_s": 0.125,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_clamped",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f003_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19534
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f003_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.513
+    },
+    {
+      "frame": 4,
+      "t_s": 0.16667,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_clamped",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f004_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19534
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f004_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.606
+    },
+    {
+      "frame": 5,
+      "t_s": 0.20833,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_clamped",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f005_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19534
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f005_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.399
+    },
+    {
+      "frame": 6,
+      "t_s": 0.25,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_clamped",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f006_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19534
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f006_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.487
+    },
+    {
+      "frame": 7,
+      "t_s": 0.29167,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_clamped",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f007_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19534
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f007_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.529
+    },
+    {
+      "frame": 8,
+      "t_s": 0.33333,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_clamped",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f008_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19534
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f008_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.518
+    },
+    {
+      "frame": 9,
+      "t_s": 0.375,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_clamped",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f009_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19534
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f009_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.505
+    },
+    {
+      "frame": 10,
+      "t_s": 0.41667,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_brake_release",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f010_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19534
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f010_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.677
+    },
+    {
+      "frame": 11,
+      "t_s": 0.45833,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_brake_release",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f011_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7272,
+        "bytes": 19538
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f011_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.322
+    },
+    {
+      "frame": 12,
+      "t_s": 0.5,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_brake_release",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f012_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7280,
+        "bytes": 19641
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f012_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.281
+    },
+    {
+      "frame": 13,
+      "t_s": 0.54167,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_brake_release",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f013_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7279,
+        "bytes": 19679
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f013_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.253
+    },
+    {
+      "frame": 14,
+      "t_s": 0.58333,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_brake_release",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f014_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7277,
+        "bytes": 19698
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f014_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.321
+    },
+    {
+      "frame": 15,
+      "t_s": 0.625,
+      "y_center_m": 17.5,
+      "v_m_s": 0.0,
+      "phase": "parked_brake_release",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f015_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          368,
+          81,
+          118
+        ],
+        "nonzero_px": 7273,
+        "bytes": 19625
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f015_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 705,
+        "bytes": 455
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.321
+    },
+    {
+      "frame": 16,
+      "t_s": 0.66667,
+      "y_center_m": 17.52604,
+      "v_m_s": 1.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f016_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          367,
+          81,
+          118
+        ],
+        "nonzero_px": 7272,
+        "bytes": 19665
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f016_shadow_roi.png",
+        "bbox_xywh": [
+          551,
+          402,
+          79,
+          98
+        ],
+        "nonzero_px": 703,
+        "bytes": 456
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.366
+    },
+    {
+      "frame": 17,
+      "t_s": 0.70833,
+      "y_center_m": 17.60417,
+      "v_m_s": 2.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f017_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          366,
+          81,
+          119
+        ],
+        "nonzero_px": 7269,
+        "bytes": 19709
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f017_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          402,
+          114,
+          98
+        ],
+        "nonzero_px": 699,
+        "bytes": 475
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.284
+    },
+    {
+      "frame": 18,
+      "t_s": 0.75,
+      "y_center_m": 17.73438,
+      "v_m_s": 3.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f018_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          366,
+          81,
+          118
+        ],
+        "nonzero_px": 7269,
+        "bytes": 19721
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f018_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          402,
+          114,
+          98
+        ],
+        "nonzero_px": 694,
+        "bytes": 482
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.441
+    },
+    {
+      "frame": 19,
+      "t_s": 0.79167,
+      "y_center_m": 17.91667,
+      "v_m_s": 5.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f019_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          364,
+          81,
+          118
+        ],
+        "nonzero_px": 7271,
+        "bytes": 19588
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f019_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          402,
+          114,
+          98
+        ],
+        "nonzero_px": 681,
+        "bytes": 477
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.419
+    },
+    {
+      "frame": 20,
+      "t_s": 0.83333,
+      "y_center_m": 18.15104,
+      "v_m_s": 6.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f020_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          362,
+          81,
+          118
+        ],
+        "nonzero_px": 7264,
+        "bytes": 19714
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f020_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          402,
+          114,
+          98
+        ],
+        "nonzero_px": 673,
+        "bytes": 494
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.376
+    },
+    {
+      "frame": 21,
+      "t_s": 0.875,
+      "y_center_m": 18.4375,
+      "v_m_s": 7.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f021_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          360,
+          81,
+          118
+        ],
+        "nonzero_px": 7248,
+        "bytes": 19637
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f021_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          402,
+          110,
+          98
+        ],
+        "nonzero_px": 434,
+        "bytes": 349
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.243
+    },
+    {
+      "frame": 22,
+      "t_s": 0.91667,
+      "y_center_m": 18.77604,
+      "v_m_s": 8.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f022_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          357,
+          81,
+          118
+        ],
+        "nonzero_px": 7232,
+        "bytes": 19632
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f022_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          402,
+          42,
+          98
+        ],
+        "nonzero_px": 78,
+        "bytes": 191
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.048
+    },
+    {
+      "frame": 23,
+      "t_s": 0.95833,
+      "y_center_m": 19.16667,
+      "v_m_s": 10.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f023_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          354,
+          81,
+          118
+        ],
+        "nonzero_px": 7224,
+        "bytes": 19641
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f023_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          402,
+          39,
+          98
+        ],
+        "nonzero_px": 75,
+        "bytes": 177
+      },
+      "refl_roi": null,
+      "render_wall_s": 5.916
+    },
+    {
+      "frame": 24,
+      "t_s": 1.0,
+      "y_center_m": 19.60938,
+      "v_m_s": 11.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f024_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          350,
+          81,
+          119
+        ],
+        "nonzero_px": 7223,
+        "bytes": 19792
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f024_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          403,
+          39,
+          97
+        ],
+        "nonzero_px": 66,
+        "bytes": 176
+      },
+      "refl_roi": null,
+      "render_wall_s": 5.575
+    },
+    {
+      "frame": 25,
+      "t_s": 1.04167,
+      "y_center_m": 20.10417,
+      "v_m_s": 12.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f025_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          347,
+          81,
+          118
+        ],
+        "nonzero_px": 7216,
+        "bytes": 19649
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f025_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          403,
+          39,
+          93
+        ],
+        "nonzero_px": 52,
+        "bytes": 151
+      },
+      "refl_roi": null,
+      "render_wall_s": 5.834
+    },
+    {
+      "frame": 26,
+      "t_s": 1.08333,
+      "y_center_m": 20.65104,
+      "v_m_s": 13.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f026_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          344,
+          81,
+          116
+        ],
+        "nonzero_px": 7145,
+        "bytes": 19571
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f026_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          403,
+          11,
+          13
+        ],
+        "nonzero_px": 45,
+        "bytes": 111
+      },
+      "refl_roi": null,
+      "render_wall_s": 5.506
+    },
+    {
+      "frame": 27,
+      "t_s": 1.125,
+      "y_center_m": 21.25,
+      "v_m_s": 15.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f027_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          344,
+          81,
+          112
+        ],
+        "nonzero_px": 6902,
+        "bytes": 18804
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f027_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          348,
+          145,
+          115
+        ],
+        "nonzero_px": 880,
+        "bytes": 650
+      },
+      "refl_roi": null,
+      "render_wall_s": 7.369
+    },
+    {
+      "frame": 28,
+      "t_s": 1.16667,
+      "y_center_m": 21.90104,
+      "v_m_s": 16.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f028_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          344,
+          81,
+          106
+        ],
+        "nonzero_px": 6629,
+        "bytes": 18117
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f028_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          348,
+          145,
+          106
+        ],
+        "nonzero_px": 895,
+        "bytes": 603
+      },
+      "refl_roi": null,
+      "render_wall_s": 7.072
+    },
+    {
+      "frame": 29,
+      "t_s": 1.20833,
+      "y_center_m": 22.60417,
+      "v_m_s": 17.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f029_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          344,
+          81,
+          101
+        ],
+        "nonzero_px": 6288,
+        "bytes": 17250
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f029_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          348,
+          115,
+          103
+        ],
+        "nonzero_px": 848,
+        "bytes": 525
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.637
+    },
+    {
+      "frame": 30,
+      "t_s": 1.25,
+      "y_center_m": 23.35938,
+      "v_m_s": 18.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f030_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          344,
+          81,
+          95
+        ],
+        "nonzero_px": 5910,
+        "bytes": 16275
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f030_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          348,
+          115,
+          95
+        ],
+        "nonzero_px": 812,
+        "bytes": 484
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.461
+    },
+    {
+      "frame": 31,
+      "t_s": 1.29167,
+      "y_center_m": 24.16667,
+      "v_m_s": 20.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f031_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          314,
+          81,
+          119
+        ],
+        "nonzero_px": 5609,
+        "bytes": 15743
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f031_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          353,
+          105,
+          85
+        ],
+        "nonzero_px": 321,
+        "bytes": 321
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.112
+    },
+    {
+      "frame": 32,
+      "t_s": 1.33333,
+      "y_center_m": 25.02604,
+      "v_m_s": 21.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f032_climber_roi.png",
+        "bbox_xywh": [
+          584,
+          307,
+          81,
+          118
+        ],
+        "nonzero_px": 5442,
+        "bytes": 15498
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f032_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          355,
+          33,
+          61
+        ],
+        "nonzero_px": 263,
+        "bytes": 239
+      },
+      "refl_roi": null,
+      "render_wall_s": 5.932
+    },
+    {
+      "frame": 33,
+      "t_s": 1.375,
+      "y_center_m": 25.9375,
+      "v_m_s": 22.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f033_climber_roi.png",
+        "bbox_xywh": [
+          589,
+          300,
+          76,
+          118
+        ],
+        "nonzero_px": 5275,
+        "bytes": 15222
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f033_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          346,
+          145,
+          79
+        ],
+        "nonzero_px": 749,
+        "bytes": 539
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.556
+    },
+    {
+      "frame": 34,
+      "t_s": 1.41667,
+      "y_center_m": 26.90104,
+      "v_m_s": 23.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f034_climber_roi.png",
+        "bbox_xywh": [
+          589,
+          292,
+          76,
+          119
+        ],
+        "nonzero_px": 5135,
+        "bytes": 14655
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f034_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          348,
+          115,
+          69
+        ],
+        "nonzero_px": 624,
+        "bytes": 435
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.227
+    },
+    {
+      "frame": 35,
+      "t_s": 1.45833,
+      "y_center_m": 27.91667,
+      "v_m_s": 25.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f035_climber_roi.png",
+        "bbox_xywh": [
+          591,
+          285,
+          74,
+          118
+        ],
+        "nonzero_px": 5077,
+        "bytes": 14475
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f035_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          348,
+          115,
+          68
+        ],
+        "nonzero_px": 537,
+        "bytes": 393
+      },
+      "refl_roi": null,
+      "render_wall_s": 6.052
+    },
+    {
+      "frame": 36,
+      "t_s": 1.5,
+      "y_center_m": 28.98438,
+      "v_m_s": 26.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f036_climber_roi.png",
+        "bbox_xywh": [
+          592,
+          278,
+          73,
+          117
+        ],
+        "nonzero_px": 4999,
+        "bytes": 14430
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f036_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          355,
+          33,
+          61
+        ],
+        "nonzero_px": 264,
+        "bytes": 231
+      },
+      "refl_roi": null,
+      "render_wall_s": 5.559
+    },
+    {
+      "frame": 37,
+      "t_s": 1.54167,
+      "y_center_m": 30.10417,
+      "v_m_s": 27.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f037_climber_roi.png",
+        "bbox_xywh": [
+          592,
+          278,
+          73,
+          108
+        ],
+        "nonzero_px": 4609,
+        "bytes": 13124
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f037_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          355,
+          33,
+          61
+        ],
+        "nonzero_px": 269,
+        "bytes": 252
+      },
+      "refl_roi": null,
+      "render_wall_s": 5.178
+    },
+    {
+      "frame": 38,
+      "t_s": 1.58333,
+      "y_center_m": 31.27604,
+      "v_m_s": 28.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f038_climber_roi.png",
+        "bbox_xywh": [
+          592,
+          278,
+          73,
+          99
+        ],
+        "nonzero_px": 4123,
+        "bytes": 11971
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f038_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          355,
+          33,
+          61
+        ],
+        "nonzero_px": 264,
+        "bytes": 231
+      },
+      "refl_roi": null,
+      "render_wall_s": 7.007
+    },
+    {
+      "frame": 39,
+      "t_s": 1.625,
+      "y_center_m": 32.5,
+      "v_m_s": 30.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f039_climber_roi.png",
+        "bbox_xywh": [
+          592,
+          278,
+          73,
+          89
+        ],
+        "nonzero_px": 3666,
+        "bytes": 10901
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f039_shadow_roi.png",
+        "bbox_xywh": [
+          516,
+          359,
+          25,
+          55
+        ],
+        "nonzero_px": 206,
+        "bytes": 206
+      },
+      "refl_roi": null,
+      "render_wall_s": 4.474
+    },
+    {
+      "frame": 40,
+      "t_s": 1.66667,
+      "y_center_m": 33.77604,
+      "v_m_s": 31.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f040_climber_roi.png",
+        "bbox_xywh": [
+          592,
+          278,
+          73,
+          80
+        ],
+        "nonzero_px": 3155,
+        "bytes": 9405
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 3.354
+    },
+    {
+      "frame": 41,
+      "t_s": 1.70833,
+      "y_center_m": 35.10417,
+      "v_m_s": 32.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f041_climber_roi.png",
+        "bbox_xywh": [
+          592,
+          278,
+          73,
+          42
+        ],
+        "nonzero_px": 2538,
+        "bytes": 7276
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 2.898
+    },
+    {
+      "frame": 42,
+      "t_s": 1.75,
+      "y_center_m": 36.48438,
+      "v_m_s": 33.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f042_climber_roi.png",
+        "bbox_xywh": [
+          592,
+          278,
+          73,
+          42
+        ],
+        "nonzero_px": 2482,
+        "bytes": 7064
+      },
+      "shadow_roi": {
+        "file": "deliverables/roi_layers/shot2/f042_shadow_roi.png",
+        "bbox_xywh": [
+          535,
+          360,
+          14,
+          15
+        ],
+        "nonzero_px": 65,
+        "bytes": 148
+      },
+      "refl_roi": null,
+      "render_wall_s": 5.525
+    },
+    {
+      "frame": 43,
+      "t_s": 1.79167,
+      "y_center_m": 37.91667,
+      "v_m_s": 35.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f043_climber_roi.png",
+        "bbox_xywh": [
+          593,
+          207,
+          72,
+          113
+        ],
+        "nonzero_px": 2329,
+        "bytes": 7001
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 5.195
+    },
+    {
+      "frame": 44,
+      "t_s": 1.83333,
+      "y_center_m": 39.40104,
+      "v_m_s": 36.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f044_climber_roi.png",
+        "bbox_xywh": [
+          596,
+          196,
+          59,
+          118
+        ],
+        "nonzero_px": 2334,
+        "bytes": 7227
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 4.598
+    },
+    {
+      "frame": 45,
+      "t_s": 1.875,
+      "y_center_m": 40.9375,
+      "v_m_s": 37.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f045_climber_roi.png",
+        "bbox_xywh": [
+          597,
+          184,
+          57,
+          119
+        ],
+        "nonzero_px": 2292,
+        "bytes": 6762
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 4.108
+    },
+    {
+      "frame": 46,
+      "t_s": 1.91667,
+      "y_center_m": 42.52604,
+      "v_m_s": 38.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f046_climber_roi.png",
+        "bbox_xywh": [
+          591,
+          178,
+          73,
+          113
+        ],
+        "nonzero_px": 2128,
+        "bytes": 6036
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 3.086
+    },
+    {
+      "frame": 47,
+      "t_s": 1.95833,
+      "y_center_m": 44.16667,
+      "v_m_s": 40.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f047_climber_roi.png",
+        "bbox_xywh": [
+          586,
+          160,
+          78,
+          54
+        ],
+        "nonzero_px": 2330,
+        "bytes": 6548
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 2.479
+    },
+    {
+      "frame": 48,
+      "t_s": 2.0,
+      "y_center_m": 45.85938,
+      "v_m_s": 41.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f048_climber_roi.png",
+        "bbox_xywh": [
+          586,
+          147,
+          78,
+          67
+        ],
+        "nonzero_px": 3040,
+        "bytes": 8156
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 2.105
+    },
+    {
+      "frame": 49,
+      "t_s": 2.04167,
+      "y_center_m": 47.60417,
+      "v_m_s": 42.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f049_climber_roi.png",
+        "bbox_xywh": [
+          586,
+          135,
+          79,
+          79
+        ],
+        "nonzero_px": 3920,
+        "bytes": 10183
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.978
+    },
+    {
+      "frame": 50,
+      "t_s": 2.08333,
+      "y_center_m": 49.40104,
+      "v_m_s": 43.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f050_climber_roi.png",
+        "bbox_xywh": [
+          586,
+          121,
+          78,
+          93
+        ],
+        "nonzero_px": 4673,
+        "bytes": 11814
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.888
+    },
+    {
+      "frame": 51,
+      "t_s": 2.125,
+      "y_center_m": 51.25,
+      "v_m_s": 45.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f051_climber_roi.png",
+        "bbox_xywh": [
+          586,
+          108,
+          78,
+          105
+        ],
+        "nonzero_px": 5488,
+        "bytes": 13198
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.948
+    },
+    {
+      "frame": 52,
+      "t_s": 2.16667,
+      "y_center_m": 53.15104,
+      "v_m_s": 46.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f052_climber_roi.png",
+        "bbox_xywh": [
+          586,
+          94,
+          78,
+          118
+        ],
+        "nonzero_px": 6106,
+        "bytes": 14994
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.91
+    },
+    {
+      "frame": 53,
+      "t_s": 2.20833,
+      "y_center_m": 55.10417,
+      "v_m_s": 47.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f053_climber_roi.png",
+        "bbox_xywh": [
+          586,
+          80,
+          78,
+          118
+        ],
+        "nonzero_px": 6204,
+        "bytes": 14900
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.924
+    },
+    {
+      "frame": 54,
+      "t_s": 2.25,
+      "y_center_m": 57.10938,
+      "v_m_s": 48.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f054_climber_roi.png",
+        "bbox_xywh": [
+          587,
+          65,
+          77,
+          119
+        ],
+        "nonzero_px": 6373,
+        "bytes": 14703
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 2.048
+    },
+    {
+      "frame": 55,
+      "t_s": 2.29167,
+      "y_center_m": 59.16667,
+      "v_m_s": 50.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f055_climber_roi.png",
+        "bbox_xywh": [
+          587,
+          50,
+          77,
+          118
+        ],
+        "nonzero_px": 6771,
+        "bytes": 15911
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.945
+    },
+    {
+      "frame": 56,
+      "t_s": 2.33333,
+      "y_center_m": 61.27604,
+      "v_m_s": 51.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f056_climber_roi.png",
+        "bbox_xywh": [
+          587,
+          35,
+          77,
+          118
+        ],
+        "nonzero_px": 6740,
+        "bytes": 15834
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.913
+    },
+    {
+      "frame": 57,
+      "t_s": 2.375,
+      "y_center_m": 63.4375,
+      "v_m_s": 52.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f057_climber_roi.png",
+        "bbox_xywh": [
+          587,
+          20,
+          77,
+          118
+        ],
+        "nonzero_px": 6715,
+        "bytes": 15892
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.788
+    },
+    {
+      "frame": 58,
+      "t_s": 2.41667,
+      "y_center_m": 65.65104,
+      "v_m_s": 53.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f058_climber_roi.png",
+        "bbox_xywh": [
+          587,
+          4,
+          77,
+          118
+        ],
+        "nonzero_px": 6667,
+        "bytes": 15812
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.827
+    },
+    {
+      "frame": 59,
+      "t_s": 2.45833,
+      "y_center_m": 67.91667,
+      "v_m_s": 55.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f059_climber_roi.png",
+        "bbox_xywh": [
+          587,
+          0,
+          77,
+          106
+        ],
+        "nonzero_px": 6270,
+        "bytes": 14782
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.774
+    },
+    {
+      "frame": 60,
+      "t_s": 2.5,
+      "y_center_m": 70.23438,
+      "v_m_s": 56.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f060_climber_roi.png",
+        "bbox_xywh": [
+          588,
+          0,
+          76,
+          90
+        ],
+        "nonzero_px": 5381,
+        "bytes": 13038
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.696
+    },
+    {
+      "frame": 61,
+      "t_s": 2.54167,
+      "y_center_m": 72.60417,
+      "v_m_s": 57.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f061_climber_roi.png",
+        "bbox_xywh": [
+          588,
+          0,
+          75,
+          74
+        ],
+        "nonzero_px": 4313,
+        "bytes": 10451
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.519
+    },
+    {
+      "frame": 62,
+      "t_s": 2.58333,
+      "y_center_m": 75.02604,
+      "v_m_s": 58.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f062_climber_roi.png",
+        "bbox_xywh": [
+          588,
+          0,
+          75,
+          57
+        ],
+        "nonzero_px": 3099,
+        "bytes": 8010
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 1.21
+    },
+    {
+      "frame": 63,
+      "t_s": 2.625,
+      "y_center_m": 77.5,
+      "v_m_s": 60.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f063_climber_roi.png",
+        "bbox_xywh": [
+          591,
+          0,
+          70,
+          40
+        ],
+        "nonzero_px": 1838,
+        "bytes": 5053
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.984
+    },
+    {
+      "frame": 64,
+      "t_s": 2.66667,
+      "y_center_m": 80.02604,
+      "v_m_s": 61.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f064_climber_roi.png",
+        "bbox_xywh": [
+          598,
+          0,
+          55,
+          23
+        ],
+        "nonzero_px": 827,
+        "bytes": 2720
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.578
+    },
+    {
+      "frame": 65,
+      "t_s": 2.70833,
+      "y_center_m": 82.60417,
+      "v_m_s": 62.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": {
+        "file": "deliverables/roi_layers/shot2/f065_climber_roi.png",
+        "bbox_xywh": [
+          608,
+          0,
+          33,
+          5
+        ],
+        "nonzero_px": 74,
+        "bytes": 392
+      },
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.41
+    },
+    {
+      "frame": 66,
+      "t_s": 2.75,
+      "y_center_m": 85.23438,
+      "v_m_s": 63.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.269
+    },
+    {
+      "frame": 67,
+      "t_s": 2.79167,
+      "y_center_m": 87.91667,
+      "v_m_s": 65.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.243
+    },
+    {
+      "frame": 68,
+      "t_s": 2.83333,
+      "y_center_m": 90.65104,
+      "v_m_s": 66.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.005
+    },
+    {
+      "frame": 69,
+      "t_s": 2.875,
+      "y_center_m": 93.4375,
+      "v_m_s": 67.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.005
+    },
+    {
+      "frame": 70,
+      "t_s": 2.91667,
+      "y_center_m": 96.27604,
+      "v_m_s": 68.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 71,
+      "t_s": 2.95833,
+      "y_center_m": 99.16667,
+      "v_m_s": 70.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 72,
+      "t_s": 3.0,
+      "y_center_m": 102.10938,
+      "v_m_s": 71.25,
+      "phase": "uniform_acceleration",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 73,
+      "t_s": 3.04167,
+      "y_center_m": 105.10417,
+      "v_m_s": 72.5,
+      "phase": "uniform_acceleration",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 74,
+      "t_s": 3.08333,
+      "y_center_m": 108.15104,
+      "v_m_s": 73.75,
+      "phase": "uniform_acceleration",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 75,
+      "t_s": 3.125,
+      "y_center_m": 111.25,
+      "v_m_s": 75.0,
+      "phase": "uniform_acceleration",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 76,
+      "t_s": 3.16667,
+      "y_center_m": 114.375,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 77,
+      "t_s": 3.20833,
+      "y_center_m": 117.5,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.004
+    },
+    {
+      "frame": 78,
+      "t_s": 3.25,
+      "y_center_m": 120.625,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 79,
+      "t_s": 3.29167,
+      "y_center_m": 123.75,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.004
+    },
+    {
+      "frame": 80,
+      "t_s": 3.33333,
+      "y_center_m": 126.875,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 81,
+      "t_s": 3.375,
+      "y_center_m": 130.0,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 82,
+      "t_s": 3.41667,
+      "y_center_m": 133.125,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 83,
+      "t_s": 3.45833,
+      "y_center_m": 136.25,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 84,
+      "t_s": 3.5,
+      "y_center_m": 139.375,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.004
+    },
+    {
+      "frame": 85,
+      "t_s": 3.54167,
+      "y_center_m": 142.5,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.004
+    },
+    {
+      "frame": 86,
+      "t_s": 3.58333,
+      "y_center_m": 145.625,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 87,
+      "t_s": 3.625,
+      "y_center_m": 148.75,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 88,
+      "t_s": 3.66667,
+      "y_center_m": 151.875,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 89,
+      "t_s": 3.70833,
+      "y_center_m": 155.0,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 90,
+      "t_s": 3.75,
+      "y_center_m": 158.125,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 91,
+      "t_s": 3.79167,
+      "y_center_m": 161.25,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 92,
+      "t_s": 3.83333,
+      "y_center_m": 164.375,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 93,
+      "t_s": 3.875,
+      "y_center_m": 167.5,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.004
+    },
+    {
+      "frame": 94,
+      "t_s": 3.91667,
+      "y_center_m": 170.625,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    },
+    {
+      "frame": 95,
+      "t_s": 3.95833,
+      "y_center_m": 173.75,
+      "v_m_s": 75.0,
+      "phase": "constant_cruise",
+      "climber_roi": null,
+      "shadow_roi": null,
+      "refl_roi": null,
+      "render_wall_s": 0.003
+    }
+  ]
+}

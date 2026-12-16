@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H7_COAST_LAUNCH_DYNAMIC_TEMPORAL",
+  "task_id": "05-H7-CoastLaunchDynamic",
+  "title": "星火 05 · 离线渲染 ｜ H7 海岸锚站动静分离攀爬器发射与时域稳定验证",
+  "inherited_immutable_contracts": {
+    "parent_h6b_commit": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+    "pinned_h4_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+    "reference_h4d_commit_read_only": "e248d8eeb1046095da2cfc28f8657a604e52fd97",
+    "h6b_blend_source_read_only": "exp_elevator_h6b/assets/scenes/h6b_coast_anchor_station_styleE.blend",
+    "h6b_static_tierC_plates_read_only": {
+      "shot1": "exp_elevator_h6b/deliverables/frames/h6b_shot1_tierC_controlledF2_720p.png",
+      "shot2": "exp_elevator_h6b/deliverables/frames/h6b_shot2_tierC_controlledF2_720p.png"
+    },
+    "h6b_static_tierB_plates_read_only": {
+      "shot1": "exp_elevator_h6b/deliverables/frames/h6b_shot1_tierB_unmarked_720p.png",
+      "shot2": "exp_elevator_h6b/deliverables/frames/h6b_shot2_tierB_unmarked_720p.png"
+    },
+    "h6b_static_masks_read_only": {
+      "shot1_water_mask": "exp_elevator_h6b/deliverables/passes/shot1_720p_water_mask_rgba.png",
+      "shot2_water_mask": "exp_elevator_h6b/deliverables/passes/shot2_720p_water_mask_rgba.png",
+      "shot1_facility_alpha": "exp_elevator_h6b/deliverables/passes/shot1_720p_facility_shadowON_rgba.png",
+      "shot2_facility_alpha": "exp_elevator_h6b/deliverables/passes/shot2_720p_facility_shadowON_rgba.png",
+      "shot1_fg_foliage_mask": "exp_elevator_h6b/assets/masks/shot1_fg_painted_foliage_mask_720p.png"
+    },
+    "h4_climber_prototypes_read_only": {
+      "climber_body": "exp_elevator_h4/assets/meshes/climber_body.glb",
+      "climber_roller_wheel": "exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+      "climber_brake_pad": "exp_elevator_h4/assets/meshes/climber_brake_pad.glb",
+      "impasto_brush": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png"
+    },
+    "coordinate_system": "Right-handed meters; Starfire (X,Y,Z) -> Blender (X,-Z,Y); anchor_eq_coast_01 @ [0,0,0], sea y=-4.2 m, +Y vertical zenith tether",
+    "sun_dir_world_sf": [0.780146, 0.340064, 0.525098],
+    "ground_visibility_842km_10seg_px": 0.5346,
+    "cameras_locked_identical_to_h6_h6b": {
+      "shot1_coast_establish": {
+        "id": "Cam_H6_Shot1_CoastEstablish",
+        "pos_sf_m": [-82.0, 46.0, 178.0],
+        "tgt_sf_m": [-14.0, 46.5, 0.0],
+        "fov_v_deg": 42.0
+      },
+      "shot2_local_upward": {
+        "id": "Cam_H6_Shot2_LocalUpward",
+        "pos_sf_m": [-28.0, 9.0, 104.0],
+        "tgt_sf_m": [2.0, 26.0, 0.0],
+        "fov_v_deg": 45.0
+      }
+    }
+  },
+  "launch_kinematics_4s_24fps": {
+    "resolution": [1280, 720],
+    "fps": 24,
+    "frame_count": 96,
+    "duration_s": 4.0,
+    "frame_range": [0, 95],
+    "climber_length_y_m": 14.0,
+    "y_start_center_m": 17.5,
+    "y_start_bottom_m": 10.5,
+    "vault_cornice_top_m": 8.62,
+    "start_bottom_clearance_above_vault_m": 1.88,
+    "phases": {
+      "parked_and_brake_release": {
+        "frames": [0, 15],
+        "t_range_s": [0.0, 0.625],
+        "y_center_m": 17.5,
+        "brake_clamped_frames": [0, 9],
+        "brake_release_frames": [10, 15],
+        "brake_inner_abs_z_clamped_m": 0.85,
+        "brake_inner_abs_z_open_m": 1.07,
+        "beacon_transition": "Warm amber standby (f000-f009) -> crisp cyan-emerald launch clearance (f010-f095)"
+      },
+      "uniform_acceleration_ascent": {
+        "frames": [16, 75],
+        "t_range_s": [0.6667, 3.125],
+        "accel_m_s2": 30.0,
+        "accel_g": 3.059,
+        "formula": "y(f) = 17.5 + 0.5 * 30.0 * ((f - 15) / 24.0)^2",
+        "collar_y38_transit_frames": [35, 46],
+        "guide_truss_y48_clear_frame": 50,
+        "shot2_top_exit_frames": [62, 66],
+        "v_end_f75_m_s": 75.0,
+        "y_end_f75_m": 111.25
+      },
+      "constant_velocity_climb_out": {
+        "frames": [76, 95],
+        "t_range_s": [3.1667, 3.9583],
+        "v_cruise_m_s": 75.0,
+        "formula": "y(f) = 111.25 + 75.0 * ((f - 75) / 24.0)",
+        "shot1_top_exit_frames": [78, 82],
+        "y_end_f95_m": 173.75
+      }
+    },
+    "roller_zero_slip_law": {
+      "wheel_radius_m": 0.7,
+      "posX_bl_rot_y_rad": "+delta_y / 0.70",
+      "negX_bl_rot_y_rad": "-delta_y / 0.70"
+    }
+  },
+  "dynamic_static_separation_architecture": {
+    "static_plate_primary": "H6b Tier C controlled F2 720p (100% pixel-rigid across all 96 frames; 0 LSB outside dynamic ROI envelope)",
+    "static_plate_comparison": "H6b Tier B pure Cycles Style E F1 720p (same dynamic layers composited for A/B plate comparison)",
+    "dynamic_layers_cycles_b_tier_f1": [
+      "1. Dynamic Climber RGBA with full static anchor/truss/collar/tether set as Cycles 3D Holdout (pixel-accurate front/back occlusion + real static shadows cast onto climber, shaded with H6b Style E F1 object-space impasto materials)",
+      "2. Dynamic Contact Shadow Differential (pure climber-only direct-sun shadow catcher delta relative to pre-rendered static shadow catcher, eliminating double-darkening and guaranteeing 0 LSB outside shadow footprint)",
+      "3. Dynamic Z-Clipped Planar Water Reflection (mirrored camera across y=-4.2 m with static anchor Holdout, masked strictly to open ocean wmask*(1-fac_a), static H6b wave-ripple phase, natural altitude fade exp(-delta_y/48.0))"
+    ],
+    "tight_roi_runtime_export": "Every frame stores minimal non-zero alpha bounding-box cropped RGBA PNGs + roi_manifest.json to guarantee 0 LSB outside dynamic envelope and measure true H5d/H5e layered-player runtime byte budget."
+  },
+  "gates": {
+    "static_bg_zero_lsb_flicker": "max(|frame[f] - static_plate|) == 0 LSB and max(|frame[f] - frame[f-1]|) == 0 LSB strictly outside dynamic envelope across all 96 frames",
+    "dynamic_off_zero_lsb_restore": "disabling dynamic layers restores static Tier C plate at strictly 0 LSB",
+    "climber_chiaroscuro_alignment": "right sunlit (+X) climber flank strictly brighter than left shadowed (-X) flank matching H6b sun [+0.7801, +0.3401, +0.5251]",
+    "collar_transit_3d_occlusion": "pixel-accurate Holdout occlusion verified during f020-f045 (especially f035-f045 through y=+38 m octagonal tension collar) with zero interpenetration",
+    "adjacent_frame_temporal_stability": "smooth frame-to-frame climber ROI luminance trajectory with low jitter vs optional 4-frame naive per-frame F2 flicker counterexample",
+    "video_delivery": "720p @ 24 fps, 96 frames (4.00 s), unmarked libx264 CRF 18 +faststart, independently decoded & verified via PyAV"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0.0",
+  "videos": {
+    "shot1_onTierC": {
+      "file": "deliverables/videos/h7_shot1_launch_onTierC_720p24_unmarked.mp4",
+      "bytes": 480524,
+      "pyav_decoded_frames": 96,
+      "expected_frames": 96,
+      "width": 1280,
+      "height": 720,
+      "fps_avg": 24.0,
+      "duration_s": 4.0,
+      "codec": "h264",
+      "pix_fmt": "yuv420p",
+      "faststart_moov_before_mdat": true,
+      "pyav_verify_pass": true
+    },
+    "shot1_onTierB": {
+      "file": "deliverables/videos/h7_shot1_launch_onTierB_720p24_unmarked.mp4",
+      "bytes": 475648,
+      "pyav_decoded_frames": 96,
+      "expected_frames": 96,
+      "width": 1280,
+      "height": 720,
+      "fps_avg": 24.0,
+      "duration_s": 4.0,
+      "codec": "h264",
+      "pix_fmt": "yuv420p",
+      "faststart_moov_before_mdat": true,
+      "pyav_verify_pass": true
+    },
+    "shot2_onTierC": {
+      "file": "deliverables/videos/h7_shot2_launch_onTierC_720p24_unmarked.mp4",
+      "bytes": 501417,
+      "pyav_decoded_frames": 96,
+      "expected_frames": 96,
+      "width": 1280,
+      "height": 720,
+      "fps_avg": 24.0,
+      "duration_s": 4.0,
+      "codec": "h264",
+      "pix_fmt": "yuv420p",
+      "faststart_moov_before_mdat": true,
+      "pyav_verify_pass": true
+    },
+    "shot2_onTierB": {
+      "file": "deliverables/videos/h7_shot2_launch_onTierB_720p24_unmarked.mp4",
+      "bytes": 486528,
+      "pyav_decoded_frames": 96,
+      "expected_frames": 96,
+      "width": 1280,
+      "height": 720,
+      "fps_avg": 24.0,
+      "duration_s": 4.0,
+      "codec": "h264",
+      "pix_fmt": "yuv420p",
+      "faststart_moov_before_mdat": true,
+      "pyav_verify_pass": true
+    }
+  },
+  "keyframe_exports": {
+    "shot1": [
+      "deliverables/frames/h7_shot1_onTierC_f000_720p.png",
+      "deliverables/frames/h7_shot1_onTierC_f015_720p.png",
+      "deliverables/frames/h7_shot1_onTierC_f025_720p.png",
+      "deliverables/frames/h7_shot1_onTierC_f036_720p.png",
+      "deliverables/frames/h7_shot1_onTierC_f040_720p.png",
+      "deliverables/frames/h7_shot1_onTierC_f042_720p.png",
+      "deliverables/frames/h7_shot1_onTierC_f045_720p.png",
+      "deliverables/frames/h7_shot1_onTierC_f055_720p.png",
+      "deliverables/frames/h7_shot1_onTierC_f062_720p.png",
+      "deliverables/frames/h7_shot1_onTierC_f075_720p.png",
+      "deliverables/frames/h7_shot1_onTierC_f085_720p.png",
+      "deliverables/frames/h7_shot1_onTierC_f095_720p.png"
+    ],
+    "shot2": [
+      "deliverables/frames/h7_shot2_onTierC_f000_720p.png",
+      "deliverables/frames/h7_shot2_onTierC_f015_720p.png",
+      "deliverables/frames/h7_shot2_onTierC_f025_720p.png",
+      "deliverables/frames/h7_shot2_onTierC_f036_720p.png",
+      "deliverables/frames/h7_shot2_onTierC_f040_720p.png",
+      "deliverables/frames/h7_shot2_onTierC_f042_720p.png",
+      "deliverables/frames/h7_shot2_onTierC_f045_720p.png",
+      "deliverables/frames/h7_shot2_onTierC_f055_720p.png",
+      "deliverables/frames/h7_shot2_onTierC_f062_720p.png",
+      "deliverables/frames/h7_shot2_onTierC_f075_720p.png",
+      "deliverables/frames/h7_shot2_onTierC_f085_720p.png",
+      "deliverables/frames/h7_shot2_onTierC_f095_720p.png"
+    ]
+  },
+  "composite_and_encode_wall_s": 35.55
+}

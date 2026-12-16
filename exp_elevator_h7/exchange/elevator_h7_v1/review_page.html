@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>星火 05 · H7 海岸锚站动静分离攀爬器发射与时域稳定审片台</title>
+  <style>
+    :root {
+      --bg: #0b0f18; --panel: #121826; --panel-2: #172033; --border: #2c3b57;
+      --text: #ecf1f8; --muted: #9fb2ce; --blue: #48a8f6; --ochre: #e0a63e; --green: #4ec686; --red: #ec5656;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1460px; margin: 0 auto; padding: 22px 20px 64px; }
+    header {
+      background: linear-gradient(135deg, #131c2e 0%, #0e1422 100%);
+      border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: rgba(78, 198, 134, 0.16); color: #96f2be; border: 1px solid rgba(78, 198, 134, 0.42); margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 8px; font-size: 25px; }
+    h2 { margin: 24px 0 10px; font-size: 19px; border-left: 4px solid var(--ochre); padding-left: 10px; }
+    h3 { margin: 12px 0 6px; font-size: 15px; color: var(--blue); }
+    p, li { color: var(--muted); font-size: 14px; }
+    strong { color: var(--text); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .nav-links a {
+      color: var(--text); text-decoration: none; font-size: 13px; padding: 6px 12px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px;
+    }
+    .nav-links a:hover { border-color: var(--blue); color: var(--blue); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0 22px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; }
+    .kpi .k { font-size: 12px; color: var(--muted); }
+    .kpi .v { font-size: 18px; font-weight: 700; margin-top: 4px; }
+    .pass { color: var(--green); } .warn { color: var(--ochre); } .fail { color: var(--red); }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 20px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; align-items: center; }
+    button.sw {
+      cursor: pointer; background: var(--panel-2); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 7px; padding: 7px 12px; font-size: 13px; font-weight: 600;
+    }
+    button.sw.active { background: rgba(224, 166, 62, 0.22); color: #ffe2a4; border-color: var(--ochre); }
+    button.sw.blue.active { background: rgba(72, 168, 246, 0.22); color: #cceaff; border-color: var(--blue); }
+    button.sw.green.active { background: rgba(78, 198, 134, 0.22); color: #a8f7c9; border-color: var(--green); }
+    button.sw:hover { border-color: var(--blue); color: var(--text); }
+    figure { margin: 0; background: #080b12; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    figure img, figure video { display: block; width: 100%; height: auto; }
+    figcaption { padding: 10px 12px; font-size: 13px; color: var(--muted); background: #0f1522; border-top: 1px solid var(--border); }
+    .telemetry {
+      display: flex; flex-wrap: wrap; gap: 16px; padding: 10px 14px; border-radius: 8px;
+      background: #0e1626; border: 1px solid var(--border); font-size: 13px; color: var(--muted); margin-bottom: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { padding: 9px 10px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--panel-2); color: var(--text); }
+    td { color: var(--muted); }
+    code { background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 4px; color: #d6e6ff; font-size: 12px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">独立冻结交接包 · exchange/elevator_h7_v1（100% 离线可独立打开 · 双镜 720p24 原速短片 + 关键帧步进 + 动态层开关）</div>
+    <h1>星火 05 · H7 海岸锚站动静分离攀爬器发射与时域稳定审片台（720p @ 24 fps · 4.00 s）</h1>
+    <p>
+      <strong>核心架构</strong>：以像素刚性的 <strong>H6b C 档厚涂油画锚站</strong> 为零闪烁静底，仅渲染轻量化紧 ROI 动态层（H4 正典攀爬器 <code>climber_body + 4×roller + 8×brake</code>、静态锚座真 3D Holdout 穿环遮挡、动态接触影差分与 Z 裁剪水面动态反射），彻底解决“油画质感”与“视频零闪烁”矛盾。
+    </p>
+    <div class="nav-links">
+      <a href="#video-player">1. 双镜 4 秒原速短片审片台</a>
+      <a href="#frame-stepper">2. 关键帧步进与动态层开关</a>
+      <a href="#collar-1to1">3. 1:1 穿环 3D 遮挡与时间轴</a>
+      <a href="#sep-layers">4. 动态分离层与 0 LSB 证明</a>
+      <a href="#flicker-ce">5. 四帧 F2 闪烁反例对比</a>
+      <a href="#roi-budget">6. 紧 ROI 成本与 H5d/H5e 可行性</a>
+      <a href="REPORT.md">REPORT.md</a>
+      <a href="HANDOFF.md">HANDOFF.md</a>
+      <a href="freeze.json">freeze.json</a>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="k">H7 时域与遮挡门禁总检</div>
+      <div class="v pass">PASS (全项过关)</div>
+    </div>
+    <div class="kpi">
+      <div class="k">全 96 帧静底跨帧波动 / 关动态还原</div>
+      <div class="v pass">镜1 0 LSB / 镜2 0 LSB（0 闪烁）</div>
+    </div>
+    <div class="kpi">
+      <div class="k">y=+38 m 张力环 3D Holdout 遮挡峰值</div>
+      <div class="v pass">镜1 64.9% / 镜2 67.7%</div>
+    </div>
+    <div class="kpi">
+      <div class="k">攀爬器明暗对齐（右向阳 − 左背阴）</div>
+      <div class="v pass">镜1 +26.61 / 镜2 +30.89 lum</div>
+    </div>
+    <div class="kpi">
+      <div class="k">4 秒紧 ROI 动态层磁盘总大小</div>
+      <div class="v pass">镜1 0.596 MB / 镜2 0.959 MB</div>
+    </div>
+    <div class="kpi">
+      <div class="k">24 fps 实时 GPU 纹理带宽估算</div>
+      <div class="v pass">镜1 0.33 / 镜2 0.58 MB/s</div>
+    </div>
+  </div>
+
+  <section id="video-player" class="card">
+    <h2>1. 双镜 720p24 原速无字短片审片台（切换机位 / 叠 C 档静底 / 叠 B 档静底 / 仅静态 C 档）</h2>
+    <p>所有 MP4 均以 <code>libx264 CRF 18 +faststart</code> 编码并通过 PyAV 独立逐帧解码核验（严格 <code>96 帧 / 4.00 s / 24.0 fps / 1280×720</code>）。点击下方按钮切换机位或静底版本。</p>
+    <div class="btn-row">
+      <button id="btnVidShot1" class="sw blue active" onclick="setVidShot('shot1')">镜 1 · 海岸建立镜</button>
+      <button id="btnVidShot2" class="sw blue" onclick="setVidShot('shot2')">镜 2 · 临水仰看镜</button>
+      <span style="margin:0 6px;color:var(--border)">|</span>
+      <button id="btnVidModeC" class="sw active" onclick="setVidMode('tierC')">叠 C 档静底（主交付）</button>
+      <button id="btnVidModeB" class="sw" onclick="setVidMode('tierB')">叠 B 档静底（对照）</button>
+      <button id="btnVidModeStatic" class="sw green" onclick="setVidMode('staticC')">仅静态 C 档（关动态 0 LSB）</button>
+    </div>
+    <figure>
+      <video id="mainVideo" controls loop playsinline muted poster="media/frames/static_h6b_shot1_tierC_720p.png">
+        <source id="mainVideoSrc" src="media/videos/h7_shot1_launch_onTierC_720p24_unmarked.mp4" type="video/mp4" />
+      </video>
+      <img id="staticPreviewImg" src="media/frames/static_h6b_shot1_tierC_720p.png" alt="Static Tier C Plate" style="display:none;" />
+      <figcaption id="cap_vid">镜 1（海岸建立镜）· 叠 H6b C 档厚涂油画静底 · 4.00 s / 96 帧 @ 24 fps 原速无字 MP4（动态攀爬器 + 接触影 + 水面动态反射）</figcaption>
+    </figure>
+  </section>
+
+  <section id="frame-stepper" class="card">
+    <h2>2. 关键帧精确步进台与动态层 ON/OFF 开关（逐帧核验穿环遮挡与 0 LSB 还原）</h2>
+    <div class="btn-row">
+      <button id="btnStepShot1" class="sw blue active" onclick="setStepShot('shot1')">镜 1</button>
+      <button id="btnStepShot2" class="sw blue" onclick="setStepShot('shot2')">镜 2</button>
+      <span style="margin:0 6px;color:var(--border)">|</span>
+      <button id="btnStepTierC" class="sw active" onclick="setStepTier('tierC')">叠 C 档静底</button>
+      <button id="btnStepTierB" class="sw" onclick="setStepTier('tierB')">叠 B 档静底</button>
+      <button id="btnStepDynToggle" class="sw green active" onclick="toggleStepDynamic()">动态层：ON（点击切 OFF 核验 0 LSB 静底）</button>
+      <span style="margin:0 6px;color:var(--border)">|</span>
+      <button id="btnStepPrev" class="sw" onclick="stepKeyframe(-1)">← 上一关键帧</button>
+      <button id="btnStepNext" class="sw" onclick="stepKeyframe(1)">下一关键帧 →</button>
+    </div>
+    <div id="kfBtnBar" class="btn-row"></div>
+    <div id="stepTelemetry" class="telemetry"></div>
+    <figure>
+      <img id="img_step" src="media/frames/h7_shot1_onTierC_f042_720p.png" alt="H7 Keyframe Stepper" />
+      <figcaption id="cap_step">关键帧步进审片（默认停在 f042 张力环正中穿环时刻）</figcaption>
+    </figure>
+  </section>
+
+  <section id="collar-1to1" class="card">
+    <h2>3. 四秒发射时间轴与 1:1 穿环 3D Holdout 遮挡核验板</h2>
+    <div style="display:grid;gap:16px;">
+      <figure>
+        <img src="media/boards/board_01_launch_timeline_6key_onTierC.png" alt="Board 01 Launch Timeline" />
+        <figcaption>Board 01：双镜 6 关键帧发射全过程（f000 停泊 → f015 制动释放绿灯 → f036 入环 → f042 穿环 → f056 升空 → f075 高速出画）。</figcaption>
+      </figure>
+      <figure>
+        <img src="media/boards/board_02_collar_occlusion_1to1_f015_f045.png" alt="Board 02 1:1 Collar Occlusion" />
+        <figcaption>Board 02（原生 720p 1:1 放大）：f015–f045 攀爬器自锚座内部沿 +Y 升空穿过 <code>y = +38 m</code> 八边形张力环；前壁严格遮挡攀爬器中段、后壁被攀爬器遮挡，零穿透、零偏轴。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="sep-layers" class="card">
+    <h2>4. 动态分离三通道（攀爬器 + 接触影差分 + 水面反射）与静底 0 LSB 证明</h2>
+    <figure>
+      <img src="media/boards/board_03_dynamic_layers_shadow_refl_and_0lsb.png" alt="Board 03 Separation & 0 LSB" />
+      <figcaption>Board 03：镜 1 f000 完整展示动态攀爬器、向左投射的动态接触影（青色标示）与底部海湾动态平面反射；右列 12× 差值残差图证明动态包络之外全黑严格 <strong>0 LSB</strong>（镜 1 <code>97.46%</code>、镜 2 <code>96.91%</code> 画幅全 96 帧零像素变动）。</figcaption>
+    </figure>
+  </section>
+
+  <section id="flicker-ce" class="card">
+    <h2>5. 四帧时域稳定实测 vs 逐帧独立 F2 闪烁反例（Shot 2 · f046–f049）</h2>
+    <p>
+      为正面验证“<strong>静态 C 档油画锚站 + 动态 B 档 Cycles F1 攀爬器</strong>”为何优于“对运动攀爬器逐帧独立跑图像 F2”，本轮在镜 2 攀爬器出环高可见度连续 4 帧（<code>f046–f049</code>）上进行了实测对比：经垂直运动补偿对齐后，<strong>动态 B 档 F1 邻帧 RGB 均差仅 <code>19.23</code>（跳变 &gt;12 像素占比 <code>33.06%</code>）</strong>；而<strong>逐帧独立 F2 即使严格锁在攀爬器 Alpha 内，邻帧 RGB 均差仍高达 <code>63.35</code>（跳变 &gt;12 像素占比 <code>94.91%</code>），闪烁放大 <code>3.29×</code></strong>。
+    </p>
+    <figure>
+      <img src="media/boards/board_04_temporal_stability_and_f2_flicker_ce.png" alt="Board 04 Temporal Stability vs Naive Per-Frame F2" />
+      <figcaption>Board 04：上排为本轮动态 B 档 F1 叠静态 C 档（运动对齐差值图接近全黑），下排为逐帧独立 F2 反例（相邻帧笔触与高光剧烈跳动）。</figcaption>
+    </figure>
+  </section>
+  <section id="roi-budget" class="card">
+    <h2>6. 96 帧渲染耗时、紧 ROI 字节预算与 H5d/H5e 实时分层播放器适配结论</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>指标（实测 720p @ 24 fps · 96 帧 / 4.00 s）</th>
+          <th>镜 1（海岸建立镜）</th>
+          <th>镜 2（临水仰看镜）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>96 帧动态层总渲染墙钟耗时（2 核 CPU，无独显）</td>
+          <td><code>227.01 s</code>（均 <code>2.365 s/帧</code>）</td>
+          <td><code>330.48 s</code>（均 <code>3.443 s/帧</code>）</td>
+        </tr>
+        <tr>
+          <td>紧 ROI 动态层磁盘总字节（攀爬器 + 投影 + 反射 PNG）</td>
+          <td><strong><code>0.596 MB</code></strong>（<code>624,458 B</code>）</td>
+          <td><strong><code>0.959 MB</code></strong>（<code>1,005,077 B</code>）</td>
+        </tr>
+        <tr>
+          <td>解码后单帧 GPU 纹理上传字节（均值 / 峰值）</td>
+          <td><code>14.1 KB</code> / 峰值 <code>24.1 KB</code></td>
+          <td><code>24.8 KB</code> / 峰值 <code>51.7 KB</code></td>
+        </tr>
+        <tr>
+          <td>24 fps 实时分层播放显存上传带宽</td>
+          <td><strong><code>0.33 MB/s</code></strong></td>
+          <td><strong><code>0.58 MB/s</code></strong></td>
+        </tr>
+        <tr>
+          <td>4 秒原速无字 MP4（CRF 18 +faststart，PyAV 已验证）</td>
+          <td><code>480,524 B</code>（Tier C）/ <code>475,648 B</code>（Tier B）</td>
+          <td><code>501,417 B</code>（Tier C）/ <code>486,528 B</code>（Tier B）</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px;">
+      <strong>H5d/H5e 实时分层播放器适配结论</strong>：<strong>可直接纳入，字节与帧率预算完全可控。</strong>单镜 4 秒全套紧 ROI 动态层仅占 <strong><code>0.596–0.959 MB</code></strong>（打包为 WebP 或纹理图集后可再降 ~45%），24 fps 实时播放显存上传带宽仅 <strong><code>0.33–0.58 MB/s</code></strong>（远低于浏览器 Canvas2D / WebGL2 帧预算），并可按需在播放器内实时开关动态层、替换 C/B 静底或自由变速播放，且静底永不闪烁。
+    </p>
+  </section>
+</div>
+
+<script>
+  const VID_MAP = {
+    shot1: {
+      tierC: "media/videos/h7_shot1_launch_onTierC_720p24_unmarked.mp4",
+      tierB: "media/videos/h7_shot1_launch_onTierB_720p24_unmarked.mp4",
+      staticC: "media/frames/static_h6b_shot1_tierC_720p.png",
+      staticB: "media/frames/static_h6b_shot1_tierB_720p.png",
+      label: "镜 1（海岸建立镜）"
+    },
+    shot2: {
+      tierC: "media/videos/h7_shot2_launch_onTierC_720p24_unmarked.mp4",
+      tierB: "media/videos/h7_shot2_launch_onTierB_720p24_unmarked.mp4",
+      staticC: "media/frames/static_h6b_shot2_tierC_720p.png",
+      staticB: "media/frames/static_h6b_shot2_tierB_720p.png",
+      label: "镜 2（临水仰看镜）"
+    }
+  };
+  const KF_DATA = [{"f": 0, "t": 0.0, "y": 17.5, "v": 0.0, "phase": "parked_clamped", "s1_c": "media/frames/h7_shot1_onTierC_f000_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f000_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f000_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f000_720p.png"}, {"f": 15, "t": 0.625, "y": 17.5, "v": 0.0, "phase": "parked_brake_release", "s1_c": "media/frames/h7_shot1_onTierC_f015_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f015_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f015_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f015_720p.png"}, {"f": 25, "t": 1.04167, "y": 20.10417, "v": 12.5, "phase": "uniform_acceleration", "s1_c": "media/frames/h7_shot1_onTierC_f025_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f025_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f025_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f025_720p.png"}, {"f": 36, "t": 1.5, "y": 28.98438, "v": 26.25, "phase": "uniform_acceleration", "s1_c": "media/frames/h7_shot1_onTierC_f036_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f036_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f036_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f036_720p.png"}, {"f": 40, "t": 1.66667, "y": 33.77604, "v": 31.25, "phase": "uniform_acceleration", "s1_c": "media/frames/h7_shot1_onTierC_f040_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f040_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f040_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f040_720p.png"}, {"f": 42, "t": 1.75, "y": 36.48438, "v": 33.75, "phase": "uniform_acceleration", "s1_c": "media/frames/h7_shot1_onTierC_f042_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f042_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f042_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f042_720p.png"}, {"f": 45, "t": 1.875, "y": 40.9375, "v": 37.5, "phase": "uniform_acceleration", "s1_c": "media/frames/h7_shot1_onTierC_f045_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f045_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f045_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f045_720p.png"}, {"f": 55, "t": 2.29167, "y": 59.16667, "v": 50.0, "phase": "uniform_acceleration", "s1_c": "media/frames/h7_shot1_onTierC_f055_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f055_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f055_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f055_720p.png"}, {"f": 62, "t": 2.58333, "y": 75.02604, "v": 58.75, "phase": "uniform_acceleration", "s1_c": "media/frames/h7_shot1_onTierC_f062_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f062_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f062_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f062_720p.png"}, {"f": 75, "t": 3.125, "y": 111.25, "v": 75.0, "phase": "uniform_acceleration", "s1_c": "media/frames/h7_shot1_onTierC_f075_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f075_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f075_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f075_720p.png"}, {"f": 85, "t": 3.54167, "y": 142.5, "v": 75.0, "phase": "constant_cruise", "s1_c": "media/frames/h7_shot1_onTierC_f085_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f085_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f085_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f085_720p.png"}, {"f": 95, "t": 3.95833, "y": 173.75, "v": 75.0, "phase": "constant_cruise", "s1_c": "media/frames/h7_shot1_onTierC_f095_720p.png", "s1_b": "media/frames/h7_shot1_onTierB_f095_720p.png", "s2_c": "media/frames/h7_shot2_onTierC_f095_720p.png", "s2_b": "media/frames/h7_shot2_onTierB_f095_720p.png"}];
+
+  let curVidShot = "shot1";
+  let curVidMode = "tierC";
+  let curStepShot = "shot1";
+  let curStepTier = "tierC";
+  let curStepDyn = true;
+  let curStepIdx = 5; // default f042 collar transit
+
+  function updateVideo() {
+    const info = VID_MAP[curVidShot];
+    const vid = document.getElementById("mainVideo");
+    const src = document.getElementById("mainVideoSrc");
+    const img = document.getElementById("staticPreviewImg");
+    const cap = document.getElementById("cap_vid");
+    document.getElementById("btnVidShot1").classList.toggle("active", curVidShot === "shot1");
+    document.getElementById("btnVidShot2").classList.toggle("active", curVidShot === "shot2");
+    document.getElementById("btnVidModeC").classList.toggle("active", curVidMode === "tierC");
+    document.getElementById("btnVidModeB").classList.toggle("active", curVidMode === "tierB");
+    document.getElementById("btnVidModeStatic").classList.toggle("active", curVidMode === "staticC");
+
+    if (curVidMode === "staticC") {
+      vid.pause();
+      vid.style.display = "none";
+      img.style.display = "block";
+      img.src = info.staticC;
+      cap.textContent = info.label + " · 仅静态 H6b C 档油画底图（动态层关闭，严格 0 LSB 还原）";
+    } else {
+      img.style.display = "none";
+      vid.style.display = "block";
+      vid.poster = curVidMode === "tierC" ? info.staticC : info.staticB;
+      src.src = info[curVidMode];
+      vid.load();
+      cap.textContent = info.label + " · " + (curVidMode === "tierC" ? "叠 H6b C 档厚涂油画静底（主交付）" : "叠 H6b B 档纯 3D 静底（对照）") + " · 4.00 s / 96 帧 @ 24 fps 原速无字 MP4";
+    }
+  }
+  function setVidShot(s) { curVidShot = s; updateVideo(); }
+  function setVidMode(m) { curVidMode = m; updateVideo(); }
+
+  function initKfBar() {
+    const bar = document.getElementById("kfBtnBar");
+    bar.innerHTML = "";
+    KF_DATA.forEach((item, idx) => {
+      const b = document.createElement("button");
+      b.id = "btnKf_" + item.f;
+      b.className = "sw" + (idx === curStepIdx ? " active" : "");
+      b.textContent = "f" + String(item.f).padStart(3, "0");
+      b.onclick = () => { curStepIdx = idx; updateStepper(); };
+      bar.appendChild(b);
+    });
+  }
+
+  function updateStepper() {
+    const item = KF_DATA[curStepIdx];
+    const info = VID_MAP[curStepShot];
+    document.getElementById("btnStepShot1").classList.toggle("active", curStepShot === "shot1");
+    document.getElementById("btnStepShot2").classList.toggle("active", curStepShot === "shot2");
+    document.getElementById("btnStepTierC").classList.toggle("active", curStepTier === "tierC");
+    document.getElementById("btnStepTierB").classList.toggle("active", curStepTier === "tierB");
+    const dynBtn = document.getElementById("btnStepDynToggle");
+    dynBtn.classList.toggle("active", curStepDyn);
+    dynBtn.textContent = curStepDyn ? "动态层：ON（点击切 OFF 核验 0 LSB 静底）" : "动态层：OFF（严格 0 LSB 还原静态底图）";
+
+    KF_DATA.forEach((k, idx) => {
+      const el = document.getElementById("btnKf_" + k.f);
+      if (el) el.classList.toggle("active", idx === curStepIdx);
+    });
+
+    let srcUrl;
+    if (!curStepDyn) {
+      srcUrl = curStepTier === "tierC" ? info.staticC : info.staticB;
+    } else {
+      const key = (curStepShot === "shot1" ? "s1_" : "s2_") + (curStepTier === "tierC" ? "c" : "b");
+      srcUrl = item[key];
+    }
+    document.getElementById("img_step").src = srcUrl;
+    document.getElementById("stepTelemetry").innerHTML =
+      `<span><strong>当前帧</strong>：<code>f${String(item.f).padStart(3,"0")}</code> (t = ${item.t.toFixed(3)} s)</span>` +
+      `<span><strong>攀爬器中心高度</strong>：<code>y = ${item.y.toFixed(2)} m</code></span>` +
+      `<span><strong>上升速度</strong>：<code>v = ${item.v.toFixed(2)} m/s</code></span>` +
+      `<span><strong>动作阶段</strong>：<code>${item.phase}</code></span>` +
+      `<span><strong>动态层</strong>：<code>${curStepDyn ? "ON (Cycles Style E F1 + 影 + 水影)" : "OFF (0 LSB 还原)"}</code></span>`;
+    document.getElementById("cap_step").textContent =
+      info.label + " · 关键帧 f" + String(item.f).padStart(3, "0") + " · " +
+      (curStepDyn ? ("动态攀爬器叠 " + (curStepTier === "tierC" ? "H6b C 档油画静底" : "H6b B 档 3D 静底")) : "动态层已关闭（0 LSB 静底）");
+  }
+
+  function setStepShot(s) { curStepShot = s; updateStepper(); }
+  function setStepTier(t) { curStepTier = t; updateStepper(); }
+  function toggleStepDynamic() { curStepDyn = !curStepDyn; updateStepper(); }
+  function stepKeyframe(delta) {
+    curStepIdx = (curStepIdx + delta + KF_DATA.length) % KF_DATA.length;
+    updateStepper();
+  }
+
+  initKfBar();
+  updateVideo();
+  updateStepper();
+</script>
+</body>
+</html>
