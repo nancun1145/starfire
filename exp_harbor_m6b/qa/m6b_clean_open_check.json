@@ -1,0 +1,88 @@
+{
+  "schema": "starfire.m6b.clean_open_check.v1",
+  "checked_at_utc": "2026-12-16T13:34:48.435617+00:00",
+  "freeze_files_verified": 29,
+  "freeze_self_excluded": true,
+  "git_archive_external_deps_verified": true,
+  "unified_4cam_harbor_check": {
+    "initCut": "B_tail_work",
+    "initCamera": "Cam_M1_Lookback",
+    "initRenderer": "canvas2d",
+    "initSchedule": "D+",
+    "initNonzeroPx": 1016064,
+    "initL4Bytes": 0,
+    "initRole2Bytes": 0,
+    "l3E7PackFetch": 2,
+    "l3E7PackFallback": 0,
+    "l3ReadPixels": 0,
+    "l3ImageDecoderCount": 83,
+    "l3L4Bytes": 0,
+    "c2dL3NonzeroPx": 1016064,
+    "gl2Renderer": "webgl2",
+    "gl2NonzeroPx": 1016064,
+    "gl2MaxSamplersUsedPerPass": 14,
+    "gl2SamplersPerPass": {
+      "pass0_packMasks": 3,
+      "pass1_staticWeather": 6,
+      "pass2_dynamicComposite": 14,
+      "pass3_l4Warehouse": 6
+    },
+    "gl2D3d11RedlinePass": true,
+    "l4f3Occ43": 2003,
+    "l4f3NonzeroPx": 1016064,
+    "l4f38StoredCount": 1,
+    "l4NetBytes": 3132793,
+    "l4Gl2NonzeroPx": 1016064,
+    "l4Gl2Pass3Samplers": 6,
+    "afterLeaveL4Resident": 0,
+    "afterLeaveReclaimedTotal": 47295217,
+    "clocksPreserved": {
+      "dryTimeMin": 42,
+      "w4Age": 0.72,
+      "w4Maint": 0.35,
+      "role2Enabled": true
+    },
+    "simDispatch": 0,
+    "console_errors": [],
+    "pass": true
+  },
+  "blocked_state_gate_checks": {
+    "C01_river_locked_s0": {
+      "gateAllowed": false,
+      "gateVerdict": "BLOCKED_RIVER_LOCKED_S0",
+      "canvasNonzeroPx": 0,
+      "netReq": 0,
+      "netPrefetch": 0,
+      "l4Bytes": 0,
+      "role2Bytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    },
+    "UNKNOWN_ID_999": {
+      "gateAllowed": false,
+      "gateVerdict": "REJECT_UNKNOWN_SAMPLE_ID",
+      "canvasNonzeroPx": 0,
+      "netReq": 0,
+      "netPrefetch": 0,
+      "l4Bytes": 0,
+      "role2Bytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    }
+  },
+  "missing_packs_404_fallback_check": {
+    "packFetchCount": 0,
+    "packFallbackCount": 17,
+    "e7PackFetchCount": 0,
+    "e7PackFallbackCount": 9,
+    "canvasNonzeroPx": 1016064,
+    "simDispatch": 0,
+    "page_errors": [],
+    "pass": true
+  },
+  "all_pass": true,
+  "freeze_json_sha256": "c7e7c500babc7c260422e30adccadfb321cdc81d2b6fef6c10dee2752e4f09ea",
+  "elapsed_sec": 9.53
+}

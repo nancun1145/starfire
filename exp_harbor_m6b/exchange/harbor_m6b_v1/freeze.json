@@ -1,0 +1,473 @@
+{
+  "schema": "starfire.m6b.handoff_freeze.v1",
+  "package_name": "harbor_m6b_v1",
+  "branch": "exp/harbor-m6b",
+  "parent_commit": "3655a9c4e12fefa0d773c7f37915115ee091a0c3",
+  "generated_at_utc": "2026-12-16T13:34:39.077318+00:00",
+  "manifest_self_excluded": true,
+  "fixed_inputs": {
+    "m5c_living_harbor": {
+      "commit": "3655a9c4e12fefa0d773c7f37915115ee091a0c3",
+      "freeze_path": "exp_harbor_m5c/exchange/harbor_m5c_v1/freeze.json",
+      "freeze_sha256": "f269ccb7cd4012b66a23258e47b6513b78666561cca17ef24f13eaee275ea1c3",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m5c/REPORT.md",
+        "exp_harbor_m5c/HANDOFF.md",
+        "exp_harbor_m5c/exchange/harbor_m5c_v1/freeze.json",
+        "exp_harbor_m5c/replay/m5c_config.js",
+        "exp_harbor_m5c/replay/m5c_engine.js"
+      ]
+    },
+    "m5b_unified_harbor": {
+      "commit": "77c1b0eca674c5a0a2489f805d60e38bd49abcd4",
+      "freeze_path": "exp_harbor_m5b/exchange/harbor_m5b_v1/freeze.json",
+      "freeze_sha256": "1b2bcb287d68d4e2233359d025a18cd32e7479ab67daab2659e0528ea83fc765",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m5b/exchange/harbor_m5b_v1/freeze.json"
+      ]
+    },
+    "m3c_playback": {
+      "commit": "8a90dd9a31e2a86afe92fddc03d56600101b5556",
+      "freeze_path": "exp_harbor_m3c/exchange/harbor_m3c_v1/freeze.json",
+      "freeze_sha256": "9ab9f02d04fe09adf348da0966316dbdf797da825e50efe370890e3d584142cf",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m3c/exchange/harbor_m3c_v1/freeze.json"
+      ]
+    },
+    "m3b_pack_c_and_window": {
+      "commit": "ab4ad8cb577a515cbabdf0e9cc99353669fc0161",
+      "freeze_path": "exp_harbor_m3b/exchange/harbor_m3b_v1/freeze.json",
+      "freeze_sha256": "30b768ab570a2721cd75f90d7d58d5f1207a065155afe7d7bc552dfb6b0bd9a5",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m3b/packs_c/",
+        "exp_harbor_m3b/replay/state_gate_e2.js",
+        "exp_harbor_m3b/replay/m3b_asset_index.js",
+        "exp_harbor_m3b/replay/m3b_pack_c_index.js"
+      ]
+    },
+    "m3_dual_camera": {
+      "commit": "55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "freeze_path": "exp_harbor_m3/exchange/harbor_m3_v1/freeze.json",
+      "freeze_sha256": "b6b29c9f622ed6720f84eed3e5d9fff945c9e6caeff7c1177c21ed0c6cfd1516",
+      "in_tree_on_branch": true,
+      "used_paths": [
+        "exp_harbor_m3/layers/runtime/"
+      ]
+    },
+    "m6_l4_warehouse": {
+      "commit": "2374210fcade5dad5410082b6f59022c2d0733ec",
+      "freeze_path": "exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/freeze.json",
+      "freeze_sha256": "50e225d87370c2687437bb90b1ab16c1f896307b8c50e8a5cd8154147ef1d161",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/static/l4_warehouse_plate.png",
+        "exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/static/l4_static_rg16_id.png",
+        "exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/static/l4_floor_receiver_mask.png",
+        "exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/layers/l4_runtime/"
+      ]
+    },
+    "e7_second_profession": {
+      "commit": "e001a45e5ab84d235bfbec0609a9aa67d7845ce9",
+      "freeze_path": "exp_harbor_e7/exchange/harbor_e7_v1/freeze.json",
+      "freeze_sha256": "01c6ae913de15c0ca4eb628ece060b0a1a888d50da1e2a19320a1b891b9dec15",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_e7/layers/role2_work/",
+        "exp_harbor_e7/layers/role2_lookback/"
+      ]
+    },
+    "w4_bridge_facade": {
+      "commit": "706a028b41ff6991d1166d82213c5515560467dc",
+      "freeze_path": "exp_weathering_w4/exchange/weathering_w4_v1/freeze.json",
+      "freeze_sha256": "c30b073b84addce49502c6da5ce0299c2cb12d8c09913626b309e8aba40c4c12",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_C_mask_rgba.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_waterline_persist_l8.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_C_halfres_rgba.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_waterline_halfres_l8.png",
+        "exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_B_writable_l8.png"
+      ]
+    },
+    "rtx3050_hw_baseline": {
+      "commit": "3532398ad996a6e9dfdecb7f10f42e7e4b6af09d",
+      "freeze_path": "exp_gpu_bench_hw/m5b_device_benchmark_hw.json",
+      "freeze_sha256": "1a13b22d10c8c62e61c232e085fb37f339d3c6b507fd2ba5ddcdd254b34d9646",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_gpu_bench_hw/m5b_device_benchmark_hw.json"
+      ]
+    },
+    "m5_editorial_cut": {
+      "commit": "4f3ab5e14198159aa823f7c2eb2ee277c08cce16",
+      "freeze_path": "exp_harbor_m5/exchange/harbor_m5_v1/freeze.json",
+      "freeze_sha256": "1e03d4d8ae0a5a696e831099a45649a38138df450181b7ab8d5a444ed078ac9e",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_cut_schedule.json",
+        "exp_harbor_m5/exchange/harbor_m5_v1/meta/m5_world_frame_table.json"
+      ]
+    },
+    "m4b_shelter_dynamic": {
+      "commit": "3ccf586e3d92759fc71463ee90e9e9c3a2a5ed58",
+      "freeze_path": "exp_harbor_m4b/exchange/shelter_m4b_v1/freeze.json",
+      "freeze_sha256": "6a9fe0580436f32956cf121d9f951ae55d66ca0660f6ba0b4e5cd35a5ab921ad",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_m4b/layers/runtime_m4b/"
+      ]
+    },
+    "m4_shelter_static": {
+      "commit": "63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "freeze_path": "exp_harbor_m4/exchange/shelter_m4_v1/freeze.json",
+      "freeze_sha256": "862e9a67fdacaf535ee9def206b35da44b308ca2c53c43f270184d3b55d628c1",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_harbor_m4/exchange/shelter_m4_v1/static/"
+      ]
+    },
+    "w2b_work_wetness": {
+      "commit": "e01107a2e837e45ab7fda5f01d2112c04e83ba93",
+      "freeze_path": "exp_weathering_w2b/exchange/weathering_w2b_v1/freeze.json",
+      "freeze_sha256": "188c73a602dd3673d889345d12658c0f00bde2734d9fa073ff3d51689fb78a2c",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w2b/exchange/weathering_w2b_v1/stone_quay_D_mask_rgba.png",
+        "exp_weathering_w2b/exchange/weathering_w2b_v1/wood_jetty_D_mask_rgba.png"
+      ]
+    },
+    "w3_dual_wetness": {
+      "commit": "e4194d08dae191f5b6bda5b6d730d36f7d1e70d7",
+      "freeze_path": "exp_weathering_w3/exchange/weathering_w3_v1/freeze.json",
+      "freeze_sha256": "46827bcdc9b258983b92624d6db8b7577540ee4f8ec541d0f95a0469a08facb1",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w3/exchange/weathering_w3_v1/m1_stone_quay_C_noG_mask_rgba.png",
+        "exp_weathering_w3/exchange/weathering_w3_v1/m1_wood_jetty_B_writable_l8.png"
+      ]
+    },
+    "w3b_shelter_wetness": {
+      "commit": "48b0f931953168ef03fc63da9ef0de5f9c8429be",
+      "freeze_path": "exp_weathering_w3b/exchange/weathering_w3b_v1/freeze.json",
+      "freeze_sha256": "68e2b575bd767ecac9073702cd8c97380c7dcea3fe30d3b1ffb7b09c952d6268",
+      "in_tree_on_branch": false,
+      "used_paths": [
+        "exp_weathering_w3b/exchange/weathering_w3b_v1/m4_stone_quay_B_mask_rgba.png",
+        "exp_weathering_w3b/exchange/weathering_w3b_v1/m4_wood_jetty_B_noG_mask_rgba.png",
+        "exp_weathering_w3b/exchange/weathering_w3b_v1/m1_stone_quay_w3b_synced_rgba.png"
+      ]
+    }
+  },
+  "entrypoints": {
+    "standalone_offline_review": [
+      "docs/REPORT.md",
+      "docs/HANDOFF.md",
+      "docs/README.md",
+      "qa_boards/m6b_board1_l3_to_l4_and_occlusion.png",
+      "qa_boards/m6b_board2_e7_pack_speedup_and_l4_cost.png",
+      "qa_screenshots/m6b_l3_packed_work_f136_c2d.png",
+      "qa_screenshots/m6b_l4_warehouse_f003_c2d.png",
+      "qa_screenshots/m6b_l4_warehouse_f038_c2d.png",
+      "qa_screenshots/m6b_l4_warehouse_f038_gl2.png",
+      "qa_screenshots/m6b_c01_l4_blocked.png",
+      "meta/m6b_pack_e7_manifest.json",
+      "meta/m6b_parity_and_gates.json",
+      "meta/m6b_benchmark_results.json"
+    ],
+    "interactive_replay_requires_upstream_recovery": "exp_harbor_m6b/replay/index.html",
+    "local_http_launch_cmd": "python3 -m http.server 8000",
+    "local_http_url": "http://127.0.0.1:8000/exp_harbor_m6b/replay/index.html"
+  },
+  "upstream_dependency_recovery": {
+    "in_tree_present_on_branch": [
+      "exp_harbor_m3/layers/runtime/",
+      "exp_harbor_m3b/packs_c/",
+      "exp_harbor_m3b/replay/state_gate_e2.js",
+      "exp_harbor_m3b/replay/m3b_asset_index.js",
+      "exp_harbor_m3b/replay/m3b_pack_c_index.js",
+      "exp_harbor_m5b/",
+      "exp_harbor_m5c/",
+      "exp_harbor_m6b/packs_e7/"
+    ],
+    "m5_metadata_note": "M5 cut schedule and world frame table are baked into exp_harbor_m6b/replay/m6b_config.js; no runtime M5 directory checkout is needed.",
+    "e7_note": "Normal L3 playback reads exp_harbor_m6b/packs_e7/ directly (zero loose E7 requests). Recovering exp_harbor_e7/ is only required for 404 loose-PNG fallback verification or re-running scripts/step0_pack_e7_m3pk.py.",
+    "external_sibling_git_archive_commands": [
+      "git archive 63673a19e58f0bb990455313e4ea4c377ebdd79e exp_harbor_m4/exchange/shelter_m4_v1/static | tar -x",
+      "git archive 3ccf586e3d92759fc71463ee90e9e9c3a2a5ed58 exp_harbor_m4b/layers/runtime_m4b | tar -x",
+      "git archive e01107a2e837e45ab7fda5f01d2112c04e83ba93 exp_weathering_w2b/exchange/weathering_w2b_v1/stone_quay_D_mask_rgba.png exp_weathering_w2b/exchange/weathering_w2b_v1/wood_jetty_D_mask_rgba.png | tar -x",
+      "git archive e4194d08dae191f5b6bda5b6d730d36f7d1e70d7 exp_weathering_w3/exchange/weathering_w3_v1/m1_stone_quay_C_noG_mask_rgba.png exp_weathering_w3/exchange/weathering_w3_v1/m1_wood_jetty_B_writable_l8.png | tar -x",
+      "git archive 48b0f931953168ef03fc63da9ef0de5f9c8429be exp_weathering_w3b/exchange/weathering_w3b_v1/m4_stone_quay_B_mask_rgba.png exp_weathering_w3b/exchange/weathering_w3b_v1/m4_wood_jetty_B_noG_mask_rgba.png exp_weathering_w3b/exchange/weathering_w3b_v1/m1_stone_quay_w3b_synced_rgba.png | tar -x",
+      "git archive 706a028b41ff6991d1166d82213c5515560467dc exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_C_mask_rgba.png exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_waterline_persist_l8.png exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_C_halfres_rgba.png exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_waterline_halfres_l8.png exp_weathering_w4/exchange/weathering_w4_v1/m1_bridge_B_writable_l8.png | tar -x",
+      "git archive 2374210fcade5dad5410082b6f59022c2d0733ec exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/static exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/layers/l4_runtime | tar -x",
+      "git archive e001a45e5ab84d235bfbec0609a9aa67d7845ce9 exp_harbor_e7/layers/role2_work exp_harbor_e7/layers/role2_lookback | tar -x"
+    ]
+  },
+  "conventions": {
+    "resolution": [
+      1344,
+      756
+    ],
+    "fps": 24,
+    "outdoor_world_frame_range": [
+      60,
+      161
+    ],
+    "outdoor_frame_count": 102,
+    "outdoor_duration_sec": 4.25,
+    "l4_warehouse_frame_range": [
+      0,
+      59
+    ],
+    "l4_warehouse_frame_count": 60,
+    "l4_warehouse_duration_sec": 2.5,
+    "l3_to_l4_continuous_route": {
+      "total_frames": 108,
+      "duration_sec": 4.5,
+      "outdoor_work_segment": [
+        114,
+        161
+      ],
+      "indoor_l4_segment": [
+        0,
+        59
+      ]
+    },
+    "coordinate_origin": "top-left (0, 0), +x right, +y down; Blender Z-up right-handed world meters",
+    "color_space": "sRGB 8-bit plates/output; Linear Non-sRGB W3b/W4 masks & RG16+ID depth; all blending in Linear Rec.709 with single final sRGB encode",
+    "depth_encoding_outdoor": "RG16+ID step=0.003 m, zTol=0.008 m, tieBreak=0.0001 m",
+    "depth_encoding_l4": "RG16+ID step=0.003 m, depth_eps=0.015 m, 1-pass 3x3 min AA fringe fill where actor_id==0; valid floor/bench shadow receivers ID in {21, 41, 45}",
+    "actor_depth_priority": {
+      "crate": 0,
+      "worker": 1,
+      "role2": 1.5,
+      "ship": 2
+    },
+    "e7_pack_format": "M3PK v1 lossless container (8 chunks x 45 entries = 360 PNGs, 1,338,840 B total, 0 LSB vs loose E7 PNGs)",
+    "canvas2d_decode_path": "Primary: native WebCodecs ImageDecoder async raw-pixel lookahead (0 readerGl.readPixels, 0 LSB); Automatic non-WebCodecs fallback: pre-allocated 1408x1024 single-atlas texSubImage2D + 1 readPixels/frame",
+    "webgl2_d3d11_sampler_budget": {
+      "pass0_packMasks": 3,
+      "pass1_staticWeather": 6,
+      "pass2_dynamicComposite": 14,
+      "pass3_l4Warehouse": 6,
+      "max_per_pass": 14,
+      "d3d11_hard_limit": 16
+    },
+    "default_cut": "B_tail_work",
+    "shelter_valid_frames": [
+      111,
+      161
+    ],
+    "l4_store_event": "Independent warehouseStoredCount single-fire at L4 f038 (reverse stays 1, replay resets 0, simDispatch=0)",
+    "weathering_clocks": "dry_time_min in [0, 90] shared across W3b+W4; W4 age/maintenance in [0, 1] orthogonal; never reset on camera switch (including entering/leaving Cam_L4_Warehouse), pause, or scrub"
+  },
+  "file_count": 29,
+  "total_bytes": 7738969,
+  "files": [
+    {
+      "relative_path": "docs/REPORT.md",
+      "purpose": "M6b Chinese experiment report: normal-frame verdict, retained vs abandoned decode architectures, E7 M3PK + WebCodecs ImageDecoder L3 speedup, L4 4-camera zero-copy mount & full reclamation, parity & benchmark results, risks & untested items",
+      "bytes": 26726,
+      "sha256": "7cedca7935b5b43fcf7141968526c478ee68ce9025be35894e68db3c794e7c64"
+    },
+    {
+      "relative_path": "docs/HANDOFF.md",
+      "purpose": "M6b handoff guide: standalone offline review vs 8-command git-archive upstream recovery, step0 pack reproducibility, and frame/coordinate/color/sampler conventions",
+      "bytes": 9638,
+      "sha256": "5cb757bf1e3385ec8298c01704aecf2a86028c6fd021247430582263bb6a089e"
+    },
+    {
+      "relative_path": "docs/README.md",
+      "purpose": "Quick index and launch guide for exp_harbor_m6b",
+      "bytes": 2835,
+      "sha256": "f528f4285c4d87d602bb0bb90ee693e5e9468cbb7354ecc28cb558aebc8b7866"
+    },
+    {
+      "relative_path": "meta/m6b_pack_e7_manifest.json",
+      "purpose": "Step 0 E7 M3PK v1 chunk manifest (8 chunks, 360 PNGs, byte sizes, SHA-256, 0-byte lossless verification)",
+      "bytes": 33757,
+      "sha256": "00d8375fa1f3c656bd23297357defd7ae8bbd087fd1623cba2e70862a5ea2e20"
+    },
+    {
+      "relative_path": "meta/m6b_parity_and_gates.json",
+      "purpose": "Step 1 complete 26/26 parity, E7 M3PK 0 LSB, 404 fallback, WebCodecs ImageDecoder 0 readPixels, L4 C2D 0 LSB, ID43=2003px, 0px shadow bleed, GL2 4-Pass <=14/16 samplers, L4 0 B reclamation, L3_to_L4 108f, E2 state gates, and self-benchmark schema audit",
+      "bytes": 17309,
+      "sha256": "283a026a927178cd508af96c798a0401a1f9295347b691061cfe16ad286a4ced"
+    },
+    {
+      "relative_path": "meta/m6b_benchmark_results.json",
+      "purpose": "Step 2 controlled same-machine 4-stage L3 Cold/Warm Suite A/B ablation, L4 60f Cold/Warm cost, and L3_to_L4 108f & L0 references",
+      "bytes": 107683,
+      "sha256": "6c98a9401f7442ae633849572462d336c9a62d671665b1666417488ce4a6d315"
+    },
+    {
+      "relative_path": "qa_boards/m6b_board1_l3_to_l4_and_occlusion.png",
+      "purpose": "Offline visual board 1: 4-camera showcase (Lookback/Work/Shelter/L4), L4 f003/f020/f038 C2D vs Ref & GL2 16x diff, ID43 pillar 2003px zoom, f056 bench crate crop, and reclamation/D3D11 audit",
+      "bytes": 1755177,
+      "sha256": "342e867921781a5a9ca8e3c2b9090ebfee612b6e6f29e74c9b0d35def5fcf551",
+      "dimensions": [
+        1920,
+        1680
+      ]
+    },
+    {
+      "relative_path": "qa_boards/m6b_board2_e7_pack_speedup_and_l4_cost.png",
+      "purpose": "Offline visual board 2: 4-stage L3 Cold/Warm speedup bar chart & full table, f090-f103 cut-zone commit comparison, L4 60f & L3_to_L4 108f cost, and RTX 3050 hardware baseline reference",
+      "bytes": 249766,
+      "sha256": "3eef50b882ece7dade2c051b1fdd825c414496ead5ca25456e5fd9dff2755114",
+      "dimensions": [
+        1920,
+        1340
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m6b_l3_packed_work_f136_c2d.png",
+      "purpose": "Offline browser screenshot: Cam_E0_Work f136 L3 packed with doorway pill to L4, ImgDec(0rPx), L4=0.0K (Canvas2D D+, 1280x720)",
+      "bytes": 905785,
+      "sha256": "89783ebdef0cd9d1f79aa128bca55027f7f221e0ede2395ffe5319ea83005e14",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m6b_l4_warehouse_f003_c2d.png",
+      "purpose": "Offline browser screenshot: Cam_L4_Warehouse f003 crossing threshold behind foreground pillar ID=43 (2003 px occlusion, Canvas2D D+, 1280x720)",
+      "bytes": 885906,
+      "sha256": "f5b9619edadc37a261482f63e88b105676fc6c310d10c7059b19bdf40bbd1630",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m6b_l4_warehouse_f038_c2d.png",
+      "purpose": "Offline browser screenshot: Cam_L4_Warehouse f038 crate placement on bench ID=45 with warehouseStoredCount=1 locked (Canvas2D D+, 1280x720)",
+      "bytes": 877685,
+      "sha256": "32d1900aafff27f399f508325d8bd83f2483d6fed31bc19f187e894412c916f0",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m6b_l4_warehouse_f038_gl2.png",
+      "purpose": "Offline browser screenshot: Cam_L4_Warehouse f038 rendered via WebGL2 Pass 3 (6/16 samplers, D3D11 safe, 1280x720)",
+      "bytes": 878119,
+      "sha256": "bc4038b6edcee5347fe4faf2f594a98822977dae6a7f0d947e5f5f10c676ab6a",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "qa_screenshots/m6b_c01_l4_blocked.png",
+      "purpose": "Offline browser screenshot: C01_river_locked_s0 zero-flash zero-prefetch state gate under ?cam=Cam_L4_Warehouse (1280x720)",
+      "bytes": 160259,
+      "sha256": "bd2150d9f4cc09164bb6d9c95f84dc1ac8edb30c43166bd6d28ed99412d37c6f",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "relative_path": "replay/index.html",
+      "purpose": "Unified M6b 4-camera review UI (Lookback/Work/Shelter/L4), doorway button, L3_to_L4 108f route, L4 release button, <=14/16 sampler badge, and upgraded L3_packed/L4_60f real-device benchmark export",
+      "bytes": 31804,
+      "sha256": "367cdb994611ba8286d32f3e0e6ff963f8311d0ac1f0d14dcd748cb4a95adc42"
+    },
+    {
+      "relative_path": "replay/m6b_config.js",
+      "purpose": "Locked M6b config extending M5c with E7 M3PK pack defaults, Cam_L4_Warehouse static/60f specs, and L3_to_L4 108f route",
+      "bytes": 32173,
+      "sha256": "084582ef64d929d8b150089328166b3a97adcf5c12f52a12100f7511cc4c60fe"
+    },
+    {
+      "relative_path": "replay/m6b_pack_e7_index.js",
+      "purpose": "Auto-generated E7 M3PK v1 chunk index mapping all 360 Role 2 PNGs to 8 .m3pack files",
+      "bytes": 28841,
+      "sha256": "145e934dafa126d4efca4c8c41cf62adcd86a5f4886bb7eba360e1a3ad0b7938"
+    },
+    {
+      "relative_path": "replay/m6b_engine.js",
+      "purpose": "Unified 4-camera Canvas2D D+ (WebCodecs ImageDecoder 0 readPixels + single-atlas fallback) & 4-Pass WebGL2 (3/6/14/6 <= 16 samplers) engine with E7 M3PK, zero-copy on-demand L4 mount & 0 B releaseL4Cache()",
+      "bytes": 247075,
+      "sha256": "7d75491a63bdabed096960db41ab773c49123075d6cd43bd84573d2b2593425f"
+    },
+    {
+      "relative_path": "scripts/step0_pack_e7_m3pk.py",
+      "purpose": "Reproducible Step 0 offline E7 M3PK v1 packer generating packs_e7/ (8 chunks, byte-identical 0 LSB)",
+      "bytes": 7289,
+      "sha256": "f7e62e14154c6d3b349b233428c369a45872065d4e7f013a69fde29eac7f3cdf"
+    },
+    {
+      "relative_path": "scripts/step1_verify_m6b_parity_and_gates.py",
+      "purpose": "Reproducible Step 1 26-gate parity, L4 occlusion/shadow/reclamation, D3D11 <=14/16 sampler, and Board 1 verifier",
+      "bytes": 50211,
+      "sha256": "89e406f6493a9c023fb627f43470cfdd75bde54ce5df4377e199a9226ef692c2"
+    },
+    {
+      "relative_path": "scripts/step2_benchmark_m6b_speedup_and_l4.py",
+      "purpose": "Reproducible Step 2 phased 4-stage L3 Cold/Warm speedup ablation, L4 60f cost, and Board 2 renderer",
+      "bytes": 46658,
+      "sha256": "d87c0864c3b596e7a2603253b1cf9c8cad09dc0fdc33f8b74192f26bc8a3d1e5"
+    },
+    {
+      "relative_path": "scripts/step3_freeze_m6b_handoff.py",
+      "purpose": "Reproducible Step 3 handoff freeze manifest generator and isolated clean-directory open verifier",
+      "bytes": 45433,
+      "sha256": "c9fb254c8781222a341a83c7e9ca2ad356eeaf7ff5ef24aadb0aae332576de67"
+    },
+    {
+      "relative_path": "packs_e7/role2_work_g00_f000_014.m3pack",
+      "purpose": "Lossless E7 Role 2 M3PK v1 chunk (role2_work_g00_f000_014.m3pack, 45 PNG entries, 0 LSB exact vs loose E7 PNGs)",
+      "bytes": 198784,
+      "sha256": "01a146a03d9fba7304e840ea5afe543075289c24f9b95b1f71373075ca98150a"
+    },
+    {
+      "relative_path": "packs_e7/role2_work_g01_f015_029.m3pack",
+      "purpose": "Lossless E7 Role 2 M3PK v1 chunk (role2_work_g01_f015_029.m3pack, 45 PNG entries, 0 LSB exact vs loose E7 PNGs)",
+      "bytes": 214535,
+      "sha256": "45ca49766a111a82abe049f4c11134778bfc5f6498300ad88b8544ca57c7a1df"
+    },
+    {
+      "relative_path": "packs_e7/role2_work_g02_f030_044.m3pack",
+      "purpose": "Lossless E7 Role 2 M3PK v1 chunk (role2_work_g02_f030_044.m3pack, 45 PNG entries, 0 LSB exact vs loose E7 PNGs)",
+      "bytes": 214722,
+      "sha256": "48affd24b6ee7916242f9fb3eba812e200e9ab353a25bb09037f9f9b9dd42e4a"
+    },
+    {
+      "relative_path": "packs_e7/role2_work_g03_f045_059.m3pack",
+      "purpose": "Lossless E7 Role 2 M3PK v1 chunk (role2_work_g03_f045_059.m3pack, 45 PNG entries, 0 LSB exact vs loose E7 PNGs)",
+      "bytes": 205027,
+      "sha256": "ef735959389d00fe7328675b433a51f21e4c4ff47aa3d825bd5f0d9c3a97aecb"
+    },
+    {
+      "relative_path": "packs_e7/role2_lookback_g00_f000_014.m3pack",
+      "purpose": "Lossless E7 Role 2 M3PK v1 chunk (role2_lookback_g00_f000_014.m3pack, 45 PNG entries, 0 LSB exact vs loose E7 PNGs)",
+      "bytes": 121551,
+      "sha256": "d603c24db673e035008100ffdf589cdda64ed04c10ec263a4549801a417d9742"
+    },
+    {
+      "relative_path": "packs_e7/role2_lookback_g01_f015_029.m3pack",
+      "purpose": "Lossless E7 Role 2 M3PK v1 chunk (role2_lookback_g01_f015_029.m3pack, 45 PNG entries, 0 LSB exact vs loose E7 PNGs)",
+      "bytes": 129323,
+      "sha256": "609b884394cc8dcdbf60355cfbd222dfb1b351fab54d092cad28d0d5f030ba27"
+    },
+    {
+      "relative_path": "packs_e7/role2_lookback_g02_f030_044.m3pack",
+      "purpose": "Lossless E7 Role 2 M3PK v1 chunk (role2_lookback_g02_f030_044.m3pack, 45 PNG entries, 0 LSB exact vs loose E7 PNGs)",
+      "bytes": 129215,
+      "sha256": "2ef94a3ad4312ae1de370d00a936922b3f9cf3836a94ee8ed5646be8d44390c4"
+    },
+    {
+      "relative_path": "packs_e7/role2_lookback_g03_f045_059.m3pack",
+      "purpose": "Lossless E7 Role 2 M3PK v1 chunk (role2_lookback_g03_f045_059.m3pack, 45 PNG entries, 0 LSB exact vs loose E7 PNGs)",
+      "bytes": 125683,
+      "sha256": "7933666907862110aa2bcfc0dcaed71f0e19a2bdede1f9d76f8873f2c572d289"
+    }
+  ]
+}
