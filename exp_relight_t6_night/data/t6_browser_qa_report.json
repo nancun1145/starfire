@@ -1,0 +1,31 @@
+{
+  "schema": "starfire_t6_browser_qa_v1",
+  "protocol": "file:// (clean isolated /tmp copy)",
+  "clean_dir_isolated": true,
+  "viewports_tested": [
+    "1280x720",
+    "1920x1080"
+  ],
+  "console_error_count": 0,
+  "page_error_count": 0,
+  "console_errors": [],
+  "page_errors": [],
+  "interactive_checks": {
+    "1280x720_no_nan_or_undefined": true,
+    "1280x720_all_images_loaded": true,
+    "1280x720_video_720p_loaded": true,
+    "1280x720_fault_f2_switch": true,
+    "1280x720_l4_scene_switch_and_0lsb": true,
+    "1280x720_live_dusk_and_bounce_sliders": true,
+    "1280x720_l4_bronze_spec_inspector": true,
+    "1920x1080_no_nan_or_undefined": true,
+    "1920x1080_all_images_loaded": true,
+    "1920x1080_video_720p_loaded": true,
+    "1920x1080_fault_f2_switch": true,
+    "1920x1080_l4_scene_switch_and_0lsb": true,
+    "1920x1080_live_dusk_and_bounce_sliders": true,
+    "1920x1080_l4_bronze_spec_inspector": true
+  },
+  "all_pass": true,
+  "elapsed_ms": 7314.92
+}

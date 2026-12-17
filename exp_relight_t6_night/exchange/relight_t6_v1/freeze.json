@@ -1,0 +1,247 @@
+{
+  "schema_version": "starfire_t6_freeze_v1",
+  "generated_utc": "2026-12-17T03:55:52Z",
+  "experiment_dir": "exp_relight_t6_night",
+  "handoff_dir": "exp_relight_t6_night/exchange/relight_t6_v1",
+  "target_branch": "exp/relight-t6-night",
+  "parent_commit": "0dd3279bb630c920b25e78b6608631254b87aedb",
+  "manifest_self_excluded": true,
+  "verdicts": {
+    "relighting_default_route": "R1 (Controlled Dual-Plate Lampless Night Base + 3-4 Analytic 3D-Occluded Local Lamps in Linear Rec.709)",
+    "t5_five_level_radiance_cascades": "SHELVED (exceeds 16-sampler WebGL2 ceiling; optional 1-texture quarter-res 2.5D indirect bounce only for L4 enclosed hero interiors)",
+    "l4_bronze_B_non_metal_leak_max_lsb": 0,
+    "l3_and_l4_healthy_occlusion_bleed_px": 0,
+    "pyav_video_verdict": "PASS"
+  },
+  "locked_upstream_inputs": [
+    {
+      "id": "harbor_plate_v1",
+      "commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "path": "exp_harbor_work_art/exchange/plate_v1"
+    },
+    {
+      "id": "harbor_e3_dynamic",
+      "commit": "9901620953a02327b86d47400652cd495a568bad",
+      "path": "exp_harbor_e3/"
+    },
+    {
+      "id": "weathering_w4_w2b",
+      "commit": "706a028b41ff6991d1166d82213c5515560467dc",
+      "path": "exp_weathering_w4/ + exp_weathering_w2b/"
+    },
+    {
+      "id": "l4_static_m6",
+      "commit": "2374210fcade5dad5410082b6f59022c2d0733ec",
+      "path": "exp_harbor_m6_l4/exchange/harbor_m6_l4_v1/"
+    },
+    {
+      "id": "l4_bronze_metal_b",
+      "commit": "93e46b83be77733909c9702eac8a7205d739f52c",
+      "path": "exp_l4_closeup_metal_b/"
+    }
+  ],
+  "file_count": 40,
+  "total_bytes": 12901436,
+  "files": [
+    {
+      "relative_path": "HANDOFF.md",
+      "bytes": 4884,
+      "sha256": "a88572d592161b6a7fc9722988ac8902219c05a93d2b70af7902fc2fa9251301"
+    },
+    {
+      "relative_path": "REPORT.md",
+      "bytes": 18712,
+      "sha256": "993189dbd29defdf0f10de924b822f8421290f0cdbcdd409d3632349ae838aae"
+    },
+    {
+      "relative_path": "assets/l3_bounce_add.webp",
+      "bytes": 9058,
+      "sha256": "dbd5b23109a10aa8e4fbaf3eb7469c14226564aaccbe76d8463c611b0184f699"
+    },
+    {
+      "relative_path": "assets/l3_day.webp",
+      "bytes": 210278,
+      "sha256": "ef9e8d085dc0ea9368e86dbf6081e67aa1f9af2b70ae9829b946dcf3176deab3"
+    },
+    {
+      "relative_path": "assets/l3_dyn_f136.webp",
+      "bytes": 122718,
+      "sha256": "914587f6082662ecb52f0b68c3cfbdb022014f0951de327be9fae2f6edb7a24c"
+    },
+    {
+      "relative_path": "assets/l3_f1.webp",
+      "bytes": 101208,
+      "sha256": "14fb8924ad43ad9956add6d442a186d6548b01a3650c01d249ab6389e2c6dc3d"
+    },
+    {
+      "relative_path": "assets/l3_f2.webp",
+      "bytes": 110450,
+      "sha256": "f4e0ec2c5b4ea0cce45517717064572888e97f8166d47a928e29a73e340973ff"
+    },
+    {
+      "relative_path": "assets/l3_lamps_add.webp",
+      "bytes": 45838,
+      "sha256": "39d36546b64afca71779038d90c9586d31a266193d01d02053c43ce06d8db301"
+    },
+    {
+      "relative_path": "assets/l3_r0.webp",
+      "bytes": 69158,
+      "sha256": "3b21904ee9231e5b1d2dda81efef383a5d93ec39561c9735fc27e80c8e85ea81"
+    },
+    {
+      "relative_path": "assets/l3_r1.webp",
+      "bytes": 106588,
+      "sha256": "cd0dbb3bc3e8490f5402648127650bc872a5505e540a1d12f6576fc7d44485a2"
+    },
+    {
+      "relative_path": "assets/l3_r1_base.webp",
+      "bytes": 88274,
+      "sha256": "6d27cd811afb3e6397500a9b333e97a0d39a80bd51c562996b1ff409475b9efd"
+    },
+    {
+      "relative_path": "assets/l3_r1_dusk.webp",
+      "bytes": 140038,
+      "sha256": "c3ed435b8d2b894218e737f9d433e8209f86958f9e086c88f2e199283e8d5412"
+    },
+    {
+      "relative_path": "assets/l3_r1_night_base_runtime.webp",
+      "bytes": 73524,
+      "sha256": "32d5380ac3542b709662151e92a84797726a568bb58788b55d9da9b977fd54d8"
+    },
+    {
+      "relative_path": "assets/l3_r2.webp",
+      "bytes": 81818,
+      "sha256": "5ea2180a0c8855106f674e736528d116f3d199372a2bb5c9d88b8dd811bd4035"
+    },
+    {
+      "relative_path": "assets/l3_r2plus.webp",
+      "bytes": 103252,
+      "sha256": "e7ca6cbb719362243abfd57a87e43bf97e0675b2eba4fafb6a51d5598aee3328"
+    },
+    {
+      "relative_path": "assets/l4_bounce_add.webp",
+      "bytes": 9098,
+      "sha256": "cac40c9cdcd4a0f2bb67e4bd272940cb5b63590c01b401ff23d37caa92742e45"
+    },
+    {
+      "relative_path": "assets/l4_bronze_channel_viz.webp",
+      "bytes": 49480,
+      "sha256": "63aa15d257604d67a8b8a2019bfc140049bcfd8ba794e19719d0ed1f92a82e8c"
+    },
+    {
+      "relative_path": "assets/l4_bronze_spec_add.png",
+      "bytes": 20027,
+      "sha256": "e1ea8c92bd0c1aeac8b20e4959d0baec47c871362daebaf0bce133b5c862b13f"
+    },
+    {
+      "relative_path": "assets/l4_day.webp",
+      "bytes": 230778,
+      "sha256": "3bde592e02e207ae3d7bf0fd3f1db21bf5acee965cc305df48f9bc91d478c6fa"
+    },
+    {
+      "relative_path": "assets/l4_dyn_f038.webp",
+      "bytes": 107144,
+      "sha256": "67359979aba1a6171bed921b67695043ebc379e9fe11eefe77844173918cad2c"
+    },
+    {
+      "relative_path": "assets/l4_f1.webp",
+      "bytes": 180572,
+      "sha256": "7a21497e79937366fd05aee3f398fe78004879bc15b383795fae47ed819a5e57"
+    },
+    {
+      "relative_path": "assets/l4_f2.webp",
+      "bytes": 123986,
+      "sha256": "09dc048fb0b1dc63dbda7dfbf60185c0e071953ce82369be472afbfc0d60ca12"
+    },
+    {
+      "relative_path": "assets/l4_lamps_add.webp",
+      "bytes": 59630,
+      "sha256": "6b7e65ae7322cd024338028b2a717822ba122092130d7ef18a9df18f5709f1f5"
+    },
+    {
+      "relative_path": "assets/l4_r0.webp",
+      "bytes": 97110,
+      "sha256": "427f75394e74b0763d142a29bef2f0f8d1f2872f9eda0c4b1992648ff674f1ee"
+    },
+    {
+      "relative_path": "assets/l4_r1.webp",
+      "bytes": 110156,
+      "sha256": "79ffcdeb7e3a5015e470369de5537ff3d25b5f3bb27c1b27c47b860524e2d25f"
+    },
+    {
+      "relative_path": "assets/l4_r1_base.webp",
+      "bytes": 86178,
+      "sha256": "b6662e22dbb4c7853bef5cab30c662b52aa1f331371010eb3d3a32ce06b140c3"
+    },
+    {
+      "relative_path": "assets/l4_r1_dusk.webp",
+      "bytes": 138782,
+      "sha256": "01bae6f3a1646a5d3aeb3ed3abb964aa853e75a11fef048cc603f783e217ee17"
+    },
+    {
+      "relative_path": "assets/l4_r1_night_base_runtime.webp",
+      "bytes": 77642,
+      "sha256": "036c63ecc2baadf975e6e96ce3271eddf6f3995e7894f8747fdd3e4040c82e28"
+    },
+    {
+      "relative_path": "assets/l4_r2.webp",
+      "bytes": 137328,
+      "sha256": "16edee3c7ecf1d51bfd2f9288713a4ae9c574d36d009edca6b37914ddde4bcb1"
+    },
+    {
+      "relative_path": "assets/l4_r2plus.webp",
+      "bytes": 106554,
+      "sha256": "9c3e11cf00af9a5f0ffa4cf2402621b46fa73430e77dbbcd5f41921944749b4e"
+    },
+    {
+      "relative_path": "assets/review_data.js",
+      "bytes": 16696,
+      "sha256": "8a16ce854bb86fa9b41a4c6d8df1286b7b187566f90fbcdddb8d4b7e27a65e5e"
+    },
+    {
+      "relative_path": "board_01_l3_harbor_R0_R1_R2_R2plus.png",
+      "bytes": 3408239,
+      "sha256": "6814b63a419e54c9ce684f6528d15e3362684db52f2fb9cfdca12a10a0132bd7"
+    },
+    {
+      "relative_path": "board_02_l4_warehouse_relight_and_bronze_B.png",
+      "bytes": 3075285,
+      "sha256": "22439325c6acc25122f0cb46da8da0ed189fb1346ba8c2dd6e68cddbd83fe2e9"
+    },
+    {
+      "relative_path": "board_03_linear_vs_srgb_and_occlusion_faults.png",
+      "bytes": 2109560,
+      "sha256": "aae014ce8e8f37438c11d5e10f9c76add4de709c72568b4785c32a7fd30330be"
+    },
+    {
+      "relative_path": "data/t6_browser_qa_report.json",
+      "bytes": 977,
+      "sha256": "6d09c0ac348f4458124e41558af50f9a9d01898a5b13ce75fb428590769f5f08"
+    },
+    {
+      "relative_path": "data/t6_l3_harbor_audit.json",
+      "bytes": 7554,
+      "sha256": "844ea92fb759846366ce66db7523a07e7e26e8ab3a9b935924125232d5e10b2f"
+    },
+    {
+      "relative_path": "data/t6_l4_warehouse_audit.json",
+      "bytes": 5400,
+      "sha256": "226e860f356cad43f877cccfb1e8bd064deb8d215248168f8960ea7c35f601e1"
+    },
+    {
+      "relative_path": "data/t6_video_pyav_audit.json",
+      "bytes": 605,
+      "sha256": "0c4797173d112234d7a1d025d65914ac6a310222726dfd44b8fb2a7ad7b7deba"
+    },
+    {
+      "relative_path": "review_page.html",
+      "bytes": 30175,
+      "sha256": "a9291261d147f5935f91d623ea9eeae02dc056b1d15c08b891fdb859341d8320"
+    },
+    {
+      "relative_path": "t6_day_dusk_night_textfree_720p24.mp4",
+      "bytes": 1426682,
+      "sha256": "614fdb7841a4f2ea1561ec4bd4a2d49a5336a9e9deb7c91e2b4fc7be0d292356"
+    }
+  ]
+}

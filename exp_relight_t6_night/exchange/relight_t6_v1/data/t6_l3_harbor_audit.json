@@ -1,0 +1,281 @@
+{
+  "schema": "starfire_t6_l3_harbor_audit_v1",
+  "scene": "Cam_E0_Work (L3 Bronze Harbor, 1344x756)",
+  "upstream_commits": {
+    "harbor_plate": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "harbor_e3_dynamic": "9901620953a02327b86d47400652cd495a568bad",
+    "weathering_w2b_w4": "706a028b41ff6991d1166d82213c5515560467dc"
+  },
+  "lamps_3d": [
+    {
+      "id": "L1_quay_post_lantern",
+      "label": "码头立柱铁艺挂灯 (2500K)",
+      "world_xyz": [
+        -7.494,
+        106.623,
+        3.571
+      ],
+      "color_lin": [
+        1.0,
+        0.5,
+        0.14
+      ],
+      "kelvin": 2500,
+      "radius_m": 10.5,
+      "energy": 21.0,
+      "core_r_px": 3.4,
+      "halo_r_px": 14.5,
+      "ship_only": false,
+      "screen_uv": [
+        1174.0,
+        333.0
+      ]
+    },
+    {
+      "id": "L2_jetty_p0_oil_lamp",
+      "label": "栈桥外端近桩油灯 (2450K)",
+      "world_xyz": [
+        -15.8,
+        112.63,
+        2.28
+      ],
+      "color_lin": [
+        1.0,
+        0.46,
+        0.12
+      ],
+      "kelvin": 2450,
+      "radius_m": 9.2,
+      "energy": 15.5,
+      "core_r_px": 2.9,
+      "halo_r_px": 12.5,
+      "ship_only": false,
+      "screen_uv": [
+        615.5,
+        361.0
+      ]
+    },
+    {
+      "id": "L3_shed_amphora_lantern",
+      "label": "岸边货棚内悬灯 (2550K)",
+      "world_xyz": [
+        -3.559,
+        107.888,
+        2.442
+      ],
+      "color_lin": [
+        1.0,
+        0.52,
+        0.16
+      ],
+      "kelvin": 2550,
+      "radius_m": 8.0,
+      "energy": 11.5,
+      "core_r_px": 2.6,
+      "halo_r_px": 11.0,
+      "ship_only": false,
+      "screen_uv": [
+        1272.0,
+        344.0
+      ]
+    },
+    {
+      "id": "L4_ship_mast_lantern",
+      "label": "货船桅杆提灯 (2400K)",
+      "world_xyz": [
+        -17.596,
+        113.916,
+        2.874
+      ],
+      "color_lin": [
+        1.0,
+        0.44,
+        0.11
+      ],
+      "kelvin": 2400,
+      "radius_m": 8.5,
+      "energy": 12.5,
+      "core_r_px": 2.8,
+      "halo_r_px": 12.0,
+      "ship_only": true,
+      "screen_uv": [
+        507.0,
+        325.0
+      ]
+    }
+  ],
+  "r1_controlled_plate_audit": {
+    "phase_drift_dx_dy_px": [
+      0,
+      0
+    ],
+    "sobel_edge_ncc_vs_day": 0.9599,
+    "generation_calls": 2,
+    "rework_count": 1,
+    "v1_wait_s": 15.0,
+    "v2_wait_s": 13.0,
+    "runtime_png_bytes": 1178484,
+    "runtime_webp_q88_bytes": 73524
+  },
+  "shadow_contrast_rois": {
+    "offscreen_quay_sunlit_xywh": [
+      1010,
+      560,
+      110,
+      70
+    ],
+    "offscreen_quay_shadowed_xywh": [
+      1220,
+      640,
+      110,
+      100
+    ],
+    "proxy_water_shadow_px": 19172,
+    "proxy_water_sunlit_px": 62311
+  },
+  "routes_metrics": {
+    "Day": {
+      "mean_luma": 99.5,
+      "p05_luma": 48.12,
+      "p95_luma": 163.54,
+      "crushed_black_lt8_pct": 0.0,
+      "old_shadow_grad_ratio_unlit_raw": 1.0,
+      "old_shadow_grad_ratio_unlit_exposure_norm": 1.0,
+      "brushstroke_energy_retention_norm": 1.0,
+      "offscreen_quay_shadow_contrast_lit": 1.949,
+      "proxy_water_shadow_contrast_lit": 1.363,
+      "lampless_base_old_shadow_grad_norm": 1.0,
+      "offscreen_quay_shadow_contrast_base": 1.949,
+      "proxy_water_shadow_contrast_base": 1.363
+    },
+    "R0_naive_grade": {
+      "mean_luma": 46.61,
+      "p05_luma": 28.97,
+      "p95_luma": 71.34,
+      "crushed_black_lt8_pct": 0.0,
+      "old_shadow_grad_ratio_unlit_raw": 0.3218,
+      "old_shadow_grad_ratio_unlit_exposure_norm": 0.6177,
+      "brushstroke_energy_retention_norm": 0.768,
+      "offscreen_quay_shadow_contrast_lit": 1.733,
+      "proxy_water_shadow_contrast_lit": 1.196,
+      "lampless_base_old_shadow_grad_norm": 0.7174,
+      "offscreen_quay_shadow_contrast_base": 1.733,
+      "proxy_water_shadow_contrast_base": 1.196
+    },
+    "R1_dualplate_lamps": {
+      "mean_luma": 49.81,
+      "p05_luma": 30.47,
+      "p95_luma": 87.92,
+      "crushed_black_lt8_pct": 0.0,
+      "old_shadow_grad_ratio_unlit_raw": 0.4447,
+      "old_shadow_grad_ratio_unlit_exposure_norm": 0.7694,
+      "brushstroke_energy_retention_norm": 1.0064,
+      "offscreen_quay_shadow_contrast_lit": 1.708,
+      "proxy_water_shadow_contrast_lit": 1.271,
+      "lampless_base_old_shadow_grad_norm": 0.919,
+      "offscreen_quay_shadow_contrast_base": 1.574,
+      "proxy_water_shadow_contrast_base": 1.143
+    },
+    "R2_linear_relight": {
+      "mean_luma": 47.27,
+      "p05_luma": 27.68,
+      "p95_luma": 96.73,
+      "crushed_black_lt8_pct": 0.0,
+      "old_shadow_grad_ratio_unlit_raw": 0.3219,
+      "old_shadow_grad_ratio_unlit_exposure_norm": 0.6384,
+      "brushstroke_energy_retention_norm": 0.798,
+      "offscreen_quay_shadow_contrast_lit": 1.995,
+      "proxy_water_shadow_contrast_lit": 1.285,
+      "lampless_base_old_shadow_grad_norm": 0.6991,
+      "offscreen_quay_shadow_contrast_base": 1.676,
+      "proxy_water_shadow_contrast_base": 1.112
+    },
+    "R2plus_2p5d_bounce": {
+      "mean_luma": 50.68,
+      "p05_luma": 30.61,
+      "p95_luma": 92.68,
+      "crushed_black_lt8_pct": 0.0,
+      "old_shadow_grad_ratio_unlit_raw": 0.4334,
+      "old_shadow_grad_ratio_unlit_exposure_norm": 0.7325,
+      "brushstroke_energy_retention_norm": 0.9754,
+      "offscreen_quay_shadow_contrast_lit": 1.744,
+      "proxy_water_shadow_contrast_lit": 1.246,
+      "lampless_base_old_shadow_grad_norm": 0.919,
+      "offscreen_quay_shadow_contrast_base": 1.574,
+      "proxy_water_shadow_contrast_base": 1.143
+    }
+  },
+  "r2plus_t5_probe_720p": {
+    "mean_dl_full_frame": 0.868,
+    "p95_dl_full_frame": 5.987,
+    "max_dl_full_frame": 38.767,
+    "affected_px_gt_2lsb_pct": 12.21
+  },
+  "fault_gates": {
+    "F1_sRGB_Divide_Corrupt": {
+      "mean_abs_err_vs_linear_R2": 7.38,
+      "p95_maxch_err_vs_linear_R2": 23.0,
+      "shadow_zone_chroma_shift": -9.11,
+      "old_shadow_grad_norm_F1": 1.0674,
+      "offscreen_quay_shadow_contrast_F1": 2.336,
+      "proxy_water_shadow_contrast_F1": 2.0,
+      "gate_verdict": "FAIL_CAUGHT (F1_SRGB_DIVIDE_CORRUPT)"
+    },
+    "F2_NoOcclusion_LampBleed": {
+      "all_static_occluded_audit_px": 6472,
+      "healthy_R1_occluded_bleed_px": 0,
+      "fault_F2_bleed_px_ge_4lsb": 78432,
+      "fault_F2_max_lsb": 200,
+      "occluded_shadow_footprint_px": 138181,
+      "gate_verdict": "FAIL_CAUGHT (F2_NO_OCCLUSION_LAMP_BLEED)"
+    }
+  },
+  "dynamic_keyframes_night": {
+    "f072": {
+      "worker_px": 1470,
+      "worker_mean_rgb": [
+        85.2,
+        61.4,
+        44.8
+      ],
+      "worker_warmth_R_minus_B": 40.43,
+      "lamp_side_luma": 64.7,
+      "back_side_luma": 65.8
+    },
+    "f120": {
+      "worker_px": 1391,
+      "worker_mean_rgb": [
+        119.2,
+        88.3,
+        56.0
+      ],
+      "worker_warmth_R_minus_B": 63.19,
+      "lamp_side_luma": 84.6,
+      "back_side_luma": 101.7
+    },
+    "f136": {
+      "worker_px": 1289,
+      "worker_mean_rgb": [
+        119.4,
+        87.9,
+        56.4
+      ],
+      "worker_warmth_R_minus_B": 63.08,
+      "lamp_side_luma": 95.1,
+      "back_side_luma": 89.4
+    }
+  },
+  "weathering_night_boundary_check": {
+    "masks": [
+      "exp_weathering_w4/exchange/weathering_w4_v1/e0_bridge_C_mask_rgba.png (roi=[0,0,1344,329])",
+      "exp_weathering_w2b/exchange/weathering_w2b_v1/stone_quay_D_mask_rgba.png (roi=[760,404,584,352])"
+    ],
+    "w4_bridge_inside_changed_px": 165534,
+    "w2b_quay_inside_changed_px": 134835,
+    "outside_leak_px": 0,
+    "verdict": "PASS"
+  },
+  "pure_cast_shadow_ring_px": 61926,
+  "unlit_cast_shadow_ring_px": 56061,
+  "elapsed_ms": 43428.25
+}

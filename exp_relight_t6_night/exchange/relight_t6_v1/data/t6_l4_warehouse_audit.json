@@ -1,0 +1,191 @@
+{
+  "schema": "starfire_t6_l4_warehouse_audit_v1",
+  "scene": "Cam_L4_Warehouse (L4 Bronze Warehouse Interior, 1344x756, 3.327% Cast Bronze)",
+  "upstream_commits": {
+    "l4_static_m6": "2374210fcade5dad5410082b6f59022c2d0733ec",
+    "l4_bronze_metal_b": "93e46b83be77733909c9702eac8a7205d739f52c"
+  },
+  "lamps_3d": [
+    {
+      "id": "L4_L1_wall_sconce",
+      "label": "右壁青铜壁灯 (2450K · 照亮三足鼎与右石墙)",
+      "world_xyz": [
+        -1.8062,
+        93.1811,
+        3.4729
+      ],
+      "color_lin": [
+        1.0,
+        0.48,
+        0.13
+      ],
+      "kelvin": 2450,
+      "radius_m": 6.2,
+      "energy": 4.4,
+      "flame_rx": 3.8,
+      "flame_ry": 6.5,
+      "halo_r": 24.0,
+      "screen_uv": [
+        1177.0,
+        276.0
+      ]
+    },
+    {
+      "id": "L4_L2_workbench_lamp",
+      "label": "左工作台油灯 (2550K · 照亮青铜双耳瓶/砝码与搬运工)",
+      "world_xyz": [
+        -4.8849,
+        95.3857,
+        2.355
+      ],
+      "color_lin": [
+        1.0,
+        0.54,
+        0.17
+      ],
+      "kelvin": 2550,
+      "radius_m": 5.4,
+      "energy": 3.3,
+      "flame_rx": 3.0,
+      "flame_ry": 5.2,
+      "halo_r": 18.0,
+      "screen_uv": [
+        345.0,
+        515.0
+      ]
+    }
+  ],
+  "r1_controlled_plate_audit": {
+    "phase_drift_dx_dy_px": [
+      0,
+      0
+    ],
+    "sobel_edge_ncc_vs_day": 0.9222,
+    "generation_calls": 2,
+    "rework_count": 1,
+    "v1_wait_s": 17.0,
+    "v2_wait_s": 33.0,
+    "runtime_png_bytes": 1105481,
+    "runtime_webp_q88_bytes": 77642
+  },
+  "routes_metrics": {
+    "Day": {
+      "mean_luma": 95.8,
+      "p05_luma": 30.81,
+      "p95_luma": 202.77,
+      "crushed_black_lt8_pct": 0.004,
+      "floor_sunbeam_contrast_ratio": 1.534,
+      "sunbeam_edge_grad_ratio_raw": 1.0,
+      "sunbeam_edge_grad_ratio_exposure_norm": 1.0,
+      "brushstroke_energy_retention_norm": 1.0,
+      "lampless_base_floor_sunbeam_contrast": 1.534
+    },
+    "R0_naive_grade": {
+      "mean_luma": 47.66,
+      "p05_luma": 24.08,
+      "p95_luma": 94.07,
+      "crushed_black_lt8_pct": 0.0,
+      "floor_sunbeam_contrast_ratio": 1.48,
+      "sunbeam_edge_grad_ratio_raw": 0.4534,
+      "sunbeam_edge_grad_ratio_exposure_norm": 0.974,
+      "brushstroke_energy_retention_norm": 0.7452,
+      "lampless_base_floor_sunbeam_contrast": 1.48
+    },
+    "R1_dualplate_lamps": {
+      "mean_luma": 51.24,
+      "p05_luma": 23.73,
+      "p95_luma": 101.65,
+      "crushed_black_lt8_pct": 0.0,
+      "floor_sunbeam_contrast_ratio": 1.315,
+      "sunbeam_edge_grad_ratio_raw": 0.5748,
+      "sunbeam_edge_grad_ratio_exposure_norm": 1.3743,
+      "brushstroke_energy_retention_norm": 0.7403,
+      "lampless_base_floor_sunbeam_contrast": 1.31
+    },
+    "R2_linear_relight": {
+      "mean_luma": 62.3,
+      "p05_luma": 25.73,
+      "p95_luma": 156.69,
+      "crushed_black_lt8_pct": 0.0,
+      "floor_sunbeam_contrast_ratio": 0.994,
+      "sunbeam_edge_grad_ratio_raw": 0.2938,
+      "sunbeam_edge_grad_ratio_exposure_norm": 0.8677,
+      "brushstroke_energy_retention_norm": 0.7405,
+      "lampless_base_floor_sunbeam_contrast": 0.988
+    },
+    "R2plus_2p5d_bounce": {
+      "mean_luma": 54.86,
+      "p05_luma": 26.73,
+      "p95_luma": 109.25,
+      "crushed_black_lt8_pct": 0.0,
+      "floor_sunbeam_contrast_ratio": 1.301,
+      "sunbeam_edge_grad_ratio_raw": 0.5697,
+      "sunbeam_edge_grad_ratio_exposure_norm": 1.3543,
+      "brushstroke_energy_retention_norm": 0.6307,
+      "lampless_base_floor_sunbeam_contrast": 1.31
+    }
+  },
+  "bronze_B_metallic_ownership_audit": {
+    "bronze_B_gt0_px": 33802,
+    "bronze_screen_pct": 3.327,
+    "non_metal_px": 982262,
+    "non_metal_metallic_spec_leak_px": 0,
+    "non_metal_metallic_spec_leak_max_lsb": 0,
+    "paired_clean_ref_patina_p75_mean_spec_luma": 16.77,
+    "oxidized_patina_p75_mean_spec_luma": 10.08,
+    "patina_specular_suppression_pct": 77.55,
+    "patina_srgb_spec_luma_suppression_pct": 39.87,
+    "bronze_spec_p95_luma": 55.42,
+    "bronze_spec_max_luma": 245.04,
+    "verdict": "PASS (0 LSB NON-METAL LEAK & PATINA ROUGHNESS SUPPRESSED)"
+  },
+  "r2plus_t5_probe_720p": {
+    "mean_dl_full_frame": 3.616,
+    "p95_dl_full_frame": 11.408,
+    "max_dl_full_frame": 36.501,
+    "affected_px_gt_2lsb_pct": 57.75
+  },
+  "fault_gates": {
+    "F1_sRGB_Divide_Corrupt": {
+      "mean_abs_err_vs_linear_R2": 15.81,
+      "p95_maxch_err_vs_linear_R2": 56.0,
+      "shadow_zone_chroma_shift": 2.17,
+      "gate_verdict": "FAIL_CAUGHT (F1_SRGB_DIVIDE_CORRUPT)"
+    },
+    "F2_NoOcclusion_LampBleed": {
+      "all_lamps_occluded_audit_px": 221851,
+      "healthy_R1_occluded_bleed_px": 0,
+      "fault_F2_bleed_px_ge_4lsb": 415247,
+      "fault_F2_behind_id43_pillar_bleed_px": 350194,
+      "fault_F2_max_lsb": 226,
+      "occluded_shadow_footprint_px": 845930,
+      "gate_verdict": "FAIL_CAUGHT (F2_NO_OCCLUSION_LAMP_BLEED)"
+    }
+  },
+  "dynamic_actor_f038_night": {
+    "frame": "f038",
+    "actor_roi_xywh": [
+      215,
+      296,
+      731,
+      460
+    ],
+    "visible_actor_px": 43445,
+    "id43_in_front_px": 0,
+    "id43_pillar_clipping_px": 0,
+    "warm_bench_side_mean_rgb": [
+      34.5,
+      32.5,
+      30.3
+    ],
+    "warm_bench_side_R_minus_B": 4.24,
+    "cool_back_side_mean_rgb": [
+      48.0,
+      46.0,
+      46.3
+    ],
+    "cool_back_side_R_minus_B": 1.71
+  },
+  "floor_sunbeam_ring_px": 8934,
+  "elapsed_ms": 44560.81
+}

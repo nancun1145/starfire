@@ -1,0 +1,28 @@
+{
+  "schema": "starfire_t6_video_pyav_audit_v1",
+  "path": "videos/t6_day_dusk_night_textfree_720p24.mp4",
+  "bytes": 1426682,
+  "text_free": true,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "width": 1280,
+  "height": 720,
+  "fps": 24.0,
+  "decoded_frames": 96,
+  "duration_s": 4.0,
+  "scene1_l3_luma_day_dusk_night": [
+    99.06,
+    68.2,
+    49.49
+  ],
+  "scene2_l4_luma_day_dusk_night": [
+    91.23,
+    64.43,
+    49.02
+  ],
+  "night_flicker_mean_frame_diff_l3": 0.0815,
+  "night_flicker_mean_frame_diff_l4": 0.3192,
+  "pyav_version": "19.0.2",
+  "pyav_verdict": "PASS",
+  "elapsed_ms": 22376.07
+}
