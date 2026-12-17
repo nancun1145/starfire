@@ -1,0 +1,1001 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H9_DYSON_STYLE_E_ALIGN_AND_SPACE_UNIFIED",
+  "task_id": "04-H9-DysonStyleEAlignAndSpaceUnified",
+  "title": "星火 04 · 实时 3D ｜ H9 戴森 Style E 标杆对齐、H6b 镜 2 热替换与太空统一枢纽",
+  "target_branch": "exp/space-h9-unified",
+  "parent_commit": "bea1faa247257715822f5e69a6d18ebe710391c5",
+  "coast_parent_commit": "7ef1871c059fd322dd755de389cd9bfd98ae966e",
+  "h8b_reference_commit": "61665adbca89927a20c4eb7a31beb31b840d844e",
+  "parent_baselines": {
+    "dyson_parent": {
+      "experiment_id": "H8_DYSON_SECTOR_AND_FAR_LOD",
+      "task_id": "04-H8-DysonSectorAndFarLod",
+      "branch": "exp/dyson-h8",
+      "pinned_commit_sha": "bea1faa247257715822f5e69a6d18ebe710391c5",
+      "spec_repo_rel_path": "exp_dyson_h8/h8_dyson_sector_spec.json"
+    },
+    "coast_parent": {
+      "experiment_id": "H5E_COLDSTART_AND_LIVE_LAUNCH",
+      "task_id": "04-H5e-ColdStartAndLiveLaunch",
+      "branch": "exp/elevator-h5e",
+      "pinned_commit_sha": "7ef1871c059fd322dd755de389cd9bfd98ae966e",
+      "spec_repo_rel_path": "exp_elevator_h5e/h5e_coldstart_launch_spec.json"
+    },
+    "style_e_benchmark_sibling": {
+      "experiment_id": "exp_dyson_h8b",
+      "branch": "exp/dyson-h8b",
+      "pinned_commit_sha": "61665adbca89927a20c4eb7a31beb31b840d844e",
+      "spec_repo_rel_path": "exp_dyson_h8b/exchange/dyson_h8b_v1/h8b_dyson_spec.json"
+    }
+  },
+  "d_principle_adopted": "同一状态同一画面、查看不触发建设、扇区增量更新严格局部化、跨场景热切换零泄漏 (Deterministic state-to-image across Views A/B/C and Coast/Dyson scenes; inspecting never mutates build state; single-sector gl.bufferSubData touches 0 B in the other 11 sectors with zero VBO/VAO rebuilds; switching Coast <-> Dyson cleanly releases inactive WebGL2 resources with zero handle growth across 3 full round-trips).",
+  "fallback_entries": {
+    "h5e_realtime_player": "/exp_elevator_h5e/web/index.html",
+    "h8_dyson_player": "/exp_dyson_h8/web/index.html"
+  },
+  "coordinate_and_orbital_bands_contract": {
+    "shared_with_05_line_h8b": true,
+    "source_spec": "exp_dyson_h8b/exchange/dyson_h8b_v1/h8b_dyson_spec.json",
+    "handedness": "right-handed (+X/+Y/+Z, +Y ecliptic north pole, XZ equatorial reference plane)",
+    "units": "AU_vis (normalized visual units where R_star = 1.0)",
+    "star_center": [0.0, 0.0, 0.0],
+    "R_star": 1.0,
+    "R_swarm": 3.2,
+    "longitude_sectors": 12,
+    "sector_ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    "sector_arc_deg": 30.0,
+    "sector_arc_rad": 0.5235987755982988,
+    "orbital_bands": [
+      {
+        "band_index": 0,
+        "name": "Band_A_Eq",
+        "radius": 3.20,
+        "inclination_deg": 0.0,
+        "phase_offset_deg": 0.0,
+        "sectors": 12,
+        "orbit_delta_rad_96f": 0.075
+      },
+      {
+        "band_index": 1,
+        "name": "Band_B_IncP24",
+        "radius": 3.06,
+        "inclination_deg": 24.0,
+        "phase_offset_deg": 15.0,
+        "sectors": 12,
+        "orbit_delta_rad_96f": 0.088
+      },
+      {
+        "band_index": 2,
+        "name": "Band_C_IncM28",
+        "radius": 3.36,
+        "inclination_deg": -28.0,
+        "phase_offset_deg": -12.0,
+        "sectors": 12,
+        "orbit_delta_rad_96f": 0.064
+      },
+      {
+        "band_index": 3,
+        "name": "Band_D_PolarP52",
+        "radius": 3.16,
+        "inclination_deg": 52.0,
+        "phase_offset_deg": 7.5,
+        "sectors": 12,
+        "orbit_delta_rad_96f": 0.052
+      }
+    ],
+    "sector_longitude_ranges_deg": [
+      { "sector": 0, "lon_start_deg": 0.0, "lon_end_deg": 30.0 },
+      { "sector": 1, "lon_start_deg": 30.0, "lon_end_deg": 60.0 },
+      { "sector": 2, "lon_start_deg": 60.0, "lon_end_deg": 90.0 },
+      { "sector": 3, "lon_start_deg": 90.0, "lon_end_deg": 120.0 },
+      { "sector": 4, "lon_start_deg": 120.0, "lon_end_deg": 150.0 },
+      { "sector": 5, "lon_start_deg": 150.0, "lon_end_deg": 180.0 },
+      { "sector": 6, "lon_start_deg": 180.0, "lon_end_deg": 210.0 },
+      { "sector": 7, "lon_start_deg": 210.0, "lon_end_deg": 240.0 },
+      { "sector": 8, "lon_start_deg": 240.0, "lon_end_deg": 270.0 },
+      { "sector": 9, "lon_start_deg": 270.0, "lon_end_deg": 300.0 },
+      { "sector": 10, "lon_start_deg": 300.0, "lon_end_deg": 330.0 },
+      { "sector": 11, "lon_start_deg": 330.0, "lon_end_deg": 360.0 }
+    ]
+  },
+  "style_e_palette_contract": {
+    "art_direction": "Starfire Style E aligned to H8b Classical Oil-Painted Space Opera — bone-white ceramic guide rings, dark-graphite beveled hexagonal copper-gold sails, warm amber fibrous solar corona, and expansive deep Prussian cobalt cosmic negative space (strictly NO neon cyberpunk).",
+    "no_neon_cyberpunk": true,
+    "source_h8b_spec": "exp_dyson_h8b/exchange/dyson_h8b_v1/h8b_dyson_spec.json",
+    "palette_anchors": {
+      "bone_white_ceramic_srgb": [0.87, 0.84, 0.77],
+      "ochre_gold_sail_srgb": [0.86, 0.58, 0.16],
+      "dark_truss_graphite_srgb": [0.22, 0.24, 0.29],
+      "solar_core_srgb": [1.0, 0.91, 0.68],
+      "solar_corona_amber_srgb": [0.96, 0.52, 0.14],
+      "cosmic_shadow_cobalt_srgb": [0.06, 0.13, 0.27]
+    },
+    "colors": {
+      "bone_white_ceramic": {
+        "hex": "#ded6c4",
+        "srgb_norm": [0.87, 0.84, 0.77],
+        "rgb_255": [222, 214, 196]
+      },
+      "ochre_gold_sail": {
+        "hex": "#db9429",
+        "srgb_norm": [0.86, 0.58, 0.16],
+        "rgb_255": [219, 148, 41]
+      },
+      "dark_truss_graphite": {
+        "hex": "#383d4a",
+        "srgb_norm": [0.22, 0.24, 0.29],
+        "rgb_255": [56, 61, 74]
+      },
+      "solar_core": {
+        "hex": "#ffe8ad",
+        "srgb_norm": [1.0, 0.91, 0.68],
+        "rgb_255": [255, 232, 173]
+      },
+      "solar_corona_amber": {
+        "hex": "#f58524",
+        "srgb_norm": [0.96, 0.52, 0.14],
+        "rgb_255": [245, 133, 36]
+      },
+      "cosmic_shadow_cobalt": {
+        "hex": "#0f2145",
+        "srgb_norm": [0.06, 0.13, 0.27],
+        "rgb_255": [15, 33, 69]
+      }
+    },
+    "brush_texture": {
+      "url": "/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+      "repo_rel_path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 519576,
+      "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+      "zero_copy_read_only": true
+    }
+  },
+  "dyson_style_e_alignment_contract": {
+    "four_visual_upgrades": [
+      "4-band H8b orbital inclination hierarchy (Band_A_Eq 3.20/0°, Band_B_IncP24 3.06/+24°, Band_C_IncM28 3.36/-28°, Band_D_PolarP52 3.16/+52°) with 12 longitude sectors",
+      "Rule-of-thirds View A framing (star anchored left-third, expansive #0f2145 cosmic Prussian-blue negative space on right) + procedural fibrous warm amber solar corona inside 1 background draw call (0 extra textures)",
+      "Parametric Bone-White Ceramic Guide Rings & Rib Spines along all 4 bands (+1 draw call, modulated by 12-sector buildProgress) + dark-graphite beveled hexagonal copper-gold collector sails (LOD 0 / LOD 1, single instanced draw up to 8,192)",
+      "Upgraded LOD 2 analytic double-sided merged shell combining slender bone-white spine rhythm with fwidth-bandlimited modular hex-sail patterning (keeping 24-frame Laplacian RMS <= 10.0, CE-H8-1 suppression >= 10x, and >= 10x triangle & Sync savings)"
+    ],
+    "views": {
+      "view_a_far": {
+        "id": "view_a_far",
+        "label_zh": "远景 View A · H8b Shot 1 三分法负空间建立镜 (LOD2 合并壳层)",
+        "aligned_h8b_still": "exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot1_tierC_controlledF2_1080p.png",
+        "lod_auto_level": "LOD2",
+        "distance_aa_default": true
+      },
+      "view_b_mid": {
+        "id": "view_b_mid",
+        "label_zh": "中景 View B · 4 轨导环伸展与扇区实时增量建造 0%->100% (LOD1)",
+        "lod_auto_level": "LOD1",
+        "distance_aa_default": true
+      },
+      "view_c_hero": {
+        "id": "view_c_hero",
+        "label_zh": "近景 View C · H8b Shot 2 巨构主导环与暗青镶边六角铜金帆仰拍 (LOD0)",
+        "aligned_h8b_still": "exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot2_tierC_controlledF2_720p.png",
+        "lod_auto_level": "LOD0",
+        "distance_aa_default": true
+      }
+    }
+  },
+  "instancing_and_incremental_vbo_contract": {
+    "max_instances": 8192,
+    "instance_stride_floats": 12,
+    "instance_stride_bytes": 48,
+    "total_instance_vbo_bytes": 393216,
+    "total_instance_vbo_kib": 384.0,
+    "gl_update_api": "gl.bufferSubData",
+    "zero_vbo_vao_rebuild_on_sector_edit": true,
+    "untouched_sectors_bytes": 0,
+    "dense_active_draws_zero_wasted_slots": true,
+    "attribute_layout": [
+      {
+        "name": "aInstOrbit0",
+        "type": "vec4",
+        "components": ["radius", "inclinationRad", "ascNodeRad", "phase0Rad"],
+        "float_offset": 0,
+        "byte_offset": 0,
+        "byte_size": 16,
+        "divisor": 1
+      },
+      {
+        "name": "aInstOrbit1",
+        "type": "vec4",
+        "components": ["angularSpeedRadS", "scale", "tiltRollRad", "sectorIdFloat"],
+        "float_offset": 4,
+        "byte_offset": 16,
+        "byte_size": 16,
+        "divisor": 1
+      },
+      {
+        "name": "aInstMeta",
+        "type": "vec4",
+        "components": ["buildStage", "coatingVariant", "activeFlag", "seedHash"],
+        "float_offset": 8,
+        "byte_offset": 32,
+        "byte_size": 16,
+        "divisor": 1
+      }
+    ],
+    "dense_2band_layout": {
+      "description": "Two contiguous bands (base ring 0..6143 + expansion ring 6144..8191) guarantee 100% dense active draws for S1 (512), S2 (2048), and S3 (8192) with ZERO wasted slots AND strictly localized single-sector gl.bufferSubData slices touching 0 B in the other 11 sectors.",
+      "base_band": {
+        "slot_start": 0,
+        "slot_end_exclusive": 6144,
+        "total_slots": 6144,
+        "sectors": 12,
+        "slots_per_sector": 512,
+        "bytes_per_sector": 24576,
+        "total_bytes": 294912
+      },
+      "expansion_band": {
+        "slot_start": 6144,
+        "slot_end_exclusive": 8192,
+        "total_slots": 2048,
+        "sectors_k0_to_7_count": 8,
+        "slots_per_sector_k0_to_7": 171,
+        "bytes_per_sector_k0_to_7": 8208,
+        "sectors_k8_to_11_count": 4,
+        "slots_per_sector_k8_to_11": 170,
+        "bytes_per_sector_k8_to_11": 8160,
+        "total_bytes": 98304
+      },
+      "per_sector_ranges": [
+        { "sector": 0, "base_slot_start": 0, "base_slot_count": 512, "base_byte_offset": 0, "base_byte_length": 24576, "exp_slot_start": 6144, "exp_slot_count": 171, "exp_byte_offset": 294912, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 1, "base_slot_start": 512, "base_slot_count": 512, "base_byte_offset": 24576, "base_byte_length": 24576, "exp_slot_start": 6315, "exp_slot_count": 171, "exp_byte_offset": 303120, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 2, "base_slot_start": 1024, "base_slot_count": 512, "base_byte_offset": 49152, "base_byte_length": 24576, "exp_slot_start": 6486, "exp_slot_count": 171, "exp_byte_offset": 311328, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 3, "base_slot_start": 1536, "base_slot_count": 512, "base_byte_offset": 73728, "base_byte_length": 24576, "exp_slot_start": 6657, "exp_slot_count": 171, "exp_byte_offset": 319536, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 4, "base_slot_start": 2048, "base_slot_count": 512, "base_byte_offset": 98304, "base_byte_length": 24576, "exp_slot_start": 6828, "exp_slot_count": 171, "exp_byte_offset": 327744, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 5, "base_slot_start": 2560, "base_slot_count": 512, "base_byte_offset": 122880, "base_byte_length": 24576, "exp_slot_start": 6999, "exp_slot_count": 171, "exp_byte_offset": 335952, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 6, "base_slot_start": 3072, "base_slot_count": 512, "base_byte_offset": 147456, "base_byte_length": 24576, "exp_slot_start": 7170, "exp_slot_count": 171, "exp_byte_offset": 344160, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 7, "base_slot_start": 3584, "base_slot_count": 512, "base_byte_offset": 172032, "base_byte_length": 24576, "exp_slot_start": 7341, "exp_slot_count": 171, "exp_byte_offset": 352368, "exp_byte_length": 8208, "total_sector_slots": 683, "total_sector_bytes": 32784, "vbo_fraction_pct": 8.3374 },
+        { "sector": 8, "base_slot_start": 4096, "base_slot_count": 512, "base_byte_offset": 196608, "base_byte_length": 24576, "exp_slot_start": 7512, "exp_slot_count": 170, "exp_byte_offset": 360576, "exp_byte_length": 8160, "total_sector_slots": 682, "total_sector_bytes": 32736, "vbo_fraction_pct": 8.3252 },
+        { "sector": 9, "base_slot_start": 4608, "base_slot_count": 512, "base_byte_offset": 221184, "base_byte_length": 24576, "exp_slot_start": 7682, "exp_slot_count": 170, "exp_byte_offset": 368736, "exp_byte_length": 8160, "total_sector_slots": 682, "total_sector_bytes": 32736, "vbo_fraction_pct": 8.3252 },
+        { "sector": 10, "base_slot_start": 5120, "base_slot_count": 512, "base_byte_offset": 245760, "base_byte_length": 24576, "exp_slot_start": 7852, "exp_slot_count": 170, "exp_byte_offset": 376896, "exp_byte_length": 8160, "total_sector_slots": 682, "total_sector_bytes": 32736, "vbo_fraction_pct": 8.3252 },
+        { "sector": 11, "base_slot_start": 5632, "base_slot_count": 512, "base_byte_offset": 270336, "base_byte_length": 24576, "exp_slot_start": 8022, "exp_slot_count": 170, "exp_byte_offset": 385056, "exp_byte_length": 8160, "total_sector_slots": 682, "total_sector_bytes": 32736, "vbo_fraction_pct": 8.3252 }
+      ]
+    },
+    "scale_tiers": {
+      "S1": {
+        "id": "S1",
+        "tier_id": "S1_512",
+        "label_zh": "S1 · 单扇区起步 (512 实例)",
+        "active_sectors": 1,
+        "sector_ids": [0],
+        "active_instances": 512,
+        "dense_slot_range": [0, 512],
+        "active_vbo_bytes": 24576,
+        "single_sector_subdata_bytes": 24576,
+        "single_sector_subdata_calls": 1,
+        "untouched_sectors_bytes": 0
+      },
+      "S2": {
+        "id": "S2",
+        "tier_id": "S2_2048",
+        "label_zh": "S2 · 四扇区中群 (2,048 实例)",
+        "active_sectors": 4,
+        "sector_ids": [0, 1, 2, 3],
+        "active_instances": 2048,
+        "dense_slot_range": [0, 2048],
+        "active_vbo_bytes": 98304,
+        "single_sector_subdata_bytes": 24576,
+        "single_sector_subdata_calls": 1,
+        "untouched_sectors_bytes": 0
+      },
+      "S3": {
+        "id": "S3",
+        "tier_id": "S3_8192",
+        "label_zh": "S3 · 十二扇区满壳 (8,192 实例)",
+        "active_sectors": 12,
+        "sector_ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        "active_instances": 8192,
+        "dense_slot_range": [0, 8192],
+        "active_vbo_bytes": 393216,
+        "single_sector_subdata_bytes_k0_7": 32784,
+        "single_sector_subdata_bytes_k8_11": 32736,
+        "single_sector_subdata_calls": 2,
+        "single_sector_vbo_pct_approx": 8.33,
+        "untouched_sectors_bytes": 0
+      }
+    }
+  },
+  "h6b_shot2_fixed_hotswap_contract": {
+    "description": "Lossless zero-copy hot-swap of H6b Shot 2 +8.0 m Tier C upgraded coast deck from legacy R15 flawed soft-sky plate to H8b verified final plate, preserving an interactive A/B toggle for side-by-side audit.",
+    "default_variant": "fixed_h8b",
+    "ab_toggle_variants": ["fixed_h8b", "legacy_h6b"],
+    "fixed_h8b_plate": {
+      "branch": "exp/dyson-h8b",
+      "pinned_commit_sha": "61665adbca89927a20c4eb7a31beb31b840d844e",
+      "repo_rel_path": "exp_dyson_h8b/exchange/dyson_h8b_v1/media/h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png",
+      "url": "/exp_dyson_h8b/exchange/dyson_h8b_v1/media/h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png",
+      "bytes": 1744808,
+      "sha256": "b529a763f85b0cf0e2d82cd0b51c1f4615113eda9dcb81d1297c3bc085a544f2",
+      "width": 1280,
+      "height": 720,
+      "zero_copy_read_only": true
+    },
+    "legacy_h6b_flawed_plate": {
+      "branch": "exp/elevator-h6b",
+      "pinned_commit_sha": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+      "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png",
+      "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png",
+      "bytes": 1726787,
+      "sha256": "ce204e605ea238d16174179d974b1549515129ea1357e4c7511b261a9e84ff64",
+      "width": 1280,
+      "height": 720,
+      "defect_note": "R15 known soft sky/deck fade artifact retained strictly for interactive A/B comparison against H8b fixed final."
+    },
+    "h7_live_launch_integration": {
+      "pinned_commit_sha": "587c8df6a4baff3595868e462d60ae3bd49516cf",
+      "mount_prefix": "/exp_elevator_h7/",
+      "shot1_manifest_url": "/exp_elevator_h7/deliverables/roi_layers/shot1/roi_manifest.json",
+      "shot2_manifest_url": "/exp_elevator_h7/deliverables/roi_layers/shot2/roi_manifest.json",
+      "bound_coast_deck_state": "base_18_5m",
+      "guard_active_on_upgraded_26_5m": true
+    }
+  },
+  "unified_space_hub_and_bench_contract": {
+    "entry_url": "/exp_space_h9/web/index.html",
+    "default_port": 8210,
+    "scenes": ["coast", "dyson"],
+    "query_params": ["scene", "bench", "headless", "w", "h", "view", "tier", "lod", "aa", "beams", "t", "shot", "deck", "h6bFix"],
+    "navigation_token_stale_guard": true,
+    "three_round_cross_scene_zero_handle_growth": true,
+    "dispose_zero_leak": true,
+    "bench_schema_version": "h5c_gpu_bench_report_v1",
+    "hardware_coverage_honesty": {
+      "cloud_measured_backend": "software_swiftshader",
+      "real_hardware_gpu_tested_in_cloud": false,
+      "untested_hardware_classes_for_h9": [
+        "discrete_gpu_rtx3050_pending_local_run",
+        "integrated_gpu",
+        "apple_silicon",
+        "mobile_gpu",
+        "non_chromium_browsers"
+      ],
+      "human_visual_signoff": "待真人反馈"
+    },
+    "unified_8_bench_scenarios": [
+      {
+        "scenarioId": "coast_h5e_fixed_h6b_still",
+        "scene": "coast",
+        "label_zh": "海岸 1 · H5e + H8b 修复版 H6b 镜 2 (+8.0m 静帧)",
+        "description": "Coast scene Tier 0 Shot 2 upgraded_26_5m with H8b fixed plate (fixed_h8b)."
+      },
+      {
+        "scenarioId": "coast_h5e_h7_live_launch",
+        "scene": "coast",
+        "label_zh": "海岸 2 · H5e + H7 实时攀爬器动静分离发射",
+        "description": "Coast scene Tier 0 Shot 1 base_18_5m with H7 real-time ROI climber/shadow/reflection composite."
+      },
+      {
+        "scenarioId": "dyson_h9_s1_512_viewB",
+        "scene": "dyson",
+        "label_zh": "戴森 1 · View B 中景 S1 (512 实例 · 4 轨导环)",
+        "description": "Dyson H9 Style E View B Mid with Scale Tier S1 (512 instances, LOD 1 + Guide Rings)."
+      },
+      {
+        "scenarioId": "dyson_h9_s2_2048_viewB",
+        "scene": "dyson",
+        "label_zh": "戴森 2 · View B 中景 S2 (2,048 实例 · 4 轨导环)",
+        "description": "Dyson H9 Style E View B Mid with Scale Tier S2 (2,048 instances, LOD 1 + Guide Rings)."
+      },
+      {
+        "scenarioId": "dyson_h9_s3_8192_viewA_lodOff",
+        "scene": "dyson",
+        "label_zh": "戴森 3 · View A 远景 8,192 LOD OFF (全 LOD0 对照)",
+        "description": "Dyson H9 Style E View A Far with 8,192 full LOD 0 geometry (A/B baseline for LOD 2 speedup)."
+      },
+      {
+        "scenarioId": "dyson_h9_s3_8192_viewA_lodOn",
+        "scene": "dyson",
+        "label_zh": "戴森 4 · View A 远景 8,192 LOD ON (LOD2 合并壳层 + 纤维日冕)",
+        "description": "Dyson H9 Style E View A Far with upgraded LOD 2 band-limited shell + Distance AA ON."
+      },
+      {
+        "scenarioId": "dyson_h9_s3_8192_viewB_lodAuto",
+        "scene": "dyson",
+        "label_zh": "戴森 5 · View B 中景 8,192 LOD Auto (LOD1 满壳)",
+        "description": "Dyson H9 Style E View B Mid with full S3 8,192 collectors + 4-band ceramic guide rings."
+      },
+      {
+        "scenarioId": "dyson_h9_s3_8192_viewC_hero",
+        "scene": "dyson",
+        "label_zh": "戴森 6 · View C 英雄仰拍 8,192 LOD0 (H8b Shot 2 对齐)",
+        "description": "Dyson H9 Style E View C Hero close-up aligned to H8b Shot 2 composition (ceramic spine + dark-graphite hex sails)."
+      }
+    ]
+  },
+  "hard_gates": {
+    "max_draw_calls": 8,
+    "max_texture_units_per_pass": 16,
+    "untouched_sector_subdata_bytes": 0,
+    "zero_vbo_vao_rebuild_on_sector_edit": true,
+    "viewA_shimmer_laplacian_rms_max": 10.0,
+    "ce_h8_1_shimmer_ratio_min": 10.0,
+    "viewA_lod2_speedup_min": 10.0,
+    "viewA_lod2_tri_reduction_min": 10.0,
+    "three_round_coast_dyson_zero_handle_growth": true,
+    "dispose_zero_leak": true,
+    "bench_scenario_count": 8,
+    "bench_schema_version": "h5c_gpu_bench_report_v1",
+    "unlabeled_720p30_4s_mp4": {
+      "filename": "h9_space_unified_dyson_styleE_720p30.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "duration_s": 4.0,
+      "frames": 120,
+      "unlabeled_clean_canvas": true
+    }
+  },
+  "counterexamples": {
+    "CE-H8-1": {
+      "id": "CE-H8-1",
+      "name": "Far View A Sub-Pixel Temporal Shimmer (8,192 Instances LOD OFF + Distance AA OFF)",
+      "category": "subpixel_aliasing_and_temporal_shimmer",
+      "gate_threshold": "Healthy LOD2+AA 24-frame Laplacian HF RMS <= 10.0 AND CE-H8-1 / Healthy ratio >= 10.0x."
+    },
+    "CE-H8-2": {
+      "id": "CE-H8-2",
+      "name": "Naive Full-VBO Rebuild Leak Without Disposal on Sector Edit",
+      "category": "webgl2_buffer_vao_leak_on_edit",
+      "gate_threshold": "simulateNaiveRebuildLeak() increments handles & fails zeroLeak until cleaned; healthy subData path has 0 handle growth & 0 rebuilds."
+    },
+    "CE-H9-1": {
+      "id": "CE-H9-1",
+      "name": "Legacy Flawed H6b Shot 2 +8.0 m Soft-Sky Plate vs H8b Fixed Final A/B Toggle",
+      "category": "coast_plate_defect_regression_guard",
+      "gate_threshold": "Default fixed_h8b plate matches SHA-256 b529a763... with crisp +8.0m deck; toggling to legacy_h6b reproduces measurable deck/sky difference for transparent A/B review."
+    }
+  },
+  "deliverable_frames": [
+    "h9_dyson_viewA_far_8192_lodOn.png",
+    "h9_dyson_viewA_far_8192_lodOff.png",
+    "h9_dyson_viewA_ce_h8_1_shimmer_noAA.png",
+    "h9_dyson_viewB_mid_s1_512.png",
+    "h9_dyson_viewB_mid_s2_2048.png",
+    "h9_dyson_viewB_mid_s3_8192.png",
+    "h9_dyson_viewB_mid_sector3_build50pct.png",
+    "h9_dyson_viewB_mid_sector0_ceramic_swap.png",
+    "h9_dyson_viewC_hero_closeup.png",
+    "h9_dyson_viewC_hero_ceramic_variant.png",
+    "h9_coast_shot2_deckUp8m_fixed_h8b.png",
+    "h9_coast_shot2_deckUp8m_legacy_h6b.png",
+    "h9_coast_h7_live_launch_mid.png",
+    "h9_ui_hud_dyson_viewA.png",
+    "h9_ui_hud_coast_fixed_h6b.png",
+    "h9_ui_hud_unified_bench_8scene.png"
+  ],
+  "deliverable_boards": [
+    "board_01_h8_vs_h9_vs_h8b_styleE_alignment.png",
+    "board_02_h9_dyson_scale_subdata_and_lod2_shimmer.png",
+    "board_03_h6b_shot2_fixed_hotswap_and_coast_launch.png",
+    "board_04_unified_hub_8scene_bench_and_zeroleak.png"
+  ],
+  "external_upstream_recovery_commands": {
+    "note": "Run from repo root to materialize read-only sibling references under ../upstream_refs/ without copying any upstream files into exp_space_h9/.",
+    "exp_dyson_h8b_4files": "mkdir -p ../upstream_refs/h8b_61665ad && git archive 61665adbca89927a20c4eb7a31beb31b840d844e exp_dyson_h8b/exchange/dyson_h8b_v1/h8b_dyson_spec.json exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot1_tierC_controlledF2_1080p.png exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot2_tierC_controlledF2_720p.png exp_dyson_h8b/exchange/dyson_h8b_v1/media/h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png | tar -x -C ../upstream_refs/h8b_61665ad",
+    "exp_elevator_h6": "mkdir -p ../upstream_refs/h6_630eb63 && git archive 630eb63e81153818761e1b19c8844dd74c87fa14 exp_elevator_h6 | tar -x -C ../upstream_refs/h6_630eb63",
+    "exp_elevator_h6b": "mkdir -p ../upstream_refs/h6b_3fce90c && git archive 3fce90cf9d2f3808a019e871b4387d2a8e50a96b exp_elevator_h6b | tar -x -C ../upstream_refs/h6b_3fce90c",
+    "exp_elevator_h7": "mkdir -p ../upstream_refs/h7_587c8df && git archive 587c8df6a4baff3595868e462d60ae3bd49516cf exp_elevator_h7 | tar -x -C ../upstream_refs/h7_587c8df",
+    "exp_elevator_h4c": "mkdir -p ../upstream_refs/h4c_c73b071 && git archive c73b071fcded3661580b9f635198a4b949b66d66 exp_elevator_h4c | tar -x -C ../upstream_refs/h4c_c73b071",
+    "exp_elevator_h5": "mkdir -p ../upstream_refs/h5_f2287c4 && git archive f2287c4c03595564b7e9e4a31e2e83c40dddcf3d exp_elevator_h5 | tar -x -C ../upstream_refs/h5_f2287c4",
+    "exp_gpu_bench_hw": "mkdir -p ../upstream_refs/hw_bench_3532398 && git archive 3532398ad996a6e9dfdecb7f10f42e7e4b6af09d exp_gpu_bench_hw | tar -x -C ../upstream_refs/hw_bench_3532398"
+  },
+  "pinned_upstream_inputs": {
+    "repository": "nancun1145/starfire",
+    "zero_duplication_policy": "All in-tree and external sibling upstream textures, PNG plates, ROI layers, GLBs, JS modules, specs, and fallback pages are mounted read-only via exp_space_h9/web/serve.py and NEVER copied into exp_space_h9/.",
+    "in_tree": {
+      "exp_elevator_h4": {
+        "pinned_commit_sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "mount_prefix": "/exp_elevator_h4/",
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+            "url": "/exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+            "bytes": 519576,
+            "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+            "width": 512,
+            "height": 512,
+            "role": "read_only_style_e_impasto_brush_texture_512"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/elevator_spec.json",
+            "url": "/exp_elevator_h4/elevator_spec.json",
+            "bytes": 23353,
+            "sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+            "role": "upstream_h4_spec_reference"
+          }
+        ]
+      },
+      "exp_elevator_h4b": {
+        "pinned_commit_sha": "cf17f76a196b02902dd302636d5f070f745d43f7",
+        "mount_prefix": "/exp_elevator_h4b/",
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4b/elevator_h4b_spec.json",
+            "url": "/exp_elevator_h4b/elevator_h4b_spec.json",
+            "bytes": 37017,
+            "sha256": "5de5c3cb1f38514cab094827d214dadd5535bb796f2196a54f2ba834e121a381",
+            "role": "upstream_h4b_spec_reference"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/exchange/elevator_h4b_v1/freeze.json",
+            "url": "/exp_elevator_h4b/exchange/elevator_h4b_v1/freeze.json",
+            "bytes": 15693,
+            "sha256": "cb40a2ceb640adca377b9e997b573cade450496a8010c57d74daca1b970cad47",
+            "role": "upstream_h4b_freeze_manifest"
+          }
+        ]
+      },
+      "exp_elevator_h4d": {
+        "pinned_commit_sha": "e248d8eeb1046095da2cfc28f8657a604e52fd97",
+        "mount_prefix": "/exp_elevator_h4d/",
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4d/elevator_h4d_spec.json",
+            "url": "/exp_elevator_h4d/elevator_h4d_spec.json",
+            "bytes": 20272,
+            "sha256": "3edc24b39fe7685c688640b693ff46de6649034dac5967c8a71f513eddc05fc8",
+            "role": "upstream_h4d_spec_reference"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4d/web/index.html",
+            "url": "/exp_elevator_h4d/web/index.html",
+            "bytes": 22162,
+            "sha256": "5a70c61f8ea63d31efe6c26527c5251edcb48d1eb055093ae937170d31c6dadd",
+            "role": "upstream_h4d_realtime_entry_html"
+          }
+        ]
+      },
+      "exp_elevator_h5b": {
+        "pinned_commit_sha": "d45d812f1560c6340ba210ce20fc2dadc23fb935",
+        "mount_prefix": "/exp_elevator_h5b/",
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h5b/h5b_orbit_player_spec.json",
+            "url": "/exp_elevator_h5b/h5b_orbit_player_spec.json",
+            "bytes": 28537,
+            "sha256": "1f7f4f52bc16e038dce5b155b3d2c13a513651e6a0e93b7be6ea234eb62ccad1",
+            "role": "upstream_h5b_orbit_player_spec"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5b/web/index.html",
+            "url": "/exp_elevator_h5b/web/index.html",
+            "bytes": 23524,
+            "sha256": "c0152d0e2819da0e0c12b528914c6478be1e2773acc00cb069a10257c06048e7",
+            "role": "upstream_h5b_orbit_player_entry_html"
+          }
+        ]
+      },
+      "exp_elevator_h5c": {
+        "pinned_commit_sha": "a95d3435731c244cb71cd131955d0814a80cb621",
+        "mount_prefix": "/exp_elevator_h5c/",
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h5c/h5c_gpu_coast_spec.json",
+            "url": "/exp_elevator_h5c/h5c_gpu_coast_spec.json",
+            "bytes": 56798,
+            "sha256": "a3677f78a502e236ed7cfd3f7d7aaabb6ccdfb03953e7ac25b228536bb143d1a",
+            "role": "upstream_h5c_bench_schema_reference"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5c/web/js/h5c_gpu_bench.js",
+            "url": "/exp_elevator_h5c/web/js/h5c_gpu_bench.js",
+            "bytes": 49500,
+            "sha256": "852adb6d38b829d66d7a92b12149ac777cd43bb3b7f3dfb3d03e26f3de926c38",
+            "role": "read_only_h5c_gpu_bench_report_v1_harness"
+          }
+        ]
+      },
+      "exp_elevator_h5d": {
+        "pinned_commit_sha": "c8627d99ee2c82716bdfc4f3986271e91c6f7755",
+        "mount_prefix": "/exp_elevator_h5d/",
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h5d/h5d_coast_sync_spec.json",
+            "url": "/exp_elevator_h5d/h5d_coast_sync_spec.json",
+            "bytes": 80229,
+            "sha256": "8d05f22f2f765ecd9dbe3d42ffca178f63c74ab8a9658d7f9a355ae5cb45b62a",
+            "role": "upstream_h5d_coast_sync_spec"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5d/web/js/h5d_bench_compare.js",
+            "url": "/exp_elevator_h5d/web/js/h5d_bench_compare.js",
+            "bytes": 28110,
+            "sha256": "11de5f40aa28366bfeca73fc66c6f44f6816efedbbd1b570b0a69e31cea87344",
+            "role": "read_only_bench_validator_and_antispoof_module"
+          }
+        ]
+      },
+      "exp_elevator_h5e": {
+        "pinned_commit_sha": "7ef1871c059fd322dd755de389cd9bfd98ae966e",
+        "mount_prefix": "/exp_elevator_h5e/",
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h5e/h5e_coldstart_launch_spec.json",
+            "url": "/exp_elevator_h5e/h5e_coldstart_launch_spec.json",
+            "bytes": 117387,
+            "sha256": "d29d883d27daa45efa959841731416309a92a1782ea1e0b297693717a9ad15db",
+            "role": "coast_parent_h5e_spec"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/web/index.html",
+            "url": "/exp_elevator_h5e/web/index.html",
+            "bytes": 45705,
+            "sha256": "6730545c1b1a6edbffd410c870d89fc2d89dbca9af65de36829fde41f57fe86b",
+            "role": "untouched_h5e_fallback_entry_html"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/web/js/h5e_parallel_compile.js",
+            "url": "/exp_elevator_h5e/web/js/h5e_parallel_compile.js",
+            "bytes": 18910,
+            "sha256": "6132817cf44cae1582b7ee5d7060269271b171ea61343785c996871d82c5046a",
+            "role": "read_only_khr_parallel_shader_compile_helper"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/web/js/h5e_glb_worker.js",
+            "url": "/exp_elevator_h5e/web/js/h5e_glb_worker.js",
+            "bytes": 17723,
+            "sha256": "d0119935c25fe1b569984ab4bc74e16bda263d98a8fb9b9b3a52a13b4935dfb5",
+            "role": "read_only_h5e_glb_web_worker_js"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/web/js/h5e_orbit_launch_player.js",
+            "url": "/exp_elevator_h5e/web/js/h5e_orbit_launch_player.js",
+            "bytes": 65799,
+            "sha256": "4881b929b5f7185ae91308ff57c0a00186a06a463485394cf9c89a9f3d2243d4",
+            "role": "read_only_h5e_orbit_launch_player_js"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/REPORT.md",
+            "url": "/exp_elevator_h5e/REPORT.md",
+            "bytes": 24014,
+            "sha256": "7c22b8109f60e5eb4495e2eb16e49c26d9c50b50321037f0dfd3f09ca1147207",
+            "role": "coast_parent_h5e_final_report_md"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/HANDOFF.md",
+            "url": "/exp_elevator_h5e/HANDOFF.md",
+            "bytes": 10128,
+            "sha256": "b9be5e1b1cea686a268edc37ae46b597dc4a11f9e13abcfe9497f26ffc46a077",
+            "role": "coast_parent_h5e_handoff_md"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5e/exchange/elevator_h5e_v1/freeze.json",
+            "url": "/exp_elevator_h5e/exchange/elevator_h5e_v1/freeze.json",
+            "bytes": 74970,
+            "sha256": "4a05110aed9f573e7fc82093b5123e1ea96116a6eb74ecb39b6f42dc20eff2da",
+            "role": "coast_parent_h5e_frozen_manifest"
+          }
+        ]
+      },
+      "exp_dyson_h8": {
+        "pinned_commit_sha": "bea1faa247257715822f5e69a6d18ebe710391c5",
+        "mount_prefix": "/exp_dyson_h8/",
+        "files": [
+          {
+            "repo_rel_path": "exp_dyson_h8/h8_dyson_sector_spec.json",
+            "url": "/exp_dyson_h8/h8_dyson_sector_spec.json",
+            "bytes": 21177,
+            "sha256": "526f8fbe75275f69c6b3463fd3c7b8ea570180ddcf358d2ed5ff4674772a54ab",
+            "role": "parent_h8_dyson_sector_spec"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8/web/index.html",
+            "url": "/exp_dyson_h8/web/index.html",
+            "bytes": 16269,
+            "sha256": "41f7760c6f53c6f40e4007c86484c4d922d824935a78e0bf3ba43c052febaebf",
+            "role": "untouched_h8_fallback_entry_html"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8/REPORT.md",
+            "url": "/exp_dyson_h8/REPORT.md",
+            "bytes": 24127,
+            "sha256": "bbdf8eb4b9dc54946278c5cb23485197adfbbc3142e6c6bb5e4a90f1f4b9220f",
+            "role": "parent_h8_final_report_md"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8/HANDOFF.md",
+            "url": "/exp_dyson_h8/HANDOFF.md",
+            "bytes": 7170,
+            "sha256": "d8445f8256c2df2739b79a4b598d3e0e3ce7b57446f613a03a945dc51af11b39",
+            "role": "parent_h8_handoff_md"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8/deliverables/h8_eval_report.json",
+            "url": "/exp_dyson_h8/deliverables/h8_eval_report.json",
+            "bytes": 37642,
+            "sha256": "5eaa9c7d0d83c7b9bcc109f20d720a49adb01399de2e9e196b85edbe8378378b",
+            "role": "parent_h8_eval_report_baseline"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8/deliverables/h8_gpu_bench_swiftshader.json",
+            "url": "/exp_dyson_h8/deliverables/h8_gpu_bench_swiftshader.json",
+            "bytes": 18692,
+            "sha256": "5af67b7b85187131d53b1e956e30f1fde3409923e8b067f786388f745db9a158",
+            "role": "parent_h8_swiftshader_bench_baseline"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8/deliverables/h8_shimmer_temporal_audit.json",
+            "url": "/exp_dyson_h8/deliverables/h8_shimmer_temporal_audit.json",
+            "bytes": 17558,
+            "sha256": "d20337b8bb2bff1accf6e9d6ac8ce09825eba4292deb342e29181baad200c496",
+            "role": "parent_h8_temporal_shimmer_baseline"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8/deliverables/frames/h8_viewA_far_8192_lodOn.png",
+            "url": "/exp_dyson_h8/deliverables/frames/h8_viewA_far_8192_lodOn.png",
+            "bytes": 303465,
+            "sha256": "d0bfc16650ddcb31e6f9d7a483d0a6f3602519676844a40951de5c71324a7e2d",
+            "width": 1280,
+            "height": 720,
+            "role": "parent_h8_viewA_baseline_for_3col_board01"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8/deliverables/frames/h8_viewC_hero_closeup.png",
+            "url": "/exp_dyson_h8/deliverables/frames/h8_viewC_hero_closeup.png",
+            "bytes": 1367245,
+            "sha256": "d028cb37dc35c96d856a48e97f1504676d45ac8428fbbf2e6e83e25a8e3a746f",
+            "width": 1280,
+            "height": 720,
+            "role": "parent_h8_viewC_baseline_for_3col_board01"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8/exchange/dyson_h8_v1/freeze.json",
+            "url": "/exp_dyson_h8/exchange/dyson_h8_v1/freeze.json",
+            "bytes": 26075,
+            "sha256": "64bb1fe3d125ba3fec5352891af59e0a423fafa62effd6b7caa65c7f78e709bb",
+            "role": "parent_h8_frozen_exchange_manifest"
+          }
+        ]
+      }
+    },
+    "external_sibling_refs": {
+      "exp_dyson_h8b": {
+        "pinned_commit_sha": "61665adbca89927a20c4eb7a31beb31b840d844e",
+        "branch": "exp/dyson-h8b",
+        "upstream_ref_folder": "h8b_61665ad",
+        "mount_prefix": "/exp_dyson_h8b/",
+        "files": [
+          {
+            "repo_rel_path": "exp_dyson_h8b/exchange/dyson_h8b_v1/h8b_dyson_spec.json",
+            "url": "/exp_dyson_h8b/exchange/dyson_h8b_v1/h8b_dyson_spec.json",
+            "bytes": 3120,
+            "sha256": "0d8d15205011b8e0cb7c32a2612327c8485a8b504b50c020cb8ce13343292dfc",
+            "role": "h8b_shared_4band_and_style_e_palette_spec"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot1_tierC_controlledF2_1080p.png",
+            "url": "/exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot1_tierC_controlledF2_1080p.png",
+            "bytes": 2991817,
+            "sha256": "696e6165a64a70d42efc97febded23e3afca4a85e961bcb5df9a5c7eda0271a5",
+            "width": 1920,
+            "height": 1080,
+            "role": "h8b_style_e_viewA_gold_reference_1080p"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot2_tierC_controlledF2_720p.png",
+            "url": "/exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot2_tierC_controlledF2_720p.png",
+            "bytes": 1736255,
+            "sha256": "e9853f7320c0bac4e2750db417be550cac2b78bad669249fb69f6dd0b4a90218",
+            "width": 1280,
+            "height": 720,
+            "role": "h8b_style_e_viewC_gold_reference_720p"
+          },
+          {
+            "repo_rel_path": "exp_dyson_h8b/exchange/dyson_h8b_v1/media/h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png",
+            "url": "/exp_dyson_h8b/exchange/dyson_h8b_v1/media/h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png",
+            "bytes": 1744808,
+            "sha256": "b529a763f85b0cf0e2d82cd0b51c1f4615113eda9dcb81d1297c3bc085a544f2",
+            "width": 1280,
+            "height": 720,
+            "role": "h8b_fixed_h6b_shot2_deckUp8m_tierC_hotswap_plate"
+          }
+        ]
+      },
+      "exp_elevator_h6": {
+        "pinned_commit_sha": "630eb63e81153818761e1b19c8844dd74c87fa14",
+        "branch": "exp/elevator-h6",
+        "upstream_ref_folder": "h6_630eb63",
+        "mount_prefix": "/exp_elevator_h6/",
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h6/h6_coast_spec.json",
+            "url": "/exp_elevator_h6/h6_coast_spec.json",
+            "bytes": 7112,
+            "sha256": "653faa79259d98f1f92c43d65904f20aa32540a7fcd1a0afa95eb3a3bbdf8101",
+            "role": "h6_coast_anchor_spec"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot1_final_unmarked_720p.png",
+            "url": "/exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot1_final_unmarked_720p.png",
+            "bytes": 1683140,
+            "sha256": "659b0c4e838efb629a7cbc3499a337697e455152fe4f37896daecabea6f00298",
+            "width": 1280,
+            "height": 720,
+            "role": "h6_coast_shot1_baseline_720p"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot2_final_unmarked_720p.png",
+            "url": "/exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot2_final_unmarked_720p.png",
+            "bytes": 1627766,
+            "sha256": "b0d9853786255fbd07855b77b5a5a7c50efe30fdb072da1366bcb21167813e78",
+            "width": 1280,
+            "height": 720,
+            "role": "h6_coast_shot2_baseline_720p"
+          }
+        ]
+      },
+      "exp_elevator_h6b": {
+        "pinned_commit_sha": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+        "branch": "exp/elevator-h6b",
+        "upstream_ref_folder": "h6b_3fce90c",
+        "mount_prefix": "/exp_elevator_h6b/",
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h6b/h6b_coast_polish_spec.json",
+            "url": "/exp_elevator_h6b/h6b_coast_polish_spec.json",
+            "bytes": 4500,
+            "sha256": "94853278f9339db7ec0261862e586c3735c3f7783ca3c025d31ce02e75290d1d",
+            "role": "h6b_coast_polish_spec"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/freeze.json",
+            "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/freeze.json",
+            "bytes": 20189,
+            "sha256": "c83638a49d1c8c923f829daf25da5e6c14a672f4077bdadb1e82dc8e919e1601",
+            "role": "h6b_frozen_manifest"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_720p.png",
+            "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_720p.png",
+            "bytes": 1727244,
+            "sha256": "4c20b2569432ff07df176607f8da29de2f13d29e6a8bc0d618921a8137eed7ac",
+            "width": 1280,
+            "height": 720,
+            "role": "h6b_shot1_tierC_base_720p"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_1080p.png",
+            "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_1080p.png",
+            "bytes": 3351055,
+            "sha256": "daa131201808e0f03a18134e80ecb5b7ecd872128a71a632ab46310eaa069abd",
+            "width": 1920,
+            "height": 1080,
+            "role": "h6b_shot1_tierC_base_1080p"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_localEdit_deckUp8m_720p.png",
+            "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_localEdit_deckUp8m_720p.png",
+            "bytes": 1722048,
+            "sha256": "a5139874388370520e8183b2d05f2ca3dc8f67403ff1c8349f09b9027d9e8e4d",
+            "width": 1280,
+            "height": 720,
+            "role": "h6b_shot1_tierC_deckUp8m_720p"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_controlledF2_720p.png",
+            "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_controlledF2_720p.png",
+            "bytes": 1742293,
+            "sha256": "561bb9b611ef0e5d42ae8f856c0cce44585892fea3cb06749f2b3a76bc75a505",
+            "width": 1280,
+            "height": 720,
+            "role": "h6b_shot2_tierC_base_720p"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png",
+            "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png",
+            "bytes": 1726787,
+            "sha256": "ce204e605ea238d16174179d974b1549515129ea1357e4c7511b261a9e84ff64",
+            "width": 1280,
+            "height": 720,
+            "role": "h6b_shot2_tierC_deckUp8m_legacy_flawed_720p"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_720p.png",
+            "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_720p.png",
+            "bytes": 1703869,
+            "sha256": "9c2c74de4e5d38ea24fe918aa7a3af2354d3d368d3ee2756385d86155bd00ec6",
+            "width": 1280,
+            "height": 720,
+            "role": "h6b_shot1_tierB_base_720p"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_1080p.png",
+            "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_1080p.png",
+            "bytes": 3345838,
+            "sha256": "2c0d8c0a7d90137054fe1eb426d3269f4dfef765b757e4824599015bdc9a263f",
+            "width": 1920,
+            "height": 1080,
+            "role": "h6b_shot1_tierB_base_1080p"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_localEdit_deckUp8m_720p.png",
+            "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_localEdit_deckUp8m_720p.png",
+            "bytes": 1705929,
+            "sha256": "49bbf6fdb741f457c75320e2ce852cc96460519445432000ad17e721c67d0be6",
+            "width": 1280,
+            "height": 720,
+            "role": "h6b_shot1_tierB_deckUp8m_720p"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_unmarked_720p.png",
+            "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_unmarked_720p.png",
+            "bytes": 1689624,
+            "sha256": "bfaa62455f993a9bd06eff29664501d22b05952fbfee851572983039d788e7be",
+            "width": 1280,
+            "height": 720,
+            "role": "h6b_shot2_tierB_base_720p"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_localEdit_deckUp8m_720p.png",
+            "url": "/exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_localEdit_deckUp8m_720p.png",
+            "bytes": 1692680,
+            "sha256": "94e74050fe359ebb0d02c6980aacee198cd696687a291a91fb0b6b1679ac8d36",
+            "width": 1280,
+            "height": 720,
+            "role": "h6b_shot2_tierB_deckUp8m_720p"
+          }
+        ]
+      },
+      "exp_elevator_h7": {
+        "pinned_commit_sha": "587c8df6a4baff3595868e462d60ae3bd49516cf",
+        "branch": "exp/elevator-h7",
+        "upstream_ref_folder": "h7_587c8df",
+        "mount_prefix": "/exp_elevator_h7/",
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h7/h7_launch_spec.json",
+            "url": "/exp_elevator_h7/h7_launch_spec.json",
+            "bytes": 6590,
+            "sha256": "b2935a7c91572bc08babbffe35e1f85724dfa5e73ae9d93530cb2a87d3de3d4a",
+            "role": "h7_coastal_launch_spec"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h7/deliverables/roi_layers/shot1/roi_manifest.json",
+            "url": "/exp_elevator_h7/deliverables/roi_layers/shot1/roi_manifest.json",
+            "bytes": 58666,
+            "sha256": "4befed7db4d314d3c191a1f0bf368f9b8e7a3912d8b5db5c11f3eaa3dc837ac3",
+            "role": "h7_shot1_roi_layer_manifest"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h7/deliverables/roi_layers/shot2/roi_manifest.json",
+            "url": "/exp_elevator_h7/deliverables/roi_layers/shot2/roi_manifest.json",
+            "bytes": 47460,
+            "sha256": "ff9ec8dcfeb7ca09b0efa09d10359ca61b950a694ee403c3aaa133b35a55051f",
+            "role": "h7_shot2_roi_layer_manifest"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h7/exchange/elevator_h7_v1/freeze.json",
+            "url": "/exp_elevator_h7/exchange/elevator_h7_v1/freeze.json",
+            "bytes": 30083,
+            "sha256": "1480c4d29254be7658616cd979918bb7d19a225096470c71d99628b3b246949f",
+            "role": "h7_frozen_manifest"
+          }
+        ]
+      },
+      "exp_gpu_bench_hw": {
+        "pinned_commit_sha": "3532398ad996a6e9dfdecb7f10f42e7e4b6af09d",
+        "branch": "exp/gpu-bench-hw-rtx3050",
+        "upstream_ref_folder": "hw_bench_3532398",
+        "mount_prefix": "/exp_gpu_bench_hw/",
+        "files": [
+          {
+            "repo_rel_path": "exp_gpu_bench_hw/h5c_gpu_bench_hardware_gpu_2026-12-16T04-20-50-660Z.json",
+            "url": "/exp_gpu_bench_hw/h5c_gpu_bench_hardware_gpu_2026-12-16T04-20-50-660Z.json",
+            "bytes": 76412,
+            "sha256": "f98774729d9025eb4af580ae5e7fcd2fda45119cbe50169db81e4a627c415694",
+            "role": "rtx3050_h5c_reference_archive"
+          }
+        ]
+      }
+    }
+  }
+}

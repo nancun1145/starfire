@@ -1,0 +1,1092 @@
+{
+  "schema_version": "1.0.0",
+  "version": "space_h9_v1",
+  "experiment_id": "H9_DYSON_STYLE_E_ALIGN_AND_SPACE_UNIFIED",
+  "task_id": "04-H9-DysonStyleEAlignAndSpaceUnified",
+  "target_branch": "exp/space-h9-unified",
+  "status": "frozen_verified_pass_swiftshader_all_h9_hw_gpus_untested_pending_human_review",
+  "generated_at_utc": "2026-12-17T04:20:02Z",
+  "pinned_inputs": {
+    "repository": "nancun1145/starfire",
+    "zero_duplication_policy": true,
+    "in_tree_group_count": 8,
+    "external_group_count": 5,
+    "pinned_commit_shas": {
+      "exp_elevator_h4": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+      "exp_elevator_h4b": "cf17f76a196b02902dd302636d5f070f745d43f7",
+      "exp_elevator_h4d": "e248d8eeb1046095da2cfc28f8657a604e52fd97",
+      "exp_elevator_h5b": "d45d812f1560c6340ba210ce20fc2dadc23fb935",
+      "exp_elevator_h5c": "a95d3435731c244cb71cd131955d0814a80cb621",
+      "exp_elevator_h5d": "c8627d99ee2c82716bdfc4f3986271e91c6f7755",
+      "exp_elevator_h5e": "7ef1871c059fd322dd755de389cd9bfd98ae966e",
+      "exp_dyson_h8": "bea1faa247257715822f5e69a6d18ebe710391c5",
+      "exp_dyson_h8b": "61665adbca89927a20c4eb7a31beb31b840d844e",
+      "exp_elevator_h6": "630eb63e81153818761e1b19c8844dd74c87fa14",
+      "exp_elevator_h6b": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+      "exp_elevator_h7": "587c8df6a4baff3595868e462d60ae3bd49516cf",
+      "exp_gpu_bench_hw": "3532398ad996a6e9dfdecb7f10f42e7e4b6af09d"
+    },
+    "total_pinned_files": 54,
+    "verified_live_count": 54,
+    "all_verified_live": true,
+    "groups": {
+      "in_tree": {
+        "exp_elevator_h4": {
+          "pinned_commit_sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+          "file_count": 2,
+          "files": [
+            {
+              "repo_rel_path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+              "bytes": 519576,
+              "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+              "verified_live": true,
+              "role": "read_only_style_e_impasto_brush_texture_512"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h4/elevator_spec.json",
+              "bytes": 23353,
+              "sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+              "verified_live": true,
+              "role": "upstream_h4_spec_reference"
+            }
+          ]
+        },
+        "exp_elevator_h4b": {
+          "pinned_commit_sha": "cf17f76a196b02902dd302636d5f070f745d43f7",
+          "file_count": 2,
+          "files": [
+            {
+              "repo_rel_path": "exp_elevator_h4b/elevator_h4b_spec.json",
+              "bytes": 37017,
+              "sha256": "5de5c3cb1f38514cab094827d214dadd5535bb796f2196a54f2ba834e121a381",
+              "verified_live": true,
+              "role": "upstream_h4b_spec_reference"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h4b/exchange/elevator_h4b_v1/freeze.json",
+              "bytes": 15693,
+              "sha256": "cb40a2ceb640adca377b9e997b573cade450496a8010c57d74daca1b970cad47",
+              "verified_live": true,
+              "role": "upstream_h4b_freeze_manifest"
+            }
+          ]
+        },
+        "exp_elevator_h4d": {
+          "pinned_commit_sha": "e248d8eeb1046095da2cfc28f8657a604e52fd97",
+          "file_count": 2,
+          "files": [
+            {
+              "repo_rel_path": "exp_elevator_h4d/elevator_h4d_spec.json",
+              "bytes": 20272,
+              "sha256": "3edc24b39fe7685c688640b693ff46de6649034dac5967c8a71f513eddc05fc8",
+              "verified_live": true,
+              "role": "upstream_h4d_spec_reference"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h4d/web/index.html",
+              "bytes": 22162,
+              "sha256": "5a70c61f8ea63d31efe6c26527c5251edcb48d1eb055093ae937170d31c6dadd",
+              "verified_live": true,
+              "role": "upstream_h4d_realtime_entry_html"
+            }
+          ]
+        },
+        "exp_elevator_h5b": {
+          "pinned_commit_sha": "d45d812f1560c6340ba210ce20fc2dadc23fb935",
+          "file_count": 2,
+          "files": [
+            {
+              "repo_rel_path": "exp_elevator_h5b/h5b_orbit_player_spec.json",
+              "bytes": 28537,
+              "sha256": "1f7f4f52bc16e038dce5b155b3d2c13a513651e6a0e93b7be6ea234eb62ccad1",
+              "verified_live": true,
+              "role": "upstream_h5b_orbit_player_spec"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h5b/web/index.html",
+              "bytes": 23524,
+              "sha256": "c0152d0e2819da0e0c12b528914c6478be1e2773acc00cb069a10257c06048e7",
+              "verified_live": true,
+              "role": "upstream_h5b_orbit_player_entry_html"
+            }
+          ]
+        },
+        "exp_elevator_h5c": {
+          "pinned_commit_sha": "a95d3435731c244cb71cd131955d0814a80cb621",
+          "file_count": 2,
+          "files": [
+            {
+              "repo_rel_path": "exp_elevator_h5c/h5c_gpu_coast_spec.json",
+              "bytes": 56798,
+              "sha256": "a3677f78a502e236ed7cfd3f7d7aaabb6ccdfb03953e7ac25b228536bb143d1a",
+              "verified_live": true,
+              "role": "upstream_h5c_bench_schema_reference"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h5c/web/js/h5c_gpu_bench.js",
+              "bytes": 49500,
+              "sha256": "852adb6d38b829d66d7a92b12149ac777cd43bb3b7f3dfb3d03e26f3de926c38",
+              "verified_live": true,
+              "role": "read_only_h5c_gpu_bench_report_v1_harness"
+            }
+          ]
+        },
+        "exp_elevator_h5d": {
+          "pinned_commit_sha": "c8627d99ee2c82716bdfc4f3986271e91c6f7755",
+          "file_count": 2,
+          "files": [
+            {
+              "repo_rel_path": "exp_elevator_h5d/h5d_coast_sync_spec.json",
+              "bytes": 80229,
+              "sha256": "8d05f22f2f765ecd9dbe3d42ffca178f63c74ab8a9658d7f9a355ae5cb45b62a",
+              "verified_live": true,
+              "role": "upstream_h5d_coast_sync_spec"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h5d/web/js/h5d_bench_compare.js",
+              "bytes": 28110,
+              "sha256": "11de5f40aa28366bfeca73fc66c6f44f6816efedbbd1b570b0a69e31cea87344",
+              "verified_live": true,
+              "role": "read_only_bench_validator_and_antispoof_module"
+            }
+          ]
+        },
+        "exp_elevator_h5e": {
+          "pinned_commit_sha": "7ef1871c059fd322dd755de389cd9bfd98ae966e",
+          "file_count": 8,
+          "files": [
+            {
+              "repo_rel_path": "exp_elevator_h5e/HANDOFF.md",
+              "bytes": 10128,
+              "sha256": "b9be5e1b1cea686a268edc37ae46b597dc4a11f9e13abcfe9497f26ffc46a077",
+              "verified_live": true,
+              "role": "coast_parent_h5e_handoff_md"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h5e/REPORT.md",
+              "bytes": 24014,
+              "sha256": "7c22b8109f60e5eb4495e2eb16e49c26d9c50b50321037f0dfd3f09ca1147207",
+              "verified_live": true,
+              "role": "coast_parent_h5e_final_report_md"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h5e/exchange/elevator_h5e_v1/freeze.json",
+              "bytes": 74970,
+              "sha256": "4a05110aed9f573e7fc82093b5123e1ea96116a6eb74ecb39b6f42dc20eff2da",
+              "verified_live": true,
+              "role": "coast_parent_h5e_frozen_manifest"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h5e/h5e_coldstart_launch_spec.json",
+              "bytes": 117387,
+              "sha256": "d29d883d27daa45efa959841731416309a92a1782ea1e0b297693717a9ad15db",
+              "verified_live": true,
+              "role": "coast_parent_h5e_spec"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h5e/web/index.html",
+              "bytes": 45705,
+              "sha256": "6730545c1b1a6edbffd410c870d89fc2d89dbca9af65de36829fde41f57fe86b",
+              "verified_live": true,
+              "role": "untouched_h5e_fallback_entry_html"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h5e/web/js/h5e_glb_worker.js",
+              "bytes": 17723,
+              "sha256": "d0119935c25fe1b569984ab4bc74e16bda263d98a8fb9b9b3a52a13b4935dfb5",
+              "verified_live": true,
+              "role": "read_only_h5e_glb_web_worker_js"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h5e/web/js/h5e_orbit_launch_player.js",
+              "bytes": 65799,
+              "sha256": "4881b929b5f7185ae91308ff57c0a00186a06a463485394cf9c89a9f3d2243d4",
+              "verified_live": true,
+              "role": "read_only_h5e_orbit_launch_player_js"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h5e/web/js/h5e_parallel_compile.js",
+              "bytes": 18910,
+              "sha256": "6132817cf44cae1582b7ee5d7060269271b171ea61343785c996871d82c5046a",
+              "verified_live": true,
+              "role": "read_only_khr_parallel_shader_compile_helper"
+            }
+          ]
+        },
+        "exp_dyson_h8": {
+          "pinned_commit_sha": "bea1faa247257715822f5e69a6d18ebe710391c5",
+          "file_count": 10,
+          "files": [
+            {
+              "repo_rel_path": "exp_dyson_h8/HANDOFF.md",
+              "bytes": 7170,
+              "sha256": "d8445f8256c2df2739b79a4b598d3e0e3ce7b57446f613a03a945dc51af11b39",
+              "verified_live": true,
+              "role": "parent_h8_handoff_md"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8/REPORT.md",
+              "bytes": 24127,
+              "sha256": "bbdf8eb4b9dc54946278c5cb23485197adfbbc3142e6c6bb5e4a90f1f4b9220f",
+              "verified_live": true,
+              "role": "parent_h8_final_report_md"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8/deliverables/frames/h8_viewA_far_8192_lodOn.png",
+              "bytes": 303465,
+              "sha256": "d0bfc16650ddcb31e6f9d7a483d0a6f3602519676844a40951de5c71324a7e2d",
+              "verified_live": true,
+              "role": "parent_h8_viewA_baseline_for_3col_board01"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8/deliverables/frames/h8_viewC_hero_closeup.png",
+              "bytes": 1367245,
+              "sha256": "d028cb37dc35c96d856a48e97f1504676d45ac8428fbbf2e6e83e25a8e3a746f",
+              "verified_live": true,
+              "role": "parent_h8_viewC_baseline_for_3col_board01"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8/deliverables/h8_eval_report.json",
+              "bytes": 37642,
+              "sha256": "5eaa9c7d0d83c7b9bcc109f20d720a49adb01399de2e9e196b85edbe8378378b",
+              "verified_live": true,
+              "role": "parent_h8_eval_report_baseline"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8/deliverables/h8_gpu_bench_swiftshader.json",
+              "bytes": 18692,
+              "sha256": "5af67b7b85187131d53b1e956e30f1fde3409923e8b067f786388f745db9a158",
+              "verified_live": true,
+              "role": "parent_h8_swiftshader_bench_baseline"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8/deliverables/h8_shimmer_temporal_audit.json",
+              "bytes": 17558,
+              "sha256": "d20337b8bb2bff1accf6e9d6ac8ce09825eba4292deb342e29181baad200c496",
+              "verified_live": true,
+              "role": "parent_h8_temporal_shimmer_baseline"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8/exchange/dyson_h8_v1/freeze.json",
+              "bytes": 26075,
+              "sha256": "64bb1fe3d125ba3fec5352891af59e0a423fafa62effd6b7caa65c7f78e709bb",
+              "verified_live": true,
+              "role": "parent_h8_frozen_exchange_manifest"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8/h8_dyson_sector_spec.json",
+              "bytes": 21177,
+              "sha256": "526f8fbe75275f69c6b3463fd3c7b8ea570180ddcf358d2ed5ff4674772a54ab",
+              "verified_live": true,
+              "role": "parent_h8_dyson_sector_spec"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8/web/index.html",
+              "bytes": 16269,
+              "sha256": "41f7760c6f53c6f40e4007c86484c4d922d824935a78e0bf3ba43c052febaebf",
+              "verified_live": true,
+              "role": "untouched_h8_fallback_entry_html"
+            }
+          ]
+        }
+      },
+      "external_sibling_refs": {
+        "exp_dyson_h8b": {
+          "pinned_commit_sha": "61665adbca89927a20c4eb7a31beb31b840d844e",
+          "file_count": 4,
+          "files": [
+            {
+              "repo_rel_path": "exp_dyson_h8b/exchange/dyson_h8b_v1/h8b_dyson_spec.json",
+              "bytes": 3120,
+              "sha256": "0d8d15205011b8e0cb7c32a2612327c8485a8b504b50c020cb8ce13343292dfc",
+              "verified_live": true,
+              "role": "h8b_shared_4band_and_style_e_palette_spec"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot1_tierC_controlledF2_1080p.png",
+              "bytes": 2991817,
+              "sha256": "696e6165a64a70d42efc97febded23e3afca4a85e961bcb5df9a5c7eda0271a5",
+              "verified_live": true,
+              "role": "h8b_style_e_viewA_gold_reference_1080p"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot2_tierC_controlledF2_720p.png",
+              "bytes": 1736255,
+              "sha256": "e9853f7320c0bac4e2750db417be550cac2b78bad669249fb69f6dd0b4a90218",
+              "verified_live": true,
+              "role": "h8b_style_e_viewC_gold_reference_720p"
+            },
+            {
+              "repo_rel_path": "exp_dyson_h8b/exchange/dyson_h8b_v1/media/h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png",
+              "bytes": 1744808,
+              "sha256": "b529a763f85b0cf0e2d82cd0b51c1f4615113eda9dcb81d1297c3bc085a544f2",
+              "verified_live": true,
+              "role": "h8b_fixed_h6b_shot2_deckUp8m_tierC_hotswap_plate"
+            }
+          ]
+        },
+        "exp_elevator_h6": {
+          "pinned_commit_sha": "630eb63e81153818761e1b19c8844dd74c87fa14",
+          "file_count": 3,
+          "files": [
+            {
+              "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot1_final_unmarked_720p.png",
+              "bytes": 1683140,
+              "sha256": "659b0c4e838efb629a7cbc3499a337697e455152fe4f37896daecabea6f00298",
+              "verified_live": true,
+              "role": "h6_coast_shot1_baseline_720p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6/exchange/elevator_h6_v1/media/frames/h6_shot2_final_unmarked_720p.png",
+              "bytes": 1627766,
+              "sha256": "b0d9853786255fbd07855b77b5a5a7c50efe30fdb072da1366bcb21167813e78",
+              "verified_live": true,
+              "role": "h6_coast_shot2_baseline_720p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6/h6_coast_spec.json",
+              "bytes": 7112,
+              "sha256": "653faa79259d98f1f92c43d65904f20aa32540a7fcd1a0afa95eb3a3bbdf8101",
+              "verified_live": true,
+              "role": "h6_coast_anchor_spec"
+            }
+          ]
+        },
+        "exp_elevator_h6b": {
+          "pinned_commit_sha": "3fce90cf9d2f3808a019e871b4387d2a8e50a96b",
+          "file_count": 12,
+          "files": [
+            {
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/freeze.json",
+              "bytes": 20189,
+              "sha256": "c83638a49d1c8c923f829daf25da5e6c14a672f4077bdadb1e82dc8e919e1601",
+              "verified_live": true,
+              "role": "h6b_frozen_manifest"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_localEdit_deckUp8m_720p.png",
+              "bytes": 1705929,
+              "sha256": "49bbf6fdb741f457c75320e2ce852cc96460519445432000ad17e721c67d0be6",
+              "verified_live": true,
+              "role": "h6b_shot1_tierB_deckUp8m_720p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_1080p.png",
+              "bytes": 3345838,
+              "sha256": "2c0d8c0a7d90137054fe1eb426d3269f4dfef765b757e4824599015bdc9a263f",
+              "verified_live": true,
+              "role": "h6b_shot1_tierB_base_1080p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierB_unmarked_720p.png",
+              "bytes": 1703869,
+              "sha256": "9c2c74de4e5d38ea24fe918aa7a3af2354d3d368d3ee2756385d86155bd00ec6",
+              "verified_live": true,
+              "role": "h6b_shot1_tierB_base_720p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_1080p.png",
+              "bytes": 3351055,
+              "sha256": "daa131201808e0f03a18134e80ecb5b7ecd872128a71a632ab46310eaa069abd",
+              "verified_live": true,
+              "role": "h6b_shot1_tierC_base_1080p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_controlledF2_720p.png",
+              "bytes": 1727244,
+              "sha256": "4c20b2569432ff07df176607f8da29de2f13d29e6a8bc0d618921a8137eed7ac",
+              "verified_live": true,
+              "role": "h6b_shot1_tierC_base_720p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot1_tierC_localEdit_deckUp8m_720p.png",
+              "bytes": 1722048,
+              "sha256": "a5139874388370520e8183b2d05f2ca3dc8f67403ff1c8349f09b9027d9e8e4d",
+              "verified_live": true,
+              "role": "h6b_shot1_tierC_deckUp8m_720p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_localEdit_deckUp8m_720p.png",
+              "bytes": 1692680,
+              "sha256": "94e74050fe359ebb0d02c6980aacee198cd696687a291a91fb0b6b1679ac8d36",
+              "verified_live": true,
+              "role": "h6b_shot2_tierB_deckUp8m_720p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierB_unmarked_720p.png",
+              "bytes": 1689624,
+              "sha256": "bfaa62455f993a9bd06eff29664501d22b05952fbfee851572983039d788e7be",
+              "verified_live": true,
+              "role": "h6b_shot2_tierB_base_720p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_controlledF2_720p.png",
+              "bytes": 1742293,
+              "sha256": "561bb9b611ef0e5d42ae8f856c0cce44585892fea3cb06749f2b3a76bc75a505",
+              "verified_live": true,
+              "role": "h6b_shot2_tierC_base_720p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6b/exchange/elevator_h6b_v1/media/frames/h6b_shot2_tierC_localEdit_deckUp8m_720p.png",
+              "bytes": 1726787,
+              "sha256": "ce204e605ea238d16174179d974b1549515129ea1357e4c7511b261a9e84ff64",
+              "verified_live": true,
+              "role": "h6b_shot2_tierC_deckUp8m_legacy_flawed_720p"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h6b/h6b_coast_polish_spec.json",
+              "bytes": 4500,
+              "sha256": "94853278f9339db7ec0261862e586c3735c3f7783ca3c025d31ce02e75290d1d",
+              "verified_live": true,
+              "role": "h6b_coast_polish_spec"
+            }
+          ]
+        },
+        "exp_elevator_h7": {
+          "pinned_commit_sha": "587c8df6a4baff3595868e462d60ae3bd49516cf",
+          "file_count": 4,
+          "files": [
+            {
+              "repo_rel_path": "exp_elevator_h7/deliverables/roi_layers/shot1/roi_manifest.json",
+              "bytes": 58666,
+              "sha256": "4befed7db4d314d3c191a1f0bf368f9b8e7a3912d8b5db5c11f3eaa3dc837ac3",
+              "verified_live": true,
+              "role": "h7_shot1_roi_layer_manifest"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h7/deliverables/roi_layers/shot2/roi_manifest.json",
+              "bytes": 47460,
+              "sha256": "ff9ec8dcfeb7ca09b0efa09d10359ca61b950a694ee403c3aaa133b35a55051f",
+              "verified_live": true,
+              "role": "h7_shot2_roi_layer_manifest"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h7/exchange/elevator_h7_v1/freeze.json",
+              "bytes": 30083,
+              "sha256": "1480c4d29254be7658616cd979918bb7d19a225096470c71d99628b3b246949f",
+              "verified_live": true,
+              "role": "h7_frozen_manifest"
+            },
+            {
+              "repo_rel_path": "exp_elevator_h7/h7_launch_spec.json",
+              "bytes": 6590,
+              "sha256": "b2935a7c91572bc08babbffe35e1f85724dfa5e73ae9d93530cb2a87d3de3d4a",
+              "verified_live": true,
+              "role": "h7_coastal_launch_spec"
+            }
+          ]
+        },
+        "exp_gpu_bench_hw": {
+          "pinned_commit_sha": "3532398ad996a6e9dfdecb7f10f42e7e4b6af09d",
+          "file_count": 1,
+          "files": [
+            {
+              "repo_rel_path": "exp_gpu_bench_hw/h5c_gpu_bench_hardware_gpu_2026-12-16T04-20-50-660Z.json",
+              "bytes": 76412,
+              "sha256": "f98774729d9025eb4af580ae5e7fcd2fda45119cbe50169db81e4a627c415694",
+              "verified_live": true,
+              "role": "rtx3050_h5c_reference_archive"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "upstream_restore_instructions": {
+    "zero_duplication": true,
+    "external_recovery_commands": {
+      "note": "Run from repo root to materialize read-only sibling references under ../upstream_refs/ without copying any upstream files into exp_space_h9/.",
+      "exp_dyson_h8b_4files": "mkdir -p ../upstream_refs/h8b_61665ad && git archive 61665adbca89927a20c4eb7a31beb31b840d844e exp_dyson_h8b/exchange/dyson_h8b_v1/h8b_dyson_spec.json exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot1_tierC_controlledF2_1080p.png exp_dyson_h8b/exchange/dyson_h8b_v1/media/dyson_stills/h8b_shot2_tierC_controlledF2_720p.png exp_dyson_h8b/exchange/dyson_h8b_v1/media/h6b_shot2_fix/h6b_shot2_tierC_localEdit_deckUp8m_fixed_720p.png | tar -x -C ../upstream_refs/h8b_61665ad",
+      "exp_elevator_h6": "mkdir -p ../upstream_refs/h6_630eb63 && git archive 630eb63e81153818761e1b19c8844dd74c87fa14 exp_elevator_h6 | tar -x -C ../upstream_refs/h6_630eb63",
+      "exp_elevator_h6b": "mkdir -p ../upstream_refs/h6b_3fce90c && git archive 3fce90cf9d2f3808a019e871b4387d2a8e50a96b exp_elevator_h6b | tar -x -C ../upstream_refs/h6b_3fce90c",
+      "exp_elevator_h7": "mkdir -p ../upstream_refs/h7_587c8df && git archive 587c8df6a4baff3595868e462d60ae3bd49516cf exp_elevator_h7 | tar -x -C ../upstream_refs/h7_587c8df",
+      "exp_elevator_h4c": "mkdir -p ../upstream_refs/h4c_c73b071 && git archive c73b071fcded3661580b9f635198a4b949b66d66 exp_elevator_h4c | tar -x -C ../upstream_refs/h4c_c73b071",
+      "exp_elevator_h5": "mkdir -p ../upstream_refs/h5_f2287c4 && git archive f2287c4c03595564b7e9e4a31e2e83c40dddcf3d exp_elevator_h5 | tar -x -C ../upstream_refs/h5_f2287c4",
+      "exp_gpu_bench_hw": "mkdir -p ../upstream_refs/hw_bench_3532398 && git archive 3532398ad996a6e9dfdecb7f10f42e7e4b6af09d exp_gpu_bench_hw | tar -x -C ../upstream_refs/hw_bench_3532398"
+    },
+    "verify_inputs_command": "python3 exp_space_h9/tools/verify_h9_inputs.py",
+    "live_server_command": "python3 exp_space_h9/web/serve.py --port 8210",
+    "real_device_bench_url": "http://127.0.0.1:8210/exp_space_h9/web/index.html?bench=1",
+    "fallback_entries": {
+      "h5e_realtime_player": "/exp_elevator_h5e/web/index.html",
+      "h8_dyson_player": "/exp_dyson_h8/web/index.html"
+    }
+  },
+  "entries_distinction": {
+    "standalone_offline_review_entry": {
+      "path": "exchange/space_h9_v1/review_page.html",
+      "requires_http_server": false,
+      "requires_upstream_repos": false,
+      "clean_dir_portable": true,
+      "description": "Self-contained offline review bundle (boards/, clips/, frames/, ref_thumbs/, reports/, review_page.html); works via file:// in any isolated directory with zero external dependencies."
+    },
+    "repo_root_live_hub_entry": {
+      "path": "exp_space_h9/web/index.html",
+      "server_command": "python3 exp_space_h9/web/serve.py --port 8210",
+      "url": "http://127.0.0.1:8210/exp_space_h9/web/index.html",
+      "bench_url": "http://127.0.0.1:8210/exp_space_h9/web/index.html?bench=1",
+      "requires_http_server": true,
+      "fallback_entries": {
+        "h5e_realtime_player": "/exp_elevator_h5e/web/index.html",
+        "h8_dyson_player": "/exp_dyson_h8/web/index.html"
+      }
+    }
+  },
+  "frame_coordinate_color_conventions": {
+    "orbital_bands_contract": "H8b exact 4 bands: Band_A_Eq (3.20/0°/0°), Band_B_IncP24 (3.06/+24°/15°), Band_C_IncM28 (3.36/-28°/-12°), Band_D_PolarP52 (3.16/+52°/7.5°), 12 sectors x 30°",
+    "style_e_palette": "#ded6c4 bone ceramic, #db9429 ochre gold, #383d4a dark graphite, #ffe8ad solar core, #f58524 corona amber, #0f2145 cosmic cobalt (NO neon cyberpunk)",
+    "instancing_vbo_contract": "Dense 2-band 384 KiB VBO (8,192 x 48 B): S1/S2 single-sector subData=24,576 B, S3=32,784/32,736 B (~8.33%), untouched=0 B, 0 rebuilds",
+    "h6b_shot2_hotswap": "H8b fixed plate b529a763... (1,744,808 B) hot-swapped as default with interactive A/B toggle against legacy ce204e60... (1,726,787 B)",
+    "gpu_hardware_coverage_honesty": "Measured: SwiftShader CPU WebGL2 (1280x720) ONLY; Untested (未测): ALL real hardware GPUs for H9 (RTX 3050 pending local ?bench=1, iGPU, Apple Silicon, mobile GPU, non-Chromium)",
+    "human_visual_review_status": "待真人反馈 (Pending Human Visual Sign-off)"
+  },
+  "summary_gates": {
+    "inputs_audit_overall_pass": true,
+    "eval_overall_pass": true,
+    "gpu_bench_swiftshader_8scene_recorded": true,
+    "shimmer_temporal_audit_recorded": true,
+    "real_hardware_gpu_tested": false,
+    "untested_hardware_classes": [
+      "discrete_gpu_rtx3050_pending_local_run",
+      "integrated_gpu",
+      "apple_silicon",
+      "mobile_gpu",
+      "non_chromium_browsers"
+    ],
+    "clips_all_gates_passed": true,
+    "zero_leak_dispose_pass": true,
+    "review_page_links_verified": {
+      "total_links_checked": 32,
+      "unique_targets_verified": 31,
+      "broken_links": 0,
+      "external_links": 0,
+      "pass": true
+    },
+    "total_exp_h9_files_hashed": 86,
+    "exchange_bundle_files_hashed": 35,
+    "total_exp_h9_bytes": 62438068,
+    "partial_missing_inputs": []
+  },
+  "excluded_self": [
+    "exchange/space_h9_v1/freeze.json",
+    "exchange/space_h9_v1/freeze.json.sha256"
+  ],
+  "files": [
+    {
+      "rel_path": "HANDOFF.md",
+      "role": "experiment_h9_handoff_guide_md",
+      "bytes": 9555,
+      "sha256": "d20f4f1ec85d9de23905e0d4d447ed54cc552b7d097289a32dc49e2a70eb1104"
+    },
+    {
+      "rel_path": "REPORT.md",
+      "role": "experiment_h9_final_report_md",
+      "bytes": 32530,
+      "sha256": "f3a27e240e02bd08223e56ecaf59d5f7f2af14c8a52c4291c8e27e659132772d"
+    },
+    {
+      "rel_path": "deliverables/boards/board_01_h8_vs_h9_vs_h8b_styleE_alignment.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 3581517,
+      "sha256": "6dd7b12e77f18b7ae999a633806a5365e6a7d17cbf17648238ab9d1f5b8de7db"
+    },
+    {
+      "rel_path": "deliverables/boards/board_02_h9_dyson_scale_subdata_and_lod2_shimmer.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 1675582,
+      "sha256": "922cb7c3bb9ccc263c6ae4b9fee51fa3b575066d65eb018da4ee8f6acdaaab62"
+    },
+    {
+      "rel_path": "deliverables/boards/board_03_h6b_shot2_fixed_hotswap_and_coast_launch.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 2625809,
+      "sha256": "d6f0d11c9e1590f3d9fa031eec4e06cfd88ce94422cbdc784639a2b2a165a034"
+    },
+    {
+      "rel_path": "deliverables/boards/board_04_unified_hub_8scene_bench_and_zeroleak.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 1514901,
+      "sha256": "b1142ed11b5108c68dcaba98b12517e80fa70a877860e0f6e5d0317ad645d657"
+    },
+    {
+      "rel_path": "deliverables/clips/clip_manifest.json",
+      "role": "deliverable_clip_capture_and_pyav_manifest_json",
+      "bytes": 16635,
+      "sha256": "b6d4d2094548df3e2172d93584d084aa41b7b39fdc85d83126a632cf67d8ca20"
+    },
+    {
+      "rel_path": "deliverables/clips/h9_space_unified_dyson_styleE_720p30.mp4",
+      "role": "deliverable_h264_hero_clip_mp4",
+      "bytes": 3682356,
+      "sha256": "fe6545d19d8ac2b069c4903785eb3f0acb4b56f77d83c9cf1b5204d3d334b586"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_coast_h7_live_launch_mid.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 1743865,
+      "sha256": "9336a9362304e48f93764adb6df6dfc7143f2cfc38bd322dc1d75eec4bbd47a9"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_coast_shot2_deckUp8m_fixed_h8b.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 1744915,
+      "sha256": "a57610e5bafc14f088455bb27f827edc095c73090e136e134fb5ed37ed517392"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_coast_shot2_deckUp8m_legacy_h6b.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 1726895,
+      "sha256": "49dd3fb6ff2dce8760d367adf35311f588d6499db96c4a8b6319cec6cfbb419d"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_dyson_viewA_ce_h8_1_shimmer_noAA.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 829013,
+      "sha256": "e43c70304c69e11c9b04a3e363c3db041f6f0bcb7dca0bc872e4ba0f0b9e75fe"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_dyson_viewA_far_8192_lodOff.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 779850,
+      "sha256": "d8be938ffa9a4cab9a6f665cf9900416ab1159825a54c1b6b5cbc7e854fbc016"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_dyson_viewA_far_8192_lodOn.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 642798,
+      "sha256": "ffbe8102e531063fc33c8d0bc433d601cc4e9a6d77349b02b5aa6c645009dc23"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_dyson_viewB_mid_s1_512.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 644459,
+      "sha256": "12c6e0ae207ef9341a5f320e9530e33377a2735ac5a0f1913359ed3c778056fa"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_dyson_viewB_mid_s2_2048.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 854836,
+      "sha256": "f471418ad6e13f359090b1e07b098a4a21b723e1f555df747db9dc41d004b19f"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_dyson_viewB_mid_s3_8192.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 1221334,
+      "sha256": "837394ef2327f4d61b042c0c21a02f7525024396db2213afc78a4f68b5fc6888"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_dyson_viewB_mid_sector0_ceramic_swap.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 1220464,
+      "sha256": "cc597e47bcca1a843f4ada85a37c95ecea2590f093358b14f8d0e113c806003a"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_dyson_viewB_mid_sector3_build50pct.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 835627,
+      "sha256": "77d8efd6af196b80c0d9c624245f9b9649214144fa19c9402f51515c8dd9dbf3"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_dyson_viewC_hero_ceramic_variant.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 1062554,
+      "sha256": "59288f041dcc49e511f2d632d8bb873c6f78dcb3f3c38f09d3add48f0f6c51a2"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_dyson_viewC_hero_closeup.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 1063900,
+      "sha256": "4bcb181e49265c7f4859000daea511c38519479fd195bc052ab1d6fec3666847"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_ui_hud_coast_fixed_h6b.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 1323141,
+      "sha256": "d6b3818b111c164e1ff166b6da88b12f2c6211d54db83dc35924c2447362de54"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_ui_hud_dyson_viewA.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 688750,
+      "sha256": "96c331ad925547ee9e37d66433cbb964640b7daca89994cf0e765ad1d30044df"
+    },
+    {
+      "rel_path": "deliverables/frames/h9_ui_hud_unified_bench_8scene.png",
+      "role": "deliverable_h9_live_capture_frame_png",
+      "bytes": 710572,
+      "sha256": "7c0c191303bd00cb01fc8a5b0fd588581c901348a66db38e54b2bf9ed6623769"
+    },
+    {
+      "rel_path": "deliverables/h9_eval_report.json",
+      "role": "deliverable_qa_style_e_hotswap_and_roundtrip_eval_json",
+      "bytes": 79939,
+      "sha256": "a6212abe4769dd78481862f0237e818ce672f0ad51056b79095c1937366ce55d"
+    },
+    {
+      "rel_path": "deliverables/h9_gpu_bench_swiftshader.json",
+      "role": "deliverable_8scenario_dual_metric_swiftshader_bench_json",
+      "bytes": 27004,
+      "sha256": "1b4deb7bfa905737dd722d4a817840f91e19374fb993d7c5cc38552a0c21e2bf"
+    },
+    {
+      "rel_path": "deliverables/h9_inputs_audit.json",
+      "role": "deliverable_54file_inputs_vbo_and_serve_audit_json",
+      "bytes": 41125,
+      "sha256": "0f821114bcf9ffe02d3bdbea541fc72d719d59629439ab9ee3f6ee508a2d9ab0"
+    },
+    {
+      "rel_path": "deliverables/h9_shimmer_temporal_audit.json",
+      "role": "deliverable_24frame_temporal_shimmer_audit_json",
+      "bytes": 17767,
+      "sha256": "db3b885da942fe6437eb8dc2b3234fe531a5025d5c3c23606955591fed6abf8e"
+    },
+    {
+      "rel_path": "deliverables/h9_style_e_alignment_metrics.json",
+      "role": "deliverable_style_e_alignment_metrics_json",
+      "bytes": 3366,
+      "sha256": "b6c065a3c40bb68bc31416661ce8c6a6cd9d8c6257f227f148a393e4a847261f"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/boards/board_01_h8_vs_h9_vs_h8b_styleE_alignment.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 3581517,
+      "sha256": "6dd7b12e77f18b7ae999a633806a5365e6a7d17cbf17648238ab9d1f5b8de7db"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/boards/board_02_h9_dyson_scale_subdata_and_lod2_shimmer.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 1675582,
+      "sha256": "922cb7c3bb9ccc263c6ae4b9fee51fa3b575066d65eb018da4ee8f6acdaaab62"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/boards/board_03_h6b_shot2_fixed_hotswap_and_coast_launch.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 2625809,
+      "sha256": "d6f0d11c9e1590f3d9fa031eec4e06cfd88ce94422cbdc784639a2b2a165a034"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/boards/board_04_unified_hub_8scene_bench_and_zeroleak.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 1514901,
+      "sha256": "b1142ed11b5108c68dcaba98b12517e80fa70a877860e0f6e5d0317ad645d657"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/clips/clip_manifest.json",
+      "role": "frozen_clip_manifest_json",
+      "bytes": 16635,
+      "sha256": "b6d4d2094548df3e2172d93584d084aa41b7b39fdc85d83126a632cf67d8ca20"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/clips/h9_space_unified_dyson_styleE_720p30.mp4",
+      "role": "frozen_h264_hero_clip_mp4",
+      "bytes": 3682356,
+      "sha256": "fe6545d19d8ac2b069c4903785eb3f0acb4b56f77d83c9cf1b5204d3d334b586"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_coast_h7_live_launch_mid.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 1743865,
+      "sha256": "9336a9362304e48f93764adb6df6dfc7143f2cfc38bd322dc1d75eec4bbd47a9"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_coast_shot2_deckUp8m_fixed_h8b.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 1744915,
+      "sha256": "a57610e5bafc14f088455bb27f827edc095c73090e136e134fb5ed37ed517392"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_coast_shot2_deckUp8m_legacy_h6b.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 1726895,
+      "sha256": "49dd3fb6ff2dce8760d367adf35311f588d6499db96c4a8b6319cec6cfbb419d"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_dyson_viewA_ce_h8_1_shimmer_noAA.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 829013,
+      "sha256": "e43c70304c69e11c9b04a3e363c3db041f6f0bcb7dca0bc872e4ba0f0b9e75fe"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_dyson_viewA_far_8192_lodOff.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 779850,
+      "sha256": "d8be938ffa9a4cab9a6f665cf9900416ab1159825a54c1b6b5cbc7e854fbc016"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_dyson_viewA_far_8192_lodOn.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 642798,
+      "sha256": "ffbe8102e531063fc33c8d0bc433d601cc4e9a6d77349b02b5aa6c645009dc23"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_dyson_viewB_mid_s1_512.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 644459,
+      "sha256": "12c6e0ae207ef9341a5f320e9530e33377a2735ac5a0f1913359ed3c778056fa"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_dyson_viewB_mid_s2_2048.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 854836,
+      "sha256": "f471418ad6e13f359090b1e07b098a4a21b723e1f555df747db9dc41d004b19f"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_dyson_viewB_mid_s3_8192.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 1221334,
+      "sha256": "837394ef2327f4d61b042c0c21a02f7525024396db2213afc78a4f68b5fc6888"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_dyson_viewB_mid_sector0_ceramic_swap.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 1220464,
+      "sha256": "cc597e47bcca1a843f4ada85a37c95ecea2590f093358b14f8d0e113c806003a"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_dyson_viewB_mid_sector3_build50pct.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 835627,
+      "sha256": "77d8efd6af196b80c0d9c624245f9b9649214144fa19c9402f51515c8dd9dbf3"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_dyson_viewC_hero_ceramic_variant.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 1062554,
+      "sha256": "59288f041dcc49e511f2d632d8bb873c6f78dcb3f3c38f09d3add48f0f6c51a2"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_dyson_viewC_hero_closeup.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 1063900,
+      "sha256": "4bcb181e49265c7f4859000daea511c38519479fd195bc052ab1d6fec3666847"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_ui_hud_coast_fixed_h6b.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 1323141,
+      "sha256": "d6b3818b111c164e1ff166b6da88b12f2c6211d54db83dc35924c2447362de54"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_ui_hud_dyson_viewA.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 688750,
+      "sha256": "96c331ad925547ee9e37d66433cbb964640b7daca89994cf0e765ad1d30044df"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/frames/h9_ui_hud_unified_bench_8scene.png",
+      "role": "frozen_live_capture_keyframe_png",
+      "bytes": 710572,
+      "sha256": "7c0c191303bd00cb01fc8a5b0fd588581c901348a66db38e54b2bf9ed6623769"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/ref_thumbs/comp_h8_viewA_ref.jpg",
+      "role": "frozen_downscaled_960x540_offline_slider_comparison_thumb_jpg",
+      "bytes": 59396,
+      "sha256": "d4adaf8f4f1fc681475af80a23cc53cd90fba46dc3f0ee4a72d8dd69fa477ab7"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/ref_thumbs/comp_h8_viewC_ref.jpg",
+      "role": "frozen_downscaled_960x540_offline_slider_comparison_thumb_jpg",
+      "bytes": 366652,
+      "sha256": "963666ceef614d4c27ee81ee8dc1f57ee46e63d19034889f650dfdd3fd9010d5"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/ref_thumbs/comp_h8b_shot1_ref.jpg",
+      "role": "frozen_downscaled_960x540_offline_slider_comparison_thumb_jpg",
+      "bytes": 169070,
+      "sha256": "07c1501d829757a312500c5dc5f5ecf8b07d2de5e6e918c82360217c73137b58"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/ref_thumbs/comp_h8b_shot2_ref.jpg",
+      "role": "frozen_downscaled_960x540_offline_slider_comparison_thumb_jpg",
+      "bytes": 221217,
+      "sha256": "318760806bd3b01e66b5fc38a8dd05ca7194abc0313e2e761f1fc7d68a9420aa"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/reports/HANDOFF.md",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 9555,
+      "sha256": "d20f4f1ec85d9de23905e0d4d447ed54cc552b7d097289a32dc49e2a70eb1104"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/reports/REPORT.md",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 32530,
+      "sha256": "f3a27e240e02bd08223e56ecaf59d5f7f2af14c8a52c4291c8e27e659132772d"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/reports/h9_eval_report.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 79939,
+      "sha256": "a6212abe4769dd78481862f0237e818ce672f0ad51056b79095c1937366ce55d"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/reports/h9_gpu_bench_swiftshader.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 27004,
+      "sha256": "1b4deb7bfa905737dd722d4a817840f91e19374fb993d7c5cc38552a0c21e2bf"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/reports/h9_inputs_audit.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 41125,
+      "sha256": "0f821114bcf9ffe02d3bdbea541fc72d719d59629439ab9ee3f6ee508a2d9ab0"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/reports/h9_shimmer_temporal_audit.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 17767,
+      "sha256": "db3b885da942fe6437eb8dc2b3234fe531a5025d5c3c23606955591fed6abf8e"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/reports/h9_space_unified_spec.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 49715,
+      "sha256": "5c9053e139f827f612dc49f66580b27704441b1bffc2cff5da6ea2bcac116264"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/reports/h9_style_e_alignment_metrics.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 3366,
+      "sha256": "b6c065a3c40bb68bc31416661ce8c6a6cd9d8c6257f227f148a393e4a847261f"
+    },
+    {
+      "rel_path": "exchange/space_h9_v1/review_page.html",
+      "role": "standalone_offline_review_page_html",
+      "bytes": 41984,
+      "sha256": "f5836835626dfdc6af0e956573f118ca8f8946c68551279b99a3c953c3b4820c"
+    },
+    {
+      "rel_path": "h9_space_unified_spec.json",
+      "role": "canonical_h9_space_unified_spec_json",
+      "bytes": 49715,
+      "sha256": "5c9053e139f827f612dc49f66580b27704441b1bffc2cff5da6ea2bcac116264"
+    },
+    {
+      "rel_path": "tools/build_h9_boards_and_freeze.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 167835,
+      "sha256": "255a7c19a66efdd29ed34552e4fd83c0abbd2d738c1cca1d0f207b15abfc3f38"
+    },
+    {
+      "rel_path": "tools/capture_h9_clips.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 50941,
+      "sha256": "1902ee217184585f39b2bf29d238d63411056799006600388475a9b3d7d792d1"
+    },
+    {
+      "rel_path": "tools/run_h9_eval.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 92726,
+      "sha256": "51e7f47e70d1872407db78b5ecc22fdd3512bdb7653b1c84d0e3852d507d3ab9"
+    },
+    {
+      "rel_path": "tools/verify_h9_inputs.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 38287,
+      "sha256": "8e0b10e0710965333439b64c009a8b7b4bf8c0caee19dc2401b91f1f46ab3ef9"
+    },
+    {
+      "rel_path": "web/index.html",
+      "role": "live_unified_space_hub_entry_html",
+      "bytes": 20748,
+      "sha256": "787ee308ec5d9cac8d8d3de9c1571e7bac0039c3ca5b3b77409ccb2f0d33cba4"
+    },
+    {
+      "rel_path": "web/js/dyson_h9_math.js",
+      "role": "h9_dyson_coast_bench_or_hub_js",
+      "bytes": 29664,
+      "sha256": "a625b5d704f8cec352443888accc7beec3ac64f4097ce43a18598acc24196d0b"
+    },
+    {
+      "rel_path": "web/js/dyson_h9_mesh.js",
+      "role": "h9_dyson_coast_bench_or_hub_js",
+      "bytes": 35958,
+      "sha256": "74d8c21744b6869d6588cbf86db82988630e0fb219b0a7fd0891070ea3ebce98"
+    },
+    {
+      "rel_path": "web/js/dyson_h9_renderer.js",
+      "role": "h9_dyson_coast_bench_or_hub_js",
+      "bytes": 60792,
+      "sha256": "4c0ae6ee98b0600e94cc8abe4dd3b109b8d379b0ab1bb70ebe2a4c5bed0ab713"
+    },
+    {
+      "rel_path": "web/js/space_h9_bench.js",
+      "role": "h9_dyson_coast_bench_or_hub_js",
+      "bytes": 40956,
+      "sha256": "d9e598baf28ab701dc565102824a57722fece7aab2ae5f6bcc27b207ba004fad"
+    },
+    {
+      "rel_path": "web/js/space_h9_coast_adapter.js",
+      "role": "h9_dyson_coast_bench_or_hub_js",
+      "bytes": 26552,
+      "sha256": "6091b896790f94dea95ce6ae6f02ffd07a024a35829c3500ca02b2e31b80a8f1"
+    },
+    {
+      "rel_path": "web/js/space_h9_hub_app.js",
+      "role": "h9_dyson_coast_bench_or_hub_js",
+      "bytes": 43623,
+      "sha256": "981fc78524f0a3834caa1226f405f8d90ceb91d741bc2f02a6df7ff48f45dab1"
+    },
+    {
+      "rel_path": "web/serve.py",
+      "role": "multi_mount_16dir_static_server_py",
+      "bytes": 23987,
+      "sha256": "bf88d1a00b48923aba666211abdae0b0893325f099b0788f427a71f8ff535f39"
+    },
+    {
+      "rel_path": "web/shaders/dyson_h9_guide_ring.frag.glsl",
+      "role": "h9_dyson_style_e_glsl_shader",
+      "bytes": 5889,
+      "sha256": "9c7c5aefe795376fbcb67c1ed0d1b88fbe723b86bfa798f350e60044ae2b31e2"
+    },
+    {
+      "rel_path": "web/shaders/dyson_h9_guide_ring.vert.glsl",
+      "role": "h9_dyson_style_e_glsl_shader",
+      "bytes": 1864,
+      "sha256": "f93bf3f7d51cf10786a79491c9eff349c94e0285783ae27535991c20ec2fdf9a"
+    },
+    {
+      "rel_path": "web/shaders/dyson_h9_hex_sail.frag.glsl",
+      "role": "h9_dyson_style_e_glsl_shader",
+      "bytes": 9925,
+      "sha256": "712b3aff2233b5c14263071816e4ee892c7ac72e2f0885c618424dbe6f8d4001"
+    },
+    {
+      "rel_path": "web/shaders/dyson_h9_hex_sail.vert.glsl",
+      "role": "h9_dyson_style_e_glsl_shader",
+      "bytes": 5212,
+      "sha256": "5bdd783f65dda59051ea5e113681c4096d855815d9009dbd7c8080a0ae19a051"
+    },
+    {
+      "rel_path": "web/shaders/dyson_h9_lod2_band.frag.glsl",
+      "role": "h9_dyson_style_e_glsl_shader",
+      "bytes": 8151,
+      "sha256": "d5dfe402349a9e68ab4124653750735ad8b9fe31c147cd36518c50ee3438a211"
+    },
+    {
+      "rel_path": "web/shaders/dyson_h9_lod2_band.vert.glsl",
+      "role": "h9_dyson_style_e_glsl_shader",
+      "bytes": 1203,
+      "sha256": "289ba7c001b21b488aabae8033c88ce3e2c85bfcc010c9a16b72c49fa74b28dc"
+    },
+    {
+      "rel_path": "web/shaders/dyson_h9_power_beam.frag.glsl",
+      "role": "h9_dyson_style_e_glsl_shader",
+      "bytes": 1544,
+      "sha256": "df52846cba3e0945a4ab9c75e5a758160e9649b69332b6853b2d50a08d5e2d8e"
+    },
+    {
+      "rel_path": "web/shaders/dyson_h9_power_beam.vert.glsl",
+      "role": "h9_dyson_style_e_glsl_shader",
+      "bytes": 967,
+      "sha256": "0a257f7940f8a5c0dc8d17051e64e7ef3c2c54e91c2f9530d19664170cbf9a07"
+    },
+    {
+      "rel_path": "web/shaders/dyson_h9_star_bg.frag.glsl",
+      "role": "h9_dyson_style_e_glsl_shader",
+      "bytes": 11377,
+      "sha256": "d730fafd83c077b8243f92b084ae9fa98a4e62677b9b86903935119020f4c824"
+    }
+  ]
+}
