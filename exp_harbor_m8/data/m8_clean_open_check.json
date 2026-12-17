@@ -1,0 +1,88 @@
+{
+  "schema": "starfire.m8.clean_open_check.v1",
+  "checked_at_utc": "2026-12-17T03:58:25.329470+00:00",
+  "freeze_files_verified": 24,
+  "freeze_self_excluded": true,
+  "git_archive_13_external_deps_verified": true,
+  "check_a_unified_land_l2_l3_l4_and_ocean_g2": {
+    "l3Dup": 0,
+    "l3E7Dup": 0,
+    "l3WireBytes": 24863462,
+    "l3ReadPixels": 0,
+    "l3OceanBytes": 0,
+    "l3L2Bytes": 0,
+    "gl2Samplers": {
+      "pass0_packMasks": 3,
+      "pass1_staticWeather": 6,
+      "pass2_dynamicComposite": 14,
+      "pass3_l4WarehouseE8": 7,
+      "pass4_oceanG2Dual": 9,
+      "pass5_l2FoundryT2": 11
+    },
+    "gl2MaxSamplers": 14,
+    "gl2D3d11Pass": true,
+    "l2IronS0Blocked": true,
+    "l2Nz": 1016064,
+    "l2ResAfterLeave": 0,
+    "l4f38Stored": 1,
+    "l4Nz": 1016064,
+    "afterL4Res": 0,
+    "oceanBeforeSwitch": 0,
+    "ocL2Occ52": 472,
+    "ocUpgSync": "u1",
+    "ocL3Occ52": 2157,
+    "ocL3Occ57": 88,
+    "ocF38Dock": 1,
+    "ocNz": 1016064,
+    "landResInOc": 0,
+    "ocResInLand": 0,
+    "clocksIntact": true,
+    "simDispatch": 0,
+    "console_errors": [],
+    "pass": true
+  },
+  "check_b_ocean_g2_cold_boot_gl2": {
+    "landBytes": 0,
+    "landReqs": 0,
+    "upgradeSync": "u1",
+    "pass4Samplers": 9,
+    "pass5Samplers": 11,
+    "gl2Nz": 1016064,
+    "rPx": 0,
+    "simDispatch": 0,
+    "console_errors": [],
+    "pass": true
+  },
+  "check_c_e2_gates_l2_and_ocean": {
+    "C01_L2": {
+      "gateAllowed": false,
+      "canvasNonzeroPx": 0,
+      "netReq": 0,
+      "netBytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    },
+    "C01_OceanL3": {
+      "gateAllowed": false,
+      "canvasNonzeroPx": 0,
+      "netReq": 0,
+      "netBytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    },
+    "UNKNOWN_OceanL2": {
+      "gateAllowed": false,
+      "canvasNonzeroPx": 0,
+      "netReq": 0,
+      "netBytes": 0,
+      "simDispatch": 0,
+      "console_errors": [],
+      "pass": true
+    }
+  },
+  "all_pass": true,
+  "freeze_json_sha256": "517516edfd417c4616967ebb6b59f78d7e47077b07fdd4e65d329165805e527c",
+  "elapsed_sec": 13.26
+}

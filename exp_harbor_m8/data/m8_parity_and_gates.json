@@ -1,0 +1,681 @@
+{
+  "schema": "starfire.harbor.m8.parity_and_gates.v1",
+  "generated_at_utc": "2026-12-17T03:25:55.460227+00:00",
+  "gates": {
+    "gl2_6pass_samplers_le16": true,
+    "l2_s0xs0_exact_hash": true,
+    "l2_static_4states_0lsb": true,
+    "l2_t2_outside_mask_0lsb": true,
+    "l2_t2_zero_premature_fire_p_lt_095": true,
+    "l2_t2_endpoint_closure_0lsb": true,
+    "l2_iron_s0_zero_spoiler": true,
+    "l2_unknown_state_safe_fallback": true,
+    "l2_leave_reclaim_0b": true,
+    "g2_ocean_cold_boot_zero_land": true,
+    "g2_u0_u1_cross_cam_sync": true,
+    "g2_60f_pure_aquatic_480f_zero_warm_zero_mag": true,
+    "g2_12_keyframes_parity": true,
+    "g2_id52_id57_occlusion_exact": true,
+    "cross_eco_3roundtrip_0b_and_clocks": true,
+    "e2_state_gates_all_tiers_blocked": true,
+    "m7_l3_zero_refetch_102f": true,
+    "m7_l4_e8_0lsb_c2d_gl2_all6": true,
+    "bench_url_autorun_schema_ok": true,
+    "zero_console_and_page_errors": true
+  },
+  "details": {
+    "webgl2_glInfo": {
+      "available": true,
+      "unmaskedVendor": "Google Inc. (Google)",
+      "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "isSoftwareRenderer": true,
+      "maxTextureUnits": 32,
+      "samplersPerPass": {
+        "pass0_packMasks": 3,
+        "pass1_staticWeather": 6,
+        "pass2_dynamicComposite": 14,
+        "pass3_l4WarehouseE8": 7,
+        "pass4_oceanG2Dual": 9,
+        "pass5_l2FoundryT2": 11
+      },
+      "maxSamplersUsedPerPass": 14,
+      "d3d11TextureRedlinePass": true,
+      "recommendedRenderer": "canvas2d",
+      "fallbackReason": null
+    },
+    "goal1_l2_foundry": {
+      "static_states": {
+        "canvas2d:S0": {
+          "max_lsb": 0,
+          "fire_px": 0,
+          "sha16": "8e6dcf7b599fcc00",
+          "resolver_status": "RESOLVED_ERA_DIRECT",
+          "ironUnbuiltBlocked": false
+        },
+        "canvas2d:S1": {
+          "max_lsb": 0,
+          "fire_px": 0,
+          "sha16": "a36ff9893183571f",
+          "resolver_status": "RESOLVED_ERA_DIRECT",
+          "ironUnbuiltBlocked": false
+        },
+        "canvas2d:S2_bronze": {
+          "max_lsb": 0,
+          "fire_px": 43,
+          "sha16": "f175a2571cfa22f4",
+          "resolver_status": "RESOLVED_ERA_DIRECT",
+          "ironUnbuiltBlocked": false
+        },
+        "canvas2d:S2_iron": {
+          "max_lsb": 0,
+          "fire_px": 110,
+          "sha16": "ceb3be14e387f5ad",
+          "resolver_status": "RESOLVED_ERA_DIRECT",
+          "ironUnbuiltBlocked": false
+        },
+        "canvas2d:Iron_S0_locked": {
+          "max_lsb": 0,
+          "fire_px": 0,
+          "sha16": "8e6dcf7b599fcc00",
+          "resolver_status": "RESOLVED_IRON_ERA_UNBUILT_LOCKED_S0",
+          "ironUnbuiltBlocked": true
+        },
+        "webgl2:S0": {
+          "max_lsb": 0,
+          "fire_px": 0,
+          "sha16": "8e6dcf7b599fcc00",
+          "resolver_status": "RESOLVED_ERA_DIRECT",
+          "ironUnbuiltBlocked": false
+        },
+        "webgl2:S1": {
+          "max_lsb": 0,
+          "fire_px": 0,
+          "sha16": "a36ff9893183571f",
+          "resolver_status": "RESOLVED_ERA_DIRECT",
+          "ironUnbuiltBlocked": false
+        },
+        "webgl2:S2_bronze": {
+          "max_lsb": 0,
+          "fire_px": 43,
+          "sha16": "f175a2571cfa22f4",
+          "resolver_status": "RESOLVED_ERA_DIRECT",
+          "ironUnbuiltBlocked": false
+        },
+        "webgl2:S2_iron": {
+          "max_lsb": 0,
+          "fire_px": 110,
+          "sha16": "ceb3be14e387f5ad",
+          "resolver_status": "RESOLVED_ERA_DIRECT",
+          "ironUnbuiltBlocked": false
+        },
+        "webgl2:Iron_S0_locked": {
+          "max_lsb": 0,
+          "fire_px": 0,
+          "sha16": "8e6dcf7b599fcc00",
+          "resolver_status": "RESOLVED_IRON_ERA_UNBUILT_LOCKED_S0",
+          "ironUnbuiltBlocked": true
+        }
+      },
+      "transitions": {
+        "canvas2d:s0_to_s1": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        },
+        "canvas2d:s1_to_s2": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        },
+        "canvas2d:retrofit_bronze_to_iron": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        },
+        "canvas2d:demolish_iron_to_bronze": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        },
+        "canvas2d:demolish_s2_to_s1": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        },
+        "canvas2d:demolish_s1_to_s0": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        },
+        "webgl2:s0_to_s1": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        },
+        "webgl2:s1_to_s2": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        },
+        "webgl2:retrofit_bronze_to_iron": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        },
+        "webgl2:demolish_iron_to_bronze": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        },
+        "webgl2:demolish_s2_to_s1": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        },
+        "webgl2:demolish_s1_to_s0": {
+          "ep0_lsb": 0,
+          "ep1_lsb": 0,
+          "max_ext_lsb": 0,
+          "mid_max_fire_px": 0
+        }
+      },
+      "max_exterior_lsb": 0,
+      "mid_build_max_fire_px": 0,
+      "endpoint_max_lsb": 0,
+      "unknown_era_visual_lsb_vs_s0": 0,
+      "resolver_tests": {
+        "t1": {
+          "status": "FALLBACK_S0_UNKNOWN_ERA",
+          "fallbackToS0": true,
+          "foundryAsset": "foundry_s0_bare",
+          "simDispatchCount": 0
+        },
+        "t2": {
+          "status": "RESOLVED_IRON_ERA_UNBUILT_LOCKED_S0",
+          "fallbackToS0": false,
+          "foundryAsset": "foundry_s0_bare",
+          "simDispatchCount": 0
+        },
+        "t3": {
+          "status": "FALLBACK_S0_EMPTY_OR_NULL_INPUT",
+          "fallbackToS0": true,
+          "foundryAsset": "foundry_s0_bare",
+          "simDispatchCount": 0
+        },
+        "t4": {
+          "status": "FALLBACK_S0_EMPTY_OR_NULL_INPUT",
+          "fallbackToS0": true,
+          "foundryAsset": "foundry_s0_bare",
+          "simDispatchCount": 0
+        },
+        "t5": {
+          "status": "FALLBACK_S0_UNLOCK_CONTRADICTION",
+          "fallbackToS0": true,
+          "foundryAsset": "foundry_s0_bare",
+          "simDispatchCount": 0
+        }
+      },
+      "reclaim": {
+        "canvas2d": {
+          "resident_in_bytes": 15441402,
+          "resident_after_leave_bytes": 0
+        },
+        "webgl2": {
+          "resident_in_bytes": 7942032,
+          "resident_after_leave_bytes": 0
+        }
+      }
+    },
+    "goal2_ocean_g2": {
+      "cold_boot_land_requests": 0,
+      "cold_boot_land_bytes": 0,
+      "u0_u1_sync": {
+        "l2_after_toggle_u1": "u1",
+        "l3_after_switch_from_l2": "u1",
+        "l2_after_return": "u1",
+        "l3_after_toggle_u0_in_l2": "u0"
+      },
+      "dyn_off_4plates_max_lsb": 0,
+      "keyframes_12_c2d_vs_py_max_lsb": 0,
+      "keyframes_12_gl2_vs_c2d_max_lsb": 1,
+      "keyframes_12_detail": {
+        "Cam_G2_BasinOverview:f008": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 1
+        },
+        "Cam_G2_BasinOverview:f020": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0
+        },
+        "Cam_G2_BasinOverview:f023": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0
+        },
+        "Cam_G2_BasinOverview:f024": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0
+        },
+        "Cam_G2_BasinOverview:f038": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0
+        },
+        "Cam_G2_BasinOverview:f054": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0
+        },
+        "Cam_G1_OceanHarbor:f008": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 1
+        },
+        "Cam_G1_OceanHarbor:f020": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0
+        },
+        "Cam_G1_OceanHarbor:f023": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0
+        },
+        "Cam_G1_OceanHarbor:f024": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0
+        },
+        "Cam_G1_OceanHarbor:f038": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0
+        },
+        "Cam_G1_OceanHarbor:f054": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0
+        }
+      },
+      "occlusion_peaks": {
+        "L3_f008": {
+          "g1_id52": 2157,
+          "g1_id57": 0,
+          "r2_id52": 0,
+          "r2_id57": 0
+        },
+        "L3_f046": {
+          "g1_id52": 0,
+          "g1_id57": 0,
+          "r2_id52": 185,
+          "r2_id57": 0
+        },
+        "L3_f056": {
+          "g1_id52": 0,
+          "g1_id57": 88,
+          "r2_id52": 7,
+          "r2_id57": 0
+        },
+        "L2_f010": {
+          "g1_id52": 472,
+          "g1_id57": 0,
+          "r2_id52": 0,
+          "r2_id57": 0
+        },
+        "L2_f045": {
+          "g1_id52": 0,
+          "g1_id57": 0,
+          "r2_id52": 96,
+          "r2_id57": 0
+        },
+        "L2_f055": {
+          "g1_id52": 0,
+          "g1_id57": 16,
+          "r2_id52": 43,
+          "r2_id57": 1
+        }
+      },
+      "ocean_cut_f023_cam": "Cam_G2_BasinOverview",
+      "ocean_cut_f024_cam": "Cam_G1_OceanHarbor",
+      "ocean_cut_f024_upgrade": "u1",
+      "dock_f038_single_fire_count": 1,
+      "dock_sim_dispatch": 0,
+      "pure_aquatic_480f_live_scan": {
+        "total_frames_scanned": 480,
+        "total_warm_px": 0,
+        "total_magenta_px": 0,
+        "warm_pct": 0,
+        "combos": [
+          {
+            "renderer": "canvas2d",
+            "camera": "Cam_G2_BasinOverview",
+            "upgrade": "u0",
+            "frames": 60,
+            "max_warm_px": 0,
+            "max_magenta_px": 0
+          },
+          {
+            "renderer": "canvas2d",
+            "camera": "Cam_G2_BasinOverview",
+            "upgrade": "u1",
+            "frames": 60,
+            "max_warm_px": 0,
+            "max_magenta_px": 0
+          },
+          {
+            "renderer": "canvas2d",
+            "camera": "Cam_G1_OceanHarbor",
+            "upgrade": "u0",
+            "frames": 60,
+            "max_warm_px": 0,
+            "max_magenta_px": 0
+          },
+          {
+            "renderer": "canvas2d",
+            "camera": "Cam_G1_OceanHarbor",
+            "upgrade": "u1",
+            "frames": 60,
+            "max_warm_px": 0,
+            "max_magenta_px": 0
+          },
+          {
+            "renderer": "webgl2",
+            "camera": "Cam_G2_BasinOverview",
+            "upgrade": "u0",
+            "frames": 60,
+            "max_warm_px": 0,
+            "max_magenta_px": 0
+          },
+          {
+            "renderer": "webgl2",
+            "camera": "Cam_G2_BasinOverview",
+            "upgrade": "u1",
+            "frames": 60,
+            "max_warm_px": 0,
+            "max_magenta_px": 0
+          },
+          {
+            "renderer": "webgl2",
+            "camera": "Cam_G1_OceanHarbor",
+            "upgrade": "u0",
+            "frames": 60,
+            "max_warm_px": 0,
+            "max_magenta_px": 0
+          },
+          {
+            "renderer": "webgl2",
+            "camera": "Cam_G1_OceanHarbor",
+            "upgrade": "u1",
+            "frames": 60,
+            "max_warm_px": 0,
+            "max_magenta_px": 0
+          }
+        ]
+      }
+    },
+    "roundtrip_3x_reclamation": {
+      "canvas2d": [
+        {
+          "round": 1,
+          "land_residual_on_ocean_bytes": 0,
+          "ocean_residual_on_land_bytes": 0,
+          "ocean_upgrade_preserved": "u1",
+          "dryTimeMin": 28,
+          "w4Age": 0.65,
+          "role2Enabled": true
+        },
+        {
+          "round": 2,
+          "land_residual_on_ocean_bytes": 0,
+          "ocean_residual_on_land_bytes": 0,
+          "ocean_upgrade_preserved": "u1",
+          "dryTimeMin": 28,
+          "w4Age": 0.65,
+          "role2Enabled": true
+        },
+        {
+          "round": 3,
+          "land_residual_on_ocean_bytes": 0,
+          "ocean_residual_on_land_bytes": 0,
+          "ocean_upgrade_preserved": "u1",
+          "dryTimeMin": 28,
+          "w4Age": 0.65,
+          "role2Enabled": true
+        }
+      ],
+      "webgl2": [
+        {
+          "round": 1,
+          "land_residual_on_ocean_bytes": 0,
+          "ocean_residual_on_land_bytes": 0,
+          "ocean_upgrade_preserved": "u1",
+          "dryTimeMin": 28,
+          "w4Age": 0.65,
+          "role2Enabled": true
+        },
+        {
+          "round": 2,
+          "land_residual_on_ocean_bytes": 0,
+          "ocean_residual_on_land_bytes": 0,
+          "ocean_upgrade_preserved": "u1",
+          "dryTimeMin": 28,
+          "w4Age": 0.65,
+          "role2Enabled": true
+        },
+        {
+          "round": 3,
+          "land_residual_on_ocean_bytes": 0,
+          "ocean_residual_on_land_bytes": 0,
+          "ocean_upgrade_preserved": "u1",
+          "dryTimeMin": 28,
+          "w4Age": 0.65,
+          "role2Enabled": true
+        }
+      ]
+    },
+    "e2_state_gates_all_tiers": [
+      {
+        "sample": "C01",
+        "cam": "cam=L2_Foundry",
+        "gateAllowed": false,
+        "verdict": "BLOCKED_RIVER_LOCKED_S0",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      },
+      {
+        "sample": "C01",
+        "cam": "cam=L3_Work",
+        "gateAllowed": false,
+        "verdict": "BLOCKED_RIVER_LOCKED_S0",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      },
+      {
+        "sample": "C01",
+        "cam": "eco=ocean&cam=Ocean_L2",
+        "gateAllowed": false,
+        "verdict": "BLOCKED_RIVER_LOCKED_S0",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      },
+      {
+        "sample": "C01",
+        "cam": "eco=ocean&cam=Ocean_L3",
+        "gateAllowed": false,
+        "verdict": "BLOCKED_RIVER_LOCKED_S0",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      },
+      {
+        "sample": "UNKNOWN",
+        "cam": "cam=L2_Foundry",
+        "gateAllowed": false,
+        "verdict": "REJECT_UNKNOWN_SAMPLE_ID",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      },
+      {
+        "sample": "UNKNOWN",
+        "cam": "cam=L3_Work",
+        "gateAllowed": false,
+        "verdict": "REJECT_UNKNOWN_SAMPLE_ID",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      },
+      {
+        "sample": "UNKNOWN",
+        "cam": "eco=ocean&cam=Ocean_L2",
+        "gateAllowed": false,
+        "verdict": "REJECT_UNKNOWN_SAMPLE_ID",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      },
+      {
+        "sample": "UNKNOWN",
+        "cam": "eco=ocean&cam=Ocean_L3",
+        "gateAllowed": false,
+        "verdict": "REJECT_UNKNOWN_SAMPLE_ID",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      },
+      {
+        "sample": "EMPTY",
+        "cam": "cam=L2_Foundry",
+        "gateAllowed": false,
+        "verdict": "REJECT_EXPLICIT_EMPTY_INPUT",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      },
+      {
+        "sample": "EMPTY",
+        "cam": "cam=L3_Work",
+        "gateAllowed": false,
+        "verdict": "REJECT_EXPLICIT_EMPTY_INPUT",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      },
+      {
+        "sample": "EMPTY",
+        "cam": "eco=ocean&cam=Ocean_L2",
+        "gateAllowed": false,
+        "verdict": "REJECT_EXPLICIT_EMPTY_INPUT",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      },
+      {
+        "sample": "EMPTY",
+        "cam": "eco=ocean&cam=Ocean_L3",
+        "gateAllowed": false,
+        "verdict": "REJECT_EXPLICIT_EMPTY_INPUT",
+        "non_black_px": 0,
+        "net_req": 0,
+        "net_bytes": 0,
+        "simDispatch": 0
+      }
+    ],
+    "goal3_m7_regression": {
+      "l3_102f": {
+        "packFetchCount": 10,
+        "packDuplicateFetchCount": 0,
+        "packDuplicateBytes": 0,
+        "e7PackFetchCount": 7,
+        "e7PackDuplicateFetchCount": 0,
+        "e7PackFallbackCount": 0,
+        "networkBytesTotal": 24863462,
+        "readerGlReadPixelsCount": 0,
+        "imageDecoderCount": 952,
+        "l2NetworkBytes": 0,
+        "l4NetworkBytes": 0,
+        "oceanNetworkBytes": 0,
+        "shipmentCount": 1,
+        "simDispatch": 0
+      },
+      "l4_e8_all_presets": {
+        "bronze_clean": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0,
+          "gl2_vs_c2d_diff_px": 0,
+          "max_G_minus_R_bronze": -1
+        },
+        "stateC_RGB": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0,
+          "gl2_vs_c2d_diff_px": 0,
+          "max_G_minus_R_bronze": 15
+        },
+        "stateC_Boff": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0,
+          "gl2_vs_c2d_diff_px": 0,
+          "max_G_minus_R_bronze": 0
+        },
+        "stateC_Bonly": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0,
+          "gl2_vs_c2d_diff_px": 0,
+          "max_G_minus_R_bronze": 14
+        },
+        "stateM75_RGB": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0,
+          "gl2_vs_c2d_diff_px": 0,
+          "max_G_minus_R_bronze": 13
+        },
+        "stateM75_Bonly": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0,
+          "gl2_vs_c2d_diff_px": 0,
+          "max_G_minus_R_bronze": 13
+        },
+        "clean": {
+          "c2d_vs_py_lsb": 0,
+          "gl2_vs_c2d_lsb": 0,
+          "gl2_vs_c2d_diff_px": 0
+        }
+      },
+      "l4_e8_f038_dyn_gl2_vs_c2d_lsb": 0,
+      "l4_e8_f038_dyn_gl2_vs_c2d_diff_px": 0,
+      "l4_e8_B_nonmetal_max_lsb": 0,
+      "l4_e8_max_G_minus_R_bronze": 15,
+      "l4_resident_after_leave_bytes": 0,
+      "bench_url_smoke": {
+        "error": null,
+        "schema": "starfire.m8.device_self_benchmark.v1",
+        "result_count": 4,
+        "maxSamplersUsedPerPass": 14,
+        "d3d11TextureRedlinePass": true
+      }
+    },
+    "errors": []
+  },
+  "summary": {
+    "passed": 20,
+    "total": 20,
+    "all_pass": true,
+    "elapsed_sec": 247.46
+  }
+}
