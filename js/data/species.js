@@ -16,25 +16,25 @@
     fungi: '真菌'
   };
 
-  // 六大结构性生态分歧分组（真·规则改写级）
+  // 六大结构性生态分歧分组（真·规则改写级；独居伏击的蛛族不归集群蚁巢）
   const AQUATIC_SET = new Set(['octigoran', 'teuthid', 'carcinid', 'cetacean', 'laminarian']);
   const FUNGI_SET = new Set(['lichenoid', 'mycelial', 'agaric']);
   const CARNIVORE_SET = new Set(['lupine', 'felid', 'mantis']);
   const PLANT_SET = new Set(['laminarian', 'arborean', 'cactoid', 'dionaean']);
   const AVIAN_SET = new Set(['corvid', 'pterosaur']);
-  const SWARM_SET = new Set(['antid', 'arachnid']);
+  const SWARM_SET = new Set(['antid']);
 
   const CLADE_RULES = {
     fungi_compost: {
       id: 'fungi_compost',
       name: '菌丝腐殖闭环',
       oceanName: '深海腐殖闭环',
-      summary: '不依赖标准农田：林木工(+0.62/人)与采石工(+0.45/人)直接产出腐殖养分，产业网灰肥闭环额外转化富余木材为粮，且余粮几乎不腐败。',
-      oceanSummary: '不依赖标准藻田：采藻工(+0.62/人)与采礁工(+0.45/人)直接产出腐殖养分，闭环额外转化富余藻材为食源，且储粮几乎不腐败。',
-      lumberFoodPerWorker: 0.62,
-      quarryFoodPerWorker: 0.45,
+      summary: '不依赖标准农田（标准农田 -15%）：林木工(+0.96/人)与采石工(+0.70/人)直接产出腐殖养分，灰肥闭环额外转化富余木材为养分，专属食源上限 +35%。',
+      oceanSummary: '不依赖标准藻田（标准藻田 -15%）：巨藻采割工(+0.96/人)与玄武采掘工(+0.70/人)直接产出腐殖养分，矿碱闭环额外转化富余藻材为食源，专属藻窖上限 +35%。',
+      lumberFoodPerWorker: 0.96,
+      quarryFoodPerWorker: 0.70,
       farmMult: 0.85,
-      spoilageMult: 0.30,
+      foodCapMult: 1.35,
       compostMode: true
     },
     carnivore_hunt: {
@@ -42,7 +42,7 @@
       name: '围猎蓄牧与战团供粮',
       oceanName: '海沟围猎与卫阵供粮',
       summary: '改写农耕结构：农田效率 -35%，但围猎营与畜牧栏 +60%，且每名闲置卫士自动巡猎供粮(+0.80/人)与毛皮(+0.22/人)，卫士士气压力减半。',
-      oceanSummary: '改写藻田结构：藻田效率 -35%，但深海捕捞与养殖栏 +60%，且每名闲置礁卫自动巡猎供藻贝(+0.80/人)与韧皮(+0.22/人)，卫士士气压力减半。',
+      oceanSummary: '改写藻田结构：藻田效率 -35%，但深海捕捞与养殖栏 +60%，且每名闲置礁卫自动巡猎供藻贝(+0.80/人)与韧皮(+0.22/人)，礁卫士气压力减半。',
       farmMult: 0.65,
       huntBuildingMult: 1.60,
       guardFoodPerFreeSoldier: 0.80,
@@ -53,13 +53,15 @@
       id: 'plant_photosyn',
       name: '光合节律与树脂矿化',
       oceanName: '表光节律与礁根矿化',
-      summary: '口粮消耗 -25%，晴暖季产出 +12%、阴寒季 -14%；根系随人口持续分泌硬化树脂补充石料与黏土，人口生长 -12% 但单人效率 +9%。',
-      oceanSummary: '藻贝消耗 -25%，清流暖季产出 +12%、浊寒季 -14%；根系随人口持续析出玄武矿质补充礁石与硅泥，人口生长 -12% 但单人效率 +9%。',
+      summary: '养分消耗 -25%，春夏晴暖产出 +12%、秋冬阴寒 -12%；根系随人口持续分泌硬化树脂补充石料与黏土，人口生长 -12% 但单人效率 +9%。',
+      oceanSummary: '藻贝消耗 -25%，暖盛清流产出 +12%、寒浊暗流 -12%；假根随人口持续生物矿化补充礁石与硅泥，族群生长 -12% 但单人效率 +9%。',
       foodConsumeMult: 0.75,
       sunnySeasonProdMult: 1.12,
-      dimSeasonProdMult: 0.86,
+      dimSeasonProdMult: 0.88,
       sappyStonePerPop: 0.05,
       sappyStoneBase: 0.22,
+      sappyClayPerPop: 0.025,
+      sappyClayBase: 0.12,
       popGrowthMult: 0.88,
       workerEffMult: 1.09
     },
@@ -67,8 +69,8 @@
       id: 'insectoid_swarm',
       name: '集群高密度巢穴',
       oceanName: '集群高密度礁巢',
-      summary: '改写人口结构：住房人口上限 +55%、人口增速 +35%、个体口粮消耗 -28%，但单人基础效率 -18%；全建筑涨价蠕变 -0.02 且拥挤士气压力减半。',
-      oceanSummary: '改写人口结构：礁居人口上限 +55%、人口增速 +35%、个体藻贝消耗 -28%，但单人基础效率 -18%；全建筑涨价蠕变 -0.02 且拥挤士气压力减半。',
+      summary: '改写人口结构：住房人口上限 +55%、人口增速 +35%、个体口粮消耗 -28%，但单人基础效率 -18%；全建筑涨价蠕变 -0.02 且高密度拥挤士气压力减半。',
+      oceanSummary: '改写族群结构：礁居族群上限 +55%、族群增速 +35%、个体藻贝消耗 -28%，但单人基础效率 -18%；全设施涨价蠕变 -0.02 且高密度拥挤士气压力减半。',
       housingCapMult: 1.55,
       popGrowthMult: 1.35,
       foodConsumeMult: 0.72,
@@ -80,11 +82,11 @@
       id: 'avian_sky',
       name: '高空商运与勘探专精',
       oceanName: '高流商运与勘探专精',
-      summary: '天然 +1 免费商帮运力，地貌勘探提速 +30%，袭扰预警翻倍且战损 -15%；轻骨体格令深井金属采矿 -10%。',
-      oceanSummary: '天然 +1 免费洋流商运力，海沟勘探提速 +30%，袭扰预警翻倍且战损 -15%；深井热泉采矿 -10%。',
+      summary: '天然 +1 免费商帮订单位，地貌勘探提速 +30%，战术快掠休整冷却 -25% 且战损 -15%；轻骨体格令深井金属采矿 -10%。',
+      oceanSummary: '天然 +1 免费洋流订单位，海床勘探提速 +30%，战术快掠休整冷却 -25% 且战损 -15%；深井热泉采矿 -10%。',
       freeTradeRoutes: 1,
       scoutSpeedMult: 1.30,
-      raidWarnMult: 2.0,
+      raidCdMult: 0.75,
       raidLossMult: 0.85,
       oreMult: 0.90
     },
@@ -93,14 +95,14 @@
       name: '均衡定居体系',
       oceanName: '均衡浅礁体系',
       summary: '完整适配标准农耕、矿冶闭环与均衡城邦制度，无结构性短板。',
-      oceanSummary: '完整适配标准潮汐藻田、热泉闭环与均衡深海城邦制度，无结构性短板。'
+      oceanSummary: '完整适配标准潮汐藻田、热泉闭环与均衡深海城礁制度，无结构性短板。'
     }
   };
 
   // 水栖栖息地通用底层规则（5 族共享，100% 零明火/零干陆禁用词）
   const AQUATIC_HABITAT_RULE = {
     name: '深海热泉与洋流法则',
-    summary: '全文明依托深海热泉压差、沉降化学与洋流涡轮运转（高温热泉设施造价 +5%），免疫贫流与浊流减益，洋流商帮运量 +10%。',
+    summary: '全文明依托深海热泉压差、电化学沉积与洋流涡轮运转（高温热泉设施造价 +5%），免疫贫流与浊流减益，洋流商帮运量 +10%。',
     fireSmeltCostMult: 1.05,
     tradeVolumeMult: 1.10,
     rainMoraleImmune: true,
@@ -127,11 +129,11 @@
     {
       id: 'avian', kingdom: 'animal', name: '鸟类', shortName: '鸟类', latin: '中空羽翼系',
       sharedTraitName: '轻骨远视',
-      mods: { stoneBuildCostMult: 0.90, raidWarnMult: 2.0 }
+      mods: { stoneBuildCostMult: 0.90, scoutSpeedMult: 1.12 }
     },
     {
       id: 'insectoid', kingdom: 'animal', name: '节肢', shortName: '节肢', latin: '外骨骼系',
-      sharedTraitName: '信息素分工',
+      sharedTraitName: '几丁外甲',
       mods: { costScaleDelta: -0.01, overcrowdMoralePenaltyMult: 0.65 }
     },
     {
@@ -156,7 +158,7 @@
     }
   ];
 
-  // 2. 23 个物种（单一数据源）
+  // 2. 23 个物种（单一数据源，全修饰符 100% 实装零死字段）
   const SPECIES_CATALOG = [
     {
       id: 'homo_sapiens', genusId: 'humanoid', name: '人类', clade: '全能均衡', move: 'walk',
@@ -182,7 +184,7 @@
       traits: [
         { name: '狼群围猎', tone: 'pos', mods: { armyPowerMult: 1.18, raidLootMult: 1.18 } },
         { name: '长途奔袭', tone: 'pos', mods: { scoutSpeedMult: 1.20, tradeVolumeMult: 1.14 } },
-        { name: '粗放思辨', tone: 'neg', mods: { techCostMult: 1.04 } }
+        { name: '粗放思辨', tone: 'neg', mods: { techCostMult: 1.02 } }
       ]
     },
     {
@@ -196,9 +198,9 @@
     },
     {
       id: 'gecko', genusId: 'reptilian', name: '壁虎族', clade: '攀岩伪装', move: 'walk',
-      tagline: '攀崖采矿与拟态保命出众，但天冷易迟缓',
+      tagline: '攀崖采矿与拟态隐匿出众，但天冷易迟缓',
       traits: [
-        { name: '变色伪装', tone: 'pos', mods: { raidLossMult: 0.65 } },
+        { name: '变色伪装', tone: 'pos', mods: { raidLossMult: 0.65, buildCostMult: 0.95 } },
         { name: '飞檐走壁', tone: 'pos', mods: { stoneMult: 1.12, oreMult: 1.12, craftMult: 1.05 } },
         { name: '冷血怕冻', tone: 'neg', mods: { winterPenaltyMult: 1.35 } }
       ]
@@ -209,16 +211,16 @@
       traits: [
         { name: '厚重龟壳', tone: 'pos', mods: { raidLossMult: 0.58, capMult: 1.15 } },
         { name: '长寿积累', tone: 'pos', mods: { knowledgeMult: 1.12 } },
-        { name: '慢性子', tone: 'neg', mods: { popGrowthMult: 0.88, queueSpeedMult: 0.86 } }
+        { name: '慢性子', tone: 'neg', mods: { popGrowthMult: 0.88, scoutSpeedMult: 0.84, craftSpeedMult: 0.92 } }
       ]
     },
     {
       id: 'corvid', genusId: 'avian', name: '鸦族', clade: '巧嘴智禽', move: 'fly',
       tagline: '极善储藏与巧造器具，精打细算但近战脆弱',
       traits: [
-        { name: '储藏能手', tone: 'pos', mods: { knowledgeCapMult: 1.14, spoilageMult: 0.55, goldMult: 1.08 } },
+        { name: '储藏能手', tone: 'pos', mods: { knowledgeCapMult: 1.14, foodCapMult: 1.25, goldMult: 1.08 } },
         { name: '巧嘴造物', tone: 'pos', mods: { craftMult: 1.07 } },
-        { name: '骨质轻脆', tone: 'neg', mods: { raidLossMult: 1.18 } }
+        { name: '骨质轻脆', tone: 'neg', mods: { raidLossMult: 1.18, armyPowerMult: 0.86 } }
       ]
     },
     {
@@ -241,15 +243,15 @@
     },
     {
       id: 'mantis', genusId: 'insectoid', name: '螳螂族', clade: '镰刀猎手', move: 'walk',
-      tagline: '锋刃前肢精于冶锻与搏杀，但独居占房多',
+      tagline: '锋刃前肢精于冶锻、工艺与精准伏击，但独居占房略多',
       traits: [
-        { name: '快刀前肢', tone: 'pos', mods: { metalCraftMult: 1.12, armyPowerMult: 1.20 } },
-        { name: '以战养战', tone: 'pos', mods: { raidLootMult: 1.25 } },
-        { name: '独来独往', tone: 'neg', mods: { housingCapMult: 0.90 } }
+        { name: '快刀前肢', tone: 'pos', mods: { metalCraftMult: 1.14, craftMult: 1.08, armyPowerMult: 1.20 } },
+        { name: '精准洞察', tone: 'pos', mods: { raidLootMult: 1.25, knowledgeMult: 1.06 } },
+        { name: '独来独往', tone: 'neg', mods: { housingCapMult: 0.94 } }
       ]
     },
     {
-      id: 'octigoran', genusId: 'aquatic_symbiotic', name: '章鱼族', clade: '八腕多开', move: 'swim', queueBonus: 2,
+      id: 'octigoran', genusId: 'aquatic_symbiotic', name: '章鱼族', clade: '八腕多开', move: 'swim',
       tagline: '八条腕足并发建造与精炼，皮肤变色瞬时传讯',
       traits: [
         { name: '八腕多开', tone: 'pos', mods: { queueCapBonus: 2, craftMult: 1.09 } },
@@ -259,20 +261,20 @@
     },
     {
       id: 'chlorosalamander', genusId: 'amphibian', name: '绿螈族', clade: '共生绿藻', move: 'swim',
-      tagline: '晴日共生绿藻省口粮、断肢再生抗伤，唯独怕阴冷',
+      tagline: '晴日共生绿藻省口粮、断肢再生抗伤稳生态，唯独怕阴冷',
       traits: [
         { name: '共生省粮', tone: 'pos', mods: { sunnyFoodConsumeMult: 0.78 } },
-        { name: '断肢再生', tone: 'pos', mods: { raidLossMult: 0.62 } },
+        { name: '断肢再生', tone: 'pos', mods: { raidLossMult: 0.62, moraleBonus: 4, ecoBiomassRegenMult: 1.15 } },
         { name: '怕阴雨霜雪', tone: 'neg', mods: { cloudyRainProdMult: 0.88 } }
       ]
     },
     {
       id: 'teuthid', genusId: 'aquatic_symbiotic', name: '乌贼族', clade: '发光群游', move: 'swim',
-      tagline: '寒浊深流中发光成阵，科研与集群战力俱佳',
+      tagline: '寒浊深流中发光成阵，科研与集群战力俱佳但柔体缺甲',
       traits: [
         { name: '深流发光', tone: 'pos', mods: { winterStormProdMult: 1.14, knowledgeMult: 1.12 } },
         { name: '成群结阵', tone: 'pos', mods: { armyPowerMult: 1.18 } },
-        { name: '柔体缺甲', tone: 'neg', mods: { raidLossMult: 1.18 } }
+        { name: '柔体缺甲', tone: 'neg', mods: { raidLossMult: 1.18, buildCostMult: 1.04 } }
       ]
     },
     {
@@ -286,10 +288,10 @@
     },
     {
       id: 'arachnid', genusId: 'insectoid', name: '蛛族', clade: '织网伏击', move: 'walk',
-      tagline: '吐丝精纺与光学细作独步天下，但严冬略显迟钝',
+      tagline: '独居伏击、吐丝精纺与光学细作独步天下，但严冬略显迟钝',
       traits: [
         { name: '丝线巧手', tone: 'pos', mods: { glassCraftMult: 1.14, craftMult: 1.08 } },
-        { name: '织网伏击', tone: 'pos', mods: { armyPowerMult: 1.14 } },
+        { name: '织网伏击', tone: 'pos', mods: { armyPowerMult: 1.14, raidLootMult: 1.12 } },
         { name: '畏寒休眠', tone: 'neg', mods: { winterPenaltyMult: 1.32 } }
       ]
     },
@@ -322,10 +324,10 @@
     },
     {
       id: 'cactoid', genusId: 'plant', name: '仙人掌族', clade: '荒漠储水', move: 'sessile', sessile: true,
-      tagline: '旱季储水、浑身尖刺护体，但连绵雨季效率低',
+      tagline: '旱季储水、浑身尖刺护体扩容，但连绵雨季效率低',
       traits: [
-        { name: '茎干储水', tone: 'pos', mods: { droughtFoodConsumeMult: 0.65 } },
-        { name: '尖刺重甲', tone: 'pos', mods: { raidLossMult: 0.70 } },
+        { name: '茎干储水', tone: 'pos', mods: { droughtFoodConsumeMult: 0.65, foodCapMult: 1.22 } },
+        { name: '尖刺重甲', tone: 'pos', mods: { raidLossMult: 0.70, armyPowerMult: 1.14 } },
         { name: '怕涝积水', tone: 'neg', mods: { rainProdMult: 0.86 } }
       ]
     },
@@ -349,20 +351,20 @@
     },
     {
       id: 'mycelial', genusId: 'fungi', name: '菌网族', clade: '地下大网', move: 'sessile', sessile: true,
-      tagline: '地下巨网同步思考协作，避强日照而兴于阴凉',
+      tagline: '地下巨网同步思考协作、深层腐解储养，避强日照而兴于阴凉',
       traits: [
         { name: '全网协同', tone: 'pos', mods: { knowledgeMult: 1.12, allProdMult: 1.03 } },
-        { name: '深层分解', tone: 'pos', mods: { spoilageMult: 0.70 } },
+        { name: '深层分解', tone: 'pos', mods: { foodCapMult: 1.25, craftMult: 1.07 } },
         { name: '畏惧烈日', tone: 'neg', mods: { sunnyDayProdMult: 0.88 } }
       ]
     },
     {
       id: 'agaric', genusId: 'fungi', name: '伞菌族', clade: '孢子云', move: 'sessile', sessile: true,
-      tagline: '孢子随风爆发繁衍与商贸，但个体寿命短难积学问',
+      tagline: '孢子随风爆发繁衍与商贸，但个体寿命略短',
       traits: [
-        { name: '孢子弥散', tone: 'pos', mods: { popGrowthMult: 1.22, tradeVolumeMult: 1.12 } },
+        { name: '孢子弥散', tone: 'pos', mods: { popGrowthMult: 1.22, tradeVolumeMult: 1.12, knowledgeCapMult: 1.06 } },
         { name: '迅速腐解', tone: 'pos', mods: { foodMult: 1.12 } },
-        { name: '子实短寿', tone: 'neg', mods: { knowledgeMult: 0.90 } }
+        { name: '子实短寿', tone: 'neg', mods: { knowledgeMult: 0.94 } }
       ]
     }
   ];
@@ -460,15 +462,19 @@
     const L = isAq ? {
       food: '藻贝产粮', farm: '藻田效率', hunt: '深海捕捞', lumber: '巨藻采割',
       stone: '玄武采掘', ore: '热泉采矿', coal: '硫碳采掘', gold: '珠贝税收',
-      know: '铭典与博物', craft: '深海精炼', metal: '合金冶铸', glass: '晶镜熔铸',
+      know: '铭典与博物', craft: '深海精炼', metal: '合金冶铸', glass: '晶镜矿化',
       fireCost: '高温热泉设施造价', winter: '寒流', drought: '贫流期', sunny: '清流暖季',
-      rain: '浊流期', build: '营建造价', stoneBuild: '玄武建造耗料', cap: '礁窖仓容'
+      rain: '浊流期', build: '营建造价', stoneBuild: '玄武建造耗料', cap: '礁窖仓容',
+      housing: '礁居族群上限', pop: '族群增长', consume: '族群藻贝消耗', foodCap: '专属藻窖上限',
+      ecoBio: '海藻床恢复'
     } : {
       food: '食源产出', farm: '农田效率', hunt: '渔猎产出', lumber: '林木采伐',
       stone: '采石产出', ore: '金属采矿', coal: '煤炭采掘', gold: '金币税收',
       know: '知识与科学', craft: '手工精炼', metal: '金属冶锻', glass: '织物与玻璃',
       fireCost: '高温冶炼设施造价', winter: '冬季', drought: '干旱', sunny: '晴朗天气',
-      rain: '阴雨天气', build: '建筑造价', stoneBuild: '建筑石料花费', cap: '物理仓容池'
+      rain: '阴雨霜雪', build: '建筑造价', stoneBuild: '建筑石料花费', cap: '物理仓容池',
+      housing: '住房人口上限', pop: '人口增长', consume: '人口食源消耗', foodCap: '专属食源上限',
+      ecoBio: '地表肥力恢复'
     };
 
     if (patch.allProdMult && patch.allProdMult !== 1) parts.push(`全文明产出 ${pct(patch.allProdMult)}`);
@@ -484,6 +490,7 @@
     if (patch.gatherClickMult && patch.gatherClickMult !== 1) parts.push(`亲手采集 ${pct(patch.gatherClickMult)}`);
     if (patch.workerEffMult && patch.workerEffMult !== 1) parts.push(`单人劳效 ${pct(patch.workerEffMult)}`);
     if (patch.craftMult && patch.craftMult !== 1) parts.push(`${L.craft} ${pct(patch.craftMult)}`);
+    if (patch.craftSpeedMult && patch.craftSpeedMult !== 1) parts.push(`工坊产速 ${pct(patch.craftSpeedMult)}`);
     if (patch.metalCraftMult && patch.metalCraftMult !== 1) parts.push(`${L.metal} ${pct(patch.metalCraftMult)}`);
     if (patch.glassCraftMult && patch.glassCraftMult !== 1) parts.push(`${L.glass} ${pct(patch.glassCraftMult)}`);
     if (patch.buildCostMult && patch.buildCostMult !== 1) parts.push(`${L.build} ${pct(patch.buildCostMult)}`);
@@ -492,27 +499,28 @@
     if (patch.fireSmeltCostMult && patch.fireSmeltCostMult !== 1) parts.push(`${L.fireCost} ${pct(patch.fireSmeltCostMult)}`);
     if (patch.costScaleDelta) parts.push(`建筑蠕变 ${patch.costScaleDelta > 0 ? '+' : ''}${patch.costScaleDelta.toFixed(2)}`);
     if (patch.capMult && patch.capMult !== 1) parts.push(`${L.cap} ${pct(patch.capMult)}`);
+    if (patch.foodCapMult && patch.foodCapMult !== 1) parts.push(`${L.foodCap} ${pct(patch.foodCapMult)}`);
     if (patch.knowledgeCapMult && patch.knowledgeCapMult !== 1) parts.push(`${L.know}上限 ${pct(patch.knowledgeCapMult)}`);
-    if (patch.housingCapMult && patch.housingCapMult !== 1) parts.push(`住房人口上限 ${pct(patch.housingCapMult)}`);
-    if (patch.popGrowthMult && patch.popGrowthMult !== 1) parts.push(`人口增长 ${pct(patch.popGrowthMult)}`);
-    if (patch.foodConsumeMult && patch.foodConsumeMult !== 1) parts.push(`人口口粮消耗 ${pct(patch.foodConsumeMult)}`);
-    if (patch.spoilageMult && patch.spoilageMult !== 1) parts.push(`余粮腐败 ${pct(patch.spoilageMult)}`);
+    if (patch.housingCapMult && patch.housingCapMult !== 1) parts.push(`${L.housing} ${pct(patch.housingCapMult)}`);
+    if (patch.popGrowthMult && patch.popGrowthMult !== 1) parts.push(`${L.pop} ${pct(patch.popGrowthMult)}`);
+    if (patch.foodConsumeMult && patch.foodConsumeMult !== 1) parts.push(`${L.consume} ${pct(patch.foodConsumeMult)}`);
     if (patch.queueCapBonus) parts.push(`建造队列 +${patch.queueCapBonus}`);
-    if (patch.queueSpeedMult && patch.queueSpeedMult !== 1) parts.push(`队列建造速度 ${pct(patch.queueSpeedMult)}`);
     if (patch.armyPowerMult && patch.armyPowerMult !== 1) parts.push(`全军战力 ${pct(patch.armyPowerMult)}`);
-    if (patch.raidLossMult && patch.raidLossMult !== 1) parts.push(`遭袭战损 ${pct(patch.raidLossMult)}`);
+    if (patch.raidLossMult && patch.raidLossMult !== 1) parts.push(`快掠战损与休整 ${pct(patch.raidLossMult)}`);
+    if (patch.raidCdMult && patch.raidCdMult !== 1) parts.push(`快掠冷却 ${pct(patch.raidCdMult)}`);
     if (patch.raidLootMult && patch.raidLootMult !== 1) parts.push(`突袭战利品 ${pct(patch.raidLootMult)}`);
-    if (patch.raidWarnMult && patch.raidWarnMult > 1) parts.push(`袭扰预警 ×${patch.raidWarnMult}`);
     if (patch.scoutSpeedMult && patch.scoutSpeedMult !== 1) parts.push(`勘探速度 ${pct(patch.scoutSpeedMult)}`);
     if (patch.tradeVolumeMult && patch.tradeVolumeMult !== 1) parts.push(`商帮运量 ${pct(patch.tradeVolumeMult)}`);
     if (patch.tradeDiscountMult && patch.tradeDiscountMult !== 1) parts.push(`市场采购价 ${pct(patch.tradeDiscountMult)}`);
+    if (patch.freeTradeRoutes) parts.push(`商帮可接订单 +${patch.freeTradeRoutes}`);
     if (patch.moraleBonus) parts.push(`基础士气 ${patch.moraleBonus > 0 ? '+' : ''}${patch.moraleBonus}%`);
     if (patch.overcrowdMoralePenaltyMult && patch.overcrowdMoralePenaltyMult < 1) parts.push(`拥挤士气压力 ${pct(patch.overcrowdMoralePenaltyMult)}`);
+    if (patch.ecoBiomassRegenMult && patch.ecoBiomassRegenMult !== 1) parts.push(`${L.ecoBio} ${pct(patch.ecoBiomassRegenMult)}`);
     if (patch.winterPenaltyMult && patch.winterPenaltyMult !== 1) parts.push(`${L.winter}减产幅度 ${pct(patch.winterPenaltyMult)}`);
     if (patch.winterStormProdMult && patch.winterStormProdMult !== 1) parts.push(`${L.winter}与恶劣工况产出 ${pct(patch.winterStormProdMult)}`);
     if (patch.sunnyDayProdMult && patch.sunnyDayProdMult !== 1) parts.push(`${L.sunny}产出 ${pct(patch.sunnyDayProdMult)}`);
-    if (patch.sunnyFoodConsumeMult && patch.sunnyFoodConsumeMult !== 1) parts.push(`${L.sunny}口粮消耗 ${pct(patch.sunnyFoodConsumeMult)}`);
-    if (patch.droughtFoodConsumeMult && patch.droughtFoodConsumeMult !== 1) parts.push(`${L.drought}口粮消耗 ${pct(patch.droughtFoodConsumeMult)}`);
+    if (patch.sunnyFoodConsumeMult && patch.sunnyFoodConsumeMult !== 1) parts.push(`${L.sunny}${isAq ? '藻贝' : '食源'}消耗 ${pct(patch.sunnyFoodConsumeMult)}`);
+    if (patch.droughtFoodConsumeMult && patch.droughtFoodConsumeMult !== 1) parts.push(`${L.drought}${isAq ? '藻贝' : '食源'}消耗 ${pct(patch.droughtFoodConsumeMult)}`);
     if (patch.cloudyRainProdMult && patch.cloudyRainProdMult !== 1) parts.push(`${L.rain}产出 ${pct(patch.cloudyRainProdMult)}`);
     if (patch.rainProdMult && patch.rainProdMult !== 1) parts.push(`${L.rain}产出 ${pct(patch.rainProdMult)}`);
     if (patch.weatherPenaltyMult && patch.weatherPenaltyMult !== 1) parts.push(`恶劣环境减益 ${pct(patch.weatherPenaltyMult)}`);
@@ -557,18 +565,17 @@
       costScaleDelta: 0.0,
 
       capMult: 1.0,
+      foodCapMult: 1.0,
       knowledgeCapMult: 1.0,
       housingCapMult: 1.0,
       popGrowthMult: 1.0,
       foodConsumeMult: 1.0,
-      spoilageMult: 1.0,
       queueCapBonus: 0,
-      queueSpeedMult: 1.0,
 
       armyPowerMult: 1.0,
       raidLossMult: 1.0,
+      raidCdMult: 1.0,
       raidLootMult: 1.0,
-      raidWarnMult: 1.0,
       scoutSpeedMult: 1.0,
       tradeDiscountMult: 1.0,
       tradeVolumeMult: 1.0,
@@ -604,6 +611,8 @@
       dimSeasonProdMult: 1.0,
       sappyStonePerPop: 0,
       sappyStoneBase: 0,
+      sappyClayPerPop: 0,
+      sappyClayBase: 0,
 
       // 星球地质词缀附加参数
       nodeMults: {},
@@ -618,9 +627,9 @@
     'lumberMult', 'stoneMult', 'fursMult', 'oreMult', 'coalMult', 'goldMult',
     'knowledgeMult', 'gatherClickMult', 'workerEffMult', 'craftMult', 'craftSpeedMult',
     'metalCraftMult', 'glassCraftMult', 'buildCostMult', 'stoneBuildCostMult',
-    'techCostMult', 'fireSmeltCostMult', 'capMult', 'knowledgeCapMult', 'housingCapMult',
-    'popGrowthMult', 'foodConsumeMult', 'spoilageMult', 'queueSpeedMult',
-    'armyPowerMult', 'raidLossMult', 'raidLootMult', 'raidWarnMult', 'scoutSpeedMult',
+    'techCostMult', 'fireSmeltCostMult', 'capMult', 'foodCapMult', 'knowledgeCapMult', 'housingCapMult',
+    'popGrowthMult', 'foodConsumeMult',
+    'armyPowerMult', 'raidLossMult', 'raidCdMult', 'raidLootMult', 'scoutSpeedMult',
     'tradeDiscountMult', 'tradeVolumeMult', 'overcrowdMoralePenaltyMult', 'soldierMoralePenaltyMult',
     'winterStormProdMult', 'sunnyDayProdMult', 'sunnyFoodConsumeMult',
     'droughtFoodConsumeMult', 'cloudyRainProdMult', 'rainProdMult',
@@ -632,7 +641,7 @@
     'costScaleDelta', 'queueCapBonus', 'freeTradeRoutes', 'moraleBonus',
     'summerProdBonus', 'droughtChanceBonus', 'lumberFoodPerWorker',
     'quarryFoodPerWorker', 'guardFoodPerFreeSoldier', 'guardFursPerFreeSoldier',
-    'sappyStonePerPop', 'sappyStoneBase'
+    'sappyStonePerPop', 'sappyStoneBase', 'sappyClayPerPop', 'sappyClayBase'
   ]);
 
   const BOOL_OR_KEYS = new Set([

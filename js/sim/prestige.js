@@ -1,13 +1,14 @@
 // 星火 Sim Core V3 · 纯逻辑星火重置（Prestige / Ascension）与 CRISPR 元成长核心
 // 0 localStorage 依赖；首轮 0 声望严格返回中性值（0 / 1.0），Era 3 末接通 T1 临界星火重置与多周目闭环
+// 余烬全局产率按「70% 历史累计余烬 + 30% 当前持有余烬」计算，花余烬买 CRISPR 永远正向收益！
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('../data/mechanics'));
+    module.exports = factory(require('../data/mechanics'), require('../data/species'));
   } else {
     root.STARFIRE_V3 = root.STARFIRE_V3 || {};
-    root.STARFIRE_V3.prestige = factory(root.STARFIRE_V3.mechanics);
+    root.STARFIRE_V3.prestige = factory(root.STARFIRE_V3.mechanics, root.STARFIRE_V3.species);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (mechanics) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (mechanics, species) {
   'use strict';
 
   const LN_50 = Math.log(50);
@@ -16,6 +17,7 @@
     return {
       version: 3,
       embers: 0,
+      lifetimeEmbers: 0,
       phage: 0,
       darkSparks: 0,
       masteryPct: 0,
@@ -23,14 +25,23 @@
       completedSpecies: {},
       unlockedTiers: {},
       crispr: {
-        creep: 0,        // 0..5：建筑蠕变 -0.015/级
-        store: 0,        // 0..4：物理仓容与上限折叠扩容
-        crafty: 0,       // 0..3：1=1.5x速, 2=1.35x效, 3=1.75x效
-        queue: 0,        // 0..2：1=+2格, 2=×2
-        evolve: 0,       // 0..4：Era 0 演化加速与 DNA 减费
-        web_mastery: 0   // 0..3：产业网基准 +6%/级 & 实证样本 +20%/级
+        creep: 0,        // 0..5：建筑蠕变 -0.02/级
+        store: 0,        // 0..4：全仓容与上限 +16%/级 + 累计余烬扩容
+        crafty: 0,       // 0..3：1=1.45x速+1.12x效, 2=1.35x效, 3=1.70x效
+        queue: 0,        // 0..2：1=+2格&-5%造价, 2=×2格&-10%造价
+        evolve: 0,       // 0..4：Era 0 +50%/级速 & -18%/级费
+        web_mastery: 0   // 0..3：产业网基准 +8%/级 & 实证 +25%/级 & 高完整度知识 +8%/级
       }
     };
+  }
+
+  function calcSpentCrispr(crispr) {
+    let spent = 0;
+    for (const def of (mechanics.CRISPR_UPGRADES || [])) {
+      const lv = Math.max(0, Math.min(def.maxLevel, Math.floor((crispr && crispr[def.id]) || 0)));
+      for (let i = 0; i < lv; i++) spent += (def.costs[i] || 0);
+    }
+    return spent;
   }
 
   function sanitizePrestige(raw) {
@@ -58,18 +69,22 @@
     d.crispr.queue = Math.max(0, Math.min(2, Math.floor(Number(c.queue) || 0)));
     d.crispr.evolve = Math.max(0, Math.min(4, Math.floor(Number(c.evolve) || 0)));
     d.crispr.web_mastery = Math.max(0, Math.min(3, Math.floor(Number(c.web_mastery) || 0)));
+    const spent = calcSpentCrispr(d.crispr);
+    d.lifetimeEmbers = Math.max(Math.floor(Number(raw.lifetimeEmbers) || 0), d.embers + spent);
     return d;
   }
 
   function getEmberBonus(p, activeChallenges) {
     if (!p) return 0;
     if (activeChallenges && activeChallenges.no_ember_prod) return 0;
-    const P = p.embers || 0;
-    if (P <= 0) return 0;
-    const cap = 250 + (p.phage || 0);
-    const below = (val) => Math.round((Math.log(val + 50) - LN_50) * 100000) / 100000 / 2.888;
-    if (P <= cap) return below(P);
-    return below(cap) + Math.log2(P + 1 - cap) / 250;
+    const held = p.embers || 0;
+    const lifetime = Math.max(p.lifetimeEmbers || 0, held);
+    const effP = lifetime * 0.70 + held * 0.30;
+    if (effP <= 0) return 0;
+    const cap = 200;
+    const below = (val) => Math.round((Math.log(val + 50) - LN_50) * 100000) / 100000 / 4.2;
+    if (effP <= cap) return below(effP);
+    return below(cap) + Math.log2(effP + 1 - cap) / 300;
   }
 
   function getGlobalMult(p, activeChallenges) {
@@ -80,22 +95,18 @@
   }
 
   function getCreepDelta(p) {
-    return -0.015 * ((p && p.crispr && p.crispr.creep) || 0);
+    return -0.02 * ((p && p.crispr && p.crispr.creep) || 0);
   }
 
   function getStorageMult(p) {
     const lv = (p && p.crispr && p.crispr.store) || 0;
     if (lv <= 0) return 1.0;
-    const P = (p && p.embers) || 0;
-    const Ph = (p && p.phage) || 0;
-    if (lv === 1) return 1 + P / 2200;
-    if (lv === 2) return 1 + P / 1500;
-    if (lv === 3) return 1 + P / 1100;
-    return 1 + (P + Ph) / 1050;
+    const lifetime = Math.max((p && p.lifetimeEmbers) || 0, (p && p.embers) || 0);
+    return 1 + lv * 0.16 + lifetime / 1800;
   }
 
   function getCraftSpeedMult(p) {
-    return ((p && p.crispr && p.crispr.crafty) || 0) >= 1 ? 1.50 : 1.0;
+    return ((p && p.crispr && p.crispr.crafty) || 0) >= 1 ? 1.45 : 1.0;
   }
 
   function getCraftYieldMult(p, activeChallenges) {
@@ -103,7 +114,7 @@
     const eb = getEmberBonus(p, activeChallenges);
     const mp = (p.masteryPct || 0) / 100;
     const lv = (p.crispr && p.crispr.crafty) || 0;
-    const crisprMult = lv >= 3 ? 1.75 : (lv >= 2 ? 1.35 : 1.0);
+    const crisprMult = lv >= 3 ? 1.70 : (lv >= 2 ? 1.35 : (lv >= 1 ? 1.12 : 1.0));
     return (1 + eb / 8) * (1 + mp) * crisprMult;
   }
 
@@ -115,29 +126,43 @@
     return ((p && p.crispr && p.crispr.queue) || 0) >= 2 ? 2 : 1;
   }
 
+  function getBuildCostMult(p) {
+    const lv = (p && p.crispr && p.crispr.queue) || 0;
+    return lv >= 2 ? 0.90 : (lv >= 1 ? 0.95 : 1.0);
+  }
+
   function getEvoSpeedMult(p) {
     const lv = (p && p.crispr && p.crispr.evolve) || 0;
-    return 1 + lv * 0.40;
+    return 1 + lv * 0.50;
   }
 
   function getEvoCostMult(p) {
     const lv = (p && p.crispr && p.crispr.evolve) || 0;
-    return Math.max(0.40, 1 - lv * 0.15);
+    return Math.max(0.35, 1 - lv * 0.18);
   }
 
   function getWebBaseBonus(p) {
-    return ((p && p.crispr && p.crispr.web_mastery) || 0) * 6;
+    return ((p && p.crispr && p.crispr.web_mastery) || 0) * 8;
+  }
+
+  function getWebKnowMult(p, web) {
+    const lv = (p && p.crispr && p.crispr.web_mastery) || 0;
+    if (lv <= 0 || !web || !web.unlocked || (web.integrity || 0) < 80) return 1.0;
+    return 1 + lv * 0.08;
   }
 
   function getSpecimenMult(p) {
-    return 1 + ((p && p.crispr && p.crispr.web_mastery) || 0) * 0.20;
+    return 1 + ((p && p.crispr && p.crispr.web_mastery) || 0) * 0.25;
   }
 
-  function countChallengeStars(activeChallenges) {
+  function countChallengeStars(activeChallenges, prestige) {
     if (!activeChallenges || typeof activeChallenges !== 'object') return 0;
+    const hasResetBefore = !!(prestige && (prestige.resets || 0) > 0);
     let n = 0;
     for (const cm of mechanics.CHALLENGE_MODS) {
-      if (activeChallenges[cm.id]) n++;
+      if (!activeChallenges[cm.id]) continue;
+      if (cm.id === 'no_ember_prod' && !hasResetBefore) continue; // 首轮无余烬可屏蔽，不白给挑战星！
+      n++;
     }
     return n;
   }
@@ -148,10 +173,16 @@
       return { eligible: false, reason: '该重置阶位尚未开放', embers: 0, masteryGain: 0, stars: 0 };
     }
     const eligible = !!(state.techs && state.techs[tier.unlockTech]);
-    const totalPop = Math.max(0, state.pop || 0) + Math.max(0, (state.jobs && state.jobs.soldier) || 0);
+    // 严格只计真实总人口 state.pop（绝不把已在岗的 soldier 重复累加），并按完整物种+类群住房系数（含蚁群 1.50×）归一化防刷余烬！
+    const spId = state.origin && state.origin.speciesId;
+    const prof = (species && typeof species.computeTraitProfile === 'function' && state.origin)
+      ? species.computeTraitProfile(state.origin)
+      : null;
+    const housingNorm = Math.max(0.75, (prof && prof.mods && prof.mods.housingCapMult) || 1.0);
+    const totalPop = Math.max(0, state.pop || 0);
     const totalKnow = Math.max(0, (state.stats && state.stats.knowledgeSpent) || 0);
 
-    const popPart = Math.round(totalPop / 2.0);
+    const popPart = Math.round((totalPop / housingNorm) / 1.9);
     let kPart = 0;
     let rem = totalKnow;
     let step = 4800;
@@ -164,10 +195,11 @@
     const projs = state.projects || {};
     const wonderStages = ['wonder_stone', 'wonder_bronze', 'wonder_iron']
       .reduce((acc, pid) => acc + ((projs[pid] && projs[pid].rank >= 1) ? 4 : Math.floor(((projs[pid] && projs[pid].pct) || 0) / 25)), 0);
+    const monRank = (projs.proj_civic_monument && projs.proj_civic_monument.rank) || 0;
     const unifiedCount = Object.values(state.polities || {}).filter(p => p && p.unified).length;
-    const milestoneBonus = Math.round(wonderStages * 1.8 + (unifiedCount >= 3 ? 14 : unifiedCount * 3));
+    const milestoneBonus = Math.round(wonderStages * 1.8 + Math.min(12, monRank * 2) + (unifiedCount >= 3 ? 14 : unifiedCount * 3));
 
-    const stars = countChallengeStars(state.challenges);
+    const stars = countChallengeStars(state.challenges, state.prestige);
     const starMults = [1.0, 1.10, 1.22, 1.36, 1.55];
     const raw = Math.round((popPart + kPart + milestoneBonus) * starMults[stars]);
     const cap = Math.floor(150 * (1 + stars / 6));
@@ -177,7 +209,6 @@
       embers = cap + Math.floor((ov / (ov + cap)) * cap);
     }
 
-    const spId = state.origin && state.origin.speciesId;
     const prevStars = (state.prestige && state.prestige.completedSpecies && state.prestige.completedSpecies[spId] !== undefined)
       ? state.prestige.completedSpecies[spId]
       : -1;
@@ -199,9 +230,10 @@
     const p = sanitizePrestige(prevPrestige);
     const reward = estimateResetReward(state, tierId);
     if (!reward.eligible) {
-      return { ok: false, reason: '尚未达成临界星火点火前置科技', prestige: p, reward };
+      return { ok: false, reason: '尚未达成临界星火前置科技', prestige: p, reward };
     }
     p.embers += reward.embers;
+    p.lifetimeEmbers = Math.max(p.lifetimeEmbers || 0, p.embers - reward.embers) + reward.embers;
     p.masteryPct = Math.round((p.masteryPct + reward.masteryGain) * 100) / 100;
     p.resets += 1;
     p.unlockedTiers[reward.tierId] = (p.unlockedTiers[reward.tierId] || 0) + 1;
@@ -237,9 +269,11 @@
     getCraftYieldMult,
     getQueueBonus,
     getQueueMult,
+    getBuildCostMult,
     getEvoSpeedMult,
     getEvoCostMult,
     getWebBaseBonus,
+    getWebKnowMult,
     getSpecimenMult,
     countChallengeStars,
     estimateResetReward,

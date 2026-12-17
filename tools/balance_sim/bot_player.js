@@ -143,6 +143,7 @@ function runSpeciesSimulation(speciesId, opts) {
         if (!sItem.affordable) continue;
         const def = D.EVO_STRUCT_BY_ID[sItem.id];
         if (!def) continue;
+        if (o.skipEvoArmor && def.eraTier >= 2 && def.defenseLv) continue;
         const eff = SIM.formulas.getEvoStructEff(def, eng.state.evo);
 
         // 峰期非免疫时，留足目标被抽资源做血包（除非严重缺护甲）
@@ -213,7 +214,7 @@ function runSpeciesSimulation(speciesId, opts) {
   let elapsed = 0;
   let prevEra = eng.state.era;
 
-  while (elapsed < maxSimSec && !eng.state.techs.spark_ignition) {
+  while (eng.state.era >= 1 && elapsed < maxSimSec && !eng.state.techs.spark_ignition) {
     const s = eng.state;
     const comp = eng.getComputed();
     const prof = eng.getProfile();
@@ -323,10 +324,11 @@ function runSpeciesSimulation(speciesId, opts) {
       }
     }
 
-    // 4. 支柱 ③ 自动配成高完整度闭环产业网
+    // 4. 支柱 ③ 自动配成高完整度闭环产业网（含 Era 2 早期矿渣路基消纳闭环）
     if (ui.ecology.unlocked) {
       const setProc = (sl, rt) => { if (s.processRoutes[sl] !== rt) eng.dispatch({ type: 'set_process_route', slotId: sl, routeId: rt }); };
       if (s.techs.slag_cement) setProc('masonry_proc', 'slag_cement_route');
+      else if (s.techs.bronze_smelting && (s.res.slag || 0) >= 12) setProc('masonry_proc', 'slag_roadbed');
       else if (s.techs.pottery_kiln) setProc('masonry_proc', 'kiln_brick');
 
       if (s.techs.irrigation_canal) setProc('agri_proc', 'intensive_terrace');
@@ -342,10 +344,12 @@ function runSpeciesSimulation(speciesId, opts) {
       else if (s.techs.retort_kiln) setProc('port_glass_proc', 'tar_waterproof');
     }
 
-    // 5. 支柱 ⑤ 体制与法典共振配置（走学院理性共和 + 启蒙思潮 + 精益工匠城）
+    // 5. 支柱 ⑤ 体制与法典共振配置（支持外部指定测试政体，默认随物种自适应或理性共和）
     if (ui.governance.unlocked) {
-      if (s.techs.civic_classes && s.regime === 'tribal_council') {
-        eng.dispatch({ type: 'set_regime', regimeId: 'rational_republic' });
+      const wantRegime = o.regimeId || 'rational_republic';
+      if (s.regime !== wantRegime) {
+        const regObj = (ui.governance.regimes || []).find(r => r.id === wantRegime);
+        if (regObj && !regObj.active) eng.dispatch({ type: 'set_regime', regimeId: wantRegime });
       }
       const wantCharters = ['open_debate', 'field_empiricism', 'guild_apprentices', 'slag_recycling_act', 'standard_weights'];
       for (const cid of wantCharters) {
@@ -383,16 +387,17 @@ function runSpeciesSimulation(speciesId, opts) {
               eng.dispatch({ type: 'build_outpost', polityId: p.id, outpostId: op.id });
             }
           }
-          if (!p.unified && p.raidCd <= 0 && p.estWinChance >= 65 && (s.jobs.soldier || 0) >= 1) {
+          if (p.canRaid && p.estWinChance >= 65) {
             eng.dispatch({ type: 'launch_raid', polityId: p.id });
           }
         }
       }
     }
 
-    // 7. 实证样本智能使用：有卡知识上限的科技就破壁，否则入馆扩上限
+    // 7. 实证样本智能使用：有卡知识上限或已满 40 枚馆藏时优先破壁，否则入馆扩上限
+    const archiveFull = ui.specimens.length > 0 && ui.specimens[0].archiveCapReached;
     for (const tk of ui.techsAvailable) {
-      if (tk.canBreakthrough && tk.cost.knowledge && tk.cost.knowledge > comp.caps.knowledge * 0.82) {
+      if (tk.canBreakthrough && tk.cost.knowledge && (archiveFull || tk.cost.knowledge > comp.caps.knowledge * 0.82)) {
         eng.dispatch({ type: 'specimen_breakthrough', techId: tk.id });
       }
     }
@@ -409,7 +414,7 @@ function runSpeciesSimulation(speciesId, opts) {
       }
     }
 
-    // 9. 智能手搓关键精制品（把溢流原材压成当前稀缺精制品；早期留足建窝棚/学社的石料）
+    // 9. 智能手搓关键精制品（尊重软库容上限与 no_manual_craft 挑战）
     if (!(s.challenges && s.challenges.no_manual_craft)) {
       const craftTargets = [
         ['tools', (s.buildings.hearth_circle || 0) === 0 ? 2 : 12], ['fabric', 10], ['pottery_brick', 30], ['bronze', 24],
@@ -418,7 +423,8 @@ function runSpeciesSimulation(speciesId, opts) {
       for (const [cid, want] of craftTargets) {
         if (D.CRAFT_RES_BY_ID[cid].unlockTech && !s.techs[D.CRAFT_RES_BY_ID[cid].unlockTech]) continue;
         if (cid === 'tools' && (s.buildings.hearth_circle || 0) === 0 && (s.res.stone || 0) < 38) continue;
-        if ((s.res[cid] || 0) < want) {
+        const cCap = (comp.craftCaps && comp.craftCaps[cid]) || 999;
+        if ((s.res[cid] || 0) < Math.min(want, cCap - 1)) {
           eng.dispatch({ type: 'craft', craftId: cid, amount: 3 });
         }
       }
@@ -486,7 +492,7 @@ function runSpeciesSimulation(speciesId, opts) {
       hut: 5, longhouse: 5, townhouse: 6, tenement: 6,
       cellar: 4, amphora_depot: 5, timber_storehouse: 6, iron_warehouse: 6,
       lumber_camp: 4, quarry_pit: 4, hearth_circle: 4, barter_post: 3,
-      farm: prof.cladeRuleId === 'carnivore_hunt' ? 1 : 6,
+      farm: prof.cladeRuleId === 'carnivore_hunt' ? 1 : (prof.cladeRuleId === 'fungi_compost' ? 3 : 6),
       hunting_camp: prof.cladeRuleId === 'carnivore_hunt' ? 5 : 3,
       pasture: 3, irrigation: 3, forest_nursery: 3, watermill: 4,
       sawmill: 5, stone_works: 5, metal_mine: 6, coal_mine: 5,
@@ -520,7 +526,7 @@ function runSpeciesSimulation(speciesId, opts) {
     }
 
     // 11g. 分期奇观推进（顺手消耗溢流资源）
-    for (const pid of ['wonder_stone', 'wonder_bronze', 'wonder_iron', 'proj_encyclopedia', 'proj_canal_toll']) {
+    for (const pid of ['wonder_stone', 'wonder_bronze', 'wonder_iron', 'proj_encyclopedia', 'proj_canal_toll', 'proj_civic_monument']) {
       const pr = ui.projects.find(p => p.id === pid);
       if (!pr || pr.maxed) continue;
       if (pr.kind === 'infra' && pr.rank >= 5) continue;
@@ -598,23 +604,33 @@ function rebalanceJobs(eng, reserveForSurvey) {
     return n;
   };
 
-  // 1. 粮食底座（保障 0 饥荒；肉食族靠围猎营+卫士巡猎已有丰沛食源，无需过度堆农夫）
+  // 1. 粮食底座（肉食靠围猎营+卫士巡猎，真菌靠枯木分解员+碎石降解员堆肥产粮！）
   const isFungi = eng.getProfile().cladeRuleId === 'fungi_compost';
   const isCarn = eng.getProfile().cladeRuleId === 'carnivore_hunt';
-  const foodNeed = isCarn ? Math.max(1, Math.ceil(pop * 0.18)) : (isFungi ? Math.max(1, Math.ceil(pop * 0.22)) : Math.max(1, Math.ceil(pop * 0.26)));
-  put('farmer', foodNeed);
+  if (isFungi) {
+    put('lumberjack', Math.max(1, Math.ceil(pop * 0.16)));
+    if (s.techs.stone_tools) put('quarry', Math.max(1, Math.ceil(pop * 0.08)));
+  } else {
+    const foodNeed = isCarn ? Math.max(1, Math.ceil(pop * 0.18)) : Math.max(1, Math.ceil(pop * 0.26));
+    put('farmer', foodNeed);
+  }
   if (isCarn && s.techs.garrison_drill) put('soldier', Math.min(2, Math.max(1, Math.floor(availPop * 0.12))));
 
   // 1b. 低人口期先保底 1 采石 + 1 林木，绝不卡死首座窝棚/学社原材
-  if (s.techs.stone_tools && (s.res.stone || 0) < 40) {
-    put('quarry', 1);
-    put('lumberjack', 1);
-  } else {
-    put('lumberjack', 1);
-    if (s.techs.stone_tools) put('quarry', 1);
+  if (!isFungi) {
+    if (s.techs.stone_tools && (s.res.stone || 0) < 40) {
+      put('quarry', 1);
+      put('lumberjack', 1);
+    } else {
+      put('lumberjack', 1);
+      if (s.techs.stone_tools) put('quarry', 1);
+    }
   }
 
-  // 2. 核心专业岗：先保底冶金炉工与学者，首座学社建成后再配工艺技师（防开局把木材全搓成 100+ 工具！）
+  // 2. 核心专业岗：先保底冶金炉工与学者；禁手搓挑战下有工坊必须先保底 1 技师！
+  if (s.challenges && s.challenges.no_manual_craft && (s.buildings.workshop || 0) > 0) {
+    put('artisan', Math.min(caps.artisan || 0, 1));
+  }
   put('smelter', Math.min(caps.smelter || 0, 1));
   put('scholar', Math.min(caps.scholar || 0, 1));
   if ((s.buildings.hearth_circle || 0) > 0 || (s.res.lumber || 0) >= 60) {
@@ -639,7 +655,7 @@ function rebalanceJobs(eng, reserveForSurvey) {
   if (rem > 0) put('farmer', rem);
   eng._refreshDerived();
 
-  // 5. 动态防饥荒护栏：若粮食库存告急(<60)或净产大幅为负，临时从非核心岗位调人补农夫（优先抽技师/商贾，绝不抽光低料期唯一伐木/采石工）
+  // 5. 动态防饥荒护栏：若粮食库存告急(<60)或净产大幅为负，临时从非核心岗位调人补农夫（真菌优先补枯木分解员！）
   let guard = 0;
   const needFoodRescue = () => ((eng.getComputed().rates.food || 0) < 0.2) && ((s.res.food || 0) < 60 || (eng.getComputed().rates.food || 0) < -0.6);
   while (needFoodRescue() && guard < 12) {
@@ -647,11 +663,13 @@ function rebalanceJobs(eng, reserveForSurvey) {
     const donors = ((s.res.stone || 0) < 40 && (s.res.food || 0) > 25)
       ? ['artisan', 'merchant', 'banker', 'miner', 'lumberjack', 'quarry']
       : ['artisan', 'merchant', 'banker', 'miner', 'quarry', 'lumberjack'];
+    const targetFoodJob = (isFungi && (s.jobs.lumberjack || 0) < (caps.lumberjack || 0)) ? 'lumberjack' : 'farmer';
     let moved = false;
     for (const d of donors) {
-      if ((s.jobs[d] || 0) > 0 && (s.jobs.farmer || 0) < caps.farmer) {
+      if (d === targetFoodJob) continue;
+      if ((s.jobs[d] || 0) > 0 && (s.jobs[targetFoodJob] || 0) < (caps[targetFoodJob] || 0)) {
         s.jobs[d]--;
-        s.jobs.farmer++;
+        s.jobs[targetFoodJob]++;
         moved = true;
         break;
       }

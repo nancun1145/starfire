@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>《星火》Sim Core V3.3 · 纯文字玩法验证沙盒（含 Era 0 + 五大贯穿支柱）</title>
+<title>《星火》Sim Core V3.4 · 纯文字玩法验证沙盒（含 Era 0 + 五大贯穿支柱）</title>
 <link rel="icon" href="data:," />
 <style>
   :root {
@@ -35,6 +35,8 @@
   button.primary:hover:not(:disabled) { background: #264d7f; }
   button.active { background: #1f4d3a; border-color: var(--green); color: #d8ffea; }
   button.warn { background: #4a2323; border-color: var(--red); color: #ffe4e4; }
+  button.rescue { background: #6b1d1d; border-color: #f87171; color: #fff1f2; font-weight: 700; box-shadow: 0 0 8px rgba(248, 113, 113, 0.45); }
+  button.rescue:hover:not(:disabled) { background: #882323; border-color: #fca5a5; }
   select, input[type="range"] {
     background: var(--panel2); color: var(--text); border: 1px solid var(--border);
     border-radius: 4px; padding: 3px 6px; font-size: 12px;
@@ -132,6 +134,10 @@
     background: #143326; border: 1px solid var(--green); border-radius: 6px;
     padding: 12px; margin-bottom: 10px;
   }
+  .confirm-box {
+    background: #2f1b20; border: 1px solid #ef4444; border-radius: 6px;
+    padding: 9px; margin-top: 8px;
+  }
   .fork-box {
     border: 1px solid #483366; background: #1a1829; border-radius: 6px;
     padding: 8px; margin-top: 8px;
@@ -149,7 +155,7 @@
 </style>
 </head>
 <body>
-<div id="app">正在加载《星火》Sim Core V3.3 纯逻辑模拟核心……</div>
+<div id="app">正在加载《星火》Sim Core V3.4 纯逻辑模拟核心……</div>
 
 <!-- SIM_CORE_SCRIPTS_START -->
 <script src="../../js/data/evolution.js"></script>
@@ -188,6 +194,8 @@
   let dirty = true;
   let zonesDetailsOpen = false;
   let selectedQuickSpecies = 'homo_sapiens';
+  let confirmResetMode = null; // null | 'era0' | 'skip'
+  let nextRunChallenges = { no_manual_craft: false, no_market_buy: false, no_ember_prod: false, harsh_ecology: false };
   let lastTickMs = performance.now();
   let lastStructKey = '';
   let lastLogCount = -1;
@@ -231,7 +239,8 @@
     return Number.isInteger(v) ? String(v) : v.toFixed(1);
   }
 
-  function fmtEtaHtml(sec) {
+  function fmtEtaHtml(sec, isAq) {
+    if (sec === -3) return `<span class="neg">🔒 ${isAq ? '未探明海床' : '未探明地形'}</span>`;
     if (sec === -2) return '<span class="neg">🔒 缺上限</span>';
     if (sec === null || sec === undefined) return '<span class="muted">(缺产)</span>';
     if (sec <= 0) return '<span class="pos">(就绪)</span>';
@@ -241,13 +250,13 @@
     return `<span class="muted">(${m}m${s < 10 ? '0' : ''}${s}s)</span>`;
   }
 
-  function fmtCost(cost, state, isAq, isEvo) {
+  function fmtCost(cost, state, isAq, isEvo, cladeId) {
     if (!cost) return '';
     return Object.entries(cost).map(([k, v]) => {
       const have = isEvo ? ((state.evo && state.evo[k]) || 0) : ((state.res && state.res[k]) || 0);
       const name = isEvo
         ? ((D.EVO_RES_BY_ID && D.EVO_RES_BY_ID[k] && D.EVO_RES_BY_ID[k].name) || k.toUpperCase())
-        : D.getResName(k, isAq);
+        : D.getResName(k, isAq, cladeId);
       const cls = have + 1e-6 >= v ? 'pos' : 'neg';
       return `<span class="${cls}">${esc(name)}:${fmt(v)}</span>`;
     }).join(' ');
@@ -263,10 +272,36 @@
     return '⚠ 种群拥挤度 >90% 正在压低生态效率！请叠加「+K 承载力」器官或突破下一生态带。';
   }
 
+  function getEvoClickLabel(target, clicks) {
+    if (target === 'gene') {
+      return clicks.geneRescue
+        ? `🚨 应急催化抢救 遗传 (+${clicks.geneGain} · 急救)`
+        : `🧬 复制遗传物质 (+${clicks.geneGain})`;
+    }
+    if (target === 'atp') {
+      return clicks.atpRescue
+        ? `🚨 应急催化抢救 ATP (+${clicks.atpGain} · 免耗前置)`
+        : `⚡ 合成 ATP (-${clicks.atpCost} 遗传 → +${clicks.atpGain})`;
+    }
+    return clicks.biomassRescue
+      ? `🚨 应急催化抢救 生物质 (+${clicks.biomassGain} · 免耗前置)`
+      : `🌱 累积生物质 (-${clicks.biomassCost} ATP → +${clicks.biomassGain})`;
+  }
+
   function dispatch(action, skipStructuralRebuild) {
     const r = engine.dispatch(action);
     if (action && action.type === 'evo_awaken' && r && r.ok && engine.state.origin && engine.state.origin.speciesId) {
       selectedQuickSpecies = engine.state.origin.speciesId;
+    }
+    if (action && action.type === 'prestige_reset' && r && r.ok) {
+      confirmResetMode = null;
+      activeTab = 'city';
+      if (!action.skipEvolution) {
+        selectedQuickSpecies = 'homo_sapiens';
+      } else if (engine.state.origin && engine.state.origin.speciesId) {
+        selectedQuickSpecies = engine.state.origin.speciesId;
+      }
+      nextRunChallenges = Object.assign({ no_manual_craft: false, no_market_buy: false, no_ember_prod: false, harsh_ecology: false }, engine.state.challenges || {});
     }
     dirty = true;
     if (skipStructuralRebuild) {
@@ -310,6 +345,11 @@
       `<option value="${sp.id}" ${sp.id === selectedQuickSpecies ? 'selected' : ''}>${esc(sp.name)}(${D.isAquaticSpecies(sp.id) ? '水' : '陆'})</option>`
     ).join('');
 
+    const isAq = ui.era >= 1 && ui.origin && ui.origin.isAquatic;
+    const starPill = (ui.challengeStars || 0) > 0
+      ? `<span class="pill" style="color:#fde047;border-color:#92400e">★ ${ui.challengeStars}星挑战</span>`
+      : '';
+
     const evoPills = ui.era === 0 && ui.evolution ? `
       <span class="pill" data-live="top_stage">${esc(ui.evolution.ageLabel)} · ${esc(ui.evolution.stageLabel)}</span>
       <span class="pill" data-live="top_pop">活体种群 ${fmt(ui.evolution.pop)} / ${fmt(ui.evolution.carryingCap)} (×${ui.evolution.popMetabolicMult} · 储×${ui.evolution.popCapMult})</span>
@@ -319,14 +359,15 @@
 
     return `
       <div class="topbar">
-        <span class="brand">✦ 星火 Sim Core V3.3</span>
+        <span class="brand">✦ 星火 Sim Core V3.4</span>
         <span class="pill">Era ${ui.era} · ${esc(ui.eraName)}</span>
+        ${starPill}
         ${ui.era >= 1 ? `
           <span class="pill">${esc(ui.origin.speciesName)} · ${esc(ui.origin.habitatName)} · ${esc(ui.origin.planetAffixName)}</span>
           <span class="pill" data-live="top_cal">第${ui.year}年 ${esc(ui.season)}·${esc(ui.weather)}</span>
           <span class="pill" data-live="top_cpop">人口 ${ui.pop}/${ui.popCap} (闲${ui.unemployed}${ui.surveyCrew && ui.surveyCrew.totalSurveyCrew > 0 ? ' · 勘采' + ui.surveyCrew.totalSurveyCrew : ''})</span>
           <span class="pill" data-live="top_morale">士气 ${ui.morale.current}%/${ui.morale.cap}% (${ui.morale.prodPct >= 0 ? '+' : ''}${ui.morale.prodPct}%)</span>
-          <span class="pill" data-live="top_mech" style="display:${ui.mechPower.total > 0 ? 'inline-block' : 'none'}">机械功率 ${ui.mechPower.total} (×${ui.mechPower.boostMult}${ui.mechPower.smeltPrintBoostPct > 0 ? ` · 冶印+${ui.mechPower.smeltPrintBoostPct}%` : ''})</span>
+          <span class="pill" data-live="top_mech" style="display:${ui.mechPower.total > 0 ? 'inline-block' : 'none'}">机械功率 ${ui.mechPower.total} (×${ui.mechPower.boostMult}${ui.mechPower.smeltPrintBoostPct > 0 ? ` · ${isAq ? '冶刻' : '冶印'}+${ui.mechPower.smeltPrintBoostPct}%` : ''})</span>
         ` : evoPills}
         <div class="speed-bar">
           <button class="small-btn ${paused ? 'warn' : ''}" data-act="toggle_pause">${paused ? '▶ 继续' : '⏸ 暂停'}</button>
@@ -376,7 +417,7 @@
               <span class="tag ${cat.immune ? 'green' : 'red'}" data-live="cat_badge">${peakBadge}</span>
             </div>
             <div class="bar-wrap" style="margin-bottom:5px"><div class="bar-fill ${cat.immune ? 'green' : 'red'}" data-live="cat_bar" style="width:${tel.barPct}%"></div></div>
-            <div data-live="cat_depleted" style="display:${cat.reserveDepleted ? 'block' : 'none'};background:#450a0a;border:1px solid #ef4444;border-radius:6px;padding:5px 8px;margin-bottom:5px;color:#fecaca;font-size:12px;font-weight:600">🚨 【${esc(cat.depletedResName || '目标')}血包归零 · 代谢穿透！】种群流失 ×2.4 · 其余代谢僵直 ×0.50 —— 请立即点击下方手动催化抢救血包！</div>
+            <div data-live="cat_depleted" style="display:${cat.reserveDepleted ? 'block' : 'none'};background:#450a0a;border:1px solid #ef4444;border-radius:6px;padding:5px 8px;margin-bottom:5px;color:#fecaca;font-size:12px;font-weight:600">🚨 【${esc(cat.depletedResName || '目标')}血包归零 · 代谢穿透！】种群流失 ×2.4 · 其余代谢僵直 ×0.50 —— 请立即点击下方红色应急催化抢救血包！</div>
             <div style="font-size:11.5px;color:${cat.immune ? '#a7f3d0' : '#fde68a'};margin-bottom:2px" data-live="cat_formula">${esc(tel.debuffFormulaText)}</div>
             <div style="font-size:12px;color:${cat.immune ? '#d1fae5' : '#fca5a5'};margin-bottom:2px">${esc(cat.desc)}</div>
             <div class="muted" style="color:${cat.immune ? '#a7f3d0' : '#fde68a'}" data-live="cat_trait">${esc(cat.traitNote)}</div>
@@ -586,13 +627,40 @@
       </div>
     `;
 
+    const activeChallengeList = (ui.challenges || []).filter(c => c.active);
+    const challengesEra0Html = ui.canToggleChallenges ? `
+      <div class="panel">
+        <h3>
+          <span>⚔ 0–4★ 挑战词条配置（开局前可切）</span>
+          <span class="tag yellow">当前 ${ui.challengeStars}★</span>
+        </h3>
+        <div class="muted" style="margin-bottom:6px">每激活 1 项有效挑战，本轮星火重置余烬与专精额外加成；推进首个演化节点后将锁定整轮。</div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          ${(ui.challenges || []).map(c => `
+            <div class="card ${c.active ? 'active-card' : ''}" style="padding:5px 7px">
+              <div class="card-head">
+                <span>${esc(c.name)} ${c.run1Starless ? '<span class="tag yellow">二周目起计星</span>' : ''}</span>
+                <button class="small-btn ${c.active ? 'active' : ''}" data-act="toggle_challenge" data-id="${c.id}">${c.active ? '✔ 已启用' : '启用'}</button>
+              </div>
+              <div class="muted">${esc(c.desc)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : (activeChallengeList.length ? `
+      <div class="panel">
+        <h3><span>⚔ 本轮已锁定挑战</span><span class="tag yellow">${ui.challengeStars}★ 锁定中</span></h3>
+        <div class="row-flex">${activeChallengeList.map(c => `<span class="tag yellow">${esc(c.name)}</span>`).join('')}</div>
+      </div>
+    ` : '');
+
     const crisprEra0Html = ui.prestigeVisible && ui.crisprShop && ui.crisprShop.length ? `
       <div class="panel">
         <h3>
           <span>✦ 二周目 CRISPR 基因改造</span>
-          <span class="tag purple">余烬 ${ui.prestige.embers} · 专精 +${ui.prestige.masteryPct}%</span>
+          <span class="tag purple">余烬 ${ui.prestige.embers} (累计 ${ui.prestige.lifetimeEmbers || ui.prestige.embers}) · 专精 +${ui.prestige.masteryPct}%</span>
         </h3>
-        <div class="muted" style="margin-bottom:6px">可在 Era 0 直接激活「快速演化编码」等永久基因加速本轮演化！</div>
+        <div class="muted" style="margin-bottom:6px">可在 Era 0 直接激活「快速演化编码」等永久基因加速本轮演化（70% 历史累计余烬永久保留产量加成）！</div>
         <div style="display:flex;flex-direction:column;gap:5px">
           ${ui.crisprShop.map(u => `
             <div class="card ${u.affordable ? 'ready' : ''}" style="padding:5px 7px">
@@ -633,9 +701,9 @@
               <span class="muted" data-live="evo_season">${esc(ev.season.name)}</span>
             </h3>
             <div class="row-flex" style="margin-bottom:8px">
-              <button class="primary" style="padding:6px 11px" ${ev.clicks.geneCan ? '' : 'disabled'} data-act="evo_click" data-id="gene">🧬 复制遗传物质 (+${ev.clicks.geneGain})</button>
-              ${ev.clicks.atpUnlocked ? `<button class="primary" style="padding:6px 11px" ${ev.clicks.atpCan ? '' : 'disabled'} data-act="evo_click" data-id="atp">⚡ 合成 ATP (-${ev.clicks.atpCost} 遗传 → +${ev.clicks.atpGain})</button>` : ''}
-              ${ev.clicks.biomassUnlocked ? `<button class="primary" style="padding:6px 11px" ${ev.clicks.biomassCan ? '' : 'disabled'} data-act="evo_click" data-id="biomass">🌱 累积生物质 (-${ev.clicks.biomassCost} ATP → +${ev.clicks.biomassGain})</button>` : ''}
+              <button class="${ev.clicks.geneRescue ? 'rescue' : 'primary'}" style="padding:6px 11px" ${ev.clicks.geneCan ? '' : 'disabled'} data-act="evo_click" data-id="gene" data-live="evo_cbtn_gene">${esc(getEvoClickLabel('gene', ev.clicks))}</button>
+              ${ev.clicks.atpUnlocked ? `<button class="${ev.clicks.atpRescue ? 'rescue' : 'primary'}" style="padding:6px 11px" ${ev.clicks.atpCan ? '' : 'disabled'} data-act="evo_click" data-id="atp" data-live="evo_cbtn_atp">${esc(getEvoClickLabel('atp', ev.clicks))}</button>` : ''}
+              ${ev.clicks.biomassUnlocked ? `<button class="${ev.clicks.biomassRescue ? 'rescue' : 'primary'}" style="padding:6px 11px" ${ev.clicks.biomassCan ? '' : 'disabled'} data-act="evo_click" data-id="biomass" data-live="evo_cbtn_biomass">${esc(getEvoClickLabel('biomass', ev.clicks))}</button>` : ''}
             </div>
             ${resHtml}
           </div>
@@ -644,6 +712,7 @@
           ${structsHtml}
         </div>
         <div>
+          ${challengesEra0Html}
           ${crisprEra0Html}
           ${outlookHtml}
           <div class="panel">
@@ -672,6 +741,7 @@
 
   function renderLeftColumn(ui) {
     const isAq = ui.origin.isAquatic;
+    const cladeId = ui.origin.cladeRuleId || 'standard';
     const sp = ui.storagePool;
     const volPct = Math.min(100, Math.round((sp.usedVol / Math.max(1, sp.totalBulkVol)) * 100));
 
@@ -685,7 +755,7 @@
           </span>
         </div>
         <div class="bar-wrap" style="margin-bottom:4px"><div class="bar-fill ${volPct > 85 ? 'yellow' : ''}" data-live="wh_bar" style="width:${volPct}%"></div></div>
-        <div class="muted">专属仓（如粮仓）固定独享；下方滑条自由分配通用仓库 m³（0–10，不暂停也可流畅拖动）</div>
+        <div class="muted">专属仓（如${isAq ? '藻窖' : '粮仓'}）固定独享；下方滑条自由分配通用仓库 m³（0–10，不暂停也可流畅拖动）</div>
       </div>
     ` : '';
 
@@ -713,28 +783,35 @@
 
     const craftRows = ui.craftResources.length ? `
       <div class="panel">
-        <h3><span>精制品（市场不可买）</span><span class="muted">爆仓手搓/工坊产</span></h3>
-        ${ui.craftResources.map(c => `
-          <div class="res-row" data-live="craft_row_${c.id}" title="${esc(c.breakdown.map(b => b.label + ': ' + b.delta + '/s').join('\n'))}">
-            <span><b>${esc(c.name)}</b></span>
-            <span data-live="craft_amt_${c.id}">${fmt(c.amount)} <span class="${c.rate > 0 ? 'pos' : 'muted'}">(${c.rate >= 0 ? '+' : ''}${c.rate}/s)</span></span>
-            <span>
-              <button class="small-btn" ${c.canManualCraft ? '' : 'disabled'} data-act="craft" data-id="${c.id}" data-amt="1" data-live="craft_btn1_${c.id}">+1</button>
-              <button class="small-btn" ${c.canManualCraft ? '' : 'disabled'} data-act="craft" data-id="${c.id}" data-amt="5" data-live="craft_btn5_${c.id}">+5</button>
-            </span>
-          </div>
-        `).join('')}
+        <h3><span>精制品（市场不可买）</span><span class="muted">手搓/工坊产 · 带库容</span></h3>
+        ${ui.craftResources.map(c => {
+          const full = c.amount >= c.cap - 1e-6;
+          return `
+            <div class="res-row" data-live="craft_row_${c.id}" title="${esc(c.breakdown.map(b => b.label + ': ' + b.delta + '/s').join('\n'))}">
+              <span><b>${esc(c.name)}</b></span>
+              <span data-live="craft_amt_${c.id}">${fmt(c.amount)}<span class="muted">/${fmt(c.cap)}</span> <span class="${c.rate > 0 ? 'pos' : 'muted'}">(${c.rate >= 0 ? '+' : ''}${c.rate}/s)</span></span>
+              <span>
+                <button class="small-btn" ${c.canManualCraft ? '' : 'disabled'} data-act="craft" data-id="${c.id}" data-amt="1" data-live="craft_btn1_${c.id}" title="${full ? '已达精制库容上限' : '手动精制 +1'}">+1</button>
+                <button class="small-btn" ${c.canManualCraft ? '' : 'disabled'} data-act="craft" data-id="${c.id}" data-amt="5" data-live="craft_btn5_${c.id}" title="${full ? '已达精制库容上限' : '手动精制 +5'}">+5</button>
+              </span>
+            </div>
+          `;
+        }).join('')}
       </div>
     ` : '';
 
+    const specHead = ui.specimens.length ? ui.specimens[0] : null;
     const specHtml = ui.specimens.length ? `
       <div class="panel">
-        <h3><span>实证样本（破壁 / 入馆）</span><span class="muted">行为反哺科研</span></h3>
+        <h3>
+          <span>实证样本（破壁 / 入馆）</span>
+          <span class="muted" data-live="spec_tot">馆藏 ${specHead.archivedTotal}/${specHead.maxArchivedTotal}</span>
+        </h3>
         ${ui.specimens.map(sp => `
-          <div class="res-row">
+          <div class="res-row" title="${esc(sp.desc)}">
             <span><b>${esc(sp.name)}</b> <span class="muted" data-live="spec_arch_${sp.id}">馆藏${sp.archived}</span></span>
             <span data-live="spec_amt_${sp.id}"><b>${sp.amount}</b> (${sp.progress}%)</span>
-            <button class="small-btn" ${sp.canArchive ? '' : 'disabled'} data-act="spec_archive" data-id="${sp.id}" data-live="spec_btn_${sp.id}" title="永久入馆：知识上限 +45">入馆</button>
+            <button class="small-btn" ${sp.canArchive ? '' : 'disabled'} data-act="spec_archive" data-id="${sp.id}" data-live="spec_btn_${sp.id}" title="${sp.archiveCapReached ? '已达 40 枚总馆藏上限，剩余样本请用于科技实证破壁！' : `永久入馆：知识上限 +${sp.nextArchiveBonus}（前16枚+45，后24枚+20，总上限40）`}">${sp.archiveCapReached ? `已满馆 (${sp.archivedTotal}/${sp.maxArchivedTotal})` : `入馆 (+${sp.nextArchiveBonus})`}</button>
           </div>
         `).join('')}
       </div>
@@ -745,9 +822,9 @@
         <div class="panel">
           <h3><span>手动采集 & 资源仓容</span><span class="muted">悬停看明细账</span></h3>
           <div class="row-flex" style="margin-bottom:8px">
-            <button class="primary small-btn" data-act="gather" data-id="food">采${esc(D.getResName('food', isAq))}</button>
-            <button class="primary small-btn" data-act="gather" data-id="lumber">采${esc(D.getResName('lumber', isAq))}</button>
-            <button class="primary small-btn" data-act="gather" data-id="stone">采${esc(D.getResName('stone', isAq))}</button>
+            <button class="primary small-btn" data-act="gather" data-id="food">采${esc(D.getResName('food', isAq, cladeId))}</button>
+            <button class="primary small-btn" data-act="gather" data-id="lumber">采${esc(D.getResName('lumber', isAq, cladeId))}</button>
+            <button class="primary small-btn" data-act="gather" data-id="stone">采${esc(D.getResName('stone', isAq, cladeId))}</button>
           </div>
           ${warehouseHtml}
           ${resRows}
@@ -760,12 +837,19 @@
 
   function renderMainTabs(ui) {
     const isAq = ui.origin.isAquatic;
+    const cladeId = ui.origin.cladeRuleId || 'standard';
     const goldWord = isAq ? '珠贝' : '金';
+    const knowWord = isAq ? '铭典' : '知识';
+    const terrainWord = isAq ? '海床' : '地形';
+    const nearWord = isAq ? '近海' : '近郊';
+    const farWord = isAq ? '远海' : '远郊';
+    const guardWord = isAq ? '礁卫' : '卫士';
+    const sparkVerb = isAq ? '点亮' : '点燃';
     const tabs = [
       { id: 'city', label: '建设与岗位' },
       { id: 'tech', label: `科技研发 (${ui.techsAvailable.length})` }
     ];
-    if (ui.survey.unlocked) tabs.push({ id: 'survey', label: `① 地形探索 (${ui.survey.activeCount}队·占${ui.survey.crewUsage.totalSurveyCrew}人)` });
+    if (ui.survey.unlocked) tabs.push({ id: 'survey', label: `① ${terrainWord}探索 (${ui.survey.activeCount}队·占${ui.survey.crewUsage.totalSurveyCrew}人)` });
     if (ui.ecology.unlocked) tabs.push({ id: 'eco', label: `③ 产业网 ${ui.ecology.webIntegrity}%` });
     if (ui.trade.unlocked) tabs.push({ id: 'trade', label: `④ 商帮外交 (${ui.trade.activeContracts.length})` });
     if (ui.governance.unlocked) tabs.push({ id: 'gov', label: `⑤ 制度与阶级` });
@@ -812,14 +896,14 @@
                       <span class="tag" data-live="bld_cnt_${b.id}">×${b.count} · 涨×${b.effScale}</span>
                     </div>
                     <div class="muted">${esc(b.desc)}</div>
-                    ${!b.surveyMet && b.reqSurveyNodeName ? `<div class="neg" style="font-size:11px">🧭 须先在【① 地形探索】探明「${esc(b.reqSurveyNodeName)}」方可建造！</div>` : ''}
+                    ${!b.surveyMet && b.reqSurveyNodeName ? `<div class="neg" style="font-size:11px">🧭 须先在【① ${terrainWord}探索】探明「${esc(b.reqSurveyNodeName)}」方可建造！</div>` : ''}
                     ${b.evoNotes.length ? `<div class="muted pos">✦ ${esc(b.evoNotes.join('；'))}</div>` : ''}
                   </div>
                   <div class="card-organ-foot">
-                    <div class="cost-line" data-live="bld_cost_${b.id}">${fmtCost(b.cost, engine.state, isAq, false)} ${fmtEtaHtml(b.eta)}</div>
+                    <div class="cost-line" data-live="bld_cost_${b.id}">${fmtCost(b.cost, engine.state, isAq, false, cladeId)} ${fmtEtaHtml(b.eta, isAq)}</div>
                     <div class="row-flex">
-                      <button class="primary" style="flex:1" ${b.affordable ? '' : 'disabled'} data-act="build" data-id="${b.id}" data-live="bld_btn_${b.id}">${b.surveyMet ? '建造' : '未探明地形'}</button>
-                      <button class="small-btn" ${b.surveyMet ? '' : 'disabled'} data-act="queue_build" data-id="${b.id}" title="${b.surveyMet ? '加入自动建造队列' : '须先探明前置地形'}">+队列</button>
+                      <button class="primary" style="flex:1" ${b.affordable ? '' : 'disabled'} data-act="build" data-id="${b.id}" data-live="bld_btn_${b.id}">${b.surveyMet ? '建造' : `未探明${terrainWord}`}</button>
+                      <button class="small-btn" ${b.surveyMet ? '' : 'disabled'} data-act="queue_build" data-id="${b.id}" title="${b.surveyMet ? '加入自动建造队列' : `须先探明前置${terrainWord}`}">+队列</button>
                     </div>
                   </div>
                 </div>
@@ -833,7 +917,7 @@
         <div class="panel">
           <h3><span>建造队列 (${ui.buildQueue.length})</span></h3>
           <div class="row-flex">
-            ${ui.buildQueue.map((bid, i) => `<button class="small-btn" data-act="rm_queue" data-id="${i}">#${i+1} ${esc(D.getBuildingName(bid, engine.state.techs, isAq))} ×</button>`).join('')}
+            ${ui.buildQueue.map((bid, i) => `<button class="small-btn" data-act="rm_queue" data-id="${i}">#${i+1} ${esc(D.getBuildingName(bid, engine.state.techs, isAq, cladeId))} ×</button>`).join('')}
           </div>
         </div>
       ` : '';
@@ -854,10 +938,10 @@
                   <div class="muted">${esc(tk.eff)}</div>
                 </div>
                 <div class="card-organ-foot">
-                  <div class="cost-line" data-live="tk_cost_${tk.id}">${fmtCost(tk.cost, engine.state, isAq, false)} ${fmtEtaHtml(tk.eta)}</div>
+                  <div class="cost-line" data-live="tk_cost_${tk.id}">${fmtCost(tk.cost, engine.state, isAq, false, cladeId)} ${fmtEtaHtml(tk.eta, isAq)}</div>
                   <div class="row-flex">
                     <button class="primary" style="flex:1" ${tk.affordable ? '' : 'disabled'} data-act="research" data-id="${tk.id}" data-live="tk_btn_${tk.id}">研发</button>
-                    ${tk.canBreakthrough ? `<button class="small-btn active" data-act="spec_break" data-id="${tk.id}" title="消耗1份同领域实证样本直降知识门槛！">🧪 实证破壁</button>` : ''}
+                    ${tk.canBreakthrough ? `<button class="small-btn active" data-act="spec_break" data-id="${tk.id}" title="消耗1份同领域实证样本直降${knowWord}门槛！">🧪 实证破壁</button>` : ''}
                   </div>
                 </div>
               </div>
@@ -895,7 +979,7 @@
       const nearExploreHtml = sv.nearTask ? `
         <div class="card active-card" style="margin-bottom:8px">
           <div class="card-head">
-            <span>🧭 近郊直探中：<b>${esc(sv.nearTask.nodeName)}</b>（免派人）</span>
+            <span>🧭 ${nearWord}直探中：<b>${esc(sv.nearTask.nodeName)}</b>（免派人）</span>
             <span class="tag green" data-live="sv_near_lbl">${sv.nearTask.pct}% · 剩 ${sv.nearTask.remainingSec}s</span>
           </div>
           <div class="bar-wrap"><div class="bar-fill green" data-live="sv_near_bar" style="width:${sv.nearTask.pct}%"></div></div>
@@ -905,19 +989,19 @@
         <div class="grid2" style="margin-bottom:8px">
           ${sv.nearUndiscovered.map(n => `
             <div class="card ready">
-              <div class="card-head"><span>${esc(n.name)}</span><span class="tag green">近郊 · 免探险队</span></div>
+              <div class="card-head"><span>${esc(n.name)}</span><span class="tag green">${nearWord} · 免探险队</span></div>
               <div class="muted">${esc(n.desc)}</div>
               ${n.unlocksBuildingNames.length ? `<div class="pos" style="font-size:11px">🔓 探明解锁主城建筑：${esc(n.unlocksBuildingNames.join('、'))}</div>` : ''}
               <button class="primary small-btn" ${n.canStart ? '' : 'disabled'} data-act="survey_explore" data-id="${n.id}">🧭 直接踏勘 (${n.exploreSec}s · 0人)</button>
             </div>
           `).join('')}
         </div>
-      ` : '<div class="muted" style="margin-bottom:8px">当前科技下的近郊地形已全部探明。</div>');
+      ` : `<div class="muted" style="margin-bottom:8px">当前科技下的${nearWord}${terrainWord}已全部探明。</div>`);
 
       const farExploreHtml = sv.farTask ? `
         <div class="card active-card" style="margin-bottom:8px">
           <div class="card-head">
-            <span>🏕 远郊探险队行进中：<b>${esc(sv.farTask.nodeName)}</b>（占用 ${sv.farTask.crew} 名公民）</span>
+            <span>🏕 ${farWord}探险队行进中：<b>${esc(sv.farTask.nodeName)}</b>（占用 ${sv.farTask.crew} 名公民）</span>
             <span class="tag yellow" data-live="sv_far_lbl">${sv.farTask.pct}% · 剩 ${sv.farTask.remainingSec}s</span>
           </div>
           <div class="bar-wrap"><div class="bar-fill yellow" data-live="sv_far_bar" style="width:${sv.farTask.pct}%"></div></div>
@@ -927,7 +1011,7 @@
         <div class="grid2" style="margin-bottom:8px">
           ${sv.farUndiscovered.map(n => `
             <div class="card ${n.canStart ? 'ready' : ''}" data-live="sv_far_card_${n.id}">
-              <div class="card-head"><span>${esc(n.name)}</span><span class="tag yellow">远郊 · 需 ${n.exploreCrew} 闲置人</span></div>
+              <div class="card-head"><span>${esc(n.name)}</span><span class="tag yellow">${farWord} · 需 ${n.exploreCrew} 闲置人</span></div>
               <div class="muted">${esc(n.desc)}</div>
               ${n.unlocksBuildingNames.length ? `<div class="pos" style="font-size:11px">🔓 探明解锁主城建筑：${esc(n.unlocksBuildingNames.join('、'))}</div>` : ''}
               <button class="primary small-btn" ${n.canStart ? '' : 'disabled'} data-act="survey_explore" data-id="${n.id}" data-live="sv_far_btn_${n.id}">
@@ -936,26 +1020,26 @@
             </div>
           `).join('')}
         </div>
-      ` : '<div class="muted">当前科技下的远郊地层已全部探明（推进铜/锡/铁勘探科技将发现更深远矿脉）。</div>');
+      ` : `<div class="muted">当前科技下的${farWord}地层已全部探明（推进铜/锡/铁勘探科技将发现更深远矿脉）。</div>`);
 
       body = `
         <div class="panel">
           <h3>
-            <span>支柱 ① · 地形探索与勘探（主城蓝图前置 · 真实人口小队 · 升级治污/直升两级）</span>
+            <span>支柱 ① · ${terrainWord}探索与勘探（主城蓝图前置 · 真实人口小队 · 升级治污/直升两级）</span>
             <span class="tag" data-live="sv_crew_tag">闲置 ${sv.unemployed}人 · 探险占${sv.crewUsage.farExploreCrew} · 开采小队占${sv.crewUsage.miningCrew}</span>
           </h3>
           ${quickJobBar}
           <div class="muted" style="margin-bottom:6px">
-            规则：① 近郊免探险队直探，远郊须派真实闲置人口探索（完成归队）；② 刚探明地形为 <b>Lv.0（0 产出）</b>，须投入初始开发资金建至 Lv.1 或 <b>⚡ 直升 Lv.2</b> 方可派驻开采小队；③ 升至 Lv.2/Lv.3 逐步根治污染并解锁主城品级增益、奇观 -20% 造价与商帮特产！
+            规则：① ${nearWord}免探险队直探，${farWord}须派真实闲置人口探索（完成归队）；② 刚探明${terrainWord}为 <b>Lv.0（0 产出）</b>，须投入初始开发资金建至 Lv.1 或 <b>⚡ 直升 Lv.2</b> 方可派驻开采小队；③ 升至 Lv.2/Lv.3 逐步根治污染并解锁主城品级增益、奇观 -20% 造价与商帮特产！
             ${sv.tradeSpecialtyBonusPct > 0 ? `<span class="pos">（当前商帮特产溢价 +${sv.tradeSpecialtyBonusPct}%）</span>` : ''}
           </div>
-          <div style="font-weight:600;margin-bottom:4px;color:#86efac">近郊地形踏勘（0 人直探）</div>
+          <div style="font-weight:600;margin-bottom:4px;color:#86efac">${nearWord}${terrainWord}踏勘（0 人直探）</div>
           ${nearExploreHtml}
-          <div style="font-weight:600;margin-bottom:4px;color:#fde047">远郊地层探险（需派真实闲置公民）</div>
+          <div style="font-weight:600;margin-bottom:4px;color:#fde047">${farWord}地层探险（需派真实闲置公民）</div>
           ${farExploreHtml}
         </div>
         <div class="panel">
-          <h3><span>已探明地形开发与开采小队调度（驻队 ${sv.activeCount} 处）</span><span class="muted">前期缺人需在各地形间轮换小队，后期人多即可全兼顾！</span></h3>
+          <h3><span>已探明${terrainWord}开发与开采小队调度（驻队 ${sv.activeCount} 处）</span><span class="muted">前期缺人需在各${terrainWord}间轮换小队，后期人多即可全兼顾！</span></h3>
           <div class="grid2">
             ${sv.nodes.map(n => {
               const lvCls = n.level === 0 ? 'yellow' : (n.level === 1 ? 'red' : (n.level === 2 ? 'green' : 'purple'));
@@ -968,21 +1052,21 @@
                 <div class="card ${n.active ? 'active-card' : ''}">
                   <div class="card-head">
                     <span>${esc(n.name)} <span class="tag ${lvCls}">${esc(n.levelLabel)}</span></span>
-                    <span class="tag">${n.zoneType === 'near' ? '近郊' : '远郊'} · 小队${n.crewReq}人</span>
+                    <span class="tag">${n.zoneType === 'near' ? nearWord : farWord} · 小队${n.crewReq}人</span>
                   </div>
                   <div class="muted">${esc(n.desc)}</div>
                   ${linkTags.length ? `<div class="row-flex" style="gap:4px">${linkTags.join('')}</div>` : ''}
                   ${n.level === 0
                     ? '<div style="font-size:11.5px;color:var(--yellow)">当前产出：<b>0</b>（仅探明待开发，请投资 Lv.1 或直升 Lv.2 后派驻开采小队！）</div>'
-                    : `<div style="font-size:11.5px">${n.active ? '<b class="pos">[驻队开采中]</b> ' : '<span class="muted">[未派驻]</span> '}产出：${Object.entries(n.yields || {}).map(([k,v]) => `${esc(D.getResName(k, isAq))}+${v}`).join(' ')}${n.specimen ? ` · <span class="pos">+${esc(D.SPECIMEN_BY_ID[n.specimen.id].name)}</span>` : ''}</div>
+                    : `<div style="font-size:11.5px">${n.active ? '<b class="pos">[驻队开采中]</b> ' : '<span class="muted">[未派驻]</span> '}产出：${Object.entries(n.yields || {}).map(([k,v]) => `${esc(D.getResName(k, isAq, cladeId))}+${v}`).join(' ')}${n.specimen ? ` · <span class="pos">+${esc(D.SPECIMEN_BY_ID[n.specimen.id].name)}</span>` : ''}</div>
                        <div style="font-size:11px">生态影响：${fmtEcoImpact(n.ecoImpact)}</div>`
                   }
                   ${n.nextLevel ? `
-                    <div class="muted">升至 Lv.${n.nextLevel}：${Object.entries(n.nextYields || {}).map(([k,v]) => `${esc(D.getResName(k, isAq))}+${v}`).join(' ')} · 生态：${fmtEcoImpact(n.nextEcoImpact)}</div>
-                    <div class="cost-line" data-live="sv_ncost_${n.id}">单级投资(Lv.${n.nextLevel})：${fmtCost(n.nextCost, engine.state, isAq, false)}${!n.nextTechMet && n.nextTechName ? ` <span class="neg">(需科技:${esc(n.nextTechName)})</span>` : ''}</div>
+                    <div class="muted">升至 Lv.${n.nextLevel}：${Object.entries(n.nextYields || {}).map(([k,v]) => `${esc(D.getResName(k, isAq, cladeId))}+${v}`).join(' ')} · 生态：${fmtEcoImpact(n.nextEcoImpact)}</div>
+                    <div class="cost-line" data-live="sv_ncost_${n.id}">单级投资(Lv.${n.nextLevel})：${fmtCost(n.nextCost, engine.state, isAq, false, cladeId)}${!n.nextTechMet && n.nextTechName ? ` <span class="neg">(需科技:${esc(n.nextTechName)})</span>` : ''}</div>
                   ` : '<div class="pos" style="font-size:11px">✔ 已建成最高级 Lv.3 绿色深井治污工程</div>'}
                   ${n.jumpLevel ? `
-                    <div class="cost-line" data-live="sv_jcost_${n.id}">⚡ 直升两级(Lv.${n.level}→Lv.${n.jumpLevel} · 统筹折)：${fmtCost(n.jumpCost, engine.state, isAq, false)}${!n.jumpTechMet && n.jumpTechName ? ` <span class="neg">(需科技:${esc(n.jumpTechName)})</span>` : ''}</div>
+                    <div class="cost-line" data-live="sv_jcost_${n.id}">⚡ 直升两级(Lv.${n.level}→Lv.${n.jumpLevel} · 统筹折)：${fmtCost(n.jumpCost, engine.state, isAq, false, cladeId)}${!n.jumpTechMet && n.jumpTechName ? ` <span class="neg">(需科技:${esc(n.jumpTechName)})</span>` : ''}</div>
                   ` : ''}
                   <div class="row-flex">
                     ${n.level === 0
@@ -1000,14 +1084,17 @@
       `;
     } else if (activeTab === 'eco') {
       const ec = ui.ecology;
+      const overflowHtml = (ec.wasteOverflow && ec.wasteOverflow.length)
+        ? `<span class="tag red">⚠ 废料满溢扣生态/完整度：${esc(ec.wasteOverflow.join('、'))}</span>`
+        : '';
       body = `
         <div class="panel">
-          <h3><span>支柱 ③ · 产业网完整度与三域生态脉搏</span><span class="tag ${ec.webIntegrity >= 75 ? 'green' : (ec.webIntegrity >= 50 ? 'yellow' : 'red')}" data-live="eco_web_tag">完整度 ${ec.webIntegrity}% · 全网协同 +${ec.webSynergyPct}%</span></h3>
+          <h3><span>支柱 ③ · 产业网完整度与三域生态脉搏</span><span class="tag ${ec.webIntegrity >= 75 ? 'green' : (ec.webIntegrity >= 50 ? 'yellow' : 'red')}" data-live="eco_web_tag">完整度 ${ec.webIntegrity}% · 产业网协同：精制 +${ec.webSynergyPct}% · ${knowWord} +${ec.webKnowPct || 0}% · 商贸 +${ec.webGoldPct || 0}%</span></h3>
           <div class="bar-wrap" style="margin-bottom:8px"><div class="bar-fill ${ec.webIntegrity >= 75 ? 'green' : 'yellow'}" data-live="eco_web_bar" style="width:${ec.webIntegrity}%"></div></div>
           <div class="row-flex" style="margin-bottom:10px">
             ${ec.webLinks.map(lk => `<span class="tag ${lk.status === 'closed' ? 'green' : (lk.status === 'open' ? 'red' : 'yellow')}">${lk.status === 'closed' ? '✔' : '⚠'} ${esc(lk.label)}</span>`).join('')}
             <span class="muted" data-live="eco_waste">滞留废料占仓：${ec.wasteLoadVol} m³</span>
-            ${ec.wasteOverflow && ec.wasteOverflow.length ? `<span class="tag red">⚠ 废料满溢扣生态/完整度：${esc(ec.wasteOverflow.join('、'))}</span>` : ''}
+            <span data-live="eco_overflow">${overflowHtml}</span>
           </div>
           <div class="grid2" style="margin-bottom:10px">
             ${ec.domains.map(d => `
@@ -1062,12 +1149,12 @@
           ${marketRows}
         </div>
         <div class="panel">
-          <h3><span>动态商帮大订单（进行中 ${tr.activeContracts.length}/${tr.maxActiveContracts}）</span><span class="muted">交付即赚巨额${goldWord}+稀缺矿+社会样本（有效期 300s）</span></h3>
+          <h3><span>动态商帮大订单（进行中 ${tr.activeContracts.length}/${tr.maxActiveContracts}）</span><span class="muted">交付即赚巨额${goldWord}+${knowWord}+稀缺矿+社会样本（有效期 900s）</span></h3>
           ${tr.activeContracts.length ? `<div class="grid2" style="margin-bottom:8px">${tr.activeContracts.map(c => `
             <div class="card active-card">
               <div class="card-head"><span>[已接] ${esc(c.polityName)}</span><span class="tag yellow" data-live="ac_ttl_${c.id}">剩 ${c.ttl}s</span></div>
               <div data-live="ac_have_${c.id}">交付：<b>${esc(c.reqResName)} ×${c.reqAmt}</b>（现有 ${c.haveAmt}）</div>
-              <div class="pos">报酬：+${c.rewardGold} ${goldWord}${c.rewardBonusName ? ` + ${c.rewardBonusName}×${c.rewardBonusAmt}` : ''} +社会样本</div>
+              <div class="pos">报酬：+${c.rewardGold} ${goldWord}${c.rewardKnowledge > 0 ? ` + ${c.rewardKnowledge} ${knowWord}` : ''}${c.rewardBonusName ? ` + ${c.rewardBonusName}×${c.rewardBonusAmt}` : ''} +社会样本</div>
               <button class="primary" ${c.canDeliver ? '' : 'disabled'} data-act="deliver_ord" data-id="${c.id}" data-live="ac_btn_${c.id}">立即履约交货！</button>
             </div>
           `).join('')}</div>` : ''}
@@ -1076,7 +1163,7 @@
               <div class="card">
                 <div class="card-head"><span>${esc(c.polityName)} 委托</span><span class="muted" data-live="av_ttl_${c.id}">${c.ttl}s</span></div>
                 <div>需交付：<b>${esc(c.reqResName)} ×${c.reqAmt}</b></div>
-                <div class="pos">报酬：+${c.rewardGold} ${goldWord}${c.rewardBonusName ? ` + ${c.rewardBonusName}×${c.rewardBonusAmt}` : ''}</div>
+                <div class="pos">报酬：+${c.rewardGold} ${goldWord}${c.rewardKnowledge > 0 ? ` + ${c.rewardKnowledge} ${knowWord}` : ''}${c.rewardBonusName ? ` + ${c.rewardBonusName}×${c.rewardBonusAmt}` : ''}</div>
                 <button class="primary small-btn" ${tr.activeContracts.length >= tr.maxActiveContracts ? 'disabled' : ''} data-act="accept_ord" data-id="${c.id}">接下此大单</button>
               </div>
             `).join('') || '<div class="muted">等待商队带回新一轮大宗契约……</div>'}
@@ -1084,35 +1171,40 @@
         </div>
         ${tr.corridorsUnlocked ? `
           <div class="panel">
-            <h3><span>周边城邦实体派驻与整合（交单 +18% · 驻外商馆/联合学社 · 快掠 +22%）</span><span class="muted" data-live="tr_army">我军战力 ${tr.armyPower}</span></h3>
+            <h3><span>周边城邦实体派驻与整合（交单 +18% · 驻外商馆/联合学社 · 快掠 +22%）</span><span class="muted" data-live="tr_army">我军战力 ${tr.armyPower} (${guardWord} ${tr.soldierCount || 0}名)</span></h3>
             <div class="grid2">
-              ${tr.polities.map(p => `
-                <div class="card ${p.unified ? 'active-card' : ''}">
-                  <div class="card-head"><span>${esc(p.name)}</span><span class="tag ${p.unified ? 'green' : ''}" data-live="pol_tag_${p.id}">${p.unified ? '✔ 已整合' : `影响 ${p.influence}% · 防 ${p.defense}`}</span></div>
-                  <div class="bar-wrap"><div class="bar-fill green" data-live="pol_bar_${p.id}" style="width:${p.unified ? 100 : p.influence}%"></div></div>
-                  <div class="muted">整合永久红利：${esc(p.unifyBonusDesc)}</div>
-                  ${p.unifyLockHint ? `<div class="tag yellow" style="margin-left:0">🔒 ${esc(p.unifyLockHint)}</div>` : ''}
-                  <div style="display:flex;flex-direction:column;gap:4px;margin-top:3px">
-                    ${p.outposts.map(op => op.built
-                      ? `<div class="pos" style="font-size:11.5px">✔ 已落成「${esc(op.name)}」（持续产出顺差/知识与样本）</div>`
-                      : `<div style="border-top:1px dashed #253044;padding-top:4px">
-                          <div class="row-flex" style="justify-content:space-between">
-                            <span style="font-size:11.5px"><b>${esc(op.name)}</b>${!op.techMet && op.reqTechName ? ` <span class="neg">(需:${esc(op.reqTechName)})</span>` : ''}</span>
-                            <button class="small-btn primary" ${op.affordable ? '' : 'disabled'} data-act="build_outpost" data-id="${p.id}" data-val="${op.id}" data-live="op_btn_${p.id}_${op.id}">修建</button>
-                          </div>
-                          <div class="cost-line" data-live="op_cost_${p.id}_${op.id}">${fmtCost(op.cost, engine.state, isAq, false)}</div>
-                        </div>`
-                    ).join('')}
-                  </div>
-                  ${p.unified ? '' : `
-                    <div class="row-flex" style="margin-top:4px">
-                      <button class="small-btn warn" ${p.raidCd > 0 ? 'disabled' : ''} data-act="raid" data-id="${p.id}" data-live="pol_raid_${p.id}">${p.raidCd > 0 ? `休整 ${p.raidCd}s` : `战术快掠 (胜率${p.estWinChance}%)`}</button>
-                      ${p.canUnify ? `<button class="small-btn primary" data-act="unify" data-id="${p.id}" data-val="influence">和平并入</button>` : ''}
-                      ${p.canBuyout ? `<button class="small-btn primary" data-act="unify" data-id="${p.id}" data-val="buyout">买断(${p.unifyGold}${goldWord})</button>` : ''}
+              ${tr.polities.map(p => {
+                const raidLabel = p.raidCd > 0
+                  ? `休整 ${p.raidCd}s`
+                  : ((tr.soldierCount || 0) < 1 ? `需至少 1 名${guardWord}` : `战术快掠 (胜率${p.estWinChance}%)`);
+                return `
+                  <div class="card ${p.unified ? 'active-card' : ''}">
+                    <div class="card-head"><span>${esc(p.name)}</span><span class="tag ${p.unified ? 'green' : ''}" data-live="pol_tag_${p.id}">${p.unified ? '✔ 已整合' : `影响 ${p.influence}% · 防 ${p.defense}`}</span></div>
+                    <div class="bar-wrap"><div class="bar-fill green" data-live="pol_bar_${p.id}" style="width:${p.unified ? 100 : p.influence}%"></div></div>
+                    <div class="muted">整合永久红利：${esc(p.unifyBonusDesc)}</div>
+                    ${p.unifyLockHint ? `<div class="tag yellow" style="margin-left:0">🔒 ${esc(p.unifyLockHint)}</div>` : ''}
+                    <div style="display:flex;flex-direction:column;gap:4px;margin-top:3px">
+                      ${p.outposts.map(op => op.built
+                        ? `<div class="pos" style="font-size:11.5px">✔ 已落成「${esc(op.name)}」（持续产出顺差/${knowWord}与样本）</div>`
+                        : `<div style="border-top:1px dashed #253044;padding-top:4px">
+                            <div class="row-flex" style="justify-content:space-between">
+                              <span style="font-size:11.5px"><b>${esc(op.name)}</b>${!op.techMet && op.reqTechName ? ` <span class="neg">(需:${esc(op.reqTechName)})</span>` : ''}</span>
+                              <button class="small-btn primary" ${op.affordable ? '' : 'disabled'} data-act="build_outpost" data-id="${p.id}" data-val="${op.id}" data-live="op_btn_${p.id}_${op.id}">修建</button>
+                            </div>
+                            <div class="cost-line" data-live="op_cost_${p.id}_${op.id}">${fmtCost(op.cost, engine.state, isAq, false, cladeId)}</div>
+                          </div>`
+                      ).join('')}
                     </div>
-                  `}
-                </div>
-              `).join('')}
+                    ${p.unified ? '' : `
+                      <div class="row-flex" style="margin-top:4px">
+                        <button class="small-btn warn" ${p.canRaid ? '' : 'disabled'} data-act="raid" data-id="${p.id}" data-live="pol_raid_${p.id}" title="${(tr.soldierCount || 0) < 1 ? `请先分配至少 1 名${guardWord}后方可出击` : '派驻守卫部队发动快掠'}">${raidLabel}</button>
+                        ${p.canUnify ? `<button class="small-btn primary" data-act="unify" data-id="${p.id}" data-val="influence">和平并入</button>` : ''}
+                        ${!p.canUnify && p.canBuyout ? `<button class="small-btn primary" data-act="unify" data-id="${p.id}" data-val="buyout">买断(${p.unifyGold}${goldWord})</button>` : ''}
+                      </div>
+                    `}
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
         ` : ''}
@@ -1206,11 +1298,12 @@
           <div class="grid2">
             ${ui.projects.map(p => `
               <div class="card ${p.rank > 0 ? 'active-card' : ''}">
-                <div class="card-head"><span>${esc(p.name)} ${p.wonderDiscountPct > 0 ? `<span class="tag green">🪨 地形基石 -${p.wonderDiscountPct}%</span>` : ''}</span><span class="tag purple" data-live="pr_tag_${p.id}">Lv.${p.rank}/${p.maxRank} · ${p.pct}%</span></div>
+                <div class="card-head"><span>${esc(p.name)} ${p.wonderDiscountPct > 0 ? `<span class="tag green">🪨 ${terrainWord}基石 -${p.wonderDiscountPct}%</span>` : ''}</span><span class="tag purple" data-live="pr_tag_${p.id}">Lv.${p.rank}/${p.maxRank} · ${p.pct}%</span></div>
                 <div class="bar-wrap"><div class="bar-fill purple" data-live="pr_bar_${p.id}" style="width:${p.maxed ? 100 : p.pct}%"></div></div>
                 <div class="muted">${esc(p.desc)}</div>
+                ${p.rankBonusDesc ? `<div class="pos" style="font-size:11px">✦ 竣工红利：${esc(p.rankBonusDesc)}</div>` : ''}
                 ${p.maxed ? '<div class="pos">✔ 已竣工落成</div>' : `
-                  <div class="cost-line" data-live="pr_cost_${p.id}">+10% 耗费：${fmtCost(p.cost10, engine.state, isAq, false)}</div>
+                  <div class="cost-line" data-live="pr_cost_${p.id}">+10% 耗费：${fmtCost(p.cost10, engine.state, isAq, false, cladeId)}</div>
                   <div class="row-flex">
                     <button class="small-btn primary" ${p.affordable1 ? '' : 'disabled'} data-act="proj" data-id="${p.id}" data-val="1" data-live="pr_b1_${p.id}">+1%</button>
                     <button class="small-btn primary" ${p.affordable10 ? '' : 'disabled'} data-act="proj" data-id="${p.id}" data-val="10" data-live="pr_b10_${p.id}">+10%</button>
@@ -1224,16 +1317,50 @@
       `;
     } else if (activeTab === 'prestige') {
       const rp = ui.resetPreview;
+      const nextStars = Object.values(nextRunChallenges).filter(Boolean).length;
+      const sparkTechName = D.getTechName('spark_ignition', isAq, cladeId);
+      const confirmBoxHtml = confirmResetMode ? `
+        <div class="confirm-box">
+          <div style="font-weight:700;color:#fecaca;margin-bottom:4px">⚠ 二次确认：${confirmResetMode === 'era0' ? '从 Era 0 开启新周目' : `直入「${esc(D.SPECIES_BY_ID[selectedQuickSpecies] ? D.SPECIES_BY_ID[selectedQuickSpecies].name : selectedQuickSpecies)}」开启新周目`}</div>
+          <div style="font-size:12px;color:#bbf7d0;margin-bottom:3px">✔ <b>永久保留与收获</b>：星火余烬 (+${rp ? rp.embers : 0})、历史累计余烬（70% 永久保底产量权重）、专精 (+${rp ? rp.masteryGain : 0}%)、已购 CRISPR 基因改造、物种历史星级、下周目挑战配置 (${nextStars}★)</div>
+          <div style="font-size:12px;color:#fecaca;margin-bottom:7px">↺ <b>本轮清空重置</b>：当前纪元进度、全部建筑、科技、人口、资源与精制品、${terrainWord}探索、城邦影响与巨构工程</div>
+          <div class="row-flex">
+            <button class="warn" data-act="confirm_reset">✔ 确认执行星火重置</button>
+            <button class="small-btn" data-act="cancel_reset">取消</button>
+          </div>
+        </div>
+      ` : '';
       body = `
         <div class="panel">
-          <h3><span>T1 临界星火重置与 CRISPR 基因改造</span><span class="tag purple">余烬 ${ui.prestige.embers} · 专精 +${ui.prestige.masteryPct}% · 重置 ${ui.prestige.resets} 次</span></h3>
+          <h3><span>T1 临界星火重置与 CRISPR 基因改造</span><span class="tag purple">余烬 ${ui.prestige.embers} (累计 ${ui.prestige.lifetimeEmbers || ui.prestige.embers}) · 专精 +${ui.prestige.masteryPct}% · 重置 ${ui.prestige.resets} 次</span></h3>
           <div class="card" style="margin-bottom:10px">
-            <div>重置条件：研发「临界星火点火」（当前：<b>${rp && rp.eligible ? '✔ 已就绪' : '未达成'}</b>）</div>
-            <div data-live="pre_est">预计收获：<b class="pos">+${rp ? rp.embers : 0} 星火余烬</b>，专精 <b class="pos">+${rp ? rp.masteryGain : 0}%</b></div>
-            <div class="row-flex" style="margin-top:6px">
-              <button class="primary" ${rp && rp.eligible ? '' : 'disabled'} data-act="do_reset" data-val="0">✦ 点燃星火重置（从 Era 0 开启新周目）</button>
-              <button class="small-btn" ${rp && rp.eligible ? '' : 'disabled'} data-act="do_reset" data-val="1">重置并直入新物种</button>
+            <div>重置条件：研发「${esc(sparkTechName)}」（当前：<b>${rp && rp.eligible ? '✔ 已就绪' : '未达成'}</b>）</div>
+            <div data-live="pre_est">预计收获：<b class="pos">+${rp ? rp.embers : 0} 星火余烬</b>，专精 <b class="pos">+${rp ? rp.masteryGain : 0}%</b>${(ui.challengeStars || 0) > 0 ? ` <span class="tag yellow">含本轮 ${ui.challengeStars}★ 挑战加成</span>` : ''}</div>
+            <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #253044">
+              <div class="card-head" style="margin-bottom:4px">
+                <span style="font-size:12px">⚔ 预设下周目挑战词条（将随重置生效并锁定）</span>
+                <span class="tag yellow">下周目 ${nextStars}★</span>
+              </div>
+              <div class="grid2">
+                ${D.CHALLENGE_MODS.map(cm => {
+                  const on = !!nextRunChallenges[cm.id];
+                  return `
+                    <div class="card ${on ? 'active-card' : ''}" style="padding:5px 7px">
+                      <div class="card-head">
+                        <span style="font-size:11.5px">${esc(cm.name)}</span>
+                        <button class="small-btn ${on ? 'active' : ''}" data-act="toggle_next_challenge" data-id="${cm.id}">${on ? '✔ 已选' : '选择'}</button>
+                      </div>
+                      <div class="muted">${esc(cm.desc)}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
             </div>
+            <div class="row-flex" style="margin-top:8px">
+              <button class="primary" ${rp && rp.eligible ? '' : 'disabled'} data-act="arm_reset" data-val="era0">✦ ${sparkVerb}星火重置（从 Era 0 开启新周目）</button>
+              <button class="small-btn" ${rp && rp.eligible ? '' : 'disabled'} data-act="arm_reset" data-val="skip">重置并直入新物种</button>
+            </div>
+            ${confirmBoxHtml}
           </div>
           <div class="grid2">
             ${ui.crisprShop.map(u => `
@@ -1276,12 +1403,17 @@
       return `<span class="tag ${st === 2 ? 'green' : (st === 1 ? 'yellow' : '')}">${esc(zName)}: ${stageTxt}</span>`;
     }).join(' ');
 
+    const activeChs = (ui.challenges || []).filter(c => c.active);
+    const activeChHtml = activeChs.length
+      ? `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #253044"><span class="muted">本轮锁定挑战：</span>${activeChs.map(c => `<span class="tag yellow">${esc(c.name)}</span>`).join('')}</div>`
+      : '';
+
     return `
       <div>
         ${evBox}
         <div class="panel">
           <h3><span>物种与母星档案</span></h3>
-          <div class="muted" style="margin-bottom:6px">${ui.origin.effects.map(e => `<div><b>[${esc(e.source)}] ${esc(e.name)}</b>：${esc(e.desc)}</div>`).join('')}</div>
+          <div class="muted" style="margin-bottom:6px">${ui.origin.effects.map(e => `<div><b>[${esc(e.source)}] ${esc(e.name)}</b>：${esc(e.desc)}</div>`).join('')}${activeChHtml}</div>
         </div>
         <details class="panel" id="zonesDetails" ${zonesDetailsOpen ? 'open' : ''}>
           <summary><span>▸ 场景契约 zoneStages (开发调试)</span><span class="muted">${vis.layer}</span></summary>
@@ -1305,13 +1437,13 @@
     const ms = ev.availableMilestones.map(n => `${n.id}:${n.catGateMet ? 1 : 0}`).join(',');
     const fg = ev.availableForkGroups.map(g => `${g.groupId}:${g.options.map(o => `${o.id}:${o.catGateMet ? 1 : 0}`).join(';')}`).join('|');
     const cr = ui.prestigeVisible ? `${ui.prestige.embers}:${(ui.crisprShop || []).map(u => u.level).join(',')}` : '0';
+    const ch = `${ui.canToggleChallenges ? 1 : 0}:${(ui.challenges || []).map(c => c.active ? 1 : 0).join('')}`;
     return [
-      'era0', speed, paused ? 1 : 0, selectedQuickSpecies,
+      'era0', speed, paused ? 1 : 0, selectedQuickSpecies, ch,
       ev.step, ev.tierInfo.realm, ev.tierInfo.tier, ev.kingdom || '', ev.isMulticell ? 1 : 0,
       ev.leafSpecies ? ev.leafSpecies.id : '', ev.canAwaken ? 1 : 0, ev.peakBlockingAwaken ? 1 : 0,
       cat, ev.completedCataclysms.length, ev.biomes.unlocked.length, ev.hasCarryOrganUnlocked ? 1 : 0,
       res, ev.clicks.atpUnlocked ? 1 : 0, ev.clicks.biomassUnlocked ? 1 : 0,
-      ev.clicks.geneGain, ev.clicks.atpGain, ev.clicks.biomassGain,
       structs, solid, ms, fg,
       ev.routeOutlook.unlocked ? 1 : 0, ev.routeOutlook.reachable.length, cr
     ].join('#');
@@ -1320,6 +1452,7 @@
   function getEra1StructKey(ui, vis) {
     const base = [
       'era1', ui.era, activeTab, speed, paused ? 1 : 0, selectedQuickSpecies, ui.origin.speciesId,
+      ui.challengeStars || 0,
       ui.survey.unlocked ? 1 : 0, ui.ecology.unlocked ? 1 : 0, ui.trade.unlocked ? 1 : 0,
       ui.trade.corridorsUnlocked ? 1 : 0, ui.governance.unlocked ? 1 : 0,
       ui.governance.classesUnlocked ? 1 : 0, ui.governance.taxUnlocked ? 1 : 0,
@@ -1356,8 +1489,7 @@
     } else if (activeTab === 'eco') {
       const ec = ui.ecology;
       base.push(
-        (ec.processSlots || []).map(s => `${s.id}:${s.activeRouteId}:${s.routes.length}`).join(','),
-        (ec.wasteOverflow || []).join(',')
+        (ec.processSlots || []).map(s => `${s.id}:${s.activeRouteId}:${s.routes.length}`).join(',')
       );
     } else if (activeTab === 'trade') {
       const tr = ui.trade;
@@ -1382,7 +1514,9 @@
       base.push(
         ui.resetPreview && ui.resetPreview.eligible ? 1 : 0,
         ui.prestige.resets, ui.prestige.embers,
-        (ui.crisprShop || []).map(u => u.level).join(',')
+        (ui.crisprShop || []).map(u => u.level).join(','),
+        confirmResetMode || '',
+        Object.keys(nextRunChallenges).filter(k => nextRunChallenges[k]).sort().join(',')
       );
     }
     return base.join('#');
@@ -1468,12 +1602,16 @@
     const sunBarEl = byLive('bio_sun_bar');
     if (sunBarEl) { sunBarEl.className = `bar-fill ${sunBarCls}`; sunBarEl.style.width = `${bio.sunlightPct}%`; }
 
-    const cGene = appEl.querySelector('button[data-act="evo_click"][data-id="gene"]');
-    if (cGene) cGene.disabled = !ev.clicks.geneCan;
-    const cAtp = appEl.querySelector('button[data-act="evo_click"][data-id="atp"]');
-    if (cAtp) cAtp.disabled = !ev.clicks.atpCan;
-    const cBio = appEl.querySelector('button[data-act="evo_click"][data-id="biomass"]');
-    if (cBio) cBio.disabled = !ev.clicks.biomassCan;
+    for (const [tid, canKey, resKey] of [['gene', 'geneCan', 'geneRescue'], ['atp', 'atpCan', 'atpRescue'], ['biomass', 'biomassCan', 'biomassRescue']]) {
+      const cb = byLive(`evo_cbtn_${tid}`);
+      if (cb) {
+        cb.disabled = !ev.clicks[canKey];
+        const wantCls = ev.clicks[resKey] ? 'rescue' : 'primary';
+        if (cb.className !== wantCls) cb.className = wantCls;
+        const lbl = getEvoClickLabel(tid, ev.clicks);
+        if (cb.textContent !== lbl) cb.textContent = lbl;
+      }
+    }
 
     for (const r of ev.resources) {
       const pct = Math.min(100, (r.amount / Math.max(1, r.cap)) * 100);
@@ -1544,7 +1682,11 @@
 
   function patchEra1Live(ui) {
     const isAq = ui.origin.isAquatic;
+    const cladeId = ui.origin.cladeRuleId || 'standard';
     const goldWord = isAq ? '珠贝' : '金';
+    const knowWord = isAq ? '铭典' : '知识';
+    const terrainWord = isAq ? '海床' : '地形';
+    const guardWord = isAq ? '礁卫' : '卫士';
 
     // Top bar
     setText('top_cal', `第${ui.year}年 ${ui.season}·${ui.weather}`);
@@ -1553,13 +1695,13 @@
     const mechEl = byLive('top_mech');
     if (mechEl) {
       mechEl.style.display = ui.mechPower.total > 0 ? 'inline-block' : 'none';
-      const mt = `机械功率 ${ui.mechPower.total} (×${ui.mechPower.boostMult}${ui.mechPower.smeltPrintBoostPct > 0 ? ` · 冶印+${ui.mechPower.smeltPrintBoostPct}%` : ''})`;
+      const mt = `机械功率 ${ui.mechPower.total} (×${ui.mechPower.boostMult}${ui.mechPower.smeltPrintBoostPct > 0 ? ` · ${isAq ? '冶刻' : '冶印'}+${ui.mechPower.smeltPrintBoostPct}%` : ''})`;
       if (mechEl.textContent !== mt) mechEl.textContent = mt;
     }
 
     // Tab counters
     setText('tab_btn_tech', `科技研发 (${ui.techsAvailable.length})`);
-    if (ui.survey.unlocked) setText('tab_btn_survey', `① 地形探索 (${ui.survey.activeCount}队·占${ui.survey.crewUsage.totalSurveyCrew}人)`);
+    if (ui.survey.unlocked) setText('tab_btn_survey', `① ${terrainWord}探索 (${ui.survey.activeCount}队·占${ui.survey.crewUsage.totalSurveyCrew}人)`);
     if (ui.ecology.unlocked) setText('tab_btn_eco', `③ 产业网 ${ui.ecology.webIntegrity}%`);
     if (ui.trade.unlocked) setText('tab_btn_trade', `④ 商帮外交 (${ui.trade.activeContracts.length})`);
 
@@ -1593,17 +1735,26 @@
     }
 
     for (const c of ui.craftResources) {
-      setHtml(`craft_amt_${c.id}`, `${fmt(c.amount)} <span class="${c.rate > 0 ? 'pos' : 'muted'}">(${c.rate >= 0 ? '+' : ''}${c.rate}/s)</span>`);
-      const b1 = byLive(`craft_btn1_${c.id}`); if (b1) b1.disabled = !c.canManualCraft;
-      const b5 = byLive(`craft_btn5_${c.id}`); if (b5) b5.disabled = !c.canManualCraft;
+      const full = c.amount >= c.cap - 1e-6;
+      setHtml(`craft_amt_${c.id}`, `${fmt(c.amount)}<span class="muted">/${fmt(c.cap)}</span> <span class="${c.rate > 0 ? 'pos' : 'muted'}">(${c.rate >= 0 ? '+' : ''}${c.rate}/s)</span>`);
+      const b1 = byLive(`craft_btn1_${c.id}`); if (b1) { b1.disabled = !c.canManualCraft; b1.title = full ? '已达精制库容上限' : '手动精制 +1'; }
+      const b5 = byLive(`craft_btn5_${c.id}`); if (b5) { b5.disabled = !c.canManualCraft; b5.title = full ? '已达精制库容上限' : '手动精制 +5'; }
       const crow = byLive(`craft_row_${c.id}`);
       if (crow) crow.title = c.breakdown.map(b => b.label + ': ' + b.delta + '/s').join('\n');
     }
 
-    for (const sp of ui.specimens) {
-      setText(`spec_arch_${sp.id}`, `馆藏${sp.archived}`);
-      setHtml(`spec_amt_${sp.id}`, `<b>${sp.amount}</b> (${sp.progress}%)`);
-      const sb = byLive(`spec_btn_${sp.id}`); if (sb) sb.disabled = !sp.canArchive;
+    if (ui.specimens.length) {
+      setText('spec_tot', `馆藏 ${ui.specimens[0].archivedTotal}/${ui.specimens[0].maxArchivedTotal}`);
+      for (const sp of ui.specimens) {
+        setText(`spec_arch_${sp.id}`, `馆藏${sp.archived}`);
+        setHtml(`spec_amt_${sp.id}`, `<b>${sp.amount}</b> (${sp.progress}%)`);
+        const sb = byLive(`spec_btn_${sp.id}`);
+        if (sb) {
+          sb.disabled = !sp.canArchive;
+          const lbl = sp.archiveCapReached ? `已满馆 (${sp.archivedTotal}/${sp.maxArchivedTotal})` : `入馆 (+${sp.nextArchiveBonus})`;
+          if (sb.textContent !== lbl) sb.textContent = lbl;
+        }
+      }
     }
 
     // Active tab live updates
@@ -1618,13 +1769,13 @@
       for (const b of ui.buildings) {
         const card = byLive(`bld_card_${b.id}`); if (card) card.classList.toggle('ready', !!b.affordable);
         setText(`bld_cnt_${b.id}`, `×${b.count} · 涨×${b.effScale}`);
-        setHtml(`bld_cost_${b.id}`, `${fmtCost(b.cost, engine.state, isAq, false)} ${fmtEtaHtml(b.eta)}`);
+        setHtml(`bld_cost_${b.id}`, `${fmtCost(b.cost, engine.state, isAq, false, cladeId)} ${fmtEtaHtml(b.eta, isAq)}`);
         const btn = byLive(`bld_btn_${b.id}`); if (btn) btn.disabled = !b.affordable;
       }
     } else if (activeTab === 'tech') {
       for (const tk of ui.techsAvailable) {
         const card = byLive(`tk_card_${tk.id}`); if (card) card.classList.toggle('ready', !!tk.affordable);
-        setHtml(`tk_cost_${tk.id}`, `${fmtCost(tk.cost, engine.state, isAq, false)} ${fmtEtaHtml(tk.eta)}`);
+        setHtml(`tk_cost_${tk.id}`, `${fmtCost(tk.cost, engine.state, isAq, false, cladeId)} ${fmtEtaHtml(tk.eta, isAq)}`);
         const btn = byLive(`tk_btn_${tk.id}`); if (btn) btn.disabled = !tk.affordable;
       }
     } else if (activeTab === 'survey') {
@@ -1655,11 +1806,11 @@
       }
       for (const n of sv.nodes) {
         if (n.nextLevel) {
-          setHtml(`sv_ncost_${n.id}`, `单级投资(Lv.${n.nextLevel})：${fmtCost(n.nextCost, engine.state, isAq, false)}${!n.nextTechMet && n.nextTechName ? ` <span class="neg">(需科技:${esc(n.nextTechName)})</span>` : ''}`);
+          setHtml(`sv_ncost_${n.id}`, `单级投资(Lv.${n.nextLevel})：${fmtCost(n.nextCost, engine.state, isAq, false, cladeId)}${!n.nextTechMet && n.nextTechName ? ` <span class="neg">(需科技:${esc(n.nextTechName)})</span>` : ''}`);
           const ub = byLive(`sv_ubtn_${n.id}`); if (ub) ub.disabled = !n.upgradeAffordable;
         }
         if (n.jumpLevel) {
-          setHtml(`sv_jcost_${n.id}`, `⚡ 直升两级(Lv.${n.level}→Lv.${n.jumpLevel} · 统筹折)：${fmtCost(n.jumpCost, engine.state, isAq, false)}${!n.jumpTechMet && n.jumpTechName ? ` <span class="neg">(需科技:${esc(n.jumpTechName)})</span>` : ''}`);
+          setHtml(`sv_jcost_${n.id}`, `⚡ 直升两级(Lv.${n.level}→Lv.${n.jumpLevel} · 统筹折)：${fmtCost(n.jumpCost, engine.state, isAq, false, cladeId)}${!n.jumpTechMet && n.jumpTechName ? ` <span class="neg">(需科技:${esc(n.jumpTechName)})</span>` : ''}`);
           const jb = byLive(`sv_jbtn_${n.id}`); if (jb) jb.disabled = !n.jumpAffordable;
         }
         const tb = byLive(`sv_tbtn_${n.id}`);
@@ -1673,11 +1824,14 @@
       const wt = byLive('eco_web_tag');
       if (wt) {
         wt.className = `tag ${ec.webIntegrity >= 75 ? 'green' : (ec.webIntegrity >= 50 ? 'yellow' : 'red')}`;
-        wt.textContent = `完整度 ${ec.webIntegrity}% · 全网协同 +${ec.webSynergyPct}%`;
+        wt.textContent = `完整度 ${ec.webIntegrity}% · 产业网协同：精制 +${ec.webSynergyPct}% · ${knowWord} +${ec.webKnowPct || 0}% · 商贸 +${ec.webGoldPct || 0}%`;
       }
       const wb = byLive('eco_web_bar');
       if (wb) { wb.className = `bar-fill ${ec.webIntegrity >= 75 ? 'green' : 'yellow'}`; wb.style.width = `${ec.webIntegrity}%`; }
       setText('eco_waste', `滞留废料占仓：${ec.wasteLoadVol} m³`);
+      setHtml('eco_overflow', (ec.wasteOverflow && ec.wasteOverflow.length)
+        ? `<span class="tag red">⚠ 废料满溢扣生态/完整度：${esc(ec.wasteOverflow.join('、'))}</span>`
+        : '');
       for (const d of ec.domains) {
         const dt = byLive(`eco_dom_${d.id}`);
         if (dt) { dt.className = `tag ${d.zone}`; dt.textContent = `${d.value}/100 (${d.deltaPerMin >= 0 ? '+' : ''}${d.deltaPerMin}/m)`; }
@@ -1703,19 +1857,21 @@
       for (const c of tr.availableContracts) {
         setText(`av_ttl_${c.id}`, `${c.ttl}s`);
       }
-      setText('tr_army', `我军战力 ${tr.armyPower}`);
+      setText('tr_army', `我军战力 ${tr.armyPower} (${guardWord} ${tr.soldierCount || 0}名)`);
       for (const p of (tr.polities || [])) {
         setText(`pol_tag_${p.id}`, p.unified ? '✔ 已整合' : `影响 ${p.influence}% · 防 ${p.defense}`);
         setWidth(`pol_bar_${p.id}`, p.unified ? 100 : p.influence);
         for (const op of p.outposts) {
           if (op.built) continue;
-          setHtml(`op_cost_${p.id}_${op.id}`, fmtCost(op.cost, engine.state, isAq, false));
+          setHtml(`op_cost_${p.id}_${op.id}`, fmtCost(op.cost, engine.state, isAq, false, cladeId));
           const ob = byLive(`op_btn_${p.id}_${op.id}`); if (ob) ob.disabled = !op.affordable;
         }
         const rb = byLive(`pol_raid_${p.id}`);
         if (rb) {
-          rb.disabled = p.raidCd > 0;
-          rb.textContent = p.raidCd > 0 ? `休整 ${p.raidCd}s` : `战术快掠 (胜率${p.estWinChance}%)`;
+          rb.disabled = !p.canRaid;
+          rb.textContent = p.raidCd > 0
+            ? `休整 ${p.raidCd}s`
+            : ((tr.soldierCount || 0) < 1 ? `需至少 1 名${guardWord}` : `战术快掠 (胜率${p.estWinChance}%)`);
         }
       }
     } else if (activeTab === 'gov') {
@@ -1748,14 +1904,14 @@
         setText(`pr_tag_${p.id}`, `Lv.${p.rank}/${p.maxRank} · ${p.pct}%`);
         setWidth(`pr_bar_${p.id}`, p.maxed ? 100 : p.pct);
         if (!p.maxed) {
-          setHtml(`pr_cost_${p.id}`, `+10% 耗费：${fmtCost(p.cost10, engine.state, isAq, false)}`);
+          setHtml(`pr_cost_${p.id}`, `+10% 耗费：${fmtCost(p.cost10, engine.state, isAq, false, cladeId)}`);
           const b1 = byLive(`pr_b1_${p.id}`); if (b1) b1.disabled = !p.affordable1;
           const b10 = byLive(`pr_b10_${p.id}`); if (b10) b10.disabled = !p.affordable10;
           const b25 = byLive(`pr_b25_${p.id}`); if (b25) b25.disabled = !p.affordable25;
         }
       }
     } else if (activeTab === 'prestige' && ui.resetPreview) {
-      setHtml('pre_est', `预计收获：<b class="pos">+${ui.resetPreview.embers} 星火余烬</b>，专精 <b class="pos">+${ui.resetPreview.masteryGain}%</b>`);
+      setHtml('pre_est', `预计收获：<b class="pos">+${ui.resetPreview.embers} 星火余烬</b>，专精 <b class="pos">+${ui.resetPreview.masteryGain}%</b>${(ui.challengeStars || 0) > 0 ? ` <span class="tag yellow">含本轮 ${ui.challengeStars}★ 挑战加成</span>` : ''}`);
     }
 
     if (ui.logs.length !== lastLogCount) {
@@ -1852,9 +2008,41 @@
 
     if (act === 'toggle_pause') { paused = !paused; render(true, true); }
     else if (act === 'speed') { speed = Number(val); paused = false; render(true, true); }
-    else if (act === 'new_era0') { engine = SIM.createEngine({ planetSeed: Math.floor(Date.now() % 900000) + 10000, prestige: engine.state.prestige }); activeTab = 'city'; render(true, true); }
-    else if (act === 'skip_to_sp') { engine = SIM.createEngine({ skipEvolution: true, speciesId: selectedQuickSpecies, planetSeed: Math.floor(Date.now() % 900000) + 10000, prestige: engine.state.prestige }); activeTab = 'city'; render(true, true); }
-    else if (act === 'tab') { activeTab = id; render(true, true); }
+    else if (act === 'new_era0') {
+      confirmResetMode = null;
+      selectedQuickSpecies = 'homo_sapiens';
+      engine = SIM.createEngine({ planetSeed: Math.floor(Date.now() % 900000) + 10000, prestige: engine.state.prestige });
+      activeTab = 'city';
+      render(true, true);
+    }
+    else if (act === 'skip_to_sp') {
+      confirmResetMode = null;
+      engine = SIM.createEngine({ skipEvolution: true, speciesId: selectedQuickSpecies, planetSeed: Math.floor(Date.now() % 900000) + 10000, prestige: engine.state.prestige, challenges: Object.assign({}, nextRunChallenges) });
+      activeTab = 'city';
+      render(true, true);
+    }
+    else if (act === 'tab') { if (id !== 'prestige') confirmResetMode = null; activeTab = id; render(true, true); }
+    else if (act === 'toggle_challenge') {
+      const cur = Object.assign({}, engine.state.challenges || {});
+      cur[id] = !cur[id];
+      dispatch({ type: 'set_challenges', challenges: cur });
+    }
+    else if (act === 'toggle_next_challenge') {
+      nextRunChallenges[id] = !nextRunChallenges[id];
+      render(true, true);
+    }
+    else if (act === 'arm_reset') { confirmResetMode = val; render(true, true); }
+    else if (act === 'cancel_reset') { confirmResetMode = null; render(true, true); }
+    else if (act === 'confirm_reset') {
+      const mode = confirmResetMode || 'era0';
+      dispatch({
+        type: 'prestige_reset',
+        tierId: 'T1_CRITICAL',
+        skipEvolution: mode === 'skip',
+        nextSpeciesId: selectedQuickSpecies,
+        challenges: Object.assign({}, nextRunChallenges)
+      });
+    }
     else if (act === 'evo_click') dispatch({ type: 'evo_click', target: id });
     else if (act === 'evo_buy') dispatch({ type: 'evo_buy', structId: id });
     else if (act === 'evo_node') dispatch({ type: 'evo_node', nodeId: id });
@@ -1888,7 +2076,6 @@
     else if (act === 'decree') dispatch({ type: 'trigger_decree', decreeId: id });
     else if (act === 'resolve_ev') dispatch({ type: 'resolve_event', optionId: id });
     else if (act === 'proj') dispatch({ type: 'invest_project', projectId: id, pct: Number(val) });
-    else if (act === 'do_reset') dispatch({ type: 'prestige_reset', tierId: 'T1_CRITICAL', skipEvolution: val === '1', nextSpeciesId: selectedQuickSpecies });
     else if (act === 'buy_crispr') dispatch({ type: 'buy_crispr', upgradeId: id });
   });
 

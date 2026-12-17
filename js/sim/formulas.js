@@ -11,7 +11,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (DATA, PRESTIGE) {
   'use strict';
 
-  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function clamp(v, lo, hi) {
+    if (!Number.isFinite(v)) return lo;
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
 
   // =========================================================================
   // 0. Era 0 史前演化完整纯逻辑公式（A1 活体种群×5阶生态带 K + B 行星生态瓶 + 3 资源 + 32 器官 + 3 场冰汽式大考）
@@ -204,8 +207,13 @@
     const kingdom = getEvoKingdom(ev);
     const tierInfo = getActiveEvoTier(ev);
     const reqArmorLv = def.reqArmorLv || 5;
+    const defenseLv = getEvoDefenseLevel(ev);
     const resilience = getEvoResilience(ev, reqArmorLv);
     const armorFactor = Math.pow(Math.max(0.22, 1 - resilience), 1.35);
+    // 欠甲穿透惩罚：护甲低于当期基准 reqArmorLv 时承受显著欠甲穿透（最高 ×3.4），彻底杜绝“0甲无视危机更快”！
+    const underArmorRatio = defenseLv < reqArmorLv ? (reqArmorLv - defenseLv) / reqArmorLv : 0;
+    const underArmorBreachMult = 1 + underArmorRatio * 2.4;
+    const fungiFeastPct = defenseLv >= reqArmorLv * 0.6 ? 0.18 : 0.06;
 
     // 实时行星物理参数 → 连续强度 severity (0..1) 与仪表盘读数（零街机倒计时！）
     let severity = 1.0;
@@ -273,17 +281,19 @@
           thresholdText: thawing ? '火山 CO₂ 破冰回暖 → 0.0°C 解冻' : '反照率失控骤降 → 极寒谷底 -38.0°C',
           rateText: thawing ? `↑ +${thawRate.toFixed(1)}°C/s 回暖` : `↓ -${freezeRate.toFixed(1)}°C/s 急冻`,
           barPct: legPct,
-          debuffFormulaText: `冰封严寒随零下温差实时演算：强度 ${Math.round(severity * 100)}%`
+          debuffFormulaText: fx.snow_immune
+            ? '极寒共生地衣（完全免疫 0 损耗）'
+            : `冰封严寒随零下温差实时演算：强度 ${Math.round(severity * 100)}%`
         };
       } else {
         const sat = Math.round(clamp(1 - (cat.remainingSec || 0) / Math.max(1, cat.totalSec || 65), 0, 1) * 100);
         telemetry = {
           metricLabel: '融冰生态位填充度',
           valueText: `${sat}%（均温 +${Math.max(0, temp).toFixed(1)}°C）`,
-          thresholdText: '冰川消融 · 古生代爆发窗口',
+          thresholdText: '冰川消融 · 古生代陆海辐射窗口',
           rateText: '全产 ×2.2',
           barPct: 100 - sat,
-          debuffFormulaText: '融冰大爆发红利期'
+          debuffFormulaText: '融冰大辐射红利期'
         };
       }
     } else if (catId === 'cretaceous_impact') {
@@ -306,11 +316,11 @@
         telemetry = {
           metricLabel: '核冬尘埃遮蔽率',
           valueText: `${dust.toFixed(1)}%`,
-          thresholdText: '撞击抛射 95% → 阳光重返 15%',
+          thresholdText: '撞击抛射 95% → 阳光重返海陆 15%',
           rateText: `↓ -${(80.0 / def.peakSec).toFixed(2)}%/s 沉降`,
           barPct: Math.round(clamp((dust - 15.0) / 80.0, 0, 1) * 100),
           debuffFormulaText: kingdom === 'fungi'
-            ? `真菌腐木盛宴随尘埃凋零增益：全产 +${Math.round(40 * severity)}%`
+            ? `真菌腐木盛宴随尘埃凋零增益：全产 +${Math.round(fungiFeastPct * 100 * severity)}%`
             : `核冬压制与损血按 (尘埃%-15)/80 实时演算：强度 ${Math.round(severity * 100)}%`
         };
       } else {
@@ -319,7 +329,7 @@
         telemetry = {
           metricLabel: '新生代生态位填充度',
           valueText: `${sat}%（尘埃 ${dust.toFixed(1)}%）`,
-          thresholdText: '晴空重返 · 新生代霸主加冕',
+          thresholdText: '晴空重返海陆 · 新生代霸主加冕',
           rateText: '全产 ×2.5',
           barPct: 100 - sat,
           debuffFormulaText: '新生代加冕红利期'
@@ -327,7 +337,7 @@
       }
     }
 
-    let dmgMult = fx.drain * armorFactor;
+    let dmgMult = fx.drain * armorFactor * underArmorBreachMult;
     let peakProdMult = 1 - (def.peakSuppress || 0.55) * severity * (1 - resilience * 0.35);
     const drainScale = phase === 'peak' ? (0.45 + 0.92 * severity) : 0;
     let targetDrainExtra = 1.08;
@@ -350,46 +360,49 @@
         traitNote = `内共生有氧适应：彻底免疫大氧化压制与抽血（0 损耗、种群照常繁衍），随 O₂ 飙升 ATP 反增 +${Math.round(45 * severity)}%！`;
       } else if (t.antioxidant_enzymes) {
         peakProdMult = 1 - (def.peakSuppress || 0.72) * 0.75 * severity * (1 - resilience * 0.25);
-        targetDrainExtra = 0.88;
-        dmgMult *= 0.70;
-        traitNote = `抗氧化酶系缓冲中（当前代谢 ${Math.round(clamp(peakProdMult, 0.22, 1.0) * 100)}%，毒潮抽血 -30%）；完成「过氧化物酶体 → 胞吞囊泡」并在 O₂ ≥ 7.5% 突破「有氧呼吸」即可彻底免疫！`;
+        targetDrainExtra = 0.96;
+        dmgMult *= 0.78;
+        traitNote = `抗氧化酶系缓冲中（当前代谢 ${Math.round(clamp(peakProdMult, 0.22, 1.0) * 100)}%，毒潮抽血 -22%）；完成「过氧化物酶体 → 胞吞囊泡」并在 O₂ ≥ 7.5% 突破「有氧呼吸」即可彻底免疫！`;
       } else {
         peakProdMult = 1 - (def.peakSuppress || 0.72) * severity * (1 - resilience * 0.22);
-        targetDrainExtra = 1.28;
-        dmgMult *= 1.22;
+        targetDrainExtra = 1.45;
+        dmgMult *= 1.48;
         traitNote = `尚未演化抗氧化防线，随 O₂ 浓度攀升正重创代谢 -${Math.round((1 - clamp(peakProdMult, 0.22, 1.0)) * 100)}%！速走「抗氧化酶系 → 过氧化物酶体 → 胞吞囊泡」并在 O₂ ≥ 7.5% 突破「有氧呼吸」！`;
       }
     } else if (catId === 'snowball_earth') {
       if (fx.snow_immune) {
-        dmgMult *= 0.45;
-        peakProdMult = 1 - 0.18 * severity;
-        targetDrainExtra = 0.45;
-        traitNote = `抗寒血脉/共生体：冰封损耗锐减 55%，当前代谢维持 ${Math.round(peakProdMult * 100)}%！`;
+        immune = true;
+        immuneIcon = '❄️';
+        immuneBadge = '极寒共生 · 完全免疫';
+        dmgMult = 0;
+        peakProdMult = 1.0;
+        targetDrainExtra = 0;
+        traitNote = '极寒共生体：彻底免疫古生代大冰封严寒损耗与代谢压制（0 损耗、种群照常繁衍）！';
       } else {
-        traitNote = `低温压制随均温实时演算（当前代谢 ${Math.round(clamp(peakProdMult, 0.22, 1.0) * 100)}%）；护甲基准 Lv.${reqArmorLv}（减伤 ${Math.round(resilience * 100)}%）。`;
+        traitNote = `低温压制随均温实时演算（当前代谢 ${Math.round(clamp(peakProdMult, 0.22, 1.0) * 100)}%）；护甲基准 Lv.${reqArmorLv}（当前 Lv.${defenseLv}，减伤 ${Math.round(resilience * 100)}%${underArmorRatio > 0 ? ' · ⚠ 欠甲穿透' : ''}）。`;
       }
     } else if (catId === 'cretaceous_impact') {
       if (kingdom === 'fungi') {
         immune = true;
         immuneIcon = '🍄';
-        immuneBadge = `腐木狂欢 +${Math.round(40 * severity)}%`;
+        immuneBadge = `腐木盛宴 +${Math.round(fungiFeastPct * 100 * severity)}%`;
         dmgMult = 0;
         peakProdMult = 1.0;
         targetDrainExtra = 0;
-        allPeakMult = 1 + 0.40 * severity;
-        traitNote = `真菌腐木狂欢：免疫撞击核冬损耗，当前全产出 +${Math.round(40 * severity)}%！`;
+        allPeakMult = 1 + fungiFeastPct * severity;
+        traitNote = `真菌腐木盛宴：免疫撞击核冬损耗，当前全产出 +${Math.round(fungiFeastPct * 100 * severity)}%${defenseLv < reqArmorLv * 0.6 ? '（扩厚护甲达标可提至 +18%）' : ''}！`;
       } else if (tierInfo.realm === 'animal_sea' || t.plant_kelp || t.leaf_laminarian) {
         dmgMult *= 0.55;
         peakProdMult = Math.min(1.0, peakProdMult + 0.16 * severity);
-        traitNote = `深海缓冲水层：隔绝火雨与剧烈温变，撞击伤害 -45%（护甲基准 Lv.${reqArmorLv}）！`;
+        traitNote = `深海缓冲水层：隔绝火雨与剧烈温变，撞击伤害 -45%（护甲基准 Lv.${reqArmorLv}，当前 Lv.${defenseLv}）！`;
       } else if (t.sau_pterosaur) {
         dmgMult *= 1.35;
         traitNote = `巨翼滑翔风险：高空生态位受创最重，撞击伤害 +35%（须厚堆 Tier 3 护甲 Lv.${reqArmorLv}+）！`;
       } else if (kingdom === 'plant') {
         dmgMult *= 1.08;
-        traitNote = `尘埃遮蔽日照：植物依赖厚实储能上限与木栓护甲（基准 Lv.${reqArmorLv}）硬扛核冬天。`;
+        traitNote = `尘埃遮蔽日照：植物依赖厚实储能上限与木栓护甲（基准 Lv.${reqArmorLv}，当前 Lv.${defenseLv}）硬扛核冬天。`;
       } else {
-        traitNote = `核冬黑夜随尘埃遮蔽率实时演算（当前代谢 ${Math.round(clamp(peakProdMult, 0.22, 1.0) * 100)}%），须凭护甲 Lv.${reqArmorLv} 与生物质血包硬扛！`;
+        traitNote = `核冬黑夜随尘埃遮蔽率实时演算（当前代谢 ${Math.round(clamp(peakProdMult, 0.22, 1.0) * 100)}%），须凭护甲 Lv.${reqArmorLv}（当前 Lv.${defenseLv}）与生物质血包硬扛！`;
       }
     }
 
@@ -553,7 +566,8 @@
     for (const d of DATA.EVO_STRUCTURES) {
       if (d.clickPct) bonus += (structs[d.id] || 0) * d.clickPct;
     }
-    return bonus * fx.click;
+    const lootClickBoost = Math.pow(fx.loot || 1, 0.45);
+    return bonus * fx.click * lootClickBoost;
   }
 
   function computeEvoStats(state) {
@@ -592,20 +606,23 @@
     const depletedResName = reserveDepleted && DATA.EVO_RES_BY_ID && DATA.EVO_RES_BY_ID[targetRes]
       ? DATA.EVO_RES_BY_ID[targetRes].name : null;
 
-    // 3. 活体种群 N / K 拥挤状态（解除过载的核心杠杆！）
+    // 3. 活体种群 N / K 拥挤状态（未解锁游动与趋化扩 K 器官前，保持初生均衡不触发过载警告！）
     const pop = Math.max(1, ev.pop || 2);
     const occ = clamp(pop / Math.max(1, carryingCap), 0, 1);
+    const hasCarryUnlocked = !!(ev.techs && ev.techs.motility);
     let crowdingState = 'balanced';
-    let crowdingLabel = '均衡生态';
+    let crowdingLabel = hasCarryUnlocked ? '均衡生态' : '初生群落';
     let crowdingMult = 1.0;
-    if (occ <= 0.75) {
-      crowdingState = 'abundant';
-      crowdingLabel = '宽裕生境';
-      crowdingMult = 1.12;
-    } else if (occ > 0.90) {
-      crowdingState = 'overcrowded';
-      crowdingLabel = '⚠ 生境过载';
-      crowdingMult = clamp(1.0 - (occ - 0.90) * 2.2, 0.78, 1.0);
+    if (hasCarryUnlocked) {
+      if (occ <= 0.75) {
+        crowdingState = 'abundant';
+        crowdingLabel = '宽裕生境';
+        crowdingMult = 1.12;
+      } else if (occ > 0.90) {
+        crowdingState = 'overcrowded';
+        crowdingLabel = '⚠ 生境过载';
+        crowdingMult = clamp(1.0 - (occ - 0.90) * 2.2, 0.78, 1.0);
+      }
     }
 
     // 4. 外轴：行星物理遥测（大气氧 O₂ / 全球均温 °C / 表层日照与尘埃）× 三界生态位法则（与 N/K 拥挤轴严格正交，零重复扣分！）
@@ -626,7 +643,7 @@
     } else if (ruleKey === 'plant') {
       nicheMult = 0.74 + sunlight * 0.50;
     } else if (ruleKey === 'fungi') {
-      nicheMult = isPeak ? 1.32 : 1.06;
+      nicheMult = isPeak ? 1.24 : 1.06;
     }
     const envNicheMult = nicheMult * crowdingMult;
 
@@ -682,7 +699,7 @@
       biomass: Math.round(baseCaps.biomass * capMult)
     };
 
-    // 8. 3 资源产率与大考峰期净耗（血包归零时其余非目标资源代谢僵直 ×0.50！）
+    // 8. 3 资源产率与大考峰期净耗（接入 fx.loot 捕食/觅食增益；血包归零时其余非目标资源代谢僵直 ×0.50！）
     const baseRates = { gene: 0, atp: 0, biomass: 0 };
     for (const d of DATA.EVO_STRUCTURES) {
       const cnt = structs[d.id] || 0;
@@ -694,11 +711,12 @@
       }
     }
     const legacyGeneFx = Math.pow(fx.rate_rna * fx.rate_dna * fx.rate_protein, 0.72);
+    const lootForageMult = Math.pow(fx.loot || 1, 0.55);
     const stallMult = (rk) => (reserveDepleted && rk !== targetRes) ? 0.50 : 1.0;
     const grossRates = {
-      gene:    baseRates.gene    * season.geneMult * fx.rate_gene * legacyGeneFx * globalMult * stallMult('gene'),
+      gene:    baseRates.gene    * season.geneMult * fx.rate_gene * legacyGeneFx * Math.pow(lootForageMult, 0.5) * globalMult * stallMult('gene'),
       atp:     baseRates.atp     * season.atpMult  * fx.rate_atp  * peakAtpMult  * globalMult * stallMult('atp'),
-      biomass: baseRates.biomass                   * fx.rate_biomass             * globalMult * stallMult('biomass')
+      biomass: baseRates.biomass                   * fx.rate_biomass * lootForageMult * globalMult * stallMult('biomass')
     };
     const peakDrains = { gene: 0, atp: 0, biomass: 0 };
     if (isPeak && !catProfile.immune && catProfile.resDrainRate > 0) {
@@ -715,13 +733,16 @@
       biomass: grossRates.biomass - peakDrains.biomass
     };
 
-    // 9. 3 资源手动催化数值（严格前置原料守恒！）
+    // 9. 3 资源手动催化数值（严格前置原料守恒 + 危机血包应急抢救催化！）
     const clickMult = getEvoClickMult(ev);
     const clickGene = Math.round(fx.click_gene_base * clickMult * speedMult * 100) / 100;
     const atpClickCost = Math.round(1.5 * fx.atp_click_cost * 100) / 100;
     const atpClickGain = Math.round(1.25 * fx.atp_click_gain * clickMult * speedMult * 100) / 100;
     const biomassClickCost = 2.0;
     const biomassClickGain = Math.round(1.5 * clickMult * speedMult * 100) / 100;
+    const rescueTargetRes = (isPeak && catProfile && !catProfile.immune) ? catProfile.targetRes : null;
+    const rescueActive = !!(rescueTargetRes && ev.unlockedRes && ev.unlockedRes[rescueTargetRes] && ((ev[rescueTargetRes] || 0) <= Math.max(10, (caps[rescueTargetRes] || 60) * 0.25) || reserveDepleted));
+    const emergencyClickGain = rescueTargetRes ? Math.max(1, Math.round((caps[rescueTargetRes] || 60) * 0.045 * 10) / 10) : 0;
 
     // 10. 当前形态与地质场景信息（定型叶物种后立即以物种名刷新 stageLabel！）
     let stageLabel = '原始核酸世界';
@@ -786,6 +807,9 @@
       }) : null,
       catProfile,
       reserveDepleted,
+      rescueTargetRes,
+      rescueActive,
+      emergencyClickGain,
       defenseLv,
       armorBenchmark,
       resiliencePct: Math.round(resilience * 100),
@@ -841,9 +865,12 @@
 
   function computeCivicMods(state) {
     const acc = {
-      foodMult: 1, lumberMult: 1, extractMult: 1, craftMult: 1, metalCraftMult: 1, glassCraftMult: 1,
-      goldMult: 1, goldCapMult: 1, taxYieldMult: 1, taxPenaltyMult: 1, tradeDiscountMult: 1,
-      contractMult: 1, knowledgeMult: 1, knowledgeCapMult: 1, specimenMult: 1, scoutSpeedMult: 1,
+      foodMult: 1, lumberMult: 1, extractMult: 1, oreMult: 1, craftMult: 1, craftSpeedMult: 1,
+      metalCraftMult: 1, glassCraftMult: 1,
+      goldMult: 1, goldCapMult: 1, taxYieldMult: 1, taxPenaltyMult: 1,
+      tradeDiscountMult: 1, tradeSellBonusMult: 1, contractCdMult: 1,
+      contractMult: 1, knowledgeMult: 1, knowledgeCapMult: 1, obsKnowMult: 1,
+      specimenMult: 1, bioSpecMult: 1, scoutSpeedMult: 1,
       armyPowerMult: 1, corridorMilMult: 1, projectCostMult: 1, buildCostMult: 1, capMult: 1,
       foodConsumeMult: 1, waterPowerMult: 1, ecoRegenMult: 1, ecoBiomassRegenMult: 1,
       ecoHydroRegenMult: 1, ecoAtmoRegenMult: 1, ecoGreenBoost: 1,
@@ -882,14 +909,18 @@
         mergeMods(acc, pol.unifyMods);
       }
     }
+    if (state.techs.continental_grid) {
+      acc.contractMult *= 1.18;
+      acc.extraOrders += 1;
+    }
     if (state.techs.planetary_unification) {
-      const uMult = 1 + (unifiedCount >= 3 ? 0.14 : 0.06);
+      const uMult = 1.14 + unifiedCount * 0.03;
       acc.foodMult *= uMult;
       acc.extractMult *= uMult;
       acc.craftMult *= uMult;
       acc.goldMult *= uMult;
       acc.knowledgeMult *= uMult;
-      acc.knowledgeCapMult *= (unifiedCount >= 3 ? 1.24 : 1.14);
+      acc.knowledgeCapMult *= (1.22 + unifiedCount * 0.04);
     }
 
     return { regime, resonances, activeDecrees, unifiedCount, mods: acc };
@@ -912,16 +943,17 @@
     };
     const sumClout = Math.max(1, rawClout.labor + rawClout.artisan + rawClout.merchant + rawClout.scholar);
 
-    // 2. 满意度
-    const taxDelta = (15 - (state.taxRate || 15)) * 0.85 * (civic.mods.taxPenaltyMult || 1);
+    // 2. 满意度（严格保留 0% 税率，杜绝 || 15 误判！）
+    const taxRateVal = (typeof state.taxRate === 'number' && Number.isFinite(state.taxRate)) ? state.taxRate : 15;
+    const taxDelta = (15 - taxRateVal) * 0.85 * (civic.mods.taxPenaltyMult || 1);
     const hasLux = (state.res.resin_goods || 0) >= 2 || (b.luxury_atelier || 0) > 0;
     const amphBoost = Math.min(18, (b.amphitheatre || 0) * 4);
 
     const approval = {
       labor: 62 + taxDelta * 0.9 + (eco.biomass >= 75 ? 8 : (eco.biomass < 40 ? -14 : 0)),
       artisan: 60 + taxDelta * 0.6 + (eco.hydro >= 75 ? 6 : (eco.hydro < 40 ? -10 : 0)) + ((state.webIntegrity || 0) >= 75 ? 8 : 0),
-      merchant: 58 + taxDelta * 1.1 + amphBoost * 0.6 + (hasLux ? 8 : 0),
-      scholar: 60 + taxDelta * 0.5 + (eco.atmo >= 75 ? 9 : (eco.atmo < 40 ? -14 : 0)) + Math.min(12, ((b.archive || 0) + (b.academy || 0)) * 2)
+      merchant: 58 + taxDelta * 1.1 + amphBoost * 0.6 + (hasLux ? 8 : 0) + (eco.atmo < 40 ? -10 : 0),
+      scholar: 60 + taxDelta * 0.5 + (eco.atmo >= 75 ? 8 : (eco.atmo < 40 ? -14 : 0)) + Math.min(12, ((b.archive || 0) + (b.academy || 0)) * 2)
     };
 
     // 叠加政体、法典、共振、法令、请愿修正
@@ -988,7 +1020,7 @@
         golden,
         tense,
         bonusPct: Math.round(strength * 65),
-        bonusLabel: def.bonusLabel
+        bonusLabel: (profile.isAquatic && def.oceanBonusLabel) ? def.oceanBonusLabel : def.bonusLabel
       };
     }
 
@@ -1006,6 +1038,7 @@
     const creepDelta = ev.creepDelta + profile.mods.costScaleDelta + PRESTIGE.getCreepDelta(state.prestige);
     const isHighTemp = ['kiln', 'bronze_smelter', 'blast_furnace', 'glass_works', 'steam_engine'].includes(bldId);
     const globalCostMult = profile.mods.buildCostMult *
+      PRESTIGE.getBuildCostMult(state.prestige) *
       (civic ? civic.mods.buildCostMult : 1) *
       (social ? social.classMods.buildCostMult : 1) *
       (isHighTemp ? profile.mods.fireSmeltCostMult : 1);
@@ -1099,6 +1132,11 @@
       oreMult: 1.0,
       smeltMult: 1.0,
       ironSteelMult: 1.0,
+      specimenMult: 1.0,
+      knowMult: 1.0,
+      capMult: 1.0,
+      lv2PlusCount: 0,
+      lv3Count: 0,
       wonderDiscounts: {},
       tradeSpecialtyBonusPct: 0,
       tradeSpecialtyMult: 1.0
@@ -1111,6 +1149,8 @@
       if (!node) continue;
       const lv = clamp(Math.floor(levels[nid] || 0), 0, 3);
       if (lv < 2) continue;
+      bonuses.lv2PlusCount++;
+      if (lv >= 3) bonuses.lv3Count++;
       if (node.gradeBonus) {
         const pct = lv >= 3 ? node.gradeBonus.lv3Pct : node.gradeBonus.lv2Pct;
         const mult = 1 + (pct || 0) / 100;
@@ -1129,6 +1169,9 @@
         bonuses.tradeSpecialtyBonusPct += (pct || 0);
       }
     }
+    bonuses.specimenMult = 1 + bonuses.lv2PlusCount * 0.03;
+    bonuses.knowMult = 1 + bonuses.lv3Count * 0.025;
+    bonuses.capMult = 1 + bonuses.lv3Count * 0.02;
     bonuses.tradeSpecialtyMult = 1 + bonuses.tradeSpecialtyBonusPct / 100;
     return bonuses;
   }
@@ -1211,16 +1254,17 @@
     return 1;
   }
 
-  function computeCaps(state, profile, civic, social) {
+  function computeCaps(state, profile, civic, social, surveyBonusesOpt) {
     const b = state.buildings;
     const projs = state.projects || {};
     const storeCrispr = PRESTIGE.getStorageMult(state.prestige);
+    const surveyBonuses = surveyBonusesOpt || computeSurveyBonuses(state);
     const wonderStone = (projs.wonder_stone && projs.wonder_stone.rank >= 1) ? 1 : 0;
     const wonderBronze = (projs.wonder_bronze && projs.wonder_bronze.rank >= 1) ? 1 : 0;
     const wonderIron = (projs.wonder_iron && projs.wonder_iron.rank >= 1) ? 1 : 0;
 
     // 1. 专属建筑仓容（如专属粮仓仅加 food） + 通用仓库物理仓容池（m³）
-    let rawBulkVol = 180;
+    let rawBulkVol = 150;
     let rawFoodDedicated = 0;
     let rawKnowCap = 45;
     let rawGoldCap = 240;
@@ -1235,13 +1279,14 @@
       if (eff.goldCap) rawGoldCap += eff.goldCap * cnt;
     }
 
-    // 焦油防腐闭环仓容加成（作用于通用仓库池）
+    // 焦油防腐/光学双闭环仓容加成（与已激活闭环工艺平滑挂钩，绝不因瞬时焦油归零产生仓容断崖缩水！）
     const portRoute = getActiveProcessRoute(state, 'port_glass_proc');
-    const portCapBonus = (portRoute && portRoute.capBonus && (state.res.tar || 0) > 0.2) ? (1 + portRoute.capBonus) : 1.0;
+    const portCapBonus = (portRoute && portRoute.capBonus) ? (1 + portRoute.capBonus) : 1.0;
 
     const globalCapMult =
       profile.mods.capMult *
       civic.mods.capMult *
+      (surveyBonuses.capMult || 1.0) *
       (state.techs.continental_grid ? 1.18 : 1.0) *
       (wonderIron ? 1.22 : 1.0) *
       storeCrispr;
@@ -1293,9 +1338,10 @@
           generalCaps[r.id] = 0;
           allocatedVol[r.id] = 0;
         } else {
-          const baseDed = (DATA.BASE_DEDICATED_CAPS && DATA.BASE_DEDICATED_CAPS[r.id]) || 80;
+          const baseDed = (DATA.BASE_DEDICATED_CAPS && DATA.BASE_DEDICATED_CAPS[r.id]) || 70;
           const bldDed = r.id === 'food' ? rawFoodDedicated : 0;
-          const dedCap = Math.round((baseDed + bldDed) * globalCapMult);
+          const foodSpecMult = r.id === 'food' ? (profile.mods.foodCapMult || 1.0) : 1.0;
+          const dedCap = Math.round((baseDed + bldDed) * globalCapMult * foodSpecMult);
           const genCap = Math.floor((allocatedVol[r.id] || 0) / (r.vol || 1));
           dedicatedCaps[r.id] = dedCap;
           generalCaps[r.id] = genCap;
@@ -1306,7 +1352,17 @@
       }
     }
 
-    // 3. 知识上限（5 类互补科研建筑 + 入馆实证样本 + 皇家大典分期工程 + 奇观 + 学者阶级）
+    // 3. 精制品软库容（随时代/工坊/炉窑/仓库平滑扩容，满足所有工程单步投入同时杜绝 84,000+ 无上限滚雪球！）
+    const craftCaps = {};
+    const warehouseCount = (b.amphora_depot || 0) + (b.timber_storehouse || 0) + (b.iron_warehouse || 0);
+    const craftCapScale = (1 + Math.max(0, (state.era || 1) - 1) * 0.55 + (b.workshop || 0) * 0.16 +
+      ((b.bronze_smelter || 0) + (b.blast_furnace || 0)) * 0.14 + warehouseCount * 0.12) *
+      (wonderIron ? 1.22 : 1.0) * storeCrispr;
+    for (const c of DATA.CRAFT_RESOURCES) {
+      craftCaps[c.id] = Math.round((c.baseCap || 240) * craftCapScale);
+    }
+
+    // 4. 知识上限（5 类互补科研建筑 + 入馆实证样本(上限40枚) + 皇家大典分期工程 + 奇观 + 学者阶级）
     const archivedSpecTotal = Object.values(state.archivedSpecimens || {}).reduce((a, v) => a + (v || 0), 0);
     const encyRank = (projs.proj_encyclopedia && projs.proj_encyclopedia.rank) || 0;
     const specCapBonus = Math.min(16, archivedSpecTotal) * 45 + Math.min(24, Math.max(0, archivedSpecTotal - 16)) * 20;
@@ -1322,7 +1378,7 @@
       storeCrispr
     );
 
-    // 4. 金币上限（5 条金税建筑 + 民户票据 + 大运河分期工程 + 商贾阶级）
+    // 5. 金币上限（5 条金税建筑 + 民户票据 + 大运河分期工程 + 商贾阶级）
     const canalRank = (projs.proj_canal_toll && projs.proj_canal_toll.rank) || 0;
     const citizenSafeBonus = state.techs.civic_notes ? (state.pop || 0) * 35 : 0;
     caps.gold = Math.round(
@@ -1337,6 +1393,7 @@
 
     return {
       caps,
+      craftCaps,
       dedicatedCaps,
       generalCaps,
       allocWeights,
@@ -1365,6 +1422,8 @@
         unlocked: false,
         integrity: 0,
         synergyMult: 1.0,
+        knowMult: 1.0,
+        goldMult: 1.0,
         links: [],
         wasteLoadVol: 0,
         wasteOverflow: { ash: false, slag: false, tar: false, count: 0 }
@@ -1388,26 +1447,31 @@
     if (ashProduced) {
       if (ashConsumed) {
         score += 18;
-        links.push({ id: 'ash_loop', label: isAq ? '矿碱沉渣 → 藻肥/晶镜闭环' : '草木灰 → 灰肥/玻璃闭环', status: 'closed' });
+        links.push({ id: 'ash_loop', label: isAq ? '矿碱沉渣 → 藻床/晶镜闭环' : '草木灰 → 灰肥/玻璃闭环', status: 'closed' });
       } else {
         score -= 8;
         links.push({ id: 'ash_loop', label: isAq ? '矿碱沉渣未闭环（滞留占仓）' : '草木灰未闭环（滞留占仓）', status: 'open' });
       }
     }
 
-    // 闭环 2：冶炼矿渣（青铜/高炉副产 → 矿渣火山灰水泥 / 洗涤站）
+    // 闭环 2：冶炼矿渣（青铜/高炉副产 → 矿渣路基 / 矿渣火山灰水泥 / 洗涤站）
+    const slagCementActive = !!(masonryR && masonryR.id === 'slag_cement_route');
+    const slagRoadbedActive = !!(masonryR && masonryR.id === 'slag_roadbed');
+    const slagConsumed = slagCementActive || slagRoadbedActive || scrubbers > 0;
     if (state.techs.bronze_smelting) {
-      const slagConsumed = (masonryR && masonryR.id === 'slag_cement_route') || scrubbers > 0;
-      if (slagConsumed) {
+      if (slagCementActive || scrubbers > 0) {
         score += 20;
         links.push({ id: 'slag_loop', label: isAq ? '压差矿渣 → 沉降礁泥闭环' : '冶炼矿渣 → 火山灰水泥闭环', status: 'closed' });
+      } else if (slagRoadbedActive) {
+        score += 14;
+        links.push({ id: 'slag_loop', label: isAq ? '压差矿渣 → 填礁路基闭环' : '冶炼矿渣 → 矿渣路基闭环', status: 'closed' });
       } else {
         score -= 10;
         links.push({ id: 'slag_loop', label: isAq ? '压差矿渣未闭环（污染洋流且占仓）' : '冶炼矿渣未闭环（污染水文且占仓）', status: 'open' });
       }
     }
 
-    // 闭环 3：木/煤焦油（焖烧/焦化副产 → 河港防腐 / 光学双闭环 / 洗涤站）
+    // 闭环 3：木煤焦油/深海沥青胶（焖烧/焦化副产 → 河港防腐 / 光学双闭环 / 洗涤站）
     if (state.techs.retort_kiln && charR && (charR.id === 'retort_charcoal' || charR.id === 'coking_route')) {
       const tarConsumed = (portR && (portR.id === 'tar_waterproof' || portR.id === 'optical_closed_loop')) || scrubbers > 0;
       if (tarConsumed) {
@@ -1423,7 +1487,7 @@
     if (state.techs.optical_glass) {
       if ((state.buildings.glass_works || 0) > 0 && (state.buildings.observatory || 0) > 0) {
         score += 14;
-        links.push({ id: 'optical_loop', label: isAq ? '晶砂+矿碱 → 深海晶镜→观测/印坊' : '硅砂+灰碱 → 光学玻璃→观象/印刷', status: 'closed' });
+        links.push({ id: 'optical_loop', label: isAq ? '晶砂+矿碱 → 深海晶镜→观测/刻藏' : '硅砂+灰碱 → 光学玻璃→观象/印刷', status: 'closed' });
       } else {
         links.push({ id: 'optical_loop', label: isAq ? '深海晶镜链待接通' : '光学玻璃链待接通', status: 'partial' });
       }
@@ -1434,36 +1498,42 @@
       score += Math.min(16, scrubbers * 6);
     }
 
-    // 检查废料堆积罚分（未闭环时 >75% 满仓即触发真实生态与完整度压力；已闭环仍持续爆满至 >=96% 且无洗涤站时触发轻度满溢告警）
+    // 检查废料堆积罚分：先对基础分封顶 [0, 100]，再扣减真实满溢罚分，彻底杜绝「100% 完整度 + ⚠ 废料满溢」自相矛盾！
     let wasteLoadVol = 0;
     const wasteOverflow = { ash: false, slag: false, tar: false, count: 0 };
     const closedMap = {
       ash: ashConsumed,
-      slag: (masonryR && masonryR.id === 'slag_cement_route') || scrubbers > 0,
+      slag: slagConsumed,
       tar: (portR && (portR.id === 'tar_waterproof' || portR.id === 'optical_closed_loop')) || scrubbers > 0
     };
+    let overflowPenalty = 0;
     for (const wid of ['ash', 'slag', 'tar']) {
       const amt = state.res[wid] || 0;
       const cap = (capInfo.caps && capInfo.caps[wid]) || 0;
       const def = DATA.BASE_RES_BY_ID[wid];
       wasteLoadVol += amt * (def ? def.vol : 1);
       const isClosed = !!closedMap[wid];
-      const jammed = cap > 0 && ((!isClosed && amt > cap * 0.75) || (isClosed && scrubbers === 0 && amt >= cap * 0.96));
+      const jammed = cap > 0 && ((!isClosed && amt > cap * 0.75) || (isClosed && amt >= cap * 0.96));
       if (jammed) {
         wasteOverflow[wid] = true;
         wasteOverflow.count++;
-        score -= (scrubbers >= 2 ? 4 : (isClosed ? 5 : 10));
+        overflowPenalty += isClosed ? 6 : 12;
       }
     }
 
-    const integrity = Math.round(clamp(score, 0, 100));
+    const baseIntegrity = clamp(score, 0, 100);
+    const integrity = Math.round(clamp(baseIntegrity - overflowPenalty, 0, 100));
     const maxSynergy = 0.28 + (state.techs.continental_grid ? 0.12 : 0) + (civic.mods.webSynergyBonus || 0) + (social.classMods.webSynergyBonus || 0);
     const synergyMult = 1 + (integrity / 100) * maxSynergy;
+    const knowMult = 1 + (integrity / 100) * 0.22;
+    const goldMult = 1 + (integrity / 100) * 0.16;
 
     return {
       unlocked: true,
       integrity,
       synergyMult,
+      knowMult,
+      goldMult,
       links,
       wasteLoadVol: Math.round(wasteLoadVol),
       wasteOverflow,
@@ -1483,7 +1553,9 @@
       zones: { biomass: biomassZone, hydro: hydroZone, atmo: atmoZone },
       foodLumberMult: biomassZone === 'green' ? (1 + 0.12 * greenBoost) : (biomassZone === 'red' ? 0.85 : 1.0),
       hydroExtractMult: hydroZone === 'green' ? (1 + 0.10 * greenBoost) : (hydroZone === 'red' ? 0.88 : 1.0),
+      hydroSmeltMult: hydroZone === 'red' ? 0.88 : 1.0,
       hydroTradeMult: hydroZone === 'green' ? (1 + 0.12 * greenBoost) : (hydroZone === 'red' ? 0.90 : 1.0),
+      hydroPowerMult: hydroZone === 'green' ? (1 + 0.12 * greenBoost) : 1.0,
       atmoObsMult: atmoZone === 'green' ? (1 + 0.28 * greenBoost) : (atmoZone === 'red' ? 0.80 : 1.0),
       bioSpecGreenBonus: biomassZone === 'green' ? 0.010 * greenBoost : 0,
       engSpecGreenBonus: atmoZone === 'green' ? 0.012 * greenBoost : 0
@@ -1491,23 +1563,27 @@
   }
 
   // =========================================================================
-  // 6. 实时市场价格（含景气波动 + 买卖滑点防止无限印钞！）
+  // 6. 实时市场价格（含景气波动 + 跨周期严密防套利价差，绝不无限印钞！）
   // =========================================================================
   function getMarketPrices(state, profile, civic) {
     const shift = state.marketShift && DATA.MARKET_SHIFT_BY_ID[state.marketShift.id];
     const wharves = state.buildings.harbor_wharf || 0;
-    const rateImprove = Math.min(0.28, wharves * 0.04);
-    const buyDisc = (profile.mods.tradeDiscountMult || 1) * (civic.mods.tradeDiscountMult || 1) * (1 - rateImprove * 0.45);
-    const sellBoost = 1 + rateImprove * 0.40;
+    const barters = state.buildings.barter_post || 0;
+    const rateImprove = Math.min(0.32, wharves * 0.04 + barters * 0.02);
+    const buyDisc = (profile.mods.tradeDiscountMult || 1) * (civic.mods.tradeDiscountMult || 1) * (1 - rateImprove * 0.40);
+    const noBuyChallengeSellMult = (state.challenges && state.challenges.no_market_buy) ? 0.70 : 1.0;
+    const sellBoost = (1 + rateImprove * 0.36) * (civic.mods.tradeSellBonusMult || 1) * noBuyChallengeSellMult;
     const prices = {};
     for (const r of DATA.BASE_RESOURCES) {
       if (!r.market) continue;
       const shiftMult = (shift && shift.res === r.id) ? shift.priceMult : 1.0;
       const bias = clamp((state.marketBias && state.marketBias[r.id]) || 0, -0.35, 0.65);
       const mid = r.basePrice * shiftMult * (1 + bias);
-      // 严守买价恒大于卖价（至少 1.35× 价差），从数学上杜绝无限倒买倒卖印钞！
       const buy = Math.max(1, Math.round(mid * 1.28 * buyDisc * 10) / 10);
-      const sell = Math.max(0.5, Math.min(buy * 0.72, Math.round(mid * 0.62 * sellBoost * 10) / 10));
+      // 严守：即使处于最高景气波峰，卖价也严低于常态基准买价 × 0.94，从数学上根绝跨波动囤货套利印钞！
+      const baseNormalBuy = Math.max(1, r.basePrice * 1.28 * buyDisc);
+      const rawSell = Math.round(mid * 0.62 * sellBoost * 10) / 10;
+      const sell = Math.max(0.5, Math.min(buy * 0.72, Math.round(baseNormalBuy * 0.94 * 10) / 10, rawSell));
       prices[r.id] = { buy, sell, mid: Math.round(mid * 10) / 10, shiftMult };
     }
     return prices;
@@ -1516,20 +1592,31 @@
   // =========================================================================
   // 7. 士气与战力计算
   // =========================================================================
-  function computeMorale(state, profile, civic, social) {
+  function computeMorale(state, profile, civic, social, popInfoOpt) {
     const b = state.buildings;
     const projs = state.projects || {};
     const season = DATA.SEASONS[state.seasonIdx || 0];
     const weather = DATA.WEATHERS[state.weatherIdx || 0];
     const monRank = (projs.proj_civic_monument && projs.proj_civic_monument.rank) || 0;
+    const popInfo = popInfoOpt || computePopAndJobsCap(state, profile);
 
     let cap = 106 + (b.amphitheatre || 0) * 4 + monRank * 2;
     let m = 100 + (profile.mods.moraleBonus || 0) + (civic.mods.moraleBonus || 0);
     m += (b.amphitheatre || 0) * 5;
 
-    // 税率影响
-    const taxPen = ((state.taxRate || 15) - 10) * 0.55 * (civic.mods.taxPenaltyMult || 1);
+    // 税率影响（严格支持 0% 税率！）
+    const taxRateVal = (typeof state.taxRate === 'number' && Number.isFinite(state.taxRate)) ? state.taxRate : 15;
+    const taxPen = (taxRateVal - 10) * 0.55 * (civic.mods.taxPenaltyMult || 1);
     m -= taxPen;
+
+    // 拥挤度士气修正（接通 overcrowdMoralePenaltyMult：高密群居减半、独行捕食放大！）
+    if (popInfo && popInfo.popCap > 0 && (state.pop || 0) >= 8) {
+      const occRatio = (state.pop || 0) / popInfo.popCap;
+      if (occRatio > 0.90) {
+        const overcrowdPen = ((occRatio - 0.90) / 0.10) * 5 * (profile.mods.overcrowdMoralePenaltyMult || 1);
+        m -= overcrowdPen;
+      }
+    }
 
     // 天气与水栖豁免
     let wMorale = weather.morale || 0;
@@ -1567,7 +1654,8 @@
     const garrisons = state.buildings.garrison || 0;
     const gEff = getBuildingEffectiveEffects(DATA.BUILDING_BY_ID.garrison, state.techs).eff;
     const techMult = 1 + (state.techs.bronze_smelting ? 0.35 : 0) + (state.techs.iron_smelting ? 0.45 : 0) + (state.techs.steel_crucible ? 0.35 : 0);
-    const power = (soldiers * 6.5 + garrisons * (gEff.defenseFlat || 6)) * techMult * profile.mods.armyPowerMult * civic.mods.armyPowerMult;
+    const resilienceBonus = clamp(1 + (1 - (profile.mods.raidLossMult || 1)) * 0.15, 0.88, 1.12);
+    const power = (soldiers * 6.5 + garrisons * (gEff.defenseFlat || 6)) * techMult * profile.mods.armyPowerMult * civic.mods.armyPowerMult * resilienceBonus;
     return Math.round(power * 10) / 10;
   }
 
@@ -1579,17 +1667,18 @@
     const j = state.jobs;
     const t = state.techs;
     const projs = state.projects || {};
-    const civic = computeCivicMods(state);
-    const social = computeSocialClasses(state, civic, profile);
-    const capInfo = computeCaps(state, profile, civic, social);
-    const web = computeIndustrialWeb(state, civic, social, capInfo, profile);
-    const ecoM = computeEcoMultipliers(state, civic);
-    const morale = computeMorale(state, profile, civic, social);
-    const popInfo = computePopAndJobsCap(state, profile);
-    const prices = getMarketPrices(state, profile, civic);
     const surveyBonuses = computeSurveyBonuses(state);
     const surveyCrew = getSurveyCrewUsage(state);
+    const civic = computeCivicMods(state);
+    const social = computeSocialClasses(state, civic, profile);
+    const popInfo = computePopAndJobsCap(state, profile);
+    const capInfo = computeCaps(state, profile, civic, social, surveyBonuses);
+    const web = computeIndustrialWeb(state, civic, social, capInfo, profile);
+    const ecoM = computeEcoMultipliers(state, civic);
+    const morale = computeMorale(state, profile, civic, social, popInfo);
+    const prices = getMarketPrices(state, profile, civic);
     const isAq = !!profile.isAquatic;
+    const cladeId = profile.cladeRuleId || 'standard';
 
     const globalPreMult = PRESTIGE.getGlobalMult(state.prestige, state.challenges);
     const wonderStone = (projs.wonder_stone && projs.wonder_stone.rank >= 1) ? 1.06 : 1.0;
@@ -1597,7 +1686,7 @@
     const wonderIron = (projs.wonder_iron && projs.wonder_iron.rank >= 1) ? 1.12 : 1.0;
     const wonderGlobal = wonderStone * wonderBronze * wonderIron;
 
-    // 季节与天气乘区
+    // 季节与天气乘区（补齐植物/两栖/真菌精细气候节律！）
     const season = morale.season;
     const weather = morale.weather;
     let seasonFoodMult = season.foodMult;
@@ -1620,10 +1709,10 @@
     if (profile.mods.winterStormProdMult !== 1 && (season.id === 'winter' || weather.id === 'storm')) {
       weatherProdMult *= profile.mods.winterStormProdMult;
     }
-    if (profile.mods.sunnyDayProdMult !== 1 && weather.id === 'sunny' && season.id === 'summer') {
+    if (profile.mods.sunnyDayProdMult !== 1 && weather.id === 'sunny') {
       weatherProdMult *= profile.mods.sunnyDayProdMult;
     }
-    if (profile.mods.cloudyRainProdMult !== 1 && (weather.id === 'cloudy' || weather.id === 'rain')) {
+    if (profile.mods.cloudyRainProdMult !== 1 && (weather.id === 'cloudy' || weather.id === 'rain' || weather.id === 'storm' || season.id === 'winter')) {
       weatherProdMult *= profile.mods.cloudyRainProdMult;
     }
     if (profile.mods.rainProdMult !== 1 && weather.id === 'rain') {
@@ -1632,11 +1721,11 @@
     if (profile.mods.summerProdBonus && (season.id === 'summer' || season.id === 'spring')) {
       weatherProdMult *= (1 + profile.mods.summerProdBonus);
     }
-    // 植物类群光合节律
-    if (profile.cladeRuleId === 'plant_photosyn') {
-      if (season.id === 'spring' || season.id === 'summer' || weather.id === 'sunny') {
+    // 植物类群光合节律：春夏晴朗/多云享光合峰；秋冬或阴雨风雪转入休眠节律
+    if (cladeId === 'plant_photosyn') {
+      if ((season.id === 'spring' || season.id === 'summer') && (weather.id === 'sunny' || weather.id === 'cloudy')) {
         weatherProdMult *= profile.mods.sunnySeasonProdMult;
-      } else if (season.id === 'winter' || weather.id === 'rain' || weather.id === 'storm') {
+      } else if (season.id === 'autumn' || season.id === 'winter' || weather.id === 'rain' || weather.id === 'storm') {
         weatherProdMult *= profile.mods.dimSeasonProdMult;
       }
     }
@@ -1644,47 +1733,60 @@
     const baseProdMult = globalPreMult * profile.mods.allProdMult * wonderGlobal * morale.prodMult * weatherProdMult;
     const workerEff = profile.mods.workerEffMult || 1.0;
 
-    // 机械功率（严格守恒：水车纵向升维零燃料；蒸汽机必须实际烧煤才出功率，并直接增幅高炉冶炼与印刷坊 +18%/座！）
+    // 机械功率（严格连续守恒：水车纵向升维零燃料；蒸汽机严格按实时可烧煤炭比例出功，绝不允许 0.51 煤驱动 10 台满载！）
     const wmEff = getBuildingEffectiveEffects(DATA.BUILDING_BY_ID.watermill, t).eff;
-    const waterPower = (b.watermill || 0) * (wmEff.mechPower || 0) * (season.waterMult || 1) * (weather.waterMult || 1) * (civic.mods.waterPowerMult || 1) * (ecoM.zones.hydro === 'green' ? 1.12 : 1.0);
+    const waterPower = (b.watermill || 0) * (wmEff.mechPower || 0) * (season.waterMult || 1) * (weather.waterMult || 1) * (civic.mods.waterPowerMult || 1) * ecoM.hydroPowerMult;
     const steamCount = b.steam_engine || 0;
     const steamCoalNeed = steamCount * 0.75;
-    const hasCoalForSteam = steamCount > 0 && ((state.res.coal || 0) >= 0.5);
-    const steamActiveRatio = steamCount <= 0 ? 0 : (hasCoalForSteam ? 1.0 : 0.0);
+    const coalStock = Math.max(0, state.res.coal || 0);
+    const coalSupplyEst = coalStock + ((b.coal_mine || 0) * 0.85 + (j.coal_miner || 0) * 0.92);
+    const steamActiveRatio = (steamCount <= 0 || (coalStock <= 0.01 && (b.coal_mine || 0) === 0 && (j.coal_miner || 0) === 0))
+      ? 0
+      : clamp(coalSupplyEst / Math.max(0.01, steamCoalNeed), 0, 1);
     const steamPower = steamCount * 7.5 * steamActiveRatio;
     const steamSmeltPrintMult = 1 + steamCount * 0.18 * steamActiveRatio;
     const totalMechPower = waterPower + steamPower;
-    // 机械功率平滑放大采掘与加工（对数软上限提至 +85%，让蒸汽机成为 Era 3 不可替代的爆发引擎！）
+    // 机械功率平滑放大采掘与加工（对数软上限提至 +85%，让蒸汽机与水力轴成为 Era 3 关键引擎！）
     const mechBoostMult = 1 + Math.min(0.85, Math.log1p(totalMechPower * 0.35) * 0.28);
 
     // 初始化产耗字典与透明账本
     const rates = {};
+    const grossProduced = {};
     const breakdown = {};
     const addRate = (resId, delta, label) => {
       if (!delta || Math.abs(delta) < 1e-6) return;
       rates[resId] = (rates[resId] || 0) + delta;
+      if (delta > 0) grossProduced[resId] = (grossProduced[resId] || 0) + delta;
       if (!breakdown[resId]) breakdown[resId] = [];
       breakdown[resId].push({ label, delta: Math.round(delta * 100) / 100 });
     };
 
     const specimenRates = { geo: 0, bio: 0, eng: 0, soc: 0 };
-    const ecoDelta = { biomass: 0.16, hydro: 0.18, atmo: 0.22 }; // 自然地球/海洋基础自净回复
+    // 生态回复与生态损耗严格分账，确保「脆弱生物圈 (+45% 总消耗)」与物种减耗倍率作用于真实总耗而非净值！
+    const ecoRegen = { biomass: 0.16, hydro: 0.18, atmo: 0.22 };
+    const ecoDrain = { biomass: 0, hydro: 0, atmo: 0 };
+    const addEco = (domain, val) => {
+      if (!val || Math.abs(val) < 1e-6) return;
+      if (val > 0) ecoRegen[domain] = (ecoRegen[domain] || 0) + val;
+      else ecoDrain[domain] = (ecoDrain[domain] || 0) + (-val);
+    };
 
-    // 废料堆积生态惩罚（废料超 75% 上限时持续侵蚀三域生态，逼迫启用闭环工艺或建造洗涤生态站！）
+    // 废料堆积生态惩罚（废料满溢时持续侵蚀三域生态，逼迫启用闭环工艺或建造洗涤生态站！）
     if (web.wasteOverflow && web.wasteOverflow.count > 0) {
-      const scrubReduce = (b.scrubber_basin || 0) >= 2 ? 0.45 : 1.0;
-      if (web.wasteOverflow.ash) ecoDelta.biomass -= 0.20 * scrubReduce;
-      if (web.wasteOverflow.slag) ecoDelta.hydro -= 0.26 * scrubReduce;
+      const scrubReduce = (b.scrubber_basin || 0) >= 2 ? 0.50 : 1.0;
+      if (web.wasteOverflow.ash) addEco('biomass', -0.22 * scrubReduce);
+      if (web.wasteOverflow.slag) addEco('hydro', -0.28 * scrubReduce);
       if (web.wasteOverflow.tar) {
-        ecoDelta.hydro -= 0.20 * scrubReduce;
-        ecoDelta.atmo -= 0.20 * scrubReduce;
+        addEco('hydro', -0.22 * scrubReduce);
+        addEco('atmo', -0.22 * scrubReduce);
       }
     }
 
-    // ---------- A. 支柱 ① 地形探索与勘探驻队产出（严格 Lv.0 零产出；Lv.1 粗放高污 → Lv.2 精采减污 → Lv.3 绿色治污） ----------
+    // ---------- A. 支柱 ① 地形探索与勘探驻队产出（严格 Lv.0 零产出；星球词缀 nodeMults 仅作用于地层节点，杜绝双重相乘！） ----------
     const activeNodes = state.activeNodes || [];
     const nodeMults = profile.mods.nodeMults || {};
     const extractBaseMult = baseProdMult * civic.mods.extractMult * social.classMods.extractMult * ecoM.hydroExtractMult * mechBoostMult;
+    const foodInfraMult = (1 + (b.irrigation || 0) * 0.10 + (b.watermill || 0) * 0.12) * surveyBonuses.foodMult * civic.mods.foodMult * social.classMods.foodMult;
     for (const nid of activeNodes) {
       const node = DATA.SURVEY_NODE_BY_ID[nid];
       if (!node) continue;
@@ -1695,73 +1797,78 @@
         const def = DATA.BASE_RES_BY_ID[rId];
         if (def && def.unlockTech && !t[def.unlockTech]) continue;
         const affixM = nodeMults[rId] || 1.0;
-        const rMult = (rId === 'food' ? profile.mods.foodMult * ecoM.foodLumberMult
+        const rMult = (rId === 'food' ? profile.mods.foodMult * ecoM.foodLumberMult * foodInfraMult
           : rId === 'lumber' ? profile.mods.lumberMult * ecoM.foodLumberMult
           : rId === 'stone' ? profile.mods.stoneMult
-          : (rId === 'copper' || rId === 'tin' || rId === 'iron_ore') ? profile.mods.oreMult
+          : (rId === 'copper' || rId === 'tin' || rId === 'iron_ore') ? (profile.mods.oreMult * civic.mods.oreMult)
           : rId === 'coal' ? profile.mods.coalMult : 1.0);
         addRate(rId, amt * affixM * rMult * extractBaseMult, `开采小队(Lv.${lv}):${isAq ? node.oceanName : node.name}`);
       }
       const spec = lv === 3 ? node.lv3Specimen : (lv === 2 ? node.lv2Specimen : null);
       if (spec) specimenRates[spec.id] += spec.rate;
       const ecoMap = (node.ecoImpact && node.ecoImpact[lv]) || {};
-      for (const [d, v] of Object.entries(ecoMap)) ecoDelta[d] += v;
+      for (const [d, v] of Object.entries(ecoMap)) addEco(d, v);
     }
 
-    // ---------- B. 食源与人口消耗（严守无 rations、四大类群真实分歧！） ----------
+    // ---------- B. 食源与人口消耗（严守无 rations、四大类群真实分歧、灌渠与水车对全部食源链生效！） ----------
     const agriR = web.routes && web.routes.agriR;
     // 解锁硅砂分选后自动为光学玻璃科技(需 28 灰)预留 34 份灰/矿碱，避免拆闭环攒灰！
     const ashReserve = t.optical_glass ? 18 : (t.silica_sifting ? 34 : 2);
     const ashAvail = (state.res.ash || 0) >= ashReserve;
     const agriClosed = agriR && agriR.consumesWaste === 'ash' && ashAvail;
     const agriFoodMult = agriR ? (agriClosed ? agriR.foodMult : (agriR.consumesWaste ? 1.08 : agriR.foodMult)) : 1.0;
-    if (agriClosed && agriR.wasteBurnPerSec) {
-      const ashBurnScale = 1 + (b.farm || 0) * 0.14 + (b.irrigation || 0) * 0.22;
-      addRate('ash', -(agriR.wasteBurnPerSec * ashBurnScale), isAq ? '矿碱轮作消纳' : '灰肥轮作消纳');
-    }
     if (agriR && agriR.ecoDelta) {
       for (const [d, v] of Object.entries(agriR.ecoDelta)) {
-        ecoDelta[d] += (agriR.consumesWaste && !agriClosed && v > 0) ? v * 0.25 : v;
+        addEco(d, (agriR.consumesWaste && !agriClosed && v > 0) ? v * 0.25 : v);
       }
     }
 
     const farmEff = getBuildingEffectiveEffects(DATA.BUILDING_BY_ID.farm, t).eff;
-    const farmFoodMult = (1 + (b.irrigation || 0) * 0.10 + (b.watermill || 0) * 0.12) * surveyBonuses.foodMult * agriFoodMult * profile.mods.foodMult * civic.mods.foodMult * social.classMods.foodMult * ecoM.foodLumberMult * seasonFoodMult * baseProdMult;
-    const farmerPer = profile.cladeRuleId === 'carnivore_hunt'
+    const farmFoodMult = foodInfraMult * agriFoodMult * profile.mods.foodMult * ecoM.foodLumberMult * seasonFoodMult * baseProdMult;
+    const farmerPer = cladeId === 'carnivore_hunt'
       ? (1.45 * (1 + (b.hunting_camp || 0) * 0.16) * workerEff)
       : ((t.farming ? 1.45 * profile.mods.farmMult : 1.35) * (1 + (b.farm || 0) * 0.12) * workerEff);
     if ((j.farmer || 0) > 0) {
-      const fLabel = profile.cladeRuleId === 'carnivore_hunt' ? (isAq ? '深海捕捞' : '围猎采食') : (isAq ? '采藻/采集' : '农夫/采集');
+      const fLabel = cladeId === 'carnivore_hunt' ? (isAq ? '深海捕捞' : '围猎采食') : DATA.getJobName('farmer', isAq, cladeId);
       addRate('food', j.farmer * farmerPer * farmFoodMult, fLabel);
     }
-    if ((b.farm || 0) > 0) addRate('food', b.farm * (farmEff.foodFlat || 0.65) * profile.mods.farmMult * farmFoodMult, isAq ? '藻田基产' : '农田基产');
+    if ((b.farm || 0) > 0) addRate('food', b.farm * (farmEff.foodFlat || 0.65) * profile.mods.farmMult * farmFoodMult, DATA.getBuildingName('farm', t, isAq, cladeId));
     if ((b.hunting_camp || 0) > 0) {
-      const hMult = profile.mods.huntMult * profile.mods.huntBuildingMult * baseProdMult * profile.mods.foodMult;
-      const hLabel = isAq ? '深海捕捞营' : '围猎营';
+      const hMult = profile.mods.huntMult * profile.mods.huntBuildingMult * foodInfraMult * baseProdMult * profile.mods.foodMult;
+      const hLabel = DATA.getBuildingName('hunting_camp', t, isAq, cladeId);
       addRate('food', b.hunting_camp * 0.72 * hMult, hLabel);
       if (t.hunting_craft) addRate('furs', b.hunting_camp * 0.34 * hMult, hLabel);
     }
     if ((b.pasture || 0) > 0) {
-      const pMult = profile.mods.huntBuildingMult * baseProdMult * profile.mods.foodMult;
-      const pLabel = isAq ? '礁湾养殖栏' : '畜牧围栏';
+      const pMult = profile.mods.huntBuildingMult * foodInfraMult * baseProdMult * profile.mods.foodMult;
+      const pLabel = DATA.getBuildingName('pasture', t, isAq, cladeId);
       addRate('food', b.pasture * 1.15 * pMult, pLabel);
       if (t.hunting_craft) addRate('furs', b.pasture * 0.48 * pMult, pLabel);
       specimenRates.bio += b.pasture * 0.008;
     }
 
-    // 类群结构规则：真菌腐殖、肉食卫士巡猎、植物根系矿化
+    // 类群结构规则：真菌腐殖与堆肥转化、肉食卫士巡猎、植物根系/假根生物矿化（石料 + 陶土）
     if (profile.mods.lumberFoodPerWorker > 0 && (j.lumberjack || 0) > 0) {
-      addRate('food', j.lumberjack * profile.mods.lumberFoodPerWorker * baseProdMult, isAq ? '菌丝腐殖(藻)' : '菌丝腐殖(林)');
+      addRate('food', j.lumberjack * profile.mods.lumberFoodPerWorker * foodInfraMult * profile.mods.foodMult * ecoM.foodLumberMult * baseProdMult, isAq ? '菌丝腐殖(藻)' : '菌丝腐殖(林)');
     }
     if (profile.mods.quarryFoodPerWorker > 0 && (j.quarry || 0) > 0) {
-      addRate('food', j.quarry * profile.mods.quarryFoodPerWorker * baseProdMult, isAq ? '菌丝腐殖(礁)' : '菌丝腐殖(石)');
+      addRate('food', j.quarry * profile.mods.quarryFoodPerWorker * foodInfraMult * profile.mods.foodMult * ecoM.foodLumberMult * baseProdMult, isAq ? '菌丝腐殖(礁)' : '菌丝腐殖(石)');
+    }
+    if (profile.mods.compostMode && agriClosed && (state.res.lumber || 0) >= 25) {
+      const compostRate = Math.min(0.60, 0.25 + (b.farm || 0) * 0.06);
+      addRate('lumber', -compostRate, isAq ? '菌网藻材堆肥' : '菌网枯木堆肥');
+      addRate('food', compostRate * 2.4 * baseProdMult, isAq ? '菌网堆肥转化' : '菌网堆肥转化');
     }
     if (profile.mods.guardFoodPerFreeSoldier > 0 && (j.soldier || 0) > 0) {
-      addRate('food', j.soldier * profile.mods.guardFoodPerFreeSoldier * profile.mods.huntMult * baseProdMult, isAq ? '礁卫巡猎' : '卫士巡猎');
+      addRate('food', j.soldier * profile.mods.guardFoodPerFreeSoldier * profile.mods.huntMult * foodInfraMult * baseProdMult, isAq ? '礁卫巡猎' : '卫士巡猎');
       if (t.hunting_craft) addRate('furs', j.soldier * profile.mods.guardFursPerFreeSoldier * baseProdMult, isAq ? '礁卫巡猎' : '卫士巡猎');
     }
     if (profile.mods.sappyStoneBase > 0) {
-      addRate('stone', (profile.mods.sappyStoneBase + (state.pop || 0) * profile.mods.sappyStonePerPop) * baseProdMult, '根系树脂矿化');
+      const sapLabel = isAq ? '假根生物矿化' : '根系树脂矿化';
+      addRate('stone', (profile.mods.sappyStoneBase + (state.pop || 0) * profile.mods.sappyStonePerPop) * baseProdMult, sapLabel);
+      if (profile.mods.sappyClayBase > 0 && (t.quarrying || t.pottery_kiln)) {
+        addRate('clay', (profile.mods.sappyClayBase + (state.pop || 0) * (profile.mods.sappyClayPerPop || 0)) * baseProdMult, sapLabel);
+      }
     }
 
     // 人口口粮消耗
@@ -1769,17 +1876,17 @@
     if (weather.id === 'sunny') consumeMult *= profile.mods.sunnyFoodConsumeMult;
     if (weather.id === 'drought') consumeMult *= profile.mods.droughtFoodConsumeMult;
     const foodConsume = (state.pop || 0) * 0.62 * consumeMult;
-    if (foodConsume > 0) addRate('food', -foodConsume, isAq ? '族群食源消耗' : '人口口粮');
+    if (foodConsume > 0) addRate('food', -foodConsume, isAq ? '族群藻贝消耗' : '人口口粮');
 
-    // ---------- C. 林木、采石、矿井、煤矿 ----------
+    // ---------- C. 林木、采石、矿井、煤矿（主城仅吃物种/制度/科技/地貌品级，绝不重复叠乘星球地层 nodeMults！） ----------
     const sawEff = getBuildingEffectiveEffects(DATA.BUILDING_BY_ID.sawmill, t).eff;
     const lumberMult = (1 + (b.lumber_camp || 0) * 0.10 + (b.sawmill || 0) * ((sawEff.lumberMultPct || 18) / 100)) * surveyBonuses.lumberMult * profile.mods.lumberMult * civic.mods.lumberMult * ecoM.foodLumberMult * extractBaseMult;
-    if ((j.lumberjack || 0) > 0) addRate('lumber', j.lumberjack * 1.15 * workerEff * lumberMult, isAq ? '巨藻采割工' : '伐木工');
-    if ((b.lumber_camp || 0) > 0) addRate('lumber', b.lumber_camp * 0.78 * lumberMult, isAq ? '巨藻采割营' : '伐木林营');
-    if ((b.sawmill || 0) > 0) addRate('lumber', b.sawmill * 1.25 * lumberMult, isAq ? '合金切藻坊' : '锯木工坊');
+    if ((j.lumberjack || 0) > 0) addRate('lumber', j.lumberjack * 1.15 * workerEff * lumberMult, DATA.getJobName('lumberjack', isAq, cladeId));
+    if ((b.lumber_camp || 0) > 0) addRate('lumber', b.lumber_camp * 0.78 * lumberMult, DATA.getBuildingName('lumber_camp', t, isAq, cladeId));
+    if ((b.sawmill || 0) > 0) addRate('lumber', b.sawmill * 1.25 * lumberMult, DATA.getBuildingName('sawmill', t, isAq, cladeId));
     if ((b.forest_nursery || 0) > 0) {
       addRate('lumber', b.forest_nursery * 1.10 * baseProdMult * ecoM.foodLumberMult, isAq ? '巨藻保育床' : '育林复育场');
-      ecoDelta.biomass += b.forest_nursery * 0.32;
+      addEco('biomass', b.forest_nursery * 0.32);
       specimenRates.bio += b.forest_nursery * 0.006;
     }
 
@@ -1789,36 +1896,36 @@
     if ((j.quarry || 0) > 0) addRate('stone', j.quarry * 1.05 * workerEff * stoneMult, isAq ? '玄武采掘工' : '采石工');
     if ((b.quarry_pit || 0) > 0) {
       addRate('stone', b.quarry_pit * 0.68 * stoneMult, isAq ? '浅表玄武坑' : '浅层采石坑');
-      if (qEff.clayFlat && t.pottery_kiln) addRate('clay', b.quarry_pit * qEff.clayFlat * stoneMult * (nodeMults.clay || 1), isAq ? '玄武筛分硅泥' : '采石筛分陶土');
+      if (qEff.clayFlat && t.pottery_kiln) addRate('clay', b.quarry_pit * qEff.clayFlat * stoneMult, isAq ? '玄武筛分硅泥' : '采石筛分陶土');
     }
     if ((b.stone_works || 0) > 0) {
       addRate('stone', b.stone_works * 1.45 * stoneMult, isAq ? '深崖采礁场' : '深层采石场');
-      if (t.pottery_kiln) addRate('clay', b.stone_works * 0.62 * stoneMult * (nodeMults.clay || 1), isAq ? '深崖礁场副产' : '深层石场副产');
-      if (swEff.silicaFlat && t.silica_sifting) addRate('silica', b.stone_works * swEff.silicaFlat * stoneMult * (nodeMults.silica || 1), isAq ? '晶砂分选副产' : '硅砂分选副产');
+      if (t.pottery_kiln) addRate('clay', b.stone_works * 0.62 * stoneMult, isAq ? '深崖礁场副产' : '深层石场副产');
+      if (swEff.silicaFlat && t.silica_sifting) addRate('silica', b.stone_works * swEff.silicaFlat * stoneMult, isAq ? '晶砂分选副产' : '硅砂分选副产');
     }
 
     const mmEff = getBuildingEffectiveEffects(DATA.BUILDING_BY_ID.metal_mine, t).eff;
-    const oreMult = surveyBonuses.oreMult * profile.mods.oreMult * extractBaseMult;
+    const oreMult = surveyBonuses.oreMult * profile.mods.oreMult * civic.mods.oreMult * extractBaseMult;
     if ((j.miner || 0) > 0 && t.copper_mining) {
       const mLabel = isAq ? '热泉矿工' : '金属矿工';
-      addRate('copper', j.miner * 0.62 * workerEff * oreMult * (nodeMults.copper || 1), `${mLabel}(铜)`);
-      if (t.tin_prospecting) addRate('tin', j.miner * 0.34 * workerEff * oreMult * (nodeMults.tin || 1), `${mLabel}(锡)`);
-      if (t.iron_mining) addRate('iron_ore', j.miner * 0.68 * workerEff * oreMult * (nodeMults.iron_ore || 1), `${mLabel}(铁)`);
+      addRate('copper', j.miner * 0.62 * workerEff * oreMult, `${mLabel}(铜)`);
+      if (t.tin_prospecting) addRate('tin', j.miner * 0.34 * workerEff * oreMult, `${mLabel}(锡)`);
+      if (t.iron_mining) addRate('iron_ore', j.miner * 0.68 * workerEff * oreMult, `${mLabel}(铁)`);
     }
     if ((b.metal_mine || 0) > 0) {
-      addRate('copper', b.metal_mine * 0.42 * oreMult * (nodeMults.copper || 1), isAq ? '热泉矿井' : '铜锡矿井');
-      if (mmEff.tinFlat && t.tin_prospecting) addRate('tin', b.metal_mine * mmEff.tinFlat * oreMult * (nodeMults.tin || 1), isAq ? '热井伴生锡' : '矿井伴生锡');
-      if (mmEff.ironOreFlat && t.iron_mining) addRate('iron_ore', b.metal_mine * mmEff.ironOreFlat * oreMult * (nodeMults.iron_ore || 1), isAq ? '深渊伴生磁铁' : '深井伴生铁');
+      addRate('copper', b.metal_mine * 0.42 * oreMult, isAq ? '热泉矿井' : '铜锡矿井');
+      if (mmEff.tinFlat && t.tin_prospecting) addRate('tin', b.metal_mine * mmEff.tinFlat * oreMult, isAq ? '热井伴生锡' : '矿井伴生锡');
+      if (mmEff.ironOreFlat && t.iron_mining) addRate('iron_ore', b.metal_mine * mmEff.ironOreFlat * oreMult, isAq ? '深渊伴生磁铁' : '深井伴生铁');
     }
 
-    const coalMult = profile.mods.coalMult * extractBaseMult * (nodeMults.coal || 1);
+    const coalMult = profile.mods.coalMult * extractBaseMult;
     if ((j.coal_miner || 0) > 0 && t.coal_mining) addRate('coal', j.coal_miner * 0.92 * workerEff * coalMult, isAq ? '硫碳采掘工' : '深井煤矿工');
     if ((b.coal_mine || 0) > 0) addRate('coal', b.coal_mine * 0.85 * coalMult, isAq ? '深渊硫碳井' : '深井煤矿');
 
-    // 蒸汽机耗煤（严格守恒）
+    // 蒸汽机耗煤（严格按 steamActiveRatio 连续守恒）
     if (steamActiveRatio > 0 && steamCoalNeed > 0) {
       addRate('coal', -steamCoalNeed * steamActiveRatio, isAq ? '热压涡轮耗热碳' : '蒸汽机耗煤');
-      ecoDelta.atmo -= steamCount * 0.50 * steamActiveRatio;
+      addEco('atmo', -steamCount * 0.50 * steamActiveRatio);
     }
 
     // ---------- D. 炭化/炼焦窑炉（严格守恒 + 满仓自动怠速，绝不空烧耗尽林木/原煤！） ----------
@@ -1845,52 +1952,28 @@
           for (const [bp, bpAmt] of Object.entries(charR.byproduct)) {
             const bpDef = DATA.BASE_RES_BY_ID[bp];
             if (bpDef && bpDef.unlockTech && !t[bpDef.unlockTech]) continue;
-            addRate(bp, bpAmt * runScale * burnRatio * (nodeMults[bp] || 1), `副产:${crName}`);
+            addRate(bp, bpAmt * runScale * burnRatio, `副产:${crName}`);
           }
         }
         if (charR.ecoDelta) {
-          for (const [d, v] of Object.entries(charR.ecoDelta)) ecoDelta[d] += v * Math.min(3.0, kilns * 0.50) * burnRatio;
+          for (const [d, v] of Object.entries(charR.ecoDelta)) addEco(d, v * Math.min(3.0, kilns * 0.50) * burnRatio);
         }
       }
     }
 
-    // ---------- E. 工坊/窑炉/高炉/玻璃窑 自动精制品产线（严格原料守恒 + 公平配额防饿死！） ----------
+    // ---------- E. 工坊/窑炉/高炉/玻璃窑 自动精制品产线（严格原料守恒 + 公平配额 + 精制品满库怠速防浪费！） ----------
     const wsEff = getBuildingEffectiveEffects(DATA.BUILDING_BY_ID.workshop, t).eff;
     const craftYieldMult = PRESTIGE.getCraftYieldMult(state.prestige, state.challenges) * profile.mods.craftMult * civic.mods.craftMult * social.classMods.craftMult * web.synergyMult * (1 + (b.workshop || 0) * ((wsEff.craftEffPct || 8) / 100));
-    const craftSpeedMult = PRESTIGE.getCraftSpeedMult(state.prestige) * profile.mods.craftSpeedMult * mechBoostMult * (t.thermodynamic_law ? 1.16 : 1.0);
+    const craftSpeedMult = PRESTIGE.getCraftSpeedMult(state.prestige) * profile.mods.craftSpeedMult * civic.mods.craftSpeedMult * mechBoostMult * (t.thermodynamic_law ? 1.16 : 1.0);
     const masonryR = web.routes && web.routes.masonryR;
     const smeltR = web.routes && web.routes.smeltR;
     const portR = web.routes && web.routes.portR;
 
-    // 焦油防腐闭环消耗（随货港/窑炉规模放大，真正消纳上游副产焦油）
-    const tarAvail = (state.res.tar || 0) >= 0.3;
-    const portTarClosed = portR && portR.consumesWaste === 'tar' && tarAvail;
-    if (portTarClosed && portR.wasteBurnPerSec) {
-      const tarBurnScale = 1 + (b.harbor_wharf || 0) * 0.35 + (b.kiln || 0) * 0.18;
-      addRate('tar', -(portR.wasteBurnPerSec * tarBurnScale), isAq ? '洋港封舱消纳' : '港务防腐消纳');
-      if (portR.consumesWaste2 === 'ash' && ashAvail) {
-        addRate('ash', -(portR.wasteBurnPerSec * 0.85 * (1 + (b.glass_works || 0) * 0.25)), isAq ? '晶镜双闭环消纳' : '光学双闭环消纳');
-      }
-    }
-    if (portR && portR.ecoDelta && (!portR.consumesWaste || portTarClosed)) {
-      for (const [d, v] of Object.entries(portR.ecoDelta)) ecoDelta[d] += v;
-    }
-
-    // 洗涤生态站：主动回收矿渣/焦油并恢复生态
-    if ((b.scrubber_basin || 0) > 0) {
-      const sc = b.scrubber_basin;
-      const scLabel = isAq ? '沉降净化站回收' : '洗涤站回收';
-      ecoDelta.hydro += sc * 0.45;
-      ecoDelta.atmo += sc * 0.45;
-      if ((state.res.slag || 0) > 1) addRate('slag', -Math.min(sc * 0.65, (state.res.slag || 0) * 0.25), scLabel);
-      if ((state.res.tar || 0) > 1) addRate('tar', -Math.min(sc * 0.40, (state.res.tar || 0) * 0.25), scLabel);
-      if ((state.res.ash || 0) > (t.optical_glass ? 25 : 40)) addRate('ash', -Math.min(sc * 0.30, (state.res.ash || 0) * 0.15), scLabel);
-    }
     if ((b.irrigation || 0) > 0) {
-      ecoDelta.biomass += b.irrigation * 0.16;
-      ecoDelta.hydro += b.irrigation * 0.14;
+      addEco('biomass', b.irrigation * 0.16);
+      addEco('hydro', b.irrigation * 0.14);
     }
-    if ((b.watermill || 0) > 0) ecoDelta.hydro += b.watermill * 0.08;
+    if ((b.watermill || 0) > 0) addEco('hydro', b.watermill * 0.08);
 
     // 工匠精制（tools, fabric, pottery_brick, resin_goods, glass）按解锁公平平分产能，绝不让靠后产线饿死！
     const artisans = (j.artisan || 0) * workerEff;
@@ -1905,7 +1988,11 @@
       const share = artisans / activeArtisanLines.length;
       for (const cid of activeArtisanLines) {
         const cdef = DATA.CRAFT_RES_BY_ID[cid];
-        const cName = DATA.getResName(cid, isAq);
+        const cName = DATA.getResName(cid, isAq, cladeId);
+        // 精制品已达库容上限时自动停线不白烧原料！
+        const cCap = (capInfo.craftCaps && capInfo.craftCaps[cid]) || 999999;
+        if ((state.res[cid] || 0) >= cCap - 0.01) continue;
+
         let recipe = Object.assign({}, cdef.recipe);
         let lineMult = 1.0;
         let lineByproduct = null;
@@ -1914,12 +2001,13 @@
           recipe = Object.assign({}, masonryR.brickInput);
           lineMult = masonryR.brickYield * (1 + (b.kiln || 0) * 0.22);
           lineByproduct = masonryR.byproduct;
-          // 如果选了矿渣水泥但没矿渣，自动降级为普通石+陶土（绝不白嫖也不彻底停产！）
-          if (masonryR.id === 'slag_cement_route' && (state.res.slag || 0) < 0.8) {
+          // 选矿渣路基时在未研「矿渣火山灰水泥(需38矿渣)」前自动保留 44 份矿渣研发储备，绝不逼玩家拆闭环攒渣！
+          const slagMinBrick = (masonryR.id === 'slag_roadbed' && !t.slag_cement) ? 44 : 0.8;
+          if ((masonryR.id === 'slag_cement_route' || masonryR.id === 'slag_roadbed') && (state.res.slag || 0) < slagMinBrick) {
             recipe = { stone: 5, clay: 3 };
             lineMult = 1.0;
           } else if (masonryR.ecoDelta) {
-            for (const [d, v] of Object.entries(masonryR.ecoDelta)) ecoDelta[d] += v;
+            for (const [d, v] of Object.entries(masonryR.ecoDelta)) addEco(d, v);
           }
         } else if (cid === 'resin_goods') {
           lineMult = 0.75 + (b.luxury_atelier || 0) * 0.35;
@@ -1928,7 +2016,6 @@
         }
 
         const baseOps = share * 0.16 * craftSpeedMult * lineMult;
-        // 严格守恒检查：原料库存充裕(>=18)时全速加工；低库存时最多占用净产 45%，防工坊抽干基建原材！
         let affordRatio = 1.0;
         for (const [inR, needPerOp] of Object.entries(recipe)) {
           const totalNeed = needPerOp * baseOps;
@@ -1953,7 +2040,7 @@
       }
     }
 
-    // 冶金炉工产线（bronze, iron, steel — 严格消耗矿与燃料并按炉况产矿渣！）
+    // 冶金炉工产线（bronze, iron, steel — 严格消耗矿与燃料、受水文红区损耗影响并按炉况产矿渣！）
     const smelters = (j.smelter || 0) * workerEff;
     const activeSmeltLines = [];
     if (t.bronze_smelting && (b.bronze_smelter || 0) > 0) activeSmeltLines.push('bronze');
@@ -1963,11 +2050,10 @@
     if (smelters > 0 && activeSmeltLines.length > 0 && smeltR) {
       const share = smelters / activeSmeltLines.length;
       const fuelM = smeltR.fuelCostMult || 1.0;
-      const metalMult = craftYieldMult * profile.mods.metalCraftMult * civic.mods.metalCraftMult;
+      const metalMult = craftYieldMult * profile.mods.metalCraftMult * civic.mods.metalCraftMult * ecoM.hydroSmeltMult;
       const furnacePower = (b.bronze_smelter || 0) * 0.20 + (b.blast_furnace || 0) * 0.35;
       const smeltRouteName = isAq && smeltR.oceanName ? smeltR.oceanName : smeltR.name;
 
-      // 预先统计多条冶炼产线（如青铜+熟铁共享木炭、熟铁+精钢共享铁矿）的公平配额，杜绝靠后产线饿死！
       const smeltDemandCount = {};
       const smeltInitGross = {};
       for (const mid of activeSmeltLines) {
@@ -1980,19 +2066,20 @@
 
       for (const mid of activeSmeltLines) {
         const mdef = DATA.CRAFT_RES_BY_ID[mid];
-        const mName = DATA.getResName(mid, isAq);
+        const mCap = (capInfo.craftCaps && capInfo.craftCaps[mid]) || 999999;
+        if ((state.res[mid] || 0) >= mCap - 0.01) continue;
+
+        const mName = DATA.getResName(mid, isAq, cladeId);
         const recipe = {};
         for (const [inR, amt] of Object.entries(mdef.recipe)) {
           const isFuel = (inR === 'charcoal' || inR === 'coal');
           recipe[inR] = isFuel ? amt * fuelM : amt;
         }
-        // 高炉热泉洁净流额外受益于水力机械功率；蒸汽机直接加速高炉铁钢冶炼 +18%/座！
         const hydroBonus = (smeltR.id === 'hydro_reduction') ? (1 + Math.min(0.35, waterPower * 0.05)) : 1.0;
         const steamFurnaceBonus = (mid === 'iron' || mid === 'steel') ? steamSmeltPrintMult : 1.0;
         const surveySmeltMult = surveyBonuses.smeltMult * ((mid === 'iron' || mid === 'steel') ? surveyBonuses.ironSteelMult : 1.0);
         const baseOps = share * 0.16 * craftSpeedMult * smeltR.smeltSpeedMult * surveySmeltMult * (1 + furnacePower) * hydroBonus * steamFurnaceBonus;
 
-        // 严格守恒 + 低库存平滑留余：
         let affordRatio = 1.0;
         for (const [inR, needPerOp] of Object.entries(recipe)) {
           const totalNeed = needPerOp * baseOps;
@@ -2015,10 +2102,9 @@
         if (affordRatio > 0.01) {
           const ops = baseOps * affordRatio;
           for (const [inR, needPerOp] of Object.entries(recipe)) {
-            addRate(inR, -needPerOp * ops, `冶炼${mName}`);
+            addRate(inR, -needPerOp * ops, `${isAq ? '熔析' : '冶炼'}${mName}`);
           }
-          addRate(mid, ops * metalMult, `冶金:${smeltRouteName}`);
-          // 稳定副产矿渣与可选硅砂/样本
+          addRate(mid, ops * metalMult, `${isAq ? '熔析' : '冶金'}:${smeltRouteName}`);
           if (smeltR.slagPerSmelt) addRate('slag', ops * smeltR.slagPerSmelt, isAq ? '压差矿渣副产' : '冶炼矿渣副产');
           if (smeltR.silicaBonus && t.silica_sifting) addRate('silica', ops * smeltR.silicaBonus, isAq ? '热泉精炼副产晶砂' : '水力精炼副产硅砂');
           if (smeltR.geoSpecBonus) specimenRates.geo += smeltR.geoSpecBonus * affordRatio;
@@ -2026,39 +2112,89 @@
       }
       if (smeltR.ecoDelta) {
         const scale = Math.min(3.0, ((b.bronze_smelter || 0) + (b.blast_furnace || 0)) * 0.45);
-        for (const [d, v] of Object.entries(smeltR.ecoDelta)) ecoDelta[d] += v * scale;
+        for (const [d, v] of Object.entries(smeltR.ecoDelta)) addEco(d, v * scale);
       }
     }
 
-    // ---------- F. 知识 5 类互补联动产率（彻底告别单一图书馆！） ----------
+    // ---------- E2. 闭环废料下游消纳（按上游毛副产动态伸缩，已闭环不爆仓、未闭环必满溢受罚！） ----------
+    if (agriClosed && agriR.wasteBurnPerSec) {
+      const ashBaseBurn = agriR.wasteBurnPerSec * (1 + (b.farm || 0) * 0.14 + (b.irrigation || 0) * 0.22);
+      const ashUp = grossProduced.ash || 0;
+      const ashBurn = Math.max(ashBaseBurn, (state.res.ash || 0) > ashReserve + 15 ? ashUp * 0.94 : ashUp * 0.78);
+      addRate('ash', -ashBurn, isAq ? '矿碱藻床消纳' : '灰肥轮作消纳');
+    }
+
+    const tarAvail = (state.res.tar || 0) >= 0.3;
+    const portTarClosed = portR && portR.consumesWaste === 'tar' && tarAvail;
+    if (portTarClosed && portR.wasteBurnPerSec) {
+      const tarBaseBurn = portR.wasteBurnPerSec * (1 + (b.harbor_wharf || 0) * 0.35 + (b.kiln || 0) * 0.18);
+      const tarUp = grossProduced.tar || 0;
+      const tarBurn = Math.max(tarBaseBurn, (state.res.tar || 0) > 15 ? tarUp * 0.96 : tarUp * 0.80);
+      addRate('tar', -tarBurn, isAq ? '洋港封舱消纳' : '港务防腐消纳');
+      if (portR.consumesWaste2 === 'ash' && ashAvail) {
+        const optAshBurn = Math.max(portR.wasteBurnPerSec * 0.85 * (1 + (b.glass_works || 0) * 0.25), (grossProduced.ash || 0) * 0.30);
+        addRate('ash', -optAshBurn, isAq ? '晶镜双闭环消纳' : '光学双闭环消纳');
+      }
+      if (portR.engSpecBonus) specimenRates.eng += portR.engSpecBonus;
+    }
+    if (portR && portR.ecoDelta && (!portR.consumesWaste || portTarClosed)) {
+      for (const [d, v] of Object.entries(portR.ecoDelta)) addEco(d, v);
+    }
+
+    // 矿渣路基 / 矿渣火山灰水泥 闭环副产稳定消纳（未研矿渣水泥前预留 44 份矿渣储备，已研后紧控不爆仓！）
+    const slagReserve = t.slag_cement ? 10 : 44;
+    if (masonryR && (masonryR.id === 'slag_cement_route' || masonryR.id === 'slag_roadbed') && (state.res.slag || 0) > slagReserve) {
+      const slagUp = grossProduced.slag || 0;
+      const curSlagNet = rates.slag || 0;
+      if (curSlagNet > 0.05) {
+        const absorbRatio = masonryR.id === 'slag_cement_route' ? 0.94 : 0.82;
+        const extraSlagAbsorb = Math.min(curSlagNet * absorbRatio, Math.max(0.45, slagUp * absorbRatio));
+        addRate('slag', -extraSlagAbsorb, isAq ? '礁泥路基矿渣固结' : '建材矿渣固结消纳');
+      }
+    }
+
+    // 洗涤生态站：主动回收矿渣/焦油/余灰并恢复水文与大气
+    if ((b.scrubber_basin || 0) > 0) {
+      const sc = b.scrubber_basin;
+      const scLabel = isAq ? '沉降净化站回收' : '洗涤站回收';
+      addEco('hydro', sc * 0.45);
+      addEco('atmo', sc * 0.45);
+      if ((state.res.slag || 0) > 1) addRate('slag', -Math.min(sc * 0.90 + Math.max(0, rates.slag || 0) * 0.45, (state.res.slag || 0) * 0.30), scLabel);
+      if ((state.res.tar || 0) > 1) addRate('tar', -Math.min(sc * 0.60 + Math.max(0, rates.tar || 0) * 0.45, (state.res.tar || 0) * 0.30), scLabel);
+      if ((state.res.ash || 0) > (t.optical_glass ? 25 : 40)) addRate('ash', -Math.min(sc * 0.45, (state.res.ash || 0) * 0.18), scLabel);
+    }
+
+    // ---------- F. 知识 5 类互补联动产率（接入产业网完整度知识协同、Lv.3 地形治污、丰碑、印刷坊双源动力连续守恒！） ----------
     if (t.oral_tradition) {
       const obsEff = getBuildingEffectiveEffects(DATA.BUILDING_BY_ID.observatory, t).eff;
       const encyRank = (projs.proj_encyclopedia && projs.proj_encyclopedia.rank) || 0;
+      const monRank = (projs.proj_civic_monument && projs.proj_civic_monument.rank) || 0;
       const archives = b.archive || 0;
       const prints = b.printing_hall || 0;
 
-      // 印刷坊耗木严格守恒
+      // 印刷坊耗木严格按连续比例守恒，并同时吃水力机械轴与蒸汽机功率加成！
       const printLumberNeed = prints * 0.65;
-      const printActive = prints > 0 && ((state.res.lumber || 0) >= 0.5 || (rates.lumber || 0) > printLumberNeed);
-      if (printActive) addRate('lumber', -printLumberNeed, isAq ? '刻板印坊耗藻材' : '活字印刷耗纸木');
+      const printLumberAvail = Math.max(0, state.res.lumber || 0) * 0.8 + Math.max(0, rates.lumber || 0);
+      const printActiveRatio = (prints <= 0 || printLumberAvail <= 0.01) ? 0 : clamp(printLumberAvail / Math.max(0.01, printLumberNeed), 0, 1);
+      if (printActiveRatio > 0.01) addRate('lumber', -printLumberNeed * printActiveRatio, isAq ? '晶纹刻藏局耗藻材' : '活字印刷耗纸木');
+      const printPowerMult = 1 + Math.min(0.45, waterPower * 0.035) + (steamSmeltPrintMult - 1);
 
-      // 学者单人产率 = 基础 × (1 + 档案馆×6% + 大典×8% + 印刷坊×学者×蒸汽增压)
-      const scholarAmp = 1 + archives * 0.06 + encyRank * 0.08 + (printActive ? prints * Math.max(1, j.scholar || 0) * 0.045 * steamSmeltPrintMult : 0);
-      // 温和加法池，防后期知识指数失控
-      const knowGlobalMult = globalPreMult * profile.mods.knowledgeMult * civic.mods.knowledgeMult * social.classMods.knowledgeMult * morale.prodMult * (t.thermodynamic_law ? 1.16 : 1.0);
+      const scholarAmp = 1 + archives * 0.06 + encyRank * 0.08 + (printActiveRatio > 0.01 ? prints * Math.max(1, j.scholar || 0) * 0.045 * printPowerMult * printActiveRatio : 0);
+      const webKnowSynergy = (web.knowMult || 1.0) * PRESTIGE.getWebKnowMult(state.prestige, web);
+      const knowGlobalMult = globalPreMult * profile.mods.knowledgeMult * civic.mods.knowledgeMult * social.classMods.knowledgeMult * webKnowSynergy * (surveyBonuses.knowMult || 1.0) * (1 + monRank * 0.04) * morale.prodMult * (t.thermodynamic_law ? 1.16 : 1.0);
 
       if ((j.scholar || 0) > 0) {
         addRate('knowledge', j.scholar * 0.72 * workerEff * scholarAmp * knowGlobalMult, isAq ? '铭典学者研学' : '学者研学');
       }
-      if ((b.hearth_circle || 0) > 0) addRate('knowledge', b.hearth_circle * 0.25 * knowGlobalMult, isAq ? '声波传学坛' : '口述学社');
+      if ((b.hearth_circle || 0) > 0) addRate('knowledge', b.hearth_circle * 0.25 * knowGlobalMult, DATA.getBuildingName('hearth_circle', t, isAq, cladeId));
       if ((b.academy || 0) > 0) addRate('knowledge', b.academy * 0.85 * knowGlobalMult, isAq ? '城礁学院' : '城邦书院');
       if ((b.observatory || 0) > 0) {
-        // 观象台直吃大气清晰度绿区红利 + 天气观测系数！
-        const obsRate = b.observatory * (obsEff.astroKnow || 1.35) * ecoM.atmoObsMult * (weather.astroMult || 1.0) * knowGlobalMult;
+        // 观象台直吃大气清晰度绿区红利 + 晴空禁烟令 obsKnowMult + 天气观测系数！
+        const obsRate = b.observatory * (obsEff.astroKnow || 1.35) * ecoM.atmoObsMult * (civic.mods.obsKnowMult || 1.0) * (weather.astroMult || 1.0) * knowGlobalMult;
         addRate('knowledge', obsRate, isAq ? '深海潮汐观测塔' : '天象观象台');
         specimenRates.eng += b.observatory * (obsEff.engSpecBonus || 0.015) * ecoM.atmoObsMult;
       }
-      // 实体「联合学社」持续换回异域知识与社会样本
+      // 实体「联合学社」持续换回异域知识与社会样本（吃大陆统筹网络 +18%！）
       let acadOutposts = 0;
       for (const pol of DATA.POLITIES) {
         const ps = state.polities && state.polities[pol.id];
@@ -2066,19 +2202,20 @@
       }
       if (acadOutposts > 0) {
         const oDef = DATA.POLITY_OUTPOST_BY_ID.academy_hall;
-        addRate('knowledge', acadOutposts * (oDef.knowBase + state.era * oDef.knowPerEra) * knowGlobalMult, isAq ? '深海联合学社' : '驻外联合学社');
-        specimenRates.soc += acadOutposts * oDef.socSpecRate;
+        const gridOutpostMult = t.continental_grid ? 1.18 : 1.0;
+        addRate('knowledge', acadOutposts * (oDef.knowBase + state.era * oDef.knowPerEra) * gridOutpostMult * knowGlobalMult, isAq ? '深海联合学社' : '驻外联合学社');
+        specimenRates.soc += acadOutposts * oDef.socSpecRate * gridOutpostMult;
       }
     }
 
-    // ---------- G. 金币 5 条差异化创收链 ----------
+    // ---------- G. 金币 5 条差异化创收链（接入产业网完整度商贸增效 + 修复 0% 税率！） ----------
     if (t.barter_law) {
-      const goldGlobalMult = globalPreMult * profile.mods.goldMult * civic.mods.goldMult * social.classMods.goldMult * morale.prodMult;
-      const taxRate = state.taxRate !== undefined ? state.taxRate : 15;
+      const goldGlobalMult = globalPreMult * profile.mods.goldMult * civic.mods.goldMult * social.classMods.goldMult * (web.goldMult || 1.0) * morale.prodMult;
+      const taxRate = (typeof state.taxRate === 'number' && Number.isFinite(state.taxRate)) ? state.taxRate : 15;
       const bankerAmp = 1 + (j.banker || 0) * 0.16 * workerEff;
       // 1. 税收 + 票号司账
       const taxIncome = (state.pop || 0) * (taxRate / 100) * 0.95 * bankerAmp * civic.mods.taxYieldMult * goldGlobalMult;
-      if (taxIncome > 0) addRate('gold', taxIncome, isAq ? '城礁税收与金库' : '城邦税收与票号');
+      if (taxIncome > 0) addRate('gold', taxIncome, isAq ? '城礁税收与宝库' : '城邦税收与票号');
       // 2. 易物栈与掌柜商贸
       if ((b.barter_post || 0) > 0) addRate('gold', b.barter_post * 0.55 * goldGlobalMult, isAq ? '浅礁易物栈' : '易物商栈');
       if ((j.merchant || 0) > 0) {
@@ -2104,12 +2241,13 @@
       }
       if (tradeOutposts > 0) {
         const oDef = DATA.POLITY_OUTPOST_BY_ID.trade_hall;
-        addRate('gold', tradeOutposts * (oDef.goldBase + state.era * oDef.goldPerEra) * profile.mods.tradeVolumeMult * goldGlobalMult, isAq ? '洋流商馆顺差' : '驻外商馆顺差');
-        specimenRates.soc += tradeOutposts * oDef.socSpecRate;
+        const gridOutpostMult = t.continental_grid ? 1.18 : 1.0;
+        addRate('gold', tradeOutposts * (oDef.goldBase + state.era * oDef.goldPerEra) * profile.mods.tradeVolumeMult * gridOutpostMult * goldGlobalMult, isAq ? '洋流商馆顺差' : '驻外商馆顺差');
+        specimenRates.soc += tradeOutposts * oDef.socSpecRate * gridOutpostMult;
       }
     }
 
-    // ---------- H. 实证样本总产率（含高完整度产业网 + 绿区生态 + 法典/政体/阶级加成） ----------
+    // ---------- H. 实证样本总产率（含高完整度产业网 + 绿区生态 + Lv.2+ 地形精采 + 林渔休养法 bioSpecMult） ----------
     if (web.unlocked && web.integrity >= 70) {
       const webSpec = ((web.integrity - 65) / 35) * 0.016;
       specimenRates.geo += webSpec;
@@ -2117,17 +2255,27 @@
     }
     specimenRates.bio += ecoM.bioSpecGreenBonus;
     specimenRates.eng += ecoM.engSpecGreenBonus;
-    const specMult = 0.16 * civic.mods.specimenMult * social.classMods.specimenMult * PRESTIGE.getSpecimenMult(state.prestige);
+    const specMult = 0.16 * civic.mods.specimenMult * social.classMods.specimenMult * (surveyBonuses.specimenMult || 1.0) * PRESTIGE.getSpecimenMult(state.prestige);
     for (const k of Object.keys(specimenRates)) {
-      specimenRates[k] = Math.round(specimenRates[k] * specMult * 10000) / 10000;
+      const domainSpecMult = (k === 'bio' && civic.mods.bioSpecMult) ? civic.mods.bioSpecMult : 1.0;
+      specimenRates[k] = Math.round(specimenRates[k] * specMult * domainSpecMult * 10000) / 10000;
     }
 
-    // ---------- I. 三域生态最终净变化率 ----------
-    const harshEco = (state.challenges && state.challenges.harsh_ecology) ? 1.35 : 1.0;
-    const applyEcoRegen = (raw, regenMult, drainMult) => raw >= 0 ? raw * regenMult : raw * drainMult * harshEco;
-    ecoDelta.biomass = Math.round(applyEcoRegen(ecoDelta.biomass, civic.mods.ecoRegenMult * civic.mods.ecoBiomassRegenMult * profile.mods.ecoBiomassRegenMult, 1.0) * 100) / 100;
-    ecoDelta.hydro = Math.round(applyEcoRegen(ecoDelta.hydro, civic.mods.ecoRegenMult * civic.mods.ecoHydroRegenMult, profile.mods.ecoHydroDrainMult) * 100) / 100;
-    ecoDelta.atmo = Math.round(applyEcoRegen(ecoDelta.atmo, civic.mods.ecoRegenMult * civic.mods.ecoAtmoRegenMult, profile.mods.ecoAtmoDrainMult) * 100) / 100;
+    // ---------- I. 三域生态最终净变化率（恢复乘区 × 总回复 − 损耗乘区 × 严苛挑战 × 总损耗） ----------
+    const harshEco = (state.challenges && state.challenges.harsh_ecology) ? 1.45 : 1.0;
+    const ecoDelta = {
+      biomass: Math.round((ecoRegen.biomass * civic.mods.ecoRegenMult * civic.mods.ecoBiomassRegenMult * profile.mods.ecoBiomassRegenMult - ecoDrain.biomass * harshEco) * 100) / 100,
+      hydro: Math.round((ecoRegen.hydro * civic.mods.ecoRegenMult * civic.mods.ecoHydroRegenMult - ecoDrain.hydro * profile.mods.ecoHydroDrainMult * harshEco) * 100) / 100,
+      atmo: Math.round((ecoRegen.atmo * civic.mods.ecoRegenMult * civic.mods.ecoAtmoRegenMult - ecoDrain.atmo * profile.mods.ecoAtmoDrainMult * harshEco) * 100) / 100
+    };
+
+    const maxActiveContracts = Math.min(5,
+      (t.barter_law ? 1 : 0) +
+      (t.river_port ? 1 : 0) +
+      Math.min(1, b.harbor_wharf || 0) +
+      (profile.mods.freeTradeRoutes || 0) +
+      (civic.mods.extraOrders || 0)
+    );
 
     return {
       rates,
@@ -2135,6 +2283,7 @@
       specimenRates,
       ecoDelta,
       caps: capInfo.caps,
+      craftCaps: capInfo.craftCaps,
       storagePool: {
         totalBulkVol: capInfo.totalBulkVol,
         usedVol: capInfo.usedVol,
@@ -2161,8 +2310,7 @@
       surveyBonuses,
       surveyCrew,
       maxCharterSlots: getMaxCharterSlots(state),
-      maxActiveNodes: 2 + (t.copper_mining ? 1 : 0) + (t.tin_prospecting ? 1 : 0) + (t.iron_prospecting ? 1 : 0),
-      maxActiveContracts: (t.barter_law ? 1 : 0) + (t.river_port ? 1 : 0) + (civic.mods.extraOrders || 0)
+      maxActiveContracts
     };
   }
 

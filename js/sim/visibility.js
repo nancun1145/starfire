@@ -64,7 +64,8 @@
     return true;
   }
 
-  function estimateEtaSeconds(state, cost, rates, caps) {
+  function estimateEtaSeconds(state, cost, rates, caps, surveyMet) {
+    if (surveyMet === false) return -3; // 未探明地形前置，严禁误导显示倒计时！
     if (!cost) return 0;
     let maxSec = 0;
     for (const [k, v] of Object.entries(cost)) {
@@ -81,7 +82,7 @@
 
   // =========================================================================
   // 权威函数：computeVisualSnapshot(state, computed, profile)
-  // 严守：绝不因 state.era 跳级而白嫖满级外观，完全由实际建成数 + 演化科技计算 zoneStages (0/1/2)！
+  // 严守：绝不因 state.era 跳级或单研科技而白嫖满级外观，完全由实际建成数 + 对应时代建筑计算 zoneStages (0/1/2) 与 zoneEraStyle！
   // =========================================================================
   function computeVisualSnapshot(state, computed, profile) {
     const b = state.buildings;
@@ -93,14 +94,17 @@
       const st = F.computeEvoStats(state);
       const activeEvents = [];
       if (st.cataclysm) activeEvents.push('cataclysm:' + st.cataclysm.id + ':' + st.cataclysm.phase);
+      if (st.reserveDepleted) activeEvents.push('reserve_depleted:' + st.cataclysm.targetRes);
       return {
         schemaVersion: SCHEMA_VERSION,
         era: 0,
         layer: 'L0',
         habitat: 'primordial_soup',
+        isAquatic: !!(st.leafSpeciesId && DATA.isAquaticSpecies(st.leafSpeciesId)),
         planetBiome: st.sceneKey,
         evoBiomeId: st.biomes.current.id,
         planetAffix: null,
+        unlockedZones: [],
         zoneStages: {},
         zoneProgress: {},
         zoneEraStyle: {},
@@ -119,7 +123,9 @@
         evoCarryingCap: st.carryingCap,
         evoOxygen: st.biosphere.oxygen,
         evoGlobalTempC: st.biosphere.globalTempC,
+        evoAsteroidKm: st.biosphere.asteroidKm,
         evoDustPct: st.biosphere.dustPct,
+        evoSunlightPct: st.biosphere.sunlightPct,
         ageMa: Math.round(st.ageMa * 10) / 10,
         kingdom: st.kingdom,
         activeEvents
@@ -130,7 +136,7 @@
     const zoneProgress = {};
     const zoneEraStyle = {};
 
-    // 1. center
+    // 1. center（仅在实际落成对应时代建筑时晋升外观阶位，绝不因空研科技白嫖外观！）
     const homes = (b.hut || 0) + (b.longhouse || 0) + (b.townhouse || 0) + (b.tenement || 0);
     const centerCivic = (b.hearth_circle || 0) + (b.archive || 0) + (b.treasury_bank || 0) + (b.amphitheatre || 0) + (b.luxury_atelier || 0) + (b.garrison || 0);
     const centerBuilt = homes + centerCivic + (b.cellar || 0) + (b.amphora_depot || 0);
@@ -141,8 +147,8 @@
     } else {
       zoneStages.center = 1; zoneProgress.center = Math.min(0.68, 0.14 + centerBuilt * 0.07);
     }
-    zoneEraStyle.center = (centerBuilt > 0 && ((b.tenement || 0) > 0 || t.tenement_block)) ? 3
-      : ((centerBuilt > 0 && ((b.townhouse || 0) > 0 || t.townhouse_plan)) ? 2 : 1);
+    zoneEraStyle.center = (b.tenement || 0) > 0 ? 3
+      : (((b.townhouse || 0) > 0 || (b.treasury_bank || 0) > 0 || (b.amphitheatre || 0) > 0 || (b.luxury_atelier || 0) > 0) ? 2 : 1);
 
     // 2. farm
     const farmBuilt = (b.farm || 0) + (b.hunting_camp || 0) + (b.pasture || 0) + (b.irrigation || 0) + (b.forest_nursery || 0);
@@ -153,7 +159,8 @@
     } else {
       zoneStages.farm = 1; zoneProgress.farm = Math.min(0.68, 0.16 + farmBuilt * 0.10);
     }
-    zoneEraStyle.farm = (farmBuilt > 0 && t.geared_shaft) ? 3 : ((farmBuilt > 0 && t.irrigation_canal) ? 2 : 1);
+    zoneEraStyle.farm = (farmBuilt > 0 && (b.watermill || 0) > 0 && !!t.geared_shaft) ? 3
+      : (((b.irrigation || 0) > 0 || (b.forest_nursery || 0) > 0) ? 2 : 1);
 
     // 3. industry
     const indBuilt = (b.lumber_camp || 0) + (b.sawmill || 0) + (b.workshop || 0) + (b.kiln || 0) + (b.bronze_smelter || 0) + (b.blast_furnace || 0) + (b.glass_works || 0) + (b.steam_engine || 0);
@@ -164,8 +171,8 @@
     } else {
       zoneStages.industry = 1; zoneProgress.industry = Math.min(0.68, 0.16 + indBuilt * 0.10);
     }
-    zoneEraStyle.industry = (indBuilt > 0 && ((b.blast_furnace || 0) > 0 || t.iron_smelting)) ? 3
-      : ((indBuilt > 0 && ((b.bronze_smelter || 0) > 0 || t.bronze_smelting)) ? 2 : 1);
+    zoneEraStyle.industry = ((b.blast_furnace || 0) > 0 || (b.glass_works || 0) > 0 || (b.steam_engine || 0) > 0) ? 3
+      : (((b.bronze_smelter || 0) > 0 || (b.sawmill || 0) > 0) ? 2 : 1);
 
     // 4. quarry
     const qryBuilt = (b.quarry_pit || 0) + (b.stone_works || 0) + (b.metal_mine || 0) + (b.coal_mine || 0);
@@ -176,8 +183,8 @@
     } else {
       zoneStages.quarry = 1; zoneProgress.quarry = Math.min(0.68, 0.18 + qryBuilt * 0.12);
     }
-    zoneEraStyle.quarry = (qryBuilt > 0 && ((b.coal_mine || 0) > 0 || t.iron_mining)) ? 3
-      : ((qryBuilt > 0 && ((b.stone_works || 0) > 0 || t.deep_quarry)) ? 2 : 1);
+    zoneEraStyle.quarry = ((b.coal_mine || 0) > 0 || ((b.metal_mine || 0) > 0 && !!t.iron_mining)) ? 3
+      : (((b.stone_works || 0) > 0 || ((b.metal_mine || 0) > 0 && !!t.tin_prospecting)) ? 2 : 1);
 
     // 5. river
     const rivBuilt = (b.barter_post || 0) + (b.harbor_wharf || 0) + (b.watermill || 0) + (b.timber_storehouse || 0) + (b.iron_warehouse || 0) + (b.scrubber_basin || 0);
@@ -188,10 +195,10 @@
     } else {
       zoneStages.river = 1; zoneProgress.river = Math.min(0.68, 0.18 + rivBuilt * 0.12);
     }
-    zoneEraStyle.river = (rivBuilt > 0 && ((b.iron_warehouse || 0) > 0 || t.geared_shaft)) ? 3
-      : ((rivBuilt > 0 && (b.harbor_wharf || 0) > 0) ? 2 : 1);
+    zoneEraStyle.river = ((b.iron_warehouse || 0) > 0 || (b.scrubber_basin || 0) > 0) ? 3
+      : (((b.harbor_wharf || 0) > 0 || (b.watermill || 0) > 0 || (b.timber_storehouse || 0) > 0) ? 2 : 1);
 
-    // 6. academy
+    // 6. academy（0 座建成严格保持 1，绝不虚报 Era 2！）
     const acaBuilt = (b.academy || 0) + (b.observatory || 0) + (b.printing_hall || 0);
     if (!isZoneUnlocked(state, 'academy') || acaBuilt === 0) {
       zoneStages.academy = 0; zoneProgress.academy = 0;
@@ -200,7 +207,7 @@
     } else {
       zoneStages.academy = 1; zoneProgress.academy = Math.min(0.68, 0.22 + acaBuilt * 0.15);
     }
-    zoneEraStyle.academy = (acaBuilt > 0 && ((b.printing_hall || 0) > 0 || t.movable_print)) ? 3 : 2;
+    zoneEraStyle.academy = acaBuilt === 0 ? 1 : ((b.printing_hall || 0) > 0 ? 3 : 2);
 
     // 7. 3 大奇观（分期 0..100% 映射为 0..4 阶视觉成长，zoneStage 0/1/2）
     const wonderStages = {};
@@ -226,10 +233,28 @@
       }
     }
 
+    const activeEvents = [];
+    if (state.activeEvent) activeEvents.push('petition:' + state.activeEvent.id);
+    for (const [did, left] of Object.entries(state.decreeActive || {})) {
+      if (left > 0) activeEvents.push('decree:' + did);
+    }
+    if (computed && computed.ecoM && computed.ecoM.zones) {
+      for (const d of ['biomass', 'hydro', 'atmo']) {
+        if (computed.ecoM.zones[d] === 'red') activeEvents.push('eco_red:' + d);
+      }
+    }
+    if (computed && computed.web && computed.web.wasteOverflow && computed.web.wasteOverflow.count > 0) {
+      for (const w of ['ash', 'slag', 'tar']) {
+        if (computed.web.wasteOverflow[w]) activeEvents.push('waste_overflow:' + w);
+      }
+    }
+    if (state.marketShift && state.marketShift.id) activeEvents.push('shift:' + state.marketShift.id);
+
+    const eraMeta = DATA.ERAS[state.era];
     return {
       schemaVersion: SCHEMA_VERSION,
       era: state.era,
-      layer: 'L2',
+      layer: (eraMeta && eraMeta.layer) || 'L2',
       habitat: profile.origin.habitat,
       isAquatic: profile.isAquatic,
       planetBiome: profile.origin.habitatBiome,
@@ -241,7 +266,7 @@
       buildingTiers,
       weather: DATA.WEATHERS[state.weatherIdx || 0].id,
       season: DATA.SEASONS[state.seasonIdx || 0].id,
-      dayProgress: (state.simTime % DATA.SECONDS_PER_CYCLE_DAY) / DATA.SECONDS_PER_CYCLE_DAY,
+      dayProgress: ((state.civTime || 0) % DATA.SECONDS_PER_CYCLE_DAY) / DATA.SECONDS_PER_CYCLE_DAY,
       wonderStages,
       eco: {
         biomass: Math.round((state.eco && state.eco.biomass) || 80),
@@ -249,7 +274,7 @@
         atmo: Math.round((state.eco && state.eco.atmo) || 80)
       },
       webIntegrity: computed.web ? computed.web.integrity : 0,
-      activeEvents: state.activeEvent ? [state.activeEvent.id] : []
+      activeEvents
     };
   }
 
@@ -277,17 +302,23 @@
           peakDrain: Math.round((st.peakDrains[r.id] || 0) * 100) / 100
         }));
 
+      const rescueGene = !!(st.rescueActive && st.rescueTargetRes === 'gene');
+      const rescueAtp = !!(st.rescueActive && st.rescueTargetRes === 'atp');
+      const rescueBio = !!(st.rescueActive && st.rescueTargetRes === 'biomass');
       const clicks = {
-        geneGain: st.clickGene,
+        geneGain: rescueGene ? Math.max(st.clickGene, st.emergencyClickGain) : st.clickGene,
         geneCan: (ev.gene || 0) < (st.caps.gene || 65) - 1e-6,
+        geneRescue: rescueGene,
         atpUnlocked: !!unlocked.atp,
-        atpCost: st.atpClickCost,
-        atpGain: st.atpClickGain,
-        atpCan: !!unlocked.atp && (ev.gene || 0) + 1e-6 >= st.atpClickCost && (ev.atp || 0) < (st.caps.atp || 55) - 1e-6,
+        atpCost: rescueAtp ? 0 : st.atpClickCost,
+        atpGain: rescueAtp ? Math.max(st.atpClickGain, st.emergencyClickGain) : st.atpClickGain,
+        atpCan: !!unlocked.atp && (rescueAtp || (ev.gene || 0) + 1e-6 >= st.atpClickCost) && (ev.atp || 0) < (st.caps.atp || 55) - 1e-6,
+        atpRescue: rescueAtp,
         biomassUnlocked: !!unlocked.biomass,
-        biomassCost: st.biomassClickCost,
-        biomassGain: st.biomassClickGain,
-        biomassCan: !!unlocked.biomass && (ev.atp || 0) + 1e-6 >= st.biomassClickCost && (ev.biomass || 0) < (st.caps.biomass || 65) - 1e-6
+        biomassCost: rescueBio ? 0 : st.biomassClickCost,
+        biomassGain: rescueBio ? Math.max(st.biomassClickGain, st.emergencyClickGain) : st.biomassClickGain,
+        biomassCan: !!unlocked.biomass && (rescueBio || (ev.atp || 0) + 1e-6 >= st.biomassClickCost) && (ev.biomass || 0) < (st.caps.biomass || 65) - 1e-6,
+        biomassRescue: rescueBio
       };
 
       const cataclysm = st.cataclysm ? Object.assign({}, st.cataclysm, {
@@ -414,7 +445,7 @@
       if (leafSpecies && !canAwaken) {
         if (peakBlockingAwaken) {
           const def = DATA.EVO_CATACLYSMS[ev.cataclysm.id];
-          awakenBlockReason = `正在经历「${def ? def.title : ev.cataclysm.id}」大灭绝峰期，请硬扛渡过后再点燃智慧星火！`;
+          awakenBlockReason = `正在经历「${def ? def.title : ev.cataclysm.id}」大灭绝峰期，请硬扛渡过后再${leafSpecies.isAquatic ? '开启深海星火' : '点亮智慧星火'}！`;
         } else if (missingCatId) {
           const def = DATA.EVO_CATACLYSMS[missingCatId];
           awakenBlockReason = `物种已定型，但尚需经历并渡过地质大考「${def ? def.title : missingCatId}」峰期后方可加冕觉醒！`;
@@ -459,6 +490,16 @@
         };
       }) : [];
 
+      const stepCount = Object.keys(et).length;
+      const canToggleChallenges = stepCount === 0;
+      const challenges = DATA.CHALLENGE_MODS.map(cm => ({
+        id: cm.id,
+        name: cm.name,
+        desc: cm.desc,
+        active: !!(state.challenges && state.challenges[cm.id]),
+        run1Starless: cm.id === 'no_ember_prod' && !(state.prestige && state.prestige.resets > 0)
+      }));
+
       return {
         schemaVersion: SCHEMA_VERSION,
         era: 0,
@@ -467,8 +508,11 @@
         prestigeVisible,
         prestige: state.prestige,
         crisprShop,
+        canToggleChallenges,
+        challenges,
+        challengeStars: PRESTIGE.countChallengeStars(state.challenges, state.prestige),
         evolution: {
-          step: Object.keys(et).length,
+          step: stepCount,
           ageMa: Math.round(st.ageMa * 10) / 10,
           ageLabel: DATA.formatAgeMa(st.ageMa),
           stageLabel: st.stageLabel,
@@ -527,10 +571,12 @@
 
     // ---------- Era 1–3 文明视图 ----------
     const isAq = profile.isAquatic;
+    const cladeId = profile.cladeRuleId || 'standard';
     const t = state.techs;
     const b = state.buildings;
     const rates = computed.rates;
     const caps = computed.caps;
+    const craftCaps = computed.craftCaps || {};
 
     // 1. 可见基础资源（严格过滤未解锁，且绝对无 rations）
     const resources = DATA.BASE_RESOURCES
@@ -543,7 +589,7 @@
         if (rate > 0.001 && amt < cap) fullEta = Math.ceil((cap - amt) / rate);
         return {
           id: r.id,
-          name: DATA.getResName(r.id, isAq),
+          name: DATA.getResName(r.id, isAq, cladeId),
           storageType: r.storageType,
           vol: r.vol,
           isByproduct: !!r.isByproduct,
@@ -562,30 +608,40 @@
         };
       });
 
-    // 2. 可见精制品（市场不可买）
+    // 2. 可见精制品（市场不可买，带合理软库容）
     const craftResources = DATA.CRAFT_RESOURCES
       .filter(c => !c.unlockTech || t[c.unlockTech])
-      .map(c => ({
-        id: c.id,
-        name: DATA.getResName(c.id, isAq),
-        amount: Math.floor((state.res[c.id] || 0) * 10) / 10,
-        rate: Math.round((rates[c.id] || 0) * 100) / 100,
-        recipe: c.recipe,
-        canManualCraft: !(state.challenges && state.challenges.no_manual_craft) && canAfford(state, c.recipe, false),
-        breakdown: computed.breakdown[c.id] || []
-      }));
+      .map(c => {
+        const cap = craftCaps[c.id] || 999;
+        const amt = state.res[c.id] || 0;
+        return {
+          id: c.id,
+          name: DATA.getResName(c.id, isAq, cladeId),
+          amount: Math.floor(amt * 10) / 10,
+          cap,
+          rate: Math.round((rates[c.id] || 0) * 100) / 100,
+          recipe: c.recipe,
+          canManualCraft: !(state.challenges && state.challenges.no_manual_craft) && amt < cap - 1e-6 && canAfford(state, c.recipe, false),
+          breakdown: computed.breakdown[c.id] || []
+        };
+      });
 
-    // 3. 可见岗位（含阶级归属，水栖自动映射藻农标签）
+    // 3. 可见岗位（含阶级归属，防卫兵种独立显示防卫/礁卫徽章，水栖/植物/真菌映射专属名称）
     const jobs = DATA.JOBS
       .filter(jb => isJobVisible(state, jb))
       .map(jb => {
         const cdef = DATA.CLASS_BY_ID && DATA.CLASS_BY_ID[jb.classId];
-        const classLabel = cdef
-          ? (isAq ? (cdef.oceanShortLabel || (cdef.oceanName || '').slice(0, 2)) : (cdef.shortLabel || (cdef.name || '').slice(0, 2)))
-          : jb.classId;
+        let classLabel;
+        if (jb.roleLabel || jb.oceanRoleLabel) {
+          classLabel = isAq ? (jb.oceanRoleLabel || jb.roleLabel) : jb.roleLabel;
+        } else {
+          classLabel = cdef
+            ? (isAq ? (cdef.oceanShortLabel || (cdef.oceanName || '').slice(0, 2)) : (cdef.shortLabel || (cdef.name || '').slice(0, 2)))
+            : jb.classId;
+        }
         return {
           id: jb.id,
-          name: DATA.getJobName(jb.id, isAq),
+          name: DATA.getJobName(jb.id, isAq, cladeId),
           classId: jb.classId,
           classLabel,
           workers: (state.jobs && state.jobs[jb.id]) || 0,
@@ -596,7 +652,7 @@
     const surveyCrew = computed.surveyCrew || F.getSurveyCrewUsage(state);
     const unemployed = F.getUnemployedPop(state);
 
-    // 4. 可见建筑（含演化标签、地形探明前置门控、当前实际成本与倒计时）
+    // 4. 可见建筑（含演化标签、地形探明前置门控、当前实际成本与倒计时；未探明地形返回 eta = -3）
     const buildings = DATA.BUILDINGS
       .filter(bld => isBuildingVisible(state, bld))
       .map(bld => {
@@ -611,8 +667,8 @@
           cat: bld.cat,
           zone: bld.zone,
           era: bld.era,
-          name: DATA.getBuildingName(bld.id, t, isAq),
-          desc: DATA.getBuildingDesc(bld.id, isAq),
+          name: DATA.getBuildingName(bld.id, t, isAq, cladeId),
+          desc: DATA.getBuildingDesc(bld.id, isAq, cladeId),
           count: b[bld.id] || 0,
           evoLevel: ev.evoLevel,
           evoNotes: ev.notes,
@@ -622,7 +678,7 @@
           surveyMet,
           cost,
           affordable: surveyMet && canAfford(state, cost, false),
-          eta: estimateEtaSeconds(state, cost, rates, caps)
+          eta: estimateEtaSeconds(state, cost, rates, caps, surveyMet)
         };
       });
 
@@ -638,31 +694,39 @@
           era: tk.era,
           domain: tk.domain,
           domainName: DATA.SPECIMEN_BY_ID[tk.domain].domainName,
-          name: DATA.getTechName(tk.id, isAq),
-          eff: DATA.getTechEff(tk.id, isAq),
+          name: DATA.getTechName(tk.id, isAq, cladeId),
+          eff: DATA.getTechEff(tk.id, isAq, cladeId),
           cost,
           affordable: canAfford(state, cost, false),
-          eta: estimateEtaSeconds(state, cost, rates, caps),
+          eta: estimateEtaSeconds(state, cost, rates, caps, true),
           breakthroughPct: Math.round(disc * 100),
           canBreakthrough: !!cost.knowledge && specHave >= 1 && disc < 0.45
         };
       });
     const techsDone = DATA.TECHS
       .filter(tk => !!t[tk.id])
-      .map(tk => ({ id: tk.id, era: tk.era, name: DATA.getTechName(tk.id, isAq), domain: tk.domain }));
+      .map(tk => ({ id: tk.id, era: tk.era, name: DATA.getTechName(tk.id, isAq, cladeId), domain: tk.domain }));
 
-    // 6. 实证样本（解锁口述学社后可见；入馆需档案馆）
+    // 6. 实证样本（含全水栖 oceanDesc 与明确 40 枚馆藏上限提示！）
     const specimensVisible = !!t.quarrying || !!t.clay_archive;
+    const archivedSpecTotal = Object.values(state.archivedSpecimens || {}).reduce((a, v) => a + (v || 0), 0);
+    const maxArchivedTotal = 40;
+    const archiveCapReached = archivedSpecTotal >= maxArchivedTotal;
+    const nextArchiveBonus = archiveCapReached ? 0 : (archivedSpecTotal < 16 ? 45 : 20);
     const specimens = specimensVisible ? DATA.SPECIMENS.map(sp => ({
       id: sp.id,
       name: sp.name,
       domainName: sp.domainName,
-      desc: sp.desc,
+      desc: (isAq && sp.oceanDesc) ? sp.oceanDesc : sp.desc,
       amount: Math.floor((state.specimens && state.specimens[sp.id]) || 0),
       progress: Math.round((((state.specimens && state.specimens[sp.id]) || 0) % 1) * 100),
       ratePerMin: Math.round((computed.specimenRates[sp.id] || 0) * 60 * 100) / 100,
       archived: (state.archivedSpecimens && state.archivedSpecimens[sp.id]) || 0,
-      canArchive: !!t.clay_archive && ((state.specimens && state.specimens[sp.id]) || 0) >= 1
+      archivedTotal: archivedSpecTotal,
+      maxArchivedTotal,
+      archiveCapReached,
+      nextArchiveBonus,
+      canArchive: !!t.clay_archive && !archiveCapReached && ((state.specimens && state.specimens[sp.id]) || 0) >= 1
     })) : [];
 
     // 7. 支柱 ① 地形探索与勘探（近郊 0 人直探 vs 远郊派真实人口探险 · Lv.0 待开发(0产出) → Lv.1 粗放高污 → Lv.2 精采减污 → Lv.3 绿色治污 · 支持直升两级）
@@ -670,7 +734,7 @@
     const discoveredSet = new Set(state.discoveredNodes || []);
     const activeSet = new Set(state.activeNodes || []);
     const mapUndiscovered = (n) => {
-      const unlockBlds = (n.unlocksBuildings || []).map(bid => DATA.getBuildingName(bid, t, isAq));
+      const unlockBlds = (n.unlocksBuildings || []).map(bid => DATA.getBuildingName(bid, t, isAq, cladeId));
       const isNear = n.zoneType === 'near';
       const inTask = isNear
         ? !!(state.surveyNearTask && state.surveyNearTask.nodeId === n.id)
@@ -742,7 +806,6 @@
           const nextEcoImpact = nextLv ? ((n.ecoImpact && n.ecoImpact[nextLv]) || {}) : null;
           const curSpec = lv === 3 ? n.lv3Specimen : (lv === 2 ? n.lv2Specimen : null);
 
-          // 直升两级（0->2 跳过 Lv.1 高污，或 1->3 一步到位，享 92% 统筹工程折扣）
           const jumpLv = lv <= 1 ? lv + 2 : null;
           const jumpTechId = jumpLv === 2 ? n.lv2Tech : (jumpLv === 3 ? n.lv3Tech : null);
           const jumpTechMet = !!jumpLv && (!jumpTechId || !!t[jumpTechId]);
@@ -752,7 +815,7 @@
             : (lv === 1 ? 'Lv.1 粗放开采（高污）'
             : (lv === 2 ? 'Lv.2 精采减污工程' : 'Lv.3 绿色深井治污'));
 
-          const unlockBlds = (n.unlocksBuildings || []).map(bid => DATA.getBuildingName(bid, t, isAq));
+          const unlockBlds = (n.unlocksBuildings || []).map(bid => DATA.getBuildingName(bid, t, isAq, cladeId));
           const wonderPr = n.wonderDiscountId ? DATA.PROJECT_BY_ID[n.wonderDiscountId] : null;
           const wonderDiscountName = wonderPr ? (isAq ? wonderPr.oceanName : wonderPr.name) : null;
           const gradeSummary = n.gradeBonus
@@ -784,7 +847,7 @@
             tradeSpecialtyActive: !!tradeSpecialtySummary && isActive && lv >= 2,
             nextLevel: nextLv,
             nextTechId,
-            nextTechName: nextTechId ? DATA.getTechName(nextTechId, isAq) : null,
+            nextTechName: nextTechId ? DATA.getTechName(nextTechId, isAq, cladeId) : null,
             nextTechMet,
             nextCost,
             nextYields,
@@ -792,7 +855,7 @@
             upgradeAffordable: !!nextLv && nextTechMet && canAfford(state, nextCost, false),
             jumpLevel: jumpLv,
             jumpTechId,
-            jumpTechName: jumpTechId ? DATA.getTechName(jumpTechId, isAq) : null,
+            jumpTechName: jumpTechId ? DATA.getTechName(jumpTechId, isAq, cladeId) : null,
             jumpTechMet,
             jumpCost,
             jumpAffordable: !!jumpLv && jumpTechMet && canAfford(state, jumpCost, false)
@@ -831,11 +894,13 @@
       unlocked: true,
       webIntegrity: computed.web.integrity,
       webSynergyPct: Math.round((computed.web.synergyMult - 1) * 100),
+      webKnowPct: Math.round(((computed.web.knowMult || 1) - 1) * 100),
+      webGoldPct: Math.round(((computed.web.goldMult || 1) - 1) * 100),
       webLinks: computed.web.links,
       wasteLoadVol: computed.web.wasteLoadVol,
       wasteOverflow: ['ash', 'slag', 'tar']
         .filter(wid => computed.web.wasteOverflow && computed.web.wasteOverflow[wid])
-        .map(wid => DATA.getResName(wid, isAq)),
+        .map(wid => DATA.getResName(wid, isAq, cladeId)),
       domains: DATA.ECO_DOMAINS.map(d => ({
         id: d.id,
         name: isAq ? d.oceanName : d.name,
@@ -852,6 +917,7 @@
     const tradeUnlocked = !!t.barter_law;
     const corridorsUnlocked = !!t.river_port;
     const msDef = state.marketShift ? DATA.MARKET_SHIFT_BY_ID[state.marketShift.id] : null;
+    const soldierCount = (state.jobs && state.jobs.soldier) || 0;
     const trade = tradeUnlocked ? {
       unlocked: true,
       corridorsUnlocked,
@@ -859,7 +925,7 @@
       marketShift: msDef ? {
         name: (isAq && msDef.oceanName) ? msDef.oceanName : msDef.name,
         res: msDef.res,
-        resName: DATA.getResName(msDef.res, isAq),
+        resName: DATA.getResName(msDef.res, isAq, cladeId),
         priceMult: msDef.priceMult,
         ttl: Math.ceil(state.marketShift.ttl || 0)
       } : null,
@@ -869,11 +935,12 @@
         polityId: c.polityId,
         polityName: isAq ? DATA.POLITY_BY_ID[c.polityId].oceanName : DATA.POLITY_BY_ID[c.polityId].name,
         reqRes: c.reqRes,
-        reqResName: DATA.getResName(c.reqRes, isAq),
+        reqResName: DATA.getResName(c.reqRes, isAq, cladeId),
         reqAmt: c.reqAmt,
         rewardGold: c.rewardGold,
+        rewardKnowledge: c.rewardKnowledge || 0,
         rewardBonusRes: c.rewardBonusRes,
-        rewardBonusName: c.rewardBonusRes ? DATA.getResName(c.rewardBonusRes, isAq) : null,
+        rewardBonusName: c.rewardBonusRes ? DATA.getResName(c.rewardBonusRes, isAq, cladeId) : null,
         rewardBonusAmt: c.rewardBonusAmt || 0,
         ttl: Math.ceil(c.ttl)
       })),
@@ -882,17 +949,19 @@
         polityId: c.polityId,
         polityName: isAq ? DATA.POLITY_BY_ID[c.polityId].oceanName : DATA.POLITY_BY_ID[c.polityId].name,
         reqRes: c.reqRes,
-        reqResName: DATA.getResName(c.reqRes, isAq),
+        reqResName: DATA.getResName(c.reqRes, isAq, cladeId),
         reqAmt: c.reqAmt,
         haveAmt: Math.floor(state.res[c.reqRes] || 0),
         canDeliver: (state.res[c.reqRes] || 0) >= c.reqAmt,
         rewardGold: c.rewardGold,
+        rewardKnowledge: c.rewardKnowledge || 0,
         rewardBonusRes: c.rewardBonusRes,
-        rewardBonusName: c.rewardBonusRes ? DATA.getResName(c.rewardBonusRes, isAq) : null,
+        rewardBonusName: c.rewardBonusRes ? DATA.getResName(c.rewardBonusRes, isAq, cladeId) : null,
         rewardBonusAmt: c.rewardBonusAmt || 0,
         ttl: Math.ceil(c.ttl)
       })),
       armyPower: computed.armyPower,
+      soldierCount,
       polities: corridorsUnlocked ? DATA.POLITIES.map(p => {
         const ps = (state.polities && state.polities[p.id]) || { influence: 0, defense: p.baseDefense, outposts: { trade_hall: false, academy_hall: false }, unified: false, raidCd: 0 };
         const opMap = ps.outposts || {};
@@ -908,13 +977,16 @@
             desc: (isAq && odef.oceanDesc) ? odef.oceanDesc : odef.desc,
             built,
             techMet,
-            reqTechName: odef.unlockTech ? DATA.getTechName(odef.unlockTech, isAq) : null,
+            reqTechName: odef.unlockTech ? DATA.getTechName(odef.unlockTech, isAq, cladeId) : null,
             cost,
             affordable: !built && techMet && canAfford(state, cost, false)
           };
         });
+        const canUnify = !!t.corridor_hegemony && !ps.unified && ps.influence >= 100;
+        const canBuyout = !canUnify && !!t.corridor_hegemony && !ps.unified && (state.res.gold || 0) >= p.unifyGold && ps.influence >= 50;
+        const canRaid = !ps.unified && (ps.raidCd || 0) <= 0 && soldierCount >= 1;
         const unifyLockHint = (!ps.unified && ps.influence >= 100 && !t.corridor_hegemony)
-          ? `影响力已满 100%，研发「${DATA.getTechName('corridor_hegemony', isAq)}」后即可一统并入`
+          ? `影响力已满 100%，研发「${DATA.getTechName('corridor_hegemony', isAq, cladeId)}」后即可一统并入`
           : null;
         return {
           id: p.id,
@@ -924,8 +996,9 @@
           outposts,
           unified: !!ps.unified,
           unifyGold: p.unifyGold,
-          canUnify: !!t.corridor_hegemony && !ps.unified && ps.influence >= 100,
-          canBuyout: !!t.corridor_hegemony && !ps.unified && (state.res.gold || 0) >= p.unifyGold && ps.influence >= 50,
+          canUnify,
+          canBuyout,
+          canRaid,
           unifyLockHint,
           unifyBonusDesc: (isAq && p.oceanUnifyBonusDesc) ? p.oceanUnifyBonusDesc : p.unifyBonusDesc,
           raidCd: Math.ceil(ps.raidCd || 0),
@@ -934,21 +1007,22 @@
       }) : []
     } : { unlocked: false };
 
-    // 11. 支柱 ⑤ 三层制度与四大社会阶级
+    // 11. 支柱 ⑤ 三层制度与四大社会阶级（修复 0% 税率误显 15% 与政体水栖文案！）
     const governanceUnlocked = !!t.tribal_customs;
+    const taxRateDisplay = (typeof state.taxRate === 'number' && Number.isFinite(state.taxRate)) ? state.taxRate : 15;
     const governance = governanceUnlocked ? {
       unlocked: true,
       classesUnlocked: computed.social.unlocked,
       petitionPressurePct: Math.round(state.petitionPressure || 0),
       taxUnlocked: !!t.coinage_bank,
-      taxRate: state.taxRate || 15,
+      taxRate: taxRateDisplay,
       regimeId: state.regime || 'tribal_council',
       regimes: DATA.REGIMES
         .filter(r => !r.unlockTech || t[r.unlockTech])
         .map(r => ({
           id: r.id,
           name: isAq ? r.oceanName : r.name,
-          desc: r.desc,
+          desc: (isAq && r.oceanDesc) ? r.oceanDesc : r.desc,
           active: (state.regime || 'tribal_council') === r.id
         })),
       maxCharterSlots: computed.maxCharterSlots,
@@ -1030,11 +1104,19 @@
     // 13. 星火重置与 CRISPR（仅解锁 spark_ignition 或已有余烬/重置记录时可见）
     const prestigeVisible = !!t.spark_ignition || (state.prestige && (state.prestige.resets > 0 || state.prestige.embers > 0));
     const resetPreview = prestigeVisible ? PRESTIGE.estimateResetReward(state, 'T1_CRITICAL') : null;
+    const eraMeta = DATA.ERAS[state.era];
+    const challenges = DATA.CHALLENGE_MODS.map(cm => ({
+      id: cm.id,
+      name: cm.name,
+      desc: cm.desc,
+      active: !!(state.challenges && state.challenges[cm.id]),
+      run1Starless: cm.id === 'no_ember_prod' && !(state.prestige && state.prestige.resets > 0)
+    }));
 
     return {
       schemaVersion: SCHEMA_VERSION,
       era: state.era,
-      eraName: isAq ? DATA.ERAS[state.era].oceanName : DATA.ERAS[state.era].name,
+      eraName: eraMeta ? (isAq ? eraMeta.oceanName : eraMeta.name) : ('Era ' + state.era),
       simTime: Math.floor(state.simTime),
       civTime: Math.floor(state.civTime || 0),
       day: state.day || 1,
@@ -1048,6 +1130,7 @@
         habitatName: profile.origin.habitatName,
         planetAffixName: profile.origin.planetAffixName,
         isAquatic: isAq,
+        cladeRuleId: cladeId,
         cladeName: isAq ? profile.cladeRule.oceanName : profile.cladeRule.name,
         effects: profile.activeEffectsList
       },
@@ -1079,6 +1162,9 @@
       prestigeVisible,
       prestige: state.prestige,
       resetPreview,
+      canToggleChallenges: false,
+      challenges,
+      challengeStars: PRESTIGE.countChallengeStars(state.challenges, state.prestige),
       crisprShop: prestigeVisible ? DATA.CRISPR_UPGRADES.map(u => {
         const lv = (state.prestige && state.prestige.crispr && state.prestige.crispr[u.id]) || 0;
         return {

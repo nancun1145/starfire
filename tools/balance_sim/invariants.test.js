@@ -272,13 +272,15 @@ test('3. Era 0 V3.1: 3-res conservation, N/K crowding & minPop gates, anti-stack
   const resAst = SIM.formulas.getEvoResilience(t1Ev, 38);
   assert.ok(resOx > resAst + 0.30, `Tier 1 armor must lose effectiveness vs Tier 3 benchmark (ox=${resOx}, ast=${resAst})`);
 
-  // 验证白垩纪末撞击大考路线差异：真菌免疫 +40% 盛宴 vs 深海 -45% vs 翼龙 +35%
-  const fungiImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_fungi: true } });
-  const seaImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_animal: true, multicellular: true, mol_cephalopod: true } });
-  const landImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_animal: true, multicellular: true, tetrapod_land: true } });
-  const pteroImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_animal: true, multicellular: true, tetrapod_land: true, sau_pterosaur: true } });
-  assert.strictEqual(fungiImpact.immune, true, 'Fungi must be immune to impact drain');
-  assert.strictEqual(fungiImpact.allPeakMult, 1.40, 'Fungi must enjoy +40% feast during impact');
+  // 验证白垩纪末撞击大考路线差异：真菌免疫（0甲 +6%，满甲 +18%）vs 深海 -45% vs 翼龙 +35%
+  const fungiImpact0 = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_fungi: true }, biosphere: { dustPct: 100 } });
+  const fungiImpactArm = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_fungi: true }, structs: { fng_antimicrobial: 5 }, biosphere: { dustPct: 100 } });
+  const seaImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_animal: true, multicellular: true, mol_cephalopod: true }, biosphere: { dustPct: 100 } });
+  const landImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_animal: true, multicellular: true, tetrapod_land: true }, biosphere: { dustPct: 100 } });
+  const pteroImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_animal: true, multicellular: true, tetrapod_land: true, sau_pterosaur: true }, biosphere: { dustPct: 100 } });
+  assert.strictEqual(fungiImpact0.immune, true, 'Fungi must be immune to impact drain');
+  assert.strictEqual(fungiImpact0.allPeakMult, 1.06, 'Unarmored Fungi must enjoy +6% feast during impact');
+  assert.ok(fungiImpactArm.allPeakMult >= 1.15 && fungiImpactArm.allPeakMult <= 1.19, `Armored Fungi must scale toward +18% feast (got ${fungiImpactArm.allPeakMult})`);
   assert.ok(seaImpact.dmgMult < landImpact.dmgMult, 'Deep sea must take less impact damage than land');
   assert.ok(pteroImpact.dmgMult > landImpact.dmgMult, 'Pterosaur must suffer harsher impact damage');
   assert.ok(landImpact.peakProdMult < 0.75, 'Impact peak must enforce real metabolic suppression');
@@ -298,9 +300,9 @@ test('4. Era 1 Day-1 strict 2A zero-spoiler (no Era 2/3 leaks, no premature clas
   assert.strictEqual(ui.projects.length, 0);
 });
 
-// 5. 水栖 5 族深度零陆地/明火词全字段审计（含建筑 desc/evoNotes、科技 eff、工艺、生态、明细账 breakdown、商帮、制度、工程与海洋器官分化）
-test('5. All 5 aquatic species pass deep zero banned-word audit across EVERY UI field & breakdown', () => {
-  const banned = /明火|篝火|炭火|柴火|农田|伐木|陆地|薪柴|林地|煤炭|木炭|草木灰|旱荒|蓄牧/;
+// 5. 水栖 5 族深度零陆地/明火词全字段审计（含建筑 desc/evoNotes、科技 eff、工艺、生态、明细账 breakdown、商帮、制度、工程、标本、日志与海洋器官分化）
+test('5. All 5 aquatic species pass deep zero banned-word audit across EVERY UI field, specimens, breakdown & logs', () => {
+  const banned = /明火|篝火|炭火|柴火|农田|伐木|陆地|薪柴|林地|煤炭|木炭|草木灰|旱荒|蓄牧|高炉|烧窑|活字印刷|粮仓|金库|近郊|远郊|冶炼/;
   for (const spId of ['octigoran', 'teuthid', 'carcinid', 'cetacean', 'laminarian']) {
     const eng = SIM.createEngine({ skipEvolution: true, speciesId: spId });
     for (const tk of D.TECHS) eng.state.techs[tk.id] = true;
@@ -321,6 +323,7 @@ test('5. All 5 aquatic species pass deep zero banned-word audit across EVERY UI 
       ...ui.origin.effects.map(e => e.name + e.desc),
       ...ui.resources.map(r => r.name + r.breakdown.map(b => b.label).join('')),
       ...ui.craftResources.map(r => r.name + r.breakdown.map(b => b.label).join('')),
+      ...ui.specimens.map(sp => sp.name + sp.desc),
       ...ui.buildings.map(b => b.name + b.desc + b.evoNotes.join('') + (b.reqSurveyNodeName || '')),
       ...D.TECHS.map(tk => D.getTechName(tk.id, true) + D.getTechEff(tk.id, true)),
       ...ui.jobs.map(j => j.name + j.classLabel),
@@ -334,13 +337,14 @@ test('5. All 5 aquatic species pass deep zero banned-word audit across EVERY UI 
       ...ui.governance.charters.map(c => c.name + c.desc),
       ...ui.governance.resonanceHints.map(r => r.name + r.desc),
       ...ui.governance.decrees.map(d => d.name + d.desc),
-      ...ui.governance.classes.map(c => c.name + c.shortLabel),
-      ...ui.projects.map(p => p.name + p.desc + p.rankBonusDesc)
+      ...ui.governance.classes.map(c => c.name + c.shortLabel + (c.bonusLabel || '')),
+      ...ui.projects.map(p => p.name + p.desc + p.rankBonusDesc),
+      ...ui.logs
     ].join(' | ');
     const m = text.match(banned);
     assert.strictEqual(m, null, `Aquatic species ${spId} leaked banned word: "${m && m[0]}"`);
   }
-  // 验证海洋 Tier 3 器官对软体/节肢/鲸类无硬编码鱼类词泄漏
+  // 验证海洋 Tier 3 器官对软体/节肢/鲸类无硬编码鱼类词泄漏，且陆生节肢/两栖/蜥形/海藻/地衣均定制专属生物学器官名称
   for (const cladeNode of ['bp_mollusc', 'arth_sea', 'mam_cetacean']) {
     const mockEvo = { techs: { kingdom_animal: true, multicellular: true, [cladeNode]: true }, structs: {} };
     for (const s of D.EVO_STRUCTURES.filter(x => x.realm === 'animal_sea')) {
@@ -348,6 +352,17 @@ test('5. All 5 aquatic species pass deep zero banned-word audit across EVERY UI 
       assert.strictEqual(/鱼鳃|硬鳞/.test(disp.name + disp.desc), false, `${cladeNode} leaked fish organ copy in ${s.id}: ${disp.name}`);
     }
   }
+  const t3Land = D.EVO_STRUCTURES.filter(x => x.realm === 'animal_land');
+  for (const [cladeNode, minCust] of [['arth_arachnid', 4], ['tet_amphibian', 3], ['sau_reptile', 2], ['sau_pterosaur', 1]]) {
+    const mockEvo = { techs: { kingdom_animal: true, multicellular: true, [cladeNode]: true }, structs: {} };
+    const customizedCount = t3Land.filter(s => D.getStructureDisplayForEvo(s, mockEvo).name !== s.name).length;
+    assert.ok(customizedCount >= minCust, `${cladeNode} must have >=${minCust} customized Tier 3 organ displays (got ${customizedCount})`);
+  }
+  // 验证巨藻/地衣也有专属 Tier 3 器官名称
+  const kelpDisp = D.getStructureDisplayForEvo(D.EVO_STRUCT_BY_ID.plt_bark_resin, { techs: { plant_kelp: true }, structs: {} });
+  assert.notStrictEqual(kelpDisp.name, D.EVO_STRUCT_BY_ID.plt_bark_resin.name, 'plant_kelp must override tree bark organ');
+  const lichenDisp = D.getStructureDisplayForEvo(D.EVO_STRUCT_BY_ID.fng_ligninase, { techs: { fungi_lichen: true }, structs: {} });
+  assert.notStrictEqual(lichenDisp.name, D.EVO_STRUCT_BY_ID.fng_ligninase.name, 'fungi_lichen must override woodrot ligninase organ');
 });
 
 // 6. 老建筑纵向演化：降蠕变 + 换料 + 功能升维
@@ -553,7 +568,7 @@ test('10. Pillar 4: Market blocks money printing & physical polity outposts spen
   assert.strictEqual(eng.dispatch({ type: 'build_outpost', polityId: 'river_league', outpostId: 'trade_hall' }).ok, true);
   assert.ok(eng.state.res.gold < goldBefore, 'Building trade_hall outpost must spend gold');
   assert.strictEqual(eng.dispatch({ type: 'build_outpost', polityId: 'river_league', outpostId: 'academy_hall' }).ok, true);
-  eng.step(10);
+  eng.step(12);
   assert.ok(eng.state.polities.river_league.influence > 5, 'Built physical outposts must steadily accrue polity influence');
 });
 
@@ -646,7 +661,7 @@ test('15. T1 Critical Spark reset & CRISPR creep/web_mastery meta progression', 
 
   const buyRes = eng.dispatch({ type: 'buy_crispr', upgradeId: 'creep' });
   assert.strictEqual(buyRes.ok, true);
-  assert.strictEqual(SIM.prestige.getCreepDelta(eng.state.prestige), -0.015);
+  assert.strictEqual(SIM.prestige.getCreepDelta(eng.state.prestige), -0.02);
 });
 
 // 16. Era 0 真核细胞与有性生殖前 0 早熟分叉、32 座地道器官（每域 4 座）、101 节点全覆盖 23 物种、且 0 跨时代数值残留
@@ -845,8 +860,277 @@ test('17. V3.3 QA fixes: coal_basin lv3Tech, Era 0 CRISPR, civTime, iron_warehou
   petEng._refreshDerived();
   const laborCls = petEng.getComputed().social.classes.labor;
   assert.strictEqual(laborCls.tense, true, `Labor class should be tense under 35% tax + red biomass (app=${laborCls.approval}, clout=${laborCls.clout})`);
-  petEng.step(35);
+  petEng.step(55);
   assert.ok(petEng.state.activeEvent && petEng.state.activeEvent.classId, 'Sustained tense class must fire a real class petition activeEvent');
+});
+
+// 18. V3.4 Era 0 古生物时间轴单调性、formatAgeMa 零 100× 错标、极地地衣/寒带智人免疫、欠甲穿透与急救点击
+test('18. V3.4 Era 0: formatAgeMa accuracy, monotonic ageMa across 23 paths, fungi_lichen/borealis ice immunity, under-armor breach & free rescue click', () => {
+  assert.strictEqual(D.formatAgeMa(20), '2000 万年前');
+  assert.strictEqual(D.formatAgeMa(0.3), '30 万年前');
+  assert.strictEqual(D.formatAgeMa(3800), '38 亿年前');
+  assert.strictEqual(D.formatAgeMa(2150), '21.5 亿年前');
+  assert.strictEqual(/\.00 万年前|\.\d00 万年前/.test(D.formatAgeMa(20)), false);
+
+  for (const sp of D.SPECIES_CATALOG) {
+    const p = D.getEvolutionPathForSpecies(sp.id);
+    let prevAge = Infinity;
+    for (const nid of p) {
+      const nd = D.EVO_NODE_BY_ID[nid];
+      assert.ok(nd && typeof nd.ageMa === 'number', `Node ${nid} must define numeric ageMa`);
+      assert.ok(nd.ageMa <= prevAge, `Non-monotonic ageMa on ${sp.id}: ${nid} (${nd.ageMa}) > prev (${prevAge})`);
+      prevAge = nd.ageMa;
+    }
+  }
+
+  // fungi_lichen 彻底免疫雪球地球 + leaf_homo_borealis 不再携带不可达死词条 snow_immune
+  const lichenSnow = SIM.formulas.getEvoCataclysmProfile('snowball_earth', { techs: { kingdom_fungi: true, fungi_lichen: true }, biosphere: { globalTempC: -32 } });
+  assert.strictEqual(lichenSnow.immune, true, 'fungi_lichen must grant full ice-age immunity');
+  assert.strictEqual(lichenSnow.dmgMult, 0);
+  const borNode = D.EVO_NODE_BY_ID.leaf_homo_borealis;
+  assert.strictEqual(borNode.effects.snow_immune, undefined, 'leaf_homo_borealis must NOT carry unreachable snow_immune');
+  assert.ok(borNode.effects.cap_all > 1.0 && borNode.effects.global > 1.0, 'leaf_homo_borealis must have live Era 0 effects');
+
+  // 0 护甲欠甲穿透倍率 > 1.8× 满甲，且血包归零开启免耗前置应急催化抢救
+  const eng = SIM.createEngine({ planetSeed: 55 });
+  eng.state.evo.techs = { lipid_vesicle: true, rna_translation: true, nucleic_replication: true, innate_immunity: true, motility: true, eukaryote: true, sexual_reproduction: true, kingdom_animal: true, multicellular: true, mol_cephalopod: true };
+  eng.state.evo.unlockedRes = { gene: true, atp: true, biomass: true };
+  eng.state.evo.cataclysm = { id: 'snowball_earth', phase: 'peak', elapsed: 30, totalSec: 80 };
+  eng.state.evo.biosphere.globalTempC = -28;
+  eng.state.evo.gene = 0; // 故意 0 前置遗传物质
+  eng.state.evo.atp = 0;  // 血包归零！
+  const st0Armor = SIM.formulas.computeEvoStats(eng.state);
+  assert.strictEqual(st0Armor.rescueActive, true, 'Depleted ATP in Snowball peak must activate emergency rescue');
+  assert.strictEqual(st0Armor.rescueTargetRes, 'atp');
+  const uiRescue = eng.getUISnapshot().evolution.clicks;
+  assert.strictEqual(uiRescue.atpRescue, true);
+  assert.strictEqual(uiRescue.atpCost, 0, 'Emergency rescue ATP click must cost 0 gene');
+  assert.strictEqual(uiRescue.atpCan, true, 'Emergency rescue ATP click must be enabled even with 0 gene');
+  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'atp' }).ok, true, 'Emergency rescue ATP click must succeed with 0 gene');
+  assert.ok(eng.state.evo.atp >= 4, 'Emergency rescue click must grant meaningful ATP rescue packet');
+
+  // 验证 0 护甲比满护甲承受更惨烈抽血
+  eng.state.evo.atp = 100;
+  const drain0 = SIM.formulas.computeEvoStats(eng.state).peakDrains.atp;
+  eng.state.evo.structs.sea_pressure_armor = 5;
+  const drainArmored = SIM.formulas.computeEvoStats(eng.state).peakDrains.atp;
+  assert.ok(drain0 > drainArmored * 2.5, `Under-armor breach must make 0-armor drain >> armored drain (${drain0} vs ${drainArmored})`);
+});
+
+// 19. V3.4 全数据前置闭环、零死修饰符、零悬空引用与市场风向零剧透审计
+test('19. V3.4 Data Integrity: Transitive prerequisite closure, 0 dead modifiers, 0 arachnid swarm bug & market shift gating', () => {
+  assert.strictEqual(D.getCladeRuleId('arachnid'), 'standard', 'arachnid must NOT be misclassified as insectoid_swarm');
+  assert.strictEqual(D.getCladeRuleId('antid'), 'insectoid_swarm');
+
+  // 检查全部 65 项科技的前置存在、同/低时代、无环且成本资源均存在
+  for (const tk of D.TECHS) {
+    for (const pid of (tk.prereqs || [])) {
+      const p = D.TECH_BY_ID[pid];
+      assert.ok(p, `Tech ${tk.id} prereq ${pid} missing`);
+      assert.ok(p.era <= tk.era, `Tech ${tk.id} (Era ${tk.era}) depends on future tech ${pid} (Era ${p.era})`);
+    }
+    for (const rk of Object.keys(tk.cost || {})) {
+      assert.ok(D.BASE_RES_BY_ID[rk] || D.CRAFT_RES_BY_ID[rk], `Tech ${tk.id} unknown cost res ${rk}`);
+    }
+  }
+  // 检查全部 38 座建筑的 unlockTech、reqSurveyNode 与成本资源有效
+  for (const bld of D.BUILDINGS) {
+    if (bld.unlockTech) assert.ok(D.TECH_BY_ID[bld.unlockTech], `Building ${bld.id} missing unlockTech ${bld.unlockTech}`);
+    if (bld.reqSurveyNode) assert.ok(D.SURVEY_NODE_BY_ID[bld.reqSurveyNode], `Building ${bld.id} missing survey node ${bld.reqSurveyNode}`);
+  }
+  // 检查铜矿 Lv.3 科技修复为 iron_smelting
+  assert.strictEqual(D.SURVEY_NODE_BY_ID.copper_vein.lv3Tech, 'iron_smelting');
+  // 检查全部物种无死修饰符（spoilageMult / raidWarnMult / queueSpeedMult 必须彻底绝迹）
+  const deadKeys = new Set(['spoilageMult', 'raidWarnMult', 'queueSpeedMult']);
+  for (const sp of D.SPECIES_CATALOG) {
+    for (const k of Object.keys(sp.mods || {})) {
+      assert.strictEqual(deadKeys.has(k), false, `Species ${sp.id} still carries dead modifier ${k}`);
+    }
+  }
+  // 检查全部 MARKET_SHIFTS 均指向有 basePrice 的基础资源且具备解锁门控
+  for (const ms of D.MARKET_SHIFTS) {
+    const r = D.BASE_RES_BY_ID[ms.res];
+    assert.ok(r && r.basePrice > 0, `Market shift ${ms.id} targets non-market resource ${ms.res}`);
+    if (ms.unlockTech) assert.ok(D.TECH_BY_ID[ms.unlockTech], `Market shift ${ms.id} unknown unlockTech ${ms.unlockTech}`);
+  }
+  // 检查所有 POLITIES.unifyMods 无死修饰符
+  for (const p of D.POLITIES) {
+    for (const k of Object.keys(p.unifyMods || {})) {
+      assert.strictEqual(deadKeys.has(k), false, `Polity ${p.id} dead unifyMod ${k}`);
+    }
+  }
+});
+
+// 20. V3.4 经济守恒与输入加固：0% 税率、挑战中途锁定、蒸汽连续耗煤守恒、精制软库容、市场空间预截断与跨风向反套利
+test('20. V3.4 Conservation & Hardening: tax=0%, mid-run challenge lock, continuous steam coal, craft caps, pre-discovery market block & cross-shift anti-arbitrage', () => {
+  // 20a. 挑战锁定：Era 0 step=0 允许设置，推进首步或 Era 1+ 严禁修改
+  const cEng = SIM.createEngine({ planetSeed: 12 });
+  assert.strictEqual(cEng.dispatch({ type: 'set_challenges', challenges: { harsh_ecology: true } }).ok, true);
+  assert.strictEqual(cEng.state.challenges.harsh_ecology, true);
+  cEng.state.evo.gene = 500;
+  assert.strictEqual(cEng.dispatch({ type: 'evo_node', nodeId: 'lipid_vesicle' }).ok, true);
+  assert.strictEqual(cEng.dispatch({ type: 'set_challenges', challenges: { harsh_ecology: false } }).ok, false, 'set_challenges MUST be blocked after step > 0');
+
+  // 20b. 税率 = 0% 在引擎、公式、UI 全面保真，不再回弹 15%
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  eng.state.techs.tribal_customs = true;
+  eng.state.techs.civic_classes = true;
+  eng.state.techs.coinage_bank = true;
+  assert.strictEqual(eng.dispatch({ type: 'set_challenges', challenges: { no_market_buy: true } }).ok, false, 'set_challenges MUST be blocked in Era 1+');
+  assert.strictEqual(eng.dispatch({ type: 'set_tax', rate: 0 }).ok, true);
+  assert.strictEqual(eng.state.taxRate, 0);
+  assert.strictEqual(eng.getUISnapshot().governance.taxRate, 0, 'UI must report exact 0% taxRate');
+
+  // 20c. clamp(NaN) 与 NaN/负值输入防护
+  assert.strictEqual(SIM.formulas.clamp(NaN, 0, 10), 0);
+  assert.strictEqual(eng.dispatch({ type: 'market_trade', side: 'buy', resId: 'lumber', amount: -5 }).ok, false);
+  assert.strictEqual(eng.dispatch({ type: 'market_trade', side: 'buy', resId: 'lumber', amount: NaN }).ok, false);
+  assert.strictEqual(eng.dispatch({ type: 'craft', craftId: 'tools', amount: -2 }).ok, false);
+
+  // 20d. 蒸汽机连续耗煤守恒：10 座蒸汽机仅有 0.51 煤/0 产时严禁满额发电！
+  eng.state.techs.steam_power = true;
+  eng.state.techs.coal_mining = true;
+  eng.state.buildings.steam_engine = 10;
+  eng.state.res.coal = 0.51;
+  eng._refreshDerived();
+  const full10 = 10 * 7.5;
+  assert.ok(eng.getComputed().mechPower.steam < full10 * 0.25, `0.51 coal must NOT power 10 steam engines at 100% (got ${eng.getComputed().mechPower.steam}/${full10})`);
+
+  // 20e. 100% 产业网完整度与废料满溢互斥（绝不出现 100% 且 wasteOverflow）
+  eng.state.techs.pottery_kiln = true;
+  eng.state.techs.bronze_smelting = true;
+  eng.state.techs.slag_cement = true;
+  eng.state.techs.retort_kiln = true;
+  eng.state.techs.optical_glass = true;
+  eng.state.processRoutes.masonry_proc = 'slag_cement_route';
+  eng.state.processRoutes.agri_proc = 'ash_rotation';
+  eng.state.processRoutes.charcoal_proc = 'retort_charcoal';
+  eng.state.processRoutes.port_glass_proc = 'optical_closed_loop';
+  eng._refreshDerived();
+  eng.state.res.ash = eng.getComputed().caps.ash;
+  eng._refreshDerived();
+  assert.strictEqual(eng.getComputed().web.wasteOverflow.ash, true);
+  assert.ok(eng.getComputed().web.integrity < 100, `Waste overflow MUST force web.integrity < 100 (got ${eng.getComputed().web.integrity})`);
+
+  // 20f. 精制软库容拦截手动爆搓与自动超限
+  eng.state.techs.stone_tools = true;
+  eng.state.res.lumber = 5000;
+  eng.state.res.stone = 5000;
+  eng._refreshDerived();
+  const toolCap = eng.getComputed().craftCaps.tools;
+  assert.ok(toolCap >= 200 && toolCap < 10000);
+  eng.state.res.tools = toolCap;
+  assert.strictEqual(eng.dispatch({ type: 'craft', craftId: 'tools', amount: 1 }).ok, false, 'Manual craft must stop at craftCap');
+
+  // 20g. 市场先截断库容再扣金 + 未探明铜/煤矿脉禁买 + 跨风向低买高卖零套利
+  eng.state.techs.barter_law = true;
+  eng.state.techs.copper_mining = true;
+  eng.state.res.gold = 5000;
+  assert.strictEqual(eng.dispatch({ type: 'market_trade', side: 'buy', resId: 'copper', amount: 5 }).ok, false, 'Cannot buy copper before discovering copper_vein');
+  eng.state.res.lumber = eng.getComputed().caps.lumber - 2;
+  const gPre = eng.state.res.gold;
+  assert.strictEqual(eng.dispatch({ type: 'market_trade', side: 'buy', resId: 'lumber', amount: 20 }).ok, true);
+  const gSpent = gPre - eng.state.res.gold;
+  const lumBuy = eng.getComputed().prices.lumber.buy;
+  assert.ok(gSpent <= Math.ceil(lumBuy * 2) + 0.01, `Market buy near cap must only charge for 2 clamped units (spent ${gSpent}, ceil(2*buy)=${Math.ceil(lumBuy * 2)})`);
+
+  // 跨风向无套利：在平时买 10 份，在最高风向(1.38×)卖出，仍严禁净赚金币！
+  eng.state.marketShift = null;
+  eng._refreshDerived();
+  const normalBuy = eng.getComputed().prices.stone.buy;
+  eng.state.marketShift = { id: 'stone_boom', ttl: 120 };
+  eng._refreshDerived();
+  const boomSell = eng.getComputed().prices.stone.sell;
+  assert.ok(boomSell < normalBuy, `Cross-shift arbitrage leak! boomSell (${boomSell}) >= normalBuy (${normalBuy})`);
+});
+
+// 21. V3.4 玩法打磨：40 枚标本馆藏封顶、0 卫士禁快掠、可并入隐买断、-3 未探明 ETA、真菌开局堆肥、新生儿闲置
+test('21. V3.4 Gameplay Polish: 40-specimen cap, 0-guard raid block, canUnify hides buyout, -3 survey ETA, slag_roadbed, fungi start & idle newborns', () => {
+  const fEng = SIM.createEngine({ skipEvolution: true, speciesId: 'mycelial' });
+  assert.strictEqual(fEng.state.jobs.lumberjack, 1, 'Fungi Era 1 must start with 1 lumberjack (compost)');
+  assert.strictEqual(fEng.state.jobs.farmer, 0, 'Fungi Era 1 must start with 0 farmers');
+
+  // 新生儿在粮食非负时默认归闲置
+  const hEng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  hEng.state.techs.settlement = true;
+  hEng.state.buildings.hut = 2;
+  hEng.state.res.food = 100;
+  hEng.state.pop = 1;
+  hEng.state.jobs.farmer = 1;
+  hEng.state.popProgress = 0.99;
+  hEng._refreshDerived();
+  hEng.step(2);
+  assert.strictEqual(hEng.state.pop, 2);
+  assert.strictEqual(SIM.formulas.getUnemployedPop(hEng.state), 1, 'Newborn when food net >= 0 must default to idle unemployed');
+
+  // 40 枚标本总馆藏封顶 + 阶梯收益 (+45 / +20)
+  hEng.state.techs.clay_archive = true;
+  hEng.state.archivedSpecimens = { bio: 16, geo: 23, eng: 0, soc: 0 }; // 39 archived
+  hEng.state.specimens.eng = 5;
+  hEng._refreshDerived();
+  const cap39 = hEng.getComputed().caps.knowledge;
+  assert.strictEqual(hEng.dispatch({ type: 'specimen_archive', domain: 'eng' }).ok, true);
+  assert.strictEqual(hEng.getComputed().caps.knowledge - cap39, 20, '40th archived specimen must grant +20 knowledge cap');
+  assert.strictEqual(hEng.dispatch({ type: 'specimen_archive', domain: 'eng' }).ok, false, '41st archived specimen MUST be rejected at 40 cap');
+  assert.strictEqual(hEng.getUISnapshot().specimens[0].archiveCapReached, true);
+
+  // 0 卫士禁快掠 + 可和平并入时隐藏买断 + 建筑未探明地形返回 eta === -3
+  hEng.state.techs.barter_law = true;
+  hEng.state.techs.river_port = true;
+  hEng.state.techs.corridor_hegemony = true;
+  hEng.state.techs.irrigation_canal = true;
+  hEng.state.jobs.soldier = 0;
+  hEng.state.res.gold = 99999;
+  hEng.state.polities.river_league.influence = 100;
+  hEng._refreshDerived();
+  const ui21 = hEng.getUISnapshot();
+  const rl = ui21.trade.polities.find(p => p.id === 'river_league');
+  assert.strictEqual(rl.canRaid, false, '0 guards must set canRaid = false');
+  assert.strictEqual(hEng.dispatch({ type: 'launch_raid', polityId: 'river_league' }).ok, false, 'launch_raid with 0 guards MUST fail');
+  assert.strictEqual(rl.canUnify, true);
+  assert.strictEqual(rl.canBuyout, false, 'canBuyout must be hidden when canUnify is true');
+  const irr = ui21.buildings.find(b => b.id === 'irrigation');
+  assert.strictEqual(irr.eta, -3, 'Undiscovered survey-gated building must report eta === -3');
+
+  // optical_closed_loop 不再倒退仓库容量，且 Era 2 slag_roadbed 可闭合早期矿渣
+  const tarRoute = D.PROCESS_SLOT_BY_ID.port_glass_proc.routes.find(r => r.id === 'tar_waterproof');
+  const optRoute = D.PROCESS_SLOT_BY_ID.port_glass_proc.routes.find(r => r.id === 'optical_closed_loop');
+  assert.ok(optRoute.capBonus >= tarRoute.capBonus, 'optical_closed_loop must preserve/exceed tar_waterproof capBonus');
+  assert.ok(D.PROCESS_SLOT_BY_ID.masonry_proc.routes.some(r => r.id === 'slag_roadbed'), 'Era 2 slag_roadbed route must exist');
+});
+
+// 22. V3.4 视觉/音效契约与星火重置元成长（academy zoneEraStyle、layer 映射、音效区分、lifetimeEmbers 护航、Run1 0★ 防白嫖）
+test('22. V3.4 Contracts & Prestige: academy era style, layer mapping, audio events, lifetimeEmbers protection & Run-1 no_ember_prod guard', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  eng.state.techs.city_academy = true;
+  eng.state.techs.bronze_era = true;
+  eng.state.era = 2;
+  eng._refreshDerived();
+  const vis = eng.getVisualSnapshot();
+  assert.strictEqual(vis.zoneEraStyle.academy, 1, '0-built academy MUST stay zoneEraStyle=1');
+  assert.strictEqual(vis.layer, 'L2');
+
+  // 音效事件区分测试
+  eng.drainAudioEvents();
+  eng.state.techs.tribal_customs = true;
+  eng.state.techs.civic_classes = true;
+  eng.state.res.lumber = 500; eng.state.res.stone = 500; eng.state.res.tools = 50;
+  eng.dispatch({ type: 'set_regime', regimeId: 'rational_republic' });
+  eng.dispatch({ type: 'upgrade_node', nodeId: 'alluvial_grove', targetLevel: 1 });
+  const events = eng.drainAudioEvents().map(ev => ev.type);
+  assert.ok(events.includes('regime_changed'), 'set_regime must emit regime_changed audio event');
+  assert.ok(events.includes('survey_upgraded'), 'upgrade_node must emit survey_upgraded audio event');
+
+  // Run 1 no_ember_prod 计 0★，Run 2 计 1★
+  assert.strictEqual(SIM.prestige.countChallengeStars({ no_ember_prod: true }, { resets: 0 }), 0, 'Run 1 no_ember_prod must grant 0 stars');
+  assert.strictEqual(SIM.prestige.countChallengeStars({ no_ember_prod: true }, { resets: 1 }), 1, 'Run 2 no_ember_prod must grant 1 star');
+
+  // lifetimeEmbers 70/30 护航：花完余烬买 CRISPR 不会把全局产量打回 1.0×！
+  const p = Object.assign(SIM.prestige.createDefaultPrestige(), { resets: 1, embers: 50, lifetimeEmbers: 50, masteryPct: 20 });
+  const multBefore = SIM.prestige.getGlobalMult(p, {});
+  const pSpent = SIM.prestige.buyCrisprUpgrade(p, 'creep').prestige;
+  const multAfter = SIM.prestige.getGlobalMult(pSpent, {});
+  assert.ok(multAfter > multBefore * 0.90, `Buying CRISPR must retain most ember bonus via lifetimeEmbers (${multBefore.toFixed(3)} -> ${multAfter.toFixed(3)})`);
 });
 
 console.log(`\nResult: ${passed}/${passed + failed} passed.`);

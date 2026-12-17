@@ -59,6 +59,83 @@
         }
       }
     }
+    if (Array.isArray(ext.jobs)) {
+      for (const j of ext.jobs) {
+        if (!resources.JOB_BY_ID[j.id]) {
+          resources.JOBS.push(j);
+          resources.JOB_BY_ID[j.id] = j;
+        }
+      }
+    }
+    if (Array.isArray(ext.zones)) {
+      for (const z of ext.zones) {
+        if (!resources.ZONE_BY_ID[z.id]) {
+          resources.ZONES.push(z);
+          resources.ZONE_BY_ID[z.id] = z;
+        }
+      }
+    }
+    if (Array.isArray(ext.surveyNodes)) {
+      for (const n of ext.surveyNodes) {
+        if (!mechanics.SURVEY_NODE_BY_ID[n.id]) {
+          mechanics.SURVEY_NODES.push(n);
+          mechanics.SURVEY_NODE_BY_ID[n.id] = n;
+        }
+      }
+    }
+    if (Array.isArray(ext.processSlots)) {
+      for (const ps of ext.processSlots) {
+        if (!mechanics.PROCESS_SLOT_BY_ID[ps.id]) {
+          mechanics.PROCESS_SLOTS.push(ps);
+          mechanics.PROCESS_SLOT_BY_ID[ps.id] = ps;
+        }
+      }
+    }
+    if (Array.isArray(ext.stagedProjects)) {
+      for (const sp of ext.stagedProjects) {
+        if (!mechanics.PROJECT_BY_ID[sp.id]) {
+          mechanics.STAGED_PROJECTS.push(sp);
+          mechanics.PROJECT_BY_ID[sp.id] = sp;
+        }
+      }
+    }
+    if (Array.isArray(ext.polities)) {
+      for (const po of ext.polities) {
+        if (!mechanics.POLITY_BY_ID[po.id]) {
+          mechanics.POLITIES.push(po);
+          mechanics.POLITY_BY_ID[po.id] = po;
+        }
+      }
+    }
+    if (Array.isArray(ext.regimes)) {
+      for (const rg of ext.regimes) {
+        if (!mechanics.REGIME_BY_ID[rg.id]) {
+          mechanics.REGIMES.push(rg);
+          mechanics.REGIME_BY_ID[rg.id] = rg;
+        }
+      }
+    }
+    if (Array.isArray(ext.charters)) {
+      for (const ch of ext.charters) {
+        if (!mechanics.CHARTER_BY_ID[ch.id]) {
+          mechanics.CHARTERS.push(ch);
+          mechanics.CHARTER_BY_ID[ch.id] = ch;
+        }
+      }
+    }
+    if (Array.isArray(ext.decrees)) {
+      for (const dc of ext.decrees) {
+        if (!mechanics.DECREE_BY_ID[dc.id]) {
+          mechanics.DECREES.push(dc);
+          mechanics.DECREE_BY_ID[dc.id] = dc;
+        }
+      }
+    }
+    if (ext.prestigeTiers && typeof ext.prestigeTiers === 'object') {
+      for (const [k, tier] of Object.entries(ext.prestigeTiers)) {
+        mechanics.PRESTIGE_TIERS[k] = Object.assign({ id: k }, mechanics.PRESTIGE_TIERS[k] || {}, tier);
+      }
+    }
     return true;
   }
 
