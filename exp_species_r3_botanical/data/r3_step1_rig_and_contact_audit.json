@@ -1,0 +1,1092 @@
+{
+  "schema": "starfire.species.r3.step1_rig_and_contact_audit.v1",
+  "generated_at_utc": "2026-12-17T03:05:48Z",
+  "elapsed_sec": 93.84,
+  "rig_spec": {
+    "name": "R3_BotanicalCarrierRig",
+    "body_family": "BodyFamily_3_Botanical_Mycelial_Tripod",
+    "bone_count": 35,
+    "bones_reused_from_humanoid_e2": 0,
+    "bones_reused_from_aquatic_g1": 0,
+    "groups": {
+      "core_spine": 5,
+      "tripod_root_legs_3x4": 12,
+      "radial_canopy_fronds": 6,
+      "dual_vine_tendrils_2x6": 12
+    },
+    "mesh_parts": {
+      "R3_CormAndStipe": {
+        "verts": 276,
+        "faces": 240
+      },
+      "R3_RootLegs_Tripod": {
+        "verts": 528,
+        "faces": 450
+      },
+      "R3_CanopyCradle": {
+        "verts": 408,
+        "faces": 344
+      },
+      "R3_MossMantle": {
+        "verts": 192,
+        "faces": 156
+      },
+      "R3_GillLamellae": {
+        "verts": 288,
+        "faces": 252
+      },
+      "R3_Tendril_L": {
+        "verts": 152,
+        "faces": 138
+      },
+      "R3_Tendril_R": {
+        "verts": 152,
+        "faces": 138
+      },
+      "R3_SporeRing": {
+        "verts": 504,
+        "faces": 840
+      },
+      "R3_Crate_01": {
+        "verts": 104,
+        "faces": 78
+      }
+    },
+    "total_actor_verts": 2500,
+    "total_actor_faces": 2558
+  },
+  "contact_gates_60f": {
+    "jetty_deck_z_m": 1.5,
+    "foot_mesh_min_z_m": 1.49998,
+    "max_boardwalk_penetration_mm": 0.017,
+    "max_stance_float_gap_mm": 0.017,
+    "stance_foot_slip_samples": 148,
+    "stance_foot_slip_median_px": 0.0008,
+    "stance_foot_slip_max_px": 0.0028,
+    "foot_contact_and_slip_pass": true,
+    "tendril_to_crate_min_sdf_mm_60f": 15.84,
+    "tendril_carry_wrap_median_mm": 61.99,
+    "tendril_zero_penetration_pass": true,
+    "crate_landed_gap_mm_f028_059_min": 0.0,
+    "crate_landed_gap_mm_f028_059_max": 0.0,
+    "crate_exact_landing_pass": true
+  },
+  "communication_states": {
+    "Carry_f000_018": {
+      "cap_flare_deg_range": [
+        -9.5,
+        -6.5
+      ],
+      "gill_glow_range": [
+        0.11,
+        0.25
+      ],
+      "gill_pulse_hz": 0.8,
+      "spore_signal": "OFF"
+    },
+    "Handoff_f019_035": {
+      "cap_flare_deg_peak": 20.5,
+      "gill_glow_peak": 0.86,
+      "gill_pulse_hz": 3.2,
+      "spore_signal": "ON (42 restrained warm-gold motes)"
+    },
+    "Return_f036_059": {
+      "cap_flare_deg_range": [
+        1.5,
+        3.5
+      ],
+      "gill_glow_settled": 0.0,
+      "gill_pulse_hz": 0.0,
+      "spore_signal": "OFF (extinguished)"
+    }
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "state": "Carry",
+      "s_corm_m": 3.1,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.004,
+      "stance_slips_px": {},
+      "tendril_to_crate_min_sdf_mm": 39.24,
+      "crate_bottom_z_m": 2.97292,
+      "cap_flare_deg": -8.0,
+      "gill_glow": 0.18,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 1,
+      "state": "Carry",
+      "s_corm_m": 3.104,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0014,
+        "B": 0.0012,
+        "C": 0.0007
+      },
+      "tendril_to_crate_min_sdf_mm": 39.25,
+      "crate_bottom_z_m": 2.98706,
+      "cap_flare_deg": -7.69,
+      "gill_glow": 0.1946,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 2,
+      "state": "Carry",
+      "s_corm_m": 3.128,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.001,
+      "stance_slips_px": {
+        "B": 0.0009,
+        "C": 0.0005
+      },
+      "tendril_to_crate_min_sdf_mm": 39.27,
+      "crate_bottom_z_m": 2.99458,
+      "cap_flare_deg": -7.39,
+      "gill_glow": 0.2085,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 3,
+      "state": "Carry",
+      "s_corm_m": 3.187,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.002,
+      "stance_slips_px": {
+        "B": 0.0012,
+        "C": 0.0011
+      },
+      "tendril_to_crate_min_sdf_mm": 39.27,
+      "crate_bottom_z_m": 2.99197,
+      "cap_flare_deg": -7.12,
+      "gill_glow": 0.2211,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 4,
+      "state": "Carry",
+      "s_corm_m": 3.287,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.004,
+      "stance_slips_px": {
+        "A": 0.0007,
+        "B": 0.0,
+        "C": 0.0025
+      },
+      "tendril_to_crate_min_sdf_mm": 39.23,
+      "crate_bottom_z_m": 2.98044,
+      "cap_flare_deg": -6.89,
+      "gill_glow": 0.232,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 5,
+      "state": "Carry",
+      "s_corm_m": 3.431,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.001,
+        "C": 0.0022
+      },
+      "tendril_to_crate_min_sdf_mm": 39.26,
+      "crate_bottom_z_m": 2.96539,
+      "cap_flare_deg": -6.7,
+      "gill_glow": 0.2406,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 6,
+      "state": "Carry",
+      "s_corm_m": 3.614,
+      "leg_mesh_min_z_m": 1.49999,
+      "leg_penetration_mm": 0.013,
+      "stance_slips_px": {
+        "A": 0.001,
+        "C": 0.001
+      },
+      "tendril_to_crate_min_sdf_mm": 39.24,
+      "crate_bottom_z_m": 2.95386,
+      "cap_flare_deg": -6.57,
+      "gill_glow": 0.2466,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 7,
+      "state": "Carry",
+      "s_corm_m": 3.831,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.001,
+        "B": 0.0012,
+        "C": 0.0013
+      },
+      "tendril_to_crate_min_sdf_mm": 39.26,
+      "crate_bottom_z_m": 2.95125,
+      "cap_flare_deg": -6.51,
+      "gill_glow": 0.2496,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 8,
+      "state": "Carry",
+      "s_corm_m": 4.072,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.003,
+      "stance_slips_px": {
+        "A": 0.0006,
+        "B": 0.0011
+      },
+      "tendril_to_crate_min_sdf_mm": 39.25,
+      "crate_bottom_z_m": 2.95878,
+      "cap_flare_deg": -6.51,
+      "gill_glow": 0.2496,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 9,
+      "state": "Carry",
+      "s_corm_m": 4.325,
+      "leg_mesh_min_z_m": 1.49999,
+      "leg_penetration_mm": 0.006,
+      "stance_slips_px": {
+        "A": 0.0008,
+        "B": 0.0017
+      },
+      "tendril_to_crate_min_sdf_mm": 39.25,
+      "crate_bottom_z_m": 2.97292,
+      "cap_flare_deg": -6.57,
+      "gill_glow": 0.2466,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 10,
+      "state": "Carry",
+      "s_corm_m": 4.578,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.004,
+      "stance_slips_px": {
+        "A": 0.0003,
+        "B": 0.0011,
+        "C": 0.0006
+      },
+      "tendril_to_crate_min_sdf_mm": 39.28,
+      "crate_bottom_z_m": 2.98706,
+      "cap_flare_deg": -6.7,
+      "gill_glow": 0.2406,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 11,
+      "state": "Carry",
+      "s_corm_m": 4.819,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "B": 0.0009,
+        "C": 0.0003
+      },
+      "tendril_to_crate_min_sdf_mm": 39.23,
+      "crate_bottom_z_m": 2.99458,
+      "cap_flare_deg": -6.89,
+      "gill_glow": 0.232,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 12,
+      "state": "Carry",
+      "s_corm_m": 5.036,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.002,
+      "stance_slips_px": {
+        "B": 0.0008,
+        "C": 0.0003
+      },
+      "tendril_to_crate_min_sdf_mm": 39.24,
+      "crate_bottom_z_m": 2.99197,
+      "cap_flare_deg": -7.12,
+      "gill_glow": 0.2211,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 13,
+      "state": "Carry",
+      "s_corm_m": 5.219,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.002,
+      "stance_slips_px": {
+        "A": 0.0011,
+        "B": 0.0004,
+        "C": 0.0011
+      },
+      "tendril_to_crate_min_sdf_mm": 39.25,
+      "crate_bottom_z_m": 2.98044,
+      "cap_flare_deg": -7.39,
+      "gill_glow": 0.2085,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 14,
+      "state": "Carry",
+      "s_corm_m": 5.363,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.001,
+      "stance_slips_px": {
+        "A": 0.0015,
+        "C": 0.0007
+      },
+      "tendril_to_crate_min_sdf_mm": 39.24,
+      "crate_bottom_z_m": 2.96539,
+      "cap_flare_deg": -7.69,
+      "gill_glow": 0.1946,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 15,
+      "state": "Carry",
+      "s_corm_m": 5.463,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.002,
+      "stance_slips_px": {
+        "A": 0.0014,
+        "C": 0.0001
+      },
+      "tendril_to_crate_min_sdf_mm": 39.25,
+      "crate_bottom_z_m": 2.95386,
+      "cap_flare_deg": -8.0,
+      "gill_glow": 0.18,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 16,
+      "state": "Carry",
+      "s_corm_m": 5.522,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0012,
+        "B": 0.0008,
+        "C": 0.0001
+      },
+      "tendril_to_crate_min_sdf_mm": 39.25,
+      "crate_bottom_z_m": 2.95125,
+      "cap_flare_deg": -8.31,
+      "gill_glow": 0.1654,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 17,
+      "state": "Carry",
+      "s_corm_m": 5.546,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.003,
+      "stance_slips_px": {
+        "A": 0.0018,
+        "B": 0.0007
+      },
+      "tendril_to_crate_min_sdf_mm": 39.25,
+      "crate_bottom_z_m": 2.95878,
+      "cap_flare_deg": -8.61,
+      "gill_glow": 0.1515,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 18,
+      "state": "Carry",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0008,
+        "B": 0.0018
+      },
+      "tendril_to_crate_min_sdf_mm": 39.25,
+      "crate_bottom_z_m": 2.97292,
+      "cap_flare_deg": -8.88,
+      "gill_glow": 0.1389,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 19,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.001,
+      "stance_slips_px": {
+        "A": 0.0009,
+        "B": 0.0009,
+        "C": 0.002
+      },
+      "tendril_to_crate_min_sdf_mm": 38.08,
+      "crate_bottom_z_m": 2.96327,
+      "cap_flare_deg": -8.0,
+      "gill_glow": 0.2,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 20,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0005,
+        "B": 0.0006,
+        "C": 0.0016
+      },
+      "tendril_to_crate_min_sdf_mm": 36.32,
+      "crate_bottom_z_m": 2.90564,
+      "cap_flare_deg": -6.17,
+      "gill_glow": 0.2295,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 21,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0001,
+        "B": 0.0005,
+        "C": 0.0008
+      },
+      "tendril_to_crate_min_sdf_mm": 40.24,
+      "crate_bottom_z_m": 2.77512,
+      "cap_flare_deg": -1.62,
+      "gill_glow": 0.3003,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 22,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.001,
+      "stance_slips_px": {
+        "A": 0.0008,
+        "B": 0.0003,
+        "C": 0.0003
+      },
+      "tendril_to_crate_min_sdf_mm": 15.84,
+      "crate_bottom_z_m": 2.56972,
+      "cap_flare_deg": 4.84,
+      "gill_glow": 0.4315,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 23,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.49999,
+      "leg_penetration_mm": 0.006,
+      "stance_slips_px": {
+        "A": 0.0001,
+        "B": 0.0005,
+        "C": 0.0011
+      },
+      "tendril_to_crate_min_sdf_mm": 23.68,
+      "crate_bottom_z_m": 2.30337,
+      "cap_flare_deg": 12.23,
+      "gill_glow": 0.6274,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 24,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.001,
+        "B": 0.0006,
+        "C": 0.001
+      },
+      "tendril_to_crate_min_sdf_mm": 34.92,
+      "crate_bottom_z_m": 2.01387,
+      "cap_flare_deg": 18.3,
+      "gill_glow": 0.8048,
+      "spore_t": 0.0741
+    },
+    {
+      "frame": 25,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0013,
+        "B": 0.0005,
+        "C": 0.0006
+      },
+      "tendril_to_crate_min_sdf_mm": 102.68,
+      "crate_bottom_z_m": 1.76044,
+      "cap_flare_deg": 20.23,
+      "gill_glow": 0.8412,
+      "spore_t": 0.2593
+    },
+    {
+      "frame": 26,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.49999,
+      "leg_penetration_mm": 0.007,
+      "stance_slips_px": {
+        "A": 0.0013,
+        "B": 0.0004,
+        "C": 0.0012
+      },
+      "tendril_to_crate_min_sdf_mm": 174.58,
+      "crate_bottom_z_m": 1.59046,
+      "cap_flare_deg": 18.92,
+      "gill_glow": 0.7491,
+      "spore_t": 0.5
+    },
+    {
+      "frame": 27,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.001,
+      "stance_slips_px": {
+        "A": 0.0003,
+        "B": 0.0009,
+        "C": 0.0009
+      },
+      "tendril_to_crate_min_sdf_mm": 245.51,
+      "crate_bottom_z_m": 1.51317,
+      "cap_flare_deg": 17.32,
+      "gill_glow": 0.6377,
+      "spore_t": 0.7407
+    },
+    {
+      "frame": 28,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0004,
+        "B": 0.001,
+        "C": 0.0004
+      },
+      "tendril_to_crate_min_sdf_mm": 325.95,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 16.51,
+      "gill_glow": 0.5808,
+      "spore_t": 0.9259
+    },
+    {
+      "frame": 29,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0
+      },
+      "tendril_to_crate_min_sdf_mm": 440.9,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 17.01,
+      "gill_glow": 0.616,
+      "spore_t": 1.0
+    },
+    {
+      "frame": 30,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0012,
+        "B": 0.0001,
+        "C": 0.0001
+      },
+      "tendril_to_crate_min_sdf_mm": 559.94,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 18.5,
+      "gill_glow": 0.72,
+      "spore_t": 1.0
+    },
+    {
+      "frame": 31,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0016,
+        "B": 0.0001,
+        "C": 0.0003
+      },
+      "tendril_to_crate_min_sdf_mm": 718.45,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 19.99,
+      "gill_glow": 0.824,
+      "spore_t": 1.0
+    },
+    {
+      "frame": 32,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.001,
+      "stance_slips_px": {
+        "A": 0.0008,
+        "B": 0.0004,
+        "C": 0.0008
+      },
+      "tendril_to_crate_min_sdf_mm": 860.17,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 20.49,
+      "gill_glow": 0.8592,
+      "spore_t": 1.0
+    },
+    {
+      "frame": 33,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.001,
+      "stance_slips_px": {
+        "A": 0.0008,
+        "B": 0.0007,
+        "C": 0.0003
+      },
+      "tendril_to_crate_min_sdf_mm": 968.86,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 15.35,
+      "gill_glow": 0.7082,
+      "spore_t": 0.8438
+    },
+    {
+      "frame": 34,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0008,
+        "B": 0.0008,
+        "C": 0.0011
+      },
+      "tendril_to_crate_min_sdf_mm": 1029.59,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 5.04,
+      "gill_glow": 0.4454,
+      "spore_t": 0.5
+    },
+    {
+      "frame": 35,
+      "state": "Handoff",
+      "s_corm_m": 5.55,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.001,
+      "stance_slips_px": {
+        "A": 0.0004,
+        "B": 0.0002,
+        "C": 0.0018
+      },
+      "tendril_to_crate_min_sdf_mm": 1041.74,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": -4.13,
+      "gill_glow": 0.2623,
+      "spore_t": 0.1562
+    },
+    {
+      "frame": 36,
+      "state": "Return",
+      "s_corm_m": 5.549,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.005,
+      "stance_slips_px": {
+        "A": 0.0005,
+        "B": 0.0005,
+        "C": 0.0011
+      },
+      "tendril_to_crate_min_sdf_mm": 1090.84,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 4.45,
+      "gill_glow": 0.1519,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 37,
+      "state": "Return",
+      "s_corm_m": 5.54,
+      "leg_mesh_min_z_m": 1.49999,
+      "leg_penetration_mm": 0.005,
+      "stance_slips_px": {
+        "A": 0.0005,
+        "B": 0.0006
+      },
+      "tendril_to_crate_min_sdf_mm": 1102.44,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 3.26,
+      "gill_glow": 0.09,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 38,
+      "state": "Return",
+      "s_corm_m": 5.52,
+      "leg_mesh_min_z_m": 1.49999,
+      "leg_penetration_mm": 0.006,
+      "stance_slips_px": {
+        "A": 0.0003,
+        "B": 0.001
+      },
+      "tendril_to_crate_min_sdf_mm": 1116.66,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 2.08,
+      "gill_glow": 0.0281,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 39,
+      "state": "Return",
+      "s_corm_m": 5.483,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0011,
+        "B": 0.002
+      },
+      "tendril_to_crate_min_sdf_mm": 1133.75,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 1.58,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 40,
+      "state": "Return",
+      "s_corm_m": 5.427,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.003,
+      "stance_slips_px": {
+        "A": 0.001,
+        "B": 0.0006,
+        "C": 0.0003
+      },
+      "tendril_to_crate_min_sdf_mm": 1160.47,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 1.63,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 41,
+      "state": "Return",
+      "s_corm_m": 5.353,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.001,
+      "stance_slips_px": {
+        "A": 0.0008,
+        "C": 0.0005
+      },
+      "tendril_to_crate_min_sdf_mm": 1202.49,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 1.71,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 42,
+      "state": "Return",
+      "s_corm_m": 5.261,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0002,
+        "C": 0.0003
+      },
+      "tendril_to_crate_min_sdf_mm": 1264.11,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 1.79,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 43,
+      "state": "Return",
+      "s_corm_m": 5.151,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.002,
+      "stance_slips_px": {
+        "A": 0.0001,
+        "C": 0.0008
+      },
+      "tendril_to_crate_min_sdf_mm": 1346.83,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 1.89,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 44,
+      "state": "Return",
+      "s_corm_m": 5.027,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.002,
+      "stance_slips_px": {
+        "A": 0.0006,
+        "B": 0.0008,
+        "C": 0.0006
+      },
+      "tendril_to_crate_min_sdf_mm": 1449.11,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 2.0,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 45,
+      "state": "Return",
+      "s_corm_m": 4.891,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "B": 0.001,
+        "C": 0.0002
+      },
+      "tendril_to_crate_min_sdf_mm": 1566.84,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 2.12,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 46,
+      "state": "Return",
+      "s_corm_m": 4.748,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "B": 0.0016,
+        "C": 0.001
+      },
+      "tendril_to_crate_min_sdf_mm": 1689.68,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 2.24,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 47,
+      "state": "Return",
+      "s_corm_m": 4.6,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "B": 0.0014,
+        "C": 0.0012
+      },
+      "tendril_to_crate_min_sdf_mm": 1813.46,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 2.37,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 48,
+      "state": "Return",
+      "s_corm_m": 4.452,
+      "leg_mesh_min_z_m": 1.49999,
+      "leg_penetration_mm": 0.005,
+      "stance_slips_px": {
+        "A": 0.0005,
+        "B": 0.0005,
+        "C": 0.0003
+      },
+      "tendril_to_crate_min_sdf_mm": 1933.46,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 2.5,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 49,
+      "state": "Return",
+      "s_corm_m": 4.309,
+      "leg_mesh_min_z_m": 1.49998,
+      "leg_penetration_mm": 0.017,
+      "stance_slips_px": {
+        "A": 0.0005,
+        "B": 0.0012
+      },
+      "tendril_to_crate_min_sdf_mm": 2051.36,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 2.63,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 50,
+      "state": "Return",
+      "s_corm_m": 4.173,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.004,
+      "stance_slips_px": {
+        "A": 0.0012,
+        "B": 0.0028
+      },
+      "tendril_to_crate_min_sdf_mm": 2167.2,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 2.76,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 51,
+      "state": "Return",
+      "s_corm_m": 4.049,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.001,
+        "B": 0.001,
+        "C": 0.0006
+      },
+      "tendril_to_crate_min_sdf_mm": 2278.6,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 2.88,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 52,
+      "state": "Return",
+      "s_corm_m": 3.939,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0002,
+        "C": 0.0005
+      },
+      "tendril_to_crate_min_sdf_mm": 2382.46,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 3.0,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 53,
+      "state": "Return",
+      "s_corm_m": 3.847,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0004,
+        "C": 0.0007
+      },
+      "tendril_to_crate_min_sdf_mm": 2470.08,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 3.11,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 54,
+      "state": "Return",
+      "s_corm_m": 3.773,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0005,
+        "C": 0.0009
+      },
+      "tendril_to_crate_min_sdf_mm": 2528.96,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 3.21,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 55,
+      "state": "Return",
+      "s_corm_m": 3.717,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.001,
+      "stance_slips_px": {
+        "A": 0.0002,
+        "B": 0.0007,
+        "C": 0.0002
+      },
+      "tendril_to_crate_min_sdf_mm": 2572.39,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 3.29,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 56,
+      "state": "Return",
+      "s_corm_m": 3.68,
+      "leg_mesh_min_z_m": 1.49999,
+      "leg_penetration_mm": 0.012,
+      "stance_slips_px": {
+        "B": 0.0008,
+        "C": 0.0002
+      },
+      "tendril_to_crate_min_sdf_mm": 2599.83,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 3.37,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 57,
+      "state": "Return",
+      "s_corm_m": 3.66,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.003,
+      "stance_slips_px": {
+        "B": 0.0017,
+        "C": 0.0009
+      },
+      "tendril_to_crate_min_sdf_mm": 2612.15,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 3.42,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 58,
+      "state": "Return",
+      "s_corm_m": 3.651,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "B": 0.0017,
+        "C": 0.0016
+      },
+      "tendril_to_crate_min_sdf_mm": 2612.1,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 3.47,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    },
+    {
+      "frame": 59,
+      "state": "Return",
+      "s_corm_m": 3.65,
+      "leg_mesh_min_z_m": 1.5,
+      "leg_penetration_mm": 0.0,
+      "stance_slips_px": {
+        "A": 0.0016,
+        "B": 0.001,
+        "C": 0.0014
+      },
+      "tendril_to_crate_min_sdf_mm": 2604.42,
+      "crate_bottom_z_m": 1.5,
+      "cap_flare_deg": 3.49,
+      "gill_glow": 0.0,
+      "spore_t": 0.0
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schema": "starfire.species.r3.browser_qa.v1",
+  "generated_at_utc": "2026-12-17T03:21:27Z",
+  "elapsed_sec": 5.81,
+  "handoff_dir": "/home/antigravity/starfire_species_r3/exp_species_r3_botanical/exchange/species_r3_v1",
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "viewport_720p_overflow": {
+    "sw": 1280,
+    "cw": 1280
+  },
+  "viewport_1080p_overflow": {
+    "sw": 1920,
+    "cw": 1920
+  },
+  "layer_off_lsb_diff": 0,
+  "pure_mode_720p_rect": {
+    "w": 1280,
+    "h": 720,
+    "headerDisp": "none"
+  },
+  "states_and_lookdev_loaded": [
+    [
+      "Carry",
+      1280,
+      720
+    ],
+    [
+      "Handoff",
+      1280,
+      720
+    ],
+    [
+      "Return",
+      1280,
+      720
+    ],
+    [
+      "F1 Base",
+      1280,
+      720
+    ],
+    [
+      "ORCO F3",
+      1280,
+      720
+    ]
+  ],
+  "unmarked_mp4s_meta": [
+    {
+      "id": "vidHarbor",
+      "w": 1280,
+      "h": 720,
+      "dur": 2.5,
+      "rs": 4
+    },
+    {
+      "id": "vidCloseup",
+      "w": 1280,
+      "h": 720,
+      "dur": 2.5,
+      "rs": 4
+    }
+  ],
+  "boards_loaded": [
+    [
+      "Board 1",
+      2160,
+      1280
+    ],
+    [
+      "Board 2",
+      2160,
+      1996
+    ],
+    [
+      "Board 3",
+      2160,
+      1460
+    ],
+    [
+      "Board 4",
+      2160,
+      1480
+    ]
+  ],
+  "matrix_table_rows": 13,
+  "avg_draw_ms": 12.51,
+  "max_draw_ms": 24.6,
+  "pass": true
+}

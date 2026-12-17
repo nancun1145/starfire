@@ -1,0 +1,1363 @@
+{
+  "schema": "starfire.species.r3.freeze.v1",
+  "experiment": "R3 — Body Family #3 Botanical/Mycelial Tripod Carrier, Style E ORCO F3+AO & 3-Body-Family 23-Species Reuse Boundary",
+  "branch": "exp/species-r3-botanical",
+  "generated_at_utc": "2026-12-17T03:23:05Z",
+  "fixed_inputs_and_upstream_baselines": {
+    "base_commit_ocean_g2": "55e2dfcd43cbc88f28df5c1f85a57cfd2fd0ac8f",
+    "l3_harbor_plate_v1_commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "l3_harbor_e2_v1_commit": "9dfab1551e51749aeabc5e1f9d73c162f7ff27f9",
+    "e5_humanoid_copresence_ref_commit": "41dbe3a21f3f94d7215de690f44ecbf0f21b7f07",
+    "e7_humanoid_reuse_ref_commit": "e001a45e5ab84d235bfbec0609a9aa67d7845ce9",
+    "humanoid_e2_rig_reused": false,
+    "aquatic_g1_rig_reused": false,
+    "older_directories_modified": false
+  },
+  "dependency_restoration": {
+    "standalone_offline_review": "Zero upstream checkout required! Serve `exchange/species_r3_v1/` via `python3 exp_species_r3_botanical/scripts/serve_replay.py --dir exp_species_r3_botanical/exchange/species_r3_v1 --port 8767` and open `http://127.0.0.1:8767/review_page.html`.",
+    "full_pipeline_reproduction": "Requires read-only worktree/checkout of `a042c28a` (`plate_v1`), `9dfab155` (`e2_v1`) and `41dbe3a2` (`worker_e5_v1`) for L3 harbor plate, depth, static deck scene and E5 co-presence layers; editable 35-bone R3 rig & 60f animation live directly in `exp_species_r3_botanical/assets/r3_botanical_carrier.blend`."
+  },
+  "frame_coordinate_and_color_conventions": {
+    "camera": "Cam_E0_Work (35mm, 36x20.25mm sensor, 1344x756, Z-up meters)",
+    "jetty_deck_z_m": 1.5,
+    "standard_crate_dims_m": [
+      0.54,
+      0.4,
+      0.36
+    ],
+    "sun_dir_receiver_to_sun": [
+      0.55127,
+      -0.5212,
+      0.6515
+    ],
+    "fps": 24,
+    "frame_range": "f000..f059 (60 frames, 2.50s: Carry f000-018, Handoff f019-035, Return f036-059)",
+    "depth_encoding": "0-AA RG16+ID (16-bit big-endian positive optical-axis depth Z_cam with depthStepM=0.003m, semantic ID in B)",
+    "semantic_ids": {
+      "1..7": "Locked L3 Bronze Harbor Static IDs (3=jetty_deck, 4=jetty_fascia, 5=near_piles)",
+      "131..138": "R3 Botanical Carrier (CormAndStipe, RootLegs_Tripod, CanopyCradle, MossMantle, GillLamellae, Tendril_L/R, SporeRing)",
+      "201": "R3_Crate_01 (0.54 x 0.40 x 0.36 m standard harbor crate)"
+    },
+    "color_space": "Rec.709 sRGB <-> Linear-Light compositing, straight alpha, max() T3 sun shadow union",
+    "style_e_palette": "Classical naturalist botanical oil palette (ochre bark, forest moss, cream gills, restrained warm-gold spore glow; ZERO cyber-neon)"
+  },
+  "file_count_excluding_self": 219,
+  "total_bytes_excluding_self": 67944601,
+  "total_mib_excluding_self": 64.797,
+  "files": [
+    {
+      "rel_path": "HANDOFF.md",
+      "purpose": "Handoff guide separating standalone offline review from upstream-restored full reproduction",
+      "bytes": 8411,
+      "sha256": "8fd914840e127fa61b890cda562c23f262881e164017f030c4cbc7c3cfcf2367"
+    },
+    {
+      "rel_path": "README.md",
+      "purpose": "Quick overview and entry points for exp_species_r3_botanical",
+      "bytes": 2036,
+      "sha256": "009606bba55eafd4625330ee084a7e80b2366b030aff0313ada7c6dc8815f7ef"
+    },
+    {
+      "rel_path": "REPORT.md",
+      "purpose": "Chinese technical report: normal-frame verdict, kept/dropped options, 4-way evidence ledger, and 3-body-family 23-species reuse cost matrix",
+      "bytes": 16957,
+      "sha256": "9f8890e66b4624858c517eeefb1687944869b2fc4e159b324ce71f086b922fdc"
+    },
+    {
+      "rel_path": "boards/r3_board1_gray_silhouette_and_3questions.png",
+      "purpose": "High-resolution QA audit board (zero overlapping text)",
+      "bytes": 1390288,
+      "sha256": "cd912af785412485c53acf38a10f2ceb2b63a41c801053cac203d9b5c1125a33"
+    },
+    {
+      "rel_path": "boards/r3_board2_orco_f3_lookdev_and_handoff_keyframes.png",
+      "purpose": "High-resolution QA audit board (zero overlapping text)",
+      "bytes": 3054840,
+      "sha256": "44f4a3839d0c3ee3b34bdd07dcf1466749935cb335a4ded979a648be8d525ba5"
+    },
+    {
+      "rel_path": "boards/r3_board3_harbor_l3_composite_and_e5_scale.png",
+      "purpose": "High-resolution QA audit board (zero overlapping text)",
+      "bytes": 2751527,
+      "sha256": "a0e0284911c52e0982e5ff595dd47990e1b57a71bf5b11e2d69dd8c5dc462de9"
+    },
+    {
+      "rel_path": "boards/r3_board4_contact_gates_traps_and_3family_matrix.png",
+      "purpose": "High-resolution QA audit board (zero overlapping text)",
+      "bytes": 969727,
+      "sha256": "39c9fa9463341c90dde18ac816bc2d4340b53486bac4e383361b5bcf8a3fe9e3"
+    },
+    {
+      "rel_path": "data/body_families_reuse_ledger.json",
+      "purpose": "Structured machine-readable contact, lookdev, harbor composite, browser QA, or 3-body-family ledger JSON",
+      "bytes": 7793,
+      "sha256": "c91852d54ffce940e29a7a7e903ceb8cad98e229a2334a234b57667f2ef05455"
+    },
+    {
+      "rel_path": "data/r3_browser_qa_report.json",
+      "purpose": "Structured machine-readable contact, lookdev, harbor composite, browser QA, or 3-body-family ledger JSON",
+      "bytes": 1401,
+      "sha256": "6391815ea2ffb682779be1777c4804d96023de4d21bb52cc2d8611d496aa9006"
+    },
+    {
+      "rel_path": "data/r3_full_audit.json",
+      "purpose": "Structured machine-readable contact, lookdev, harbor composite, browser QA, or 3-body-family ledger JSON",
+      "bytes": 49115,
+      "sha256": "4122f767122999f36dbe20e79758f5f58fe234be6124f67277637b6fcd654e61"
+    },
+    {
+      "rel_path": "data/r3_movies_manifest.json",
+      "purpose": "Structured machine-readable contact, lookdev, harbor composite, browser QA, or 3-body-family ledger JSON",
+      "bytes": 1298,
+      "sha256": "9941f5f291e4148e18ab9d99836c0586b1a9aeeef1a16c8bd0f10c5cf02e21cb"
+    },
+    {
+      "rel_path": "data/r3_orco_lookdev_audit.json",
+      "purpose": "Structured machine-readable contact, lookdev, harbor composite, browser QA, or 3-body-family ledger JSON",
+      "bytes": 1228,
+      "sha256": "c08b28b4df5682c37010a957e66114fd6d1d7453e2f57bbf5aa6fccf005aa991"
+    },
+    {
+      "rel_path": "data/r3_runtime_manifest.json",
+      "purpose": "Structured machine-readable contact, lookdev, harbor composite, browser QA, or 3-body-family ledger JSON",
+      "bytes": 13840,
+      "sha256": "1976df538a145b7c9ff1b68ed7c8860a83193a21f1fd1c5280db8b604358e431"
+    },
+    {
+      "rel_path": "data/r3_step1_rig_and_contact_audit.json",
+      "purpose": "Structured machine-readable contact, lookdev, harbor composite, browser QA, or 3-body-family ledger JSON",
+      "bytes": 25785,
+      "sha256": "a53b0634a5a25b8e19ef89658a1b1738b6079e27229279e051c5a05eda4e6860"
+    },
+    {
+      "rel_path": "data/r3_step2_lookdev_meta.json",
+      "purpose": "Structured machine-readable contact, lookdev, harbor composite, browser QA, or 3-body-family ledger JSON",
+      "bytes": 298,
+      "sha256": "9a5d86276ff02e812f7e014e9138178cc0e13c6a324feb62402d98520b52151e"
+    },
+    {
+      "rel_path": "data/r3_step3_render_meta.json",
+      "purpose": "Structured machine-readable contact, lookdev, harbor composite, browser QA, or 3-body-family ledger JSON",
+      "bytes": 2257,
+      "sha256": "f9aa9e170cf098801f98493e30939aed2c1c2ed6bf50f941ddceba4b12cd5e26"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_copresence_e5_f005.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1577620,
+      "sha256": "c23805e2e0159250a20eeb71b0061ebe159cdb7479e89493f73b69a2df99503c"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_copresence_e5_f010.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1578004,
+      "sha256": "225112b5573c157dd74661079c7b635e306afff750377c49b040a4fb6c075d51"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_copresence_e5_f022.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1577612,
+      "sha256": "d1bd4550ab5c0a11596720134a99cb6d33555741eb6216247d2946ae36cdf4df"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_copresence_e5_f028.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1577988,
+      "sha256": "67798ea650fb73d8ed6c70cf0fba353f302c6d6eec4ce8a2d36da07d21684088"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_copresence_e5_f034.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1577305,
+      "sha256": "44aec5e8d0aeb4938e982742615d994165c2128a97f8cc074e4d2eb76ca6bb78"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_copresence_e5_f050.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1577241,
+      "sha256": "04bba9ed6b481dc548746187b9961732b971fe103001bb9049289ccbba89dade"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_harbor_f005.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1576928,
+      "sha256": "f70961d192bb428706e5782923391229f93e7c5847ecd7964977d92e132a4e68"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_harbor_f010.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1577298,
+      "sha256": "0c354def4e611c5a03afb81b11dc2fece2df6834ef1fea6d14bad7ae4f154822"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_harbor_f022.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1576883,
+      "sha256": "bf42af4aa674119a481c0cb3915e3d0df6cac7c79419e39663bfaf98a912e719"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_harbor_f028.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1577287,
+      "sha256": "25a0dd88521a29e07ebe5e7b653a029b585099ce26d04e257905797d966c3214"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_harbor_f034.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1576602,
+      "sha256": "eaa1b7f5070c190bad22a486291ff5d7f4189e4b3c53737f5a38c3d7c29a2745"
+    },
+    {
+      "rel_path": "key_stills/r3_l3_harbor_f050.png",
+      "purpose": "Lossless 1344x756 hero composited harbor keyframe still",
+      "bytes": 1576549,
+      "sha256": "6a332e9dc60aae4e4e47075c850c7e2b0acd939562e3e186cab068dfd8fd1264"
+    },
+    {
+      "rel_path": "lookdev/closeup_f010_f1_base.png",
+      "purpose": "Close-up F1 vs ORCO F3+AO or 3-state communication proof still",
+      "bytes": 841082,
+      "sha256": "0851691a25eaee916f13e642731c02a3c05e492db7fbfc8326ec5bdc265cecf1"
+    },
+    {
+      "rel_path": "lookdev/closeup_f010_orco_f3.png",
+      "purpose": "Close-up F1 vs ORCO F3+AO or 3-state communication proof still",
+      "bytes": 1120993,
+      "sha256": "7f81ed0043dec6dbcf6fe8fc68fa84b31a908cb880b4fbb6d657915546360847"
+    },
+    {
+      "rel_path": "lookdev/state1_carry_f010.png",
+      "purpose": "Close-up F1 vs ORCO F3+AO or 3-state communication proof still",
+      "bytes": 1051423,
+      "sha256": "ca0b3ecaa92784fdb64f0592893bcc9c0a03eda8c60fa01465692d411057215a"
+    },
+    {
+      "rel_path": "lookdev/state2_handoff_f029.png",
+      "purpose": "Close-up F1 vs ORCO F3+AO or 3-state communication proof still",
+      "bytes": 1148634,
+      "sha256": "19fdd5032fe4214f01573748ee218b9778c648d803ee08d3a5b69d27d76e5aad"
+    },
+    {
+      "rel_path": "lookdev/state3_return_f048.png",
+      "purpose": "Close-up F1 vs ORCO F3+AO or 3-state communication proof still",
+      "bytes": 1029522,
+      "sha256": "360cb15a1971d9b0fd8670eba60955997ee5af5fecd2100bdeb1aa57c8958391"
+    },
+    {
+      "rel_path": "movies/r3_closeup_turntable_and_states_720p24_unmarked.mp4",
+      "purpose": "Unmarked 1280x720 24fps 60f (2.50s) H.264 showcase clip",
+      "bytes": 2268011,
+      "sha256": "3bbbfe5d4cb4713586be4a8b6f3db4b23f64d0081b3b9a9f4a200bc0afa8682f"
+    },
+    {
+      "rel_path": "movies/r3_harbor_carry_handoff_60f_720p24_unmarked.mp4",
+      "purpose": "Unmarked 1280x720 24fps 60f (2.50s) H.264 showcase clip",
+      "bytes": 484015,
+      "sha256": "30c46b6cc9edcb273e399bb61058961f199cf1e87994d8e0b254e9688d69c85f"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f000.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172339,
+      "sha256": "c1d0d8fa0405ae1ddfa7fa3cfb77b11e2ff5c8987fd6d096afa59fd0eeaab0f8"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f001.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172343,
+      "sha256": "d9e7c5294bc0e0d2214ef77ab34b86025887ad4d5447d986d88e96f6cf4a6c82"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f002.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172371,
+      "sha256": "baec57d6f44398c8480f43732bee3d77d0b868daac8465321c4cecebc514a1e9"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f003.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172445,
+      "sha256": "914092cbc5785600947c7af87c88f3588782ab4c15da29703b36d28cc1b49bb7"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f004.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172383,
+      "sha256": "bfa670c38b6a400a0d5ea510efc12780b878600a21fa46b134b66639a367e90d"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f005.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172369,
+      "sha256": "fd0110aa6f34e13f40d8a076de588eb0cf954dd6bbf9eca5fefaa3f11ad04835"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f006.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172376,
+      "sha256": "c3f46f0b8c01bd8952e3d5afa2807e07f5c27b8e6acb75584470a8352428d868"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f007.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172448,
+      "sha256": "c0517f020c663552e9bb6ac3535919c6c1a8a4d8bcce4d01db26c3f280984a7e"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f008.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172530,
+      "sha256": "cf1038b21e188c09eac0c5651a16b50de2b17d213213d2a77c70ff7aeed9280c"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f009.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172459,
+      "sha256": "8f4dffe429a77d794ac7c204651e32fba6929b0833fc09edba69f90270f822fc"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f010.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172496,
+      "sha256": "8b0c5f01bd3e1738e607cc9b5e4e715f0649e3363406a6fafe2a0fc302809e2c"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f011.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172561,
+      "sha256": "4c9388feaadd9139fe2ba8ccba49067fa9de18c06971958ef1eaa22d6e7611e6"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f012.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172405,
+      "sha256": "4ecdda93f79ba8dce5f2f802e82521f835a4dfe3ee9df572eec9e1fc9de8b48f"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f013.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172466,
+      "sha256": "46148db62be8974257d6ab433721b1f5d8cb6708e635b0b19156cbd4502f7a41"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f014.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172480,
+      "sha256": "bcadd2084fb3c4ebb4eec167406aaa9fcbe00944f0c5d4603291af89d200e0f2"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f015.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172438,
+      "sha256": "adffcf7b8d1f17108e48024579a40f1a2b2b9454308d426487f4cf9d306b0163"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f016.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172481,
+      "sha256": "d404a0cd9ab121bd7e820617a62e6884b945f71709ec32b8047d26e6ff340b05"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f017.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172430,
+      "sha256": "32af092fe10d886a4d87e7bc55a998cde9b2d528999ec29eadb16f5947dbf252"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f018.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172321,
+      "sha256": "1ec13a89f305cea72447d9fe52cb3476de24c1570609655bf789bd4037ac9d33"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f019.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172379,
+      "sha256": "19037e1851bdb43d2b319f47c46116c4b3a68ceff5e8b67e3985b82cdd608a57"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f020.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172398,
+      "sha256": "8a32fd58c53e1254a92ec39b3eb05b47d29c4fdd6e01ee3fd57eedce9f4bb96b"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f021.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172340,
+      "sha256": "46e5675f7011a1d846cba19b361e6084d7e0319b432f36bc0fad268a4e87fed6"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f022.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172382,
+      "sha256": "c3c488f1dbface6ad59ed51bce25521da031d202b3980cdfd6ebcdbef2c2a501"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f023.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172451,
+      "sha256": "f26d1c65252fa38d03552a42a68022990a8aa8b06bcfa9be8cdbc9bd8829289c"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f024.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172488,
+      "sha256": "360edeb521c812d8354c49f2c6cccb53aca1f0d6a85302c2146a5385fe2d0d99"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f025.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172463,
+      "sha256": "0f5345c0766f8a4cf8d2d3dda1bad6ad954942d15804fd8d237010c283fa2c77"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f026.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172390,
+      "sha256": "716000cac7cbb9a5e34f25c23f7aa0ec0fe910461084cd0d91ff3446626889d2"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f027.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172438,
+      "sha256": "bc38e4db6e18cdc6f53b0b61e26273a23ed61d41fe1421cdd5b7e168959827b5"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f028.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172578,
+      "sha256": "c11ef89a230d1f01bea8f03cd918783e89776c944431ae0b4d246168f5b3a6fb"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f029.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172607,
+      "sha256": "8192df7c9058755b43d66aaeab687eedc0091fd95a49b665fa65c239f65bba6a"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f030.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172716,
+      "sha256": "5e85db9b5330500d6ce60d219a2ba295eabd6457f197349d2060131029125295"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f031.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172764,
+      "sha256": "8046089cc540e1c6c99a2cbbdfb3e3851cdf687e041e609c6c6e4cdd6ad75eeb"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f032.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172744,
+      "sha256": "67ed46f58f04cd5ef3cd861018978a6715cde20241316ea7c24ba49d01ab0203"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f033.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172671,
+      "sha256": "21c0b09336bfdf0a8c3515a0505b77ae3e94d709dcd7c249251a97168c49581f"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f034.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172416,
+      "sha256": "aecd961b1176d3f514e324abc4c08f3b95a8d629b07aba5ee66f022300052695"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f035.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172263,
+      "sha256": "066233d4e405d9c8a0b7369f371d764de693053c8a684017c81fe4a28796984f"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f036.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172299,
+      "sha256": "b254f06c1b12cf4a2b0e66a55285d7a35c881557677218d91f496c035e8ec318"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f037.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172335,
+      "sha256": "94695fd98e174ae22f7f0e28c0636c9e179073d1d6e3eeaba8ad5ade002d319b"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f038.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172368,
+      "sha256": "c2899d2ec25f4449a9d9f1d2fa02610fbb8f378428bf8768458a22dd12643e8c"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f039.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172392,
+      "sha256": "3ecfec8902c68c1ad9444618b5876f6dce0b547e280eb62c5c03ba850383affa"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f040.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172354,
+      "sha256": "65346cd7aa70382a61db5cbf8d9755252cf9a26fc7914af9b48e5e1b7f0c9a44"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f041.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172346,
+      "sha256": "302eee6250ffa701b53d0018e8d388e0f696b5db36ce67ab4f4b34dad626f68a"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f042.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172333,
+      "sha256": "4931159e1c3466aa2d0e3bf7dc7ca36798a49cc596812f50633f36cca06e4d30"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f043.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172389,
+      "sha256": "8798cb270a8450f0ac9fd5446704cef9d8388f9b07093a6107bcff357e7ade39"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f044.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172326,
+      "sha256": "cad54ed75646cc3cde1495ea50c96d417bcbebf65253668ce54849943c453ca7"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f045.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172398,
+      "sha256": "99f74017a35f9f1b189938ef4429df82cc442cbbf806e842f7d717c65128c5d8"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f046.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172359,
+      "sha256": "487d1dbffd22cddb338d1dea145e2c3d193b06fe12e5b1b18a8c0277ae715be2"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f047.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172349,
+      "sha256": "0b76c3ad0aa7a750cff888c16daed2885837708641c3f82a6a5b5d550dd6f10d"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f048.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172332,
+      "sha256": "64bc8f73f491e476e9e0583a470f2df3552b259ec962c2457ef425907f12d512"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f049.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172437,
+      "sha256": "c4f475f069896eaf22e8eb6d7829b130d742b47792af8f94de9ad5005be1c0ce"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f050.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172453,
+      "sha256": "bd843dc1422ac96ca7819bb3ed208fe74ee30b72e97420e71e581d67058dae8e"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f051.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172426,
+      "sha256": "94ec18ed33c6b4596f76e262dc3a6acc73205fcecd3e3bf3f52cb195ab534feb"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f052.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172380,
+      "sha256": "ab95257d64390ebf5c08a76d449bbec5c4ec124cda44344fdd709f649063588c"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f053.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172373,
+      "sha256": "f99323775deb012f3c09beee3119674dd41e987d7696703a0bb0d6794e48b879"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f054.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172367,
+      "sha256": "4a22d4e463d2a99441260c768caf16402f33932a37a9497bbbdae65919d0f570"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f055.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172340,
+      "sha256": "87d728927208fb87adf41be1210b44e1bc406b62ad66b90eeeb7a6bef7626c80"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f056.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172399,
+      "sha256": "54e100906f4b4651d30aec38c0e23e101d17fbfe96fa215d0c69857d4494417b"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f057.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172391,
+      "sha256": "51f2f6b0c6f803520c69dc063032f2d517e2579a847e75852a9402b1ca957e5f"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f058.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172379,
+      "sha256": "6192f9c458de944353f3ef271f289f465aa60b6214d9293e0689f5de365b8685"
+    },
+    {
+      "rel_path": "replay_frames/copresence_e5/f059.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172304,
+      "sha256": "aa957e1f50c9b0f2cb8eba435a54d77d39bc6a49b65a410f6a2404be9ff7a9aa"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f000.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172013,
+      "sha256": "84f3319eaa8f6366938913d34d0505328d8eb8faa90c17dbc5207a9b47fa0091"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f001.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172022,
+      "sha256": "fa73acf7ae7b552f63b4e92283cadabc58385bcb121f46f7074c75a8a305213e"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f002.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172089,
+      "sha256": "89fa23a9b3a3b37f5df5b0af6a865a85979846ac4b2f6a4c9c9c45ab19f9350b"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f003.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172136,
+      "sha256": "5999439b53d74224ae9fc9616db08f7a71f457094015e05aca3d78ff6e020009"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f004.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172105,
+      "sha256": "055298d4499f73aa93dae15212bfd167ab6e45643cf053660b0f77e11737c661"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f005.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172136,
+      "sha256": "26c645d78f5c2ea0811826bb2a42537e79ccfb8ed71843c5766dfb2ca6f00f58"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f006.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172136,
+      "sha256": "58db752475233590b600459ccf860886635e2a16a16231803c4e917953ce2e89"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f007.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172151,
+      "sha256": "ff0c7a253f52f6cf8223ffc7c138dc0eb7eabeefbf573c8a5441bc7d01c58d42"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f008.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172208,
+      "sha256": "b8bfe2902ba248886ba51d420fc17b1470267ea7c9384b7ea0cb0e1056f393ad"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f009.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172093,
+      "sha256": "480d81525d3ba25d377a0f46456a1c5d5a7b4f60a57c6af48a184224ccadb83e"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f010.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172148,
+      "sha256": "012864555ad9ed447ab2ec5ec2b9a4e45b764681a758edb96ae88de355815de5"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f011.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172189,
+      "sha256": "0de3a71d81a6fafcd03adb6d7281b2275c02668f6074d7be8adf7382fe2d45d9"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f012.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172134,
+      "sha256": "f02f3e11b697526923c2e8d8dd2bf80bfe543b45cf651ad64751b9fd7389189b"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f013.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172129,
+      "sha256": "d328fd2525f3ecc10086afafdcfad8c74bab15b8e565877de96f997581760a55"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f014.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172069,
+      "sha256": "0244f6adbfaab63060c667a8fb4a621058893f16a10827e82f2cc847ccc33039"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f015.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172125,
+      "sha256": "41ac2add76de142c195bef6f4bda377fa5b059f789bdb3dd55e78896ac094a35"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f016.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172120,
+      "sha256": "0609ec5b3c5013709c12b5cb5afe3c19a640372808644980aef31a12abfe55c8"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f017.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172130,
+      "sha256": "26cbd8c9a6037f177425b62319dd7b6a53e196463f62fdf81096139152eb4ed6"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f018.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172044,
+      "sha256": "c73da76bcf438bd29cdfc210d7bd5afa4f4123d023ac037e1d46443cd40c866c"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f019.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172070,
+      "sha256": "974855684e7fde3345eb554fbcdea481e323ad8cdd757900b4b895c2de6b0d9d"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f020.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172042,
+      "sha256": "9277737011f0aec7669376f041994eebb3cad623c7f28ef225568f248fecf8ac"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f021.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172018,
+      "sha256": "e911a30bae08705d30614181497e58a20e6ed64e1177813a4559b464899ce05e"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f022.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172060,
+      "sha256": "160999a16e294c82142587693d92b6fa4d126a0f8dcff223f02d22adb2204961"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f023.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172137,
+      "sha256": "f13a5b7aaa0c468bb16e88d73649984af012eae3d74ff5039a2e8d9b8697f570"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f024.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172147,
+      "sha256": "9e014ba040b9d9adf5d4fe09289a68ed7031b6791d0b550952add44855067b94"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f025.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172146,
+      "sha256": "6762ca57a06e7c6444b05573746541c0566ad2261cf3036a86fd4a13db4272a3"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f026.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172123,
+      "sha256": "5031457ae9c7ae54ae346b7ca26e4d9e34f83d87e3b4a980087ec475b5eaa811"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f027.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172100,
+      "sha256": "a8ec788d2e54239f41f7139d54d93e4af5ceb0c018d36f2fd18301820e55ef00"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f028.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172231,
+      "sha256": "0c7a1ef5aff2b07f70258bfefcfe93462db2bb379be48f8b3dca5ad4026ab1ea"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f029.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172287,
+      "sha256": "7cf9c9deb4d02aff28acfa2960869c2e0bfdd5bfcbfb8d5c9fe7522dd0bb0701"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f030.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172407,
+      "sha256": "5e8522d21477fb21b348c39a96ef125256155fd36fb7bec3198ea565f4cbaebf"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f031.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172472,
+      "sha256": "5967b9b5ab374d6aa4982638d3c29a47186fbf5ff3e9e2eea898522e55098ff7"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f032.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172401,
+      "sha256": "ce5ed80a6263f13c2ab8dab7f1ef9882c24540c6055f84757c08db0d07f7f80f"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f033.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172371,
+      "sha256": "5897a23629bcfefa73be88246296a5d6e2ec5730cbdd6766ac42497a97abd971"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f034.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172131,
+      "sha256": "53e1da46323de05f38909961331998db0d132037bfeacf181262420ae52a74f6"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f035.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 171965,
+      "sha256": "ea4688e49768360384f1d12f94af4aa7d93416c89dc676f56b11d7b78058b935"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f036.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 171998,
+      "sha256": "843102dd9735796ea574df14f33b29a1e325643bce004548671267398addf58e"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f037.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172034,
+      "sha256": "8aa2b2ab4e7df178331bc7b52648c295b7ad6a0fd12568720fcb9bf55648e0a1"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f038.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172093,
+      "sha256": "d6b2047207562d3f4889c3312539934050b81ffd76cb9712ac0d392b06fe0ac4"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f039.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172086,
+      "sha256": "7848eaf21e18c431195e27c9ec92ebddeaeef23635f3e5d1a35ea3a847c82b55"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f040.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172006,
+      "sha256": "7436dc7d163088e521f44d6c2cd1a22f894ea53890fe31f293657e1de7b1e37d"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f041.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 171993,
+      "sha256": "a7a417e09719a6c3224e38394ab50e6cd8060e0a0ee06d2d7f178fb8f7dabcf5"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f042.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172038,
+      "sha256": "561f8656e3099319a1cc64b73d71ec93fd1dbaf35848d747996a68c76168683f"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f043.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172041,
+      "sha256": "2ab36bca83ada6f5b5aa277228f5247014b1780e4565b13a096f5803ee0bebd8"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f044.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172028,
+      "sha256": "75724a6a8f9f1e4140b0e9ec52a6aa466bd55b142cf6042d3957f486d9ab286a"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f045.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172082,
+      "sha256": "47089da2f9fdfc394d05e26fcf4f7185ae95e9d03384e225d78bdb95b65cdd30"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f046.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172069,
+      "sha256": "427d670f75ffe5ab4084680d6156d334c7efb4d85e1fb34bbba1d15ee7ab1eee"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f047.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172079,
+      "sha256": "e60adefe1f75279d55c7dac1b3846766a36755940bc500d47004190756bba6bb"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f048.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172048,
+      "sha256": "7f56e7bcb24895c355bbe20f84dface58d9a999ecddfe515088581568c423f24"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f049.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172127,
+      "sha256": "304f16bf3d3d7a0db0734a699017167095231e634a107124d679145b5f4ab337"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f050.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172157,
+      "sha256": "fce1361e02feb1721fa047ec4d6c0d908b42293ae33d0997f6b12c6bba65e5ec"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f051.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172180,
+      "sha256": "21a1038d22de8a2b6b4c86991be9a4ed88391b10fb14c61a8d2206934eededbc"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f052.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172107,
+      "sha256": "c694f94e3f2d5a8e04de303c901cc2bc87aa27a7a1cca4de5fd1b93895d012b8"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f053.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172100,
+      "sha256": "c3e499493c0fa4889e39de6a8380e0f0dbb82a93c4310a0180657fa863af1272"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f054.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172058,
+      "sha256": "d549e5b41e35b181db5a8210268404186ff2091429797238a9712a4f2c2baba7"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f055.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172130,
+      "sha256": "f52a821622330bb8c07dee12ae0cfb4f97e5b859f52942ee924f4f8ebafc0c12"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f056.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172091,
+      "sha256": "d04d9e9e36f83d36c24226da42c47669f9a65084bad194aadbfb847c92ecb4e7"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f057.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172136,
+      "sha256": "02c54059e5812fde7a70f5b674ed090b092a3052b500c430eeafc102e80bcbf3"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f058.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172121,
+      "sha256": "880e49657dbf0b2f36f7922cbe1d29a1c789fb0413b589158e2a72ac270fa9af"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_off/f059.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172064,
+      "sha256": "4bf4473c9767ff4ec46d37baa13f5a49b3999928bda7672c826c0914bd5a20fc"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f000.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172086,
+      "sha256": "c3615690871c3c832ba29ec5a9e516de9a6c5679d1c2ab0f01ba08e558a7c14e"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f001.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172067,
+      "sha256": "856c8eaea90228e05f9dfb53bff104944ec991161271d1a9961e8b685ff6fddd"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f002.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172082,
+      "sha256": "f3c7ba9a2147a6bf9743fa3926ed72099f46802feb0d12da3245be8459ae42df"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f003.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172130,
+      "sha256": "1c6608d212d41943c95439dd79cf91d65dab72779e55cf326666274747acdfa6"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f004.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172128,
+      "sha256": "1f877cc7658d85cc4c0502c7590c5732ceb03825f9bd28bde2f0d86ba1c17167"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f005.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172085,
+      "sha256": "08a07dd6f671b9076ce997bd62e5fb62db8dcdf46423f4d203ec9f32cc676dfa"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f006.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172102,
+      "sha256": "d37866280ede8c2f7b64a473a12ba14242bce117e522e4cba746a6bde93408c9"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f007.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172150,
+      "sha256": "340e2d8ad4b7250b0dbca659efc5565d272997f11f7eee53e6c90b83a9c45d67"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f008.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172245,
+      "sha256": "8b78697398d4a5edd33ba761f073f526fdd2beb098ad888f48104890aa5da8be"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f009.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172172,
+      "sha256": "6a908821e64afce8806e9ee9ec7e62982ab1f4108406e4ea8b2a6febad6638fd"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f010.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172196,
+      "sha256": "01c710527a65a364557c267ee6895fa55103fcab675e5ef3e383d11520da46da"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f011.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172257,
+      "sha256": "679a45acabf2a3f5fa2a5805206262906597be344efaf85b72debfd171608209"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f012.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172146,
+      "sha256": "9949ab2eac9e86a69a9c654d6f33af1e9949e44635ac86a6967f7efd1d0177f5"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f013.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172194,
+      "sha256": "abb4784b6b908a4dd36ab25496721cca5a6cfdfb9d63efda914f7a589c25e2be"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f014.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172202,
+      "sha256": "f31a6a88bbe2d2b769079774324b66205754eb6e3e0a40bbef49d27521e7ba53"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f015.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172156,
+      "sha256": "db6418136ab111eb31c3d41184e3181d9979d4a0c38f318d25a3a48c96d34f92"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f016.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172199,
+      "sha256": "581f6742eb249e8d604d798e2e2c3fa129863785ad11afb83b5b06f035971c26"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f017.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172147,
+      "sha256": "2014f3d9d91a10f841dec601bc1bb1bb357ecd15658d94fafb8b327859c572f8"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f018.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172072,
+      "sha256": "58a1e91e9a78d558ea0319643496b7d5c2536530b453299e7aa46a208973dc21"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f019.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172074,
+      "sha256": "600d47a62f9756788e8e7c4426b16a96ae241f67c796fdab9c2fed8612582bbf"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f020.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172098,
+      "sha256": "0d831eecd0ec14416e051a6697566609600b97a1799aa6b2d8f5df3f7c93df8f"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f021.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172063,
+      "sha256": "0b2ddd939fdbe28aa7cea3101969085a9bf4c50555fb2f3b181e2cf4e725855f"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f022.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172083,
+      "sha256": "b276a1c80c7d4d8071154ed7024440b5da61fb35ab8b1abfbf3e8bb817897c2d"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f023.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172179,
+      "sha256": "b3931f118dc84c76ee495801fa7791b903cbc61e1a3df5fbbfe354f5aade773c"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f024.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172182,
+      "sha256": "647df3d0d449e9dc22424aa74ba5fc4421bb2fb89d51e8a8c90376048f3cd3ea"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f025.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172184,
+      "sha256": "2f60a278e1f58d8296d481481136122fb763ba8a9f286f2116e7f45fe7ed907c"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f026.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172111,
+      "sha256": "2afbb41120a0ebac5d9b4d13bf3fedff84379401a213173ce1e13039d7848da8"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f027.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172129,
+      "sha256": "615359a58c28637eb1e7b015737d47ebf0b2c1e1a4a4ec2f1bada513f77f93ae"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f028.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172291,
+      "sha256": "095ffbcd430a73c51ad1dee56feac9ef261196a1cbf62108f13b1065ae4e81f8"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f029.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172336,
+      "sha256": "711e3c5564b58a16cade2026a28a52b66abb799ed3528e4905c5778dafafb52c"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f030.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172414,
+      "sha256": "5c442623e9be39557e44eaace611cbb31e35b525906f88dcc975975284a4e5ba"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f031.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172471,
+      "sha256": "266c8cd14a7e1d225a4ef2453e41fde93442ad5a4052dceaa884a3499e700b8b"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f032.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172440,
+      "sha256": "04a9245214a1c764218be80d75a5133ebcc34904caf068e7a70cf159839f3fc4"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f033.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172389,
+      "sha256": "dfe9c6738d15f6cbaca594e3755b408fa1cea1eeca79ff50e61a4989b3893b85"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f034.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172128,
+      "sha256": "d466b7e451915508e8ff098fc26c6e2d08804a0200afbe64429a9accf54ef682"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f035.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 171985,
+      "sha256": "bbdc44aaa203d561c7ebb1774eb5204975d78c47b1ffad422361e11a82b2373a"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f036.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172041,
+      "sha256": "e97ab2c6c94fb2dc20167da7232b730fb2d1ec57f5b6da249f2085bb23150073"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f037.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172030,
+      "sha256": "add3c0b6b1a25be24141ab48704504191e5cc1dbc6ea8605884acd0631fe3d1a"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f038.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172092,
+      "sha256": "8fc1bda879fa54eb2222d23caf2b23499c8eb2fad8d2c5e51f646c563e73f2bb"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f039.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172113,
+      "sha256": "97dff076e11cc65e19381e45a6ecbc3c2d79770c34903a828dbcc18bee48fef9"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f040.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172073,
+      "sha256": "13fbef0091512d1ae6f6aebf85ebd438770c70e088b3cac0b791d9daab72d57d"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f041.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172074,
+      "sha256": "cf7c61db4723799ac1ffd1d71e1dbf7dac80a69e6bd2252175191d4c7a997446"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f042.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172060,
+      "sha256": "d89e193f5a84c074571d838888169cfcf11c748612b1d97ee3958294593a8a67"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f043.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172100,
+      "sha256": "80d6964e522ec0d9a370bd2f2ae6d5b617c650939e344a0cf66126e7a416732a"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f044.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172065,
+      "sha256": "417cf9339dcc40811bb577705cb60c9038a85a2436103b4bd27d3595c9b4a79b"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f045.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172136,
+      "sha256": "5f52154398ad627c36d01539e7a1959d6087a9315c6907f243b3eb742a6731b8"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f046.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172072,
+      "sha256": "a158f9b55bfd8cca14eea27aa5fdf5fa26b53f387e35790f201ccfe298c98e05"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f047.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172091,
+      "sha256": "8707256511ebe8cf25f490076f8b35c558565979d57e51e38410d183e5a9bae7"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f048.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172039,
+      "sha256": "1b0a3805b09d1ae13d2943d2dbed76f60e86d5fa62e11a727a0a601ce9293b01"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f049.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172177,
+      "sha256": "a91d56981af949e10ab1e4b0e5d0970cfa2e84e8de8d836887ccd4b05d22d11b"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f050.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172158,
+      "sha256": "417cf9d13bb095622065a85f88ab7cd64494514a3be6ef78ff7d2746b8160657"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f051.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172193,
+      "sha256": "5fcf31c8ca4ae74c2a1fa0a3b8b54c110515f4d25c01016078d64f103eadadde"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f052.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172116,
+      "sha256": "c5656c6930bebb7d15bd3c7c8e808765bf04a9c3e81dcba97532b67b19ba64d3"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f053.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172096,
+      "sha256": "96492c128e312d136633d4e1bb7d36c041a0d58c3259737374ed66dfd3a57e9e"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f054.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172071,
+      "sha256": "93a828f167b3e670bdf2396bf07456cce272aa8eea92026a9c6c265fdc5f9d16"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f055.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172060,
+      "sha256": "b55377e0b4751afc9dbd70798737e8f77a32a379f88654a91fc5418523a9824d"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f056.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172088,
+      "sha256": "c23737ebe85454b6eb512b445488e517ba1926a80ad981a458ec6de79ef47043"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f057.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172096,
+      "sha256": "8d65742e287a580f651659076b7baab3b5d430b90a364d9cdc6701e6e5fd3303"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f058.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172099,
+      "sha256": "18d77d48a9a4df076d6ccd93f327ed196cd749f84e7a44d91022bf2a78dbada5"
+    },
+    {
+      "rel_path": "replay_frames/solo_shadow_on/f059.jpg",
+      "purpose": "Pre-composited 720p interactive review frame (solo_shadow_on / solo_shadow_off / copresence_e5)",
+      "bytes": 172093,
+      "sha256": "7418ca44d83de89a2cbee5a4ecd08ef20b164c299ba1c256cfad871f919f2348"
+    },
+    {
+      "rel_path": "review_page.html",
+      "purpose": "Standalone offline interactive review bench (60f harbor compositor, R3/Shadow/E5 toggles, 0 LSB, 3 states, 2 traps, 2 MP4s, 4 boards, 3-family matrix)",
+      "bytes": 26066,
+      "sha256": "f54eb4802a7a95923c11e8837689a7dc274828583fd832ac11f180be3055ed96"
+    },
+    {
+      "rel_path": "static/harbor_plate_720p.png",
+      "purpose": "Lossless 720p L3 harbor clean plate for 0 LSB Layer-OFF browser verification",
+      "bytes": 1471139,
+      "sha256": "01cdf151f00c9d73cb5cec7631a4318f14fb8714b64c7962fb9bd637a0d9b0e9"
+    },
+    {
+      "rel_path": "traps/trap1_foot_penetration_and_slip.jpg",
+      "purpose": "Machine-caught error trap visual proof (Trap 1 foot penetration/slip or Trap 2 tendril clip/biped mismatch)",
+      "bytes": 142920,
+      "sha256": "c680ff3bf4866c70d144d5bcaef20bf534599e793f1d24590c1210d8851843cf"
+    },
+    {
+      "rel_path": "traps/trap2_tendril_clip_and_biped_mismatch.jpg",
+      "purpose": "Machine-caught error trap visual proof (Trap 1 foot penetration/slip or Trap 2 tendril clip/biped mismatch)",
+      "bytes": 135463,
+      "sha256": "81d88d4e61d21b16b90d9b95fc777ef67250a871a0a96478d4fcb6e867c3ee62"
+    }
+  ]
+}

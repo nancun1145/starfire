@@ -1,0 +1,146 @@
+{
+  "schema": "starfire.species.r3.body_families_reuse_ledger.v1",
+  "generated_at_utc": "2026-12-17T03:21:18Z",
+  "methodology_note": "Strictly separates MEASURED numbers from E5/E7 (41dbe3a2/e001a45e), G1/G2 (b570cfcb/55e2dfcd) and R3 (this branch) from CALIBRATED ESTIMATES and UNTESTED future body families. Rejects naive 23-species x K-roles Cartesian cost multiplication.",
+  "verified_body_families": [
+    {
+      "family_id": "Family_1_Humanoid_Biped",
+      "name_cn": "家族一：类人双足（陆地）",
+      "verified_assets": "E5 搬运工 (41dbe3a2) + E7 铸炉木匠 (e001a45e)",
+      "rig_spec": "E2_WorkerRig (26 骨：双腿 2-bone IK + 双臂手掌 + 脊柱头颈)",
+      "measured_bone_reuse_pct": "100.0% (E5->E7, 0.0000 m 漂移，实测)",
+      "measured_mesh_reuse": "17/17 素模全复用 (58.2% 顶点复用，仅换 6 件职业服饰，实测)",
+      "reusable_actions": "双足步态、转身、站立、2-bone IK 零滑步锁地、基础持箱姿态（约 70%–85% 可复用）",
+      "non_reusable_items": "长围裙/袍摆蒙皮防穿插、职业专属手持工具上肢弧线（木槌/铁钳/卷轴）",
+      "first_piece_hours": "5.0–7.0h（不含新生态场景，估算校准自 E5/E6 机时）",
+      "second_role_hours": "1.5–2.5h（实测省工 ~65%–70%，E7 建型+灰模仅 16.58 s）",
+      "cross_family_rig_share": "严禁直接套给海生(F2)或植物三脚架(F3)：R3 Trap 2B 实证 22 自由度无映射且重心倾倒 +28°"
+    },
+    {
+      "family_id": "Family_2_Aquatic_Propulsion",
+      "name_cn": "家族二：海生推进（三维浮游）",
+      "verified_assets": "G1 搬运鳐 (b570cfcb) + G2 灯标巡检鳐 (55e2dfcd)",
+      "rig_spec": "G1_AquaticCarrierRig (14 骨：双鳐翼 + 3 节行波尾 + 4 节腹触腕，0% 复用 E2)",
+      "measured_bone_reuse_pct": "100.0% (G1->G2, 0.000000 m 漂移，实测)",
+      "measured_mesh_reuse": "0% 外壳顶点复用（为保证灰模一眼辨识重建 1,074v 新壳，实测）",
+      "reusable_actions": "三维浮力航线、俯仰导数切线、过弯滚转、鳐翼/尾鳍行波相位滞后（约 75% 可复用）",
+      "non_reusable_items": "独立辨识外壳塑形、异构腹侧工具/灯囊抱持；不可跨拓扑硬套章鱼/甲壳类",
+      "first_piece_hours": "6.5–9.5h（含深海新生态冷启动光学与代理；纯角色段 ~3.5–4.5h，校准自 G1）",
+      "second_role_hours": "1.8–2.5h（G2 实测校准：独立剪影+ORCO 升级省 50%–60%；冻结着色换装可达 65%–75%）",
+      "cross_family_rig_share": "仅共享管线内核（RG16+ID / ORCO F3 / E2 门控），0% 骨骼共享陆地/植物"
+    },
+    {
+      "family_id": "Family_3_Botanical_Mycelial_Tripod",
+      "name_cn": "家族三：植物/真菌三脚架（陆地异构）",
+      "verified_assets": "R3 菌盖藤须搬运体 (本轮 exp/species-r3-botanical 首件实测)",
+      "rig_spec": "R3_BotanicalCarrierRig (35 骨：3×4 三主根足 IK + 6 冠枝菌盖 + 2×6 藤须，0% 复用 E2/G1)",
+      "measured_bone_reuse_pct": "首件 0% 借骨（独立建族）；同族次件预期 100% 复用 35 骨（未测，估算）",
+      "measured_mesh_reuse": "首件全新 2,500v / 2,558f（含 42 孢子微粒）；100% 复用 L3 河港清底与 G2 ORCO F3+AO 着色内核（实测）",
+      "reusable_actions": "120° 三主根足波浪步态、0.0008 px 零滑步锁地 IK、藤须箱体外包络防穿插求解器、菌褶/孢子三态交流总线（同族预期 ~75%–80% 复用）",
+      "non_reusable_items": "新职业专属冠盖造型（如菌伞/花冠/木笼）、特种采集藤须末端与特定道具接触曲线",
+      "first_piece_hours": "3.5–5.0h（实测校准估算：因直接复用既有 L3 河港清底与 G2 ORCO F3 着色体系，较 G1 冷启动省 ~40%！）",
+      "second_role_hours": "1.5–2.2h（同族次件省工 ~55%–60%，基于 G2/E7 校准推算，尚未实测）",
+      "cross_family_rig_share": "100% 共享 L3 场景清底、0-AA RG16+ID、max() 太阳活影并集与 ORCO F3+AO 架构；0% 借用类人/海生骨骼"
+    }
+  ],
+  "remaining_23_species_grouping_strategy": [
+    {
+      "family": "F1 类人双足 (已实测)",
+      "coverage": "约 6–8 个类人/亚人陆地文明（共享 E2 26 骨 + 素模换装）",
+      "status": "VERIFIED (E5/E7)",
+      "est_archetype_cost": "已完成，次件 1.5–2.5h"
+    },
+    {
+      "family": "F2 海生游动推进 (已实测)",
+      "coverage": "约 3–4 个鳐翼/流线鱼型水栖文明（共享 G1 14 骨）",
+      "status": "VERIFIED (G1/G2)",
+      "est_archetype_cost": "已完成，次件 1.8–2.5h"
+    },
+    {
+      "family": "F3 植物/真菌三脚架 (本轮实测)",
+      "coverage": "约 2–3 个辐射根足/菌冠藤须植物真菌文明（共享 R3 35 骨）",
+      "status": "VERIFIED_ARCHETYPE (R3)",
+      "est_archetype_cost": "首件已完成，次件估 1.5–2.2h（未测）"
+    },
+    {
+      "family": "F4 鸟类/反关节双足 (待建族)",
+      "coverage": "约 3–4 个禽类/反屈膝双足文明（需独立验证反屈踝 IK + 翼臂折叠/喙爪持物）",
+      "status": "UNTESTED",
+      "est_archetype_cost": "既有生态首件估 3.5–5.0h（未测）"
+    },
+    {
+      "family": "F5 四足兽类/爬行类 (待建族)",
+      "coverage": "约 3–4 个四足驮运/爬行文明（需独立验证 4 足对角步态、脊柱柔屈与鞍背/口衔持物）",
+      "status": "UNTESTED",
+      "est_archetype_cost": "既有生态首件估 4.0–5.5h（未测）"
+    },
+    {
+      "family": "F6 多足节肢/多腕头足 (待建族)",
+      "coverage": "约 2–3 个 6–8 足甲壳虫或无骨章鱼文明（步态/静水压触腕拓扑与 F2/F3 不相容）",
+      "status": "UNTESTED",
+      "est_archetype_cost": "既有生态首件估 4.5–6.0h（未测）"
+    },
+    {
+      "family": "F7 悬浮/晶体构造体 (按需可选)",
+      "coverage": "仅当设定含无肢悬浮或模块拼装文明时单列（零接触 IK，偏重物理漂浮与拼合态）",
+      "status": "UNTESTED_OPTIONAL",
+      "est_archetype_cost": "既有生态首件估 2.5–3.5h（未测）"
+    }
+  ],
+  "table_rows_cn": [
+    [
+      "F1 类人双足",
+      "E5/E7 (实测)",
+      "26 骨 (100% 复用)",
+      "素模 100% / 顶点 58.2%",
+      "步态/IK/持箱 70–85%",
+      "长摆蒙皮、专属手持工具弧",
+      "5.0–7.0h / 1.5–2.5h (省65–70%)"
+    ],
+    [
+      "F2 海生推进",
+      "G1/G2 (实测)",
+      "14 骨 (100% 复用)",
+      "独立剪影 0% / 光学 100%",
+      "3D浮力/行波推进 75%",
+      "新壳塑形、异构腹侧工具",
+      "6.5–9.5h* / 1.8–2.5h (省50–60%)"
+    ],
+    [
+      "F3 植物/真菌三脚架",
+      "R3 (本轮首测)",
+      "35 骨 (0%借骨, 独立)",
+      "首件新壳 / 场景+ORCO 100%",
+      "120°三足IK/藤须防穿/孢子",
+      "专属冠盖造型与采集末端",
+      "3.5–5.0h / 估1.5–2.2h (未测次件)"
+    ],
+    [
+      "F4 鸟类/反屈双足",
+      "待验证 (未测)",
+      "独立反屈膝+翼骨",
+      "复用场景/ORCO 100%",
+      "同族反屈步态/翼折",
+      "翼展遮挡、喙/爪持物",
+      "既有生态首件估 3.5–5.0h"
+    ],
+    [
+      "F5 兽类/爬行四足",
+      "待验证 (未测)",
+      "独立四足+柔脊骨",
+      "复用场景/ORCO 100%",
+      "同族对角步态/背驮",
+      "鞍具/口衔持物、尾巴平衡",
+      "既有生态首件估 4.0–5.5h"
+    ],
+    [
+      "F6 多足/头足异构",
+      "待验证 (未测)",
+      "独立 6-8 足/软触腕",
+      "复用场景/ORCO 100%",
+      "同族波浪多足/吸附",
+      "不可并入 F2 鳐翼或 F3 三足",
+      "既有生态首件估 4.5–6.0h"
+    ]
+  ]
+}

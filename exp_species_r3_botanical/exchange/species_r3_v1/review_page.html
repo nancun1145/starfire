@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>星火 R3 · 第三身体家族（植物/真菌搬运体）离线交互审片台</title>
+<style>
+  :root {
+    --bg: #11140f; --panel: #181c15; --border: #33402c;
+    --text: #ece8d8; --muted: #a6b496; --accent: #d9c07c;
+    --ok: #88e08a; --bad: #ff7a70; --moss: #98cc88;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; height: 100%; overflow-x: hidden; }
+  body.pure-mode header, body.pure-mode .sidebar, body.pure-mode .transport, body.pure-mode .tabs, body.pure-mode .hud-badge { display: none !important; }
+  body.pure-mode .main { padding: 0; overflow: hidden; }
+  body.pure-mode .stage-wrap { border: none; border-radius: 0; width: 100vw; height: 100vh; max-height: 100vh !important; aspect-ratio: auto; background: #000; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 7px 14px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 12px; }
+  header h1 { margin: 0; font-size: 14px; font-weight: 700; color: var(--accent); }
+  header .sub { color: var(--muted); font-size: 11px; }
+  .tabs { display: flex; gap: 6px; padding: 5px 14px; background: #141812; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .tab-btn { background: #1e241b; color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+  .tab-btn.active { background: #2c3825; border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .layout { display: grid; grid-template-columns: 1fr 350px; height: calc(100vh - 82px); }
+  body.pure-mode .layout { grid-template-columns: 1fr; height: 100vh; }
+  .main { display: flex; flex-direction: column; padding: 10px 14px; gap: 8px; overflow: auto; min-width: 0; }
+  .stage-wrap { position: relative; background: #090b08; border: 1px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16/9; max-height: 70vh; overflow: hidden; }
+  canvas#stage { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .hud-badge { position: absolute; top: 8px; left: 8px; background: rgba(17,20,15,0.88); border: 1px solid var(--border); border-radius: 5px; padding: 4px 9px; font-size: 11px; pointer-events: none; color: var(--accent); max-width: calc(100% - 16px); }
+  .hud-badge.trap { border-color: var(--bad); color: #ffbdb8; }
+  .transport { display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; flex-wrap: wrap; }
+  button.ctrl { background: #22291e; color: var(--text); border: 1px solid #3f4f36; border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 11px; }
+  button.ctrl.active { border-color: var(--accent); color: var(--accent); background: #333c26; font-weight: 700; }
+  button.ctrl.danger.active { border-color: var(--bad); color: var(--bad); background: #3f1d1b; }
+  input[type=range] { flex: 1; min-width: 110px; accent-color: var(--accent); }
+  .sidebar { background: var(--panel); border-left: 1px solid var(--border); padding: 8px 11px; overflow: auto; display: flex; flex-direction: column; gap: 7px; }
+  .card { background: #131711; border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; }
+  .card h3 { margin: 0 0 5px 0; font-size: 11px; color: var(--accent); letter-spacing: .03em; }
+  .kv { display: flex; justify-content: space-between; font-size: 11px; padding: 2px 0; border-bottom: 1px dashed #263122; gap: 6px; }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; text-align: right; }
+  .v.ok { color: var(--ok); } .v.bad { color: var(--bad); } .v.moss { color: var(--moss); }
+  .btn-row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .panel-view { display: none; }
+  .panel-view.active { display: block; }
+  .movies-grid { display: grid; grid-template-columns: 1fr; gap: 12px; max-width: 960px; }
+  .movie-card { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+  .movie-card video { width: 100%; border-radius: 4px; background: #000; }
+  .boards-grid { display: flex; flex-direction: column; gap: 12px; }
+  .board-card { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+  .board-card img { width: 100%; height: auto; border-radius: 4px; display: block; }
+  .states-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+  .state-card { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+  .state-card img { width: 100%; border-radius: 4px; display: block; }
+  table.cost { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  table.cost th, table.cost td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.cost th { background: #242e1f; color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>星火 R3 · 第三身体家族：植物/真菌搬运体与三大身体家族复用边界审片台</h1>
+    <div class="sub">35 骨独立三脚架骨架 (0% 借骨) · 0.001px 锁地防滑 · 零穿箱藤须 · 菌褶/孢子非面部三态交流 · ORCO F3+AO · L3 河港与 E5 同框</div>
+  </div>
+  <div class="btn-row">
+    <button id="btnPure" class="ctrl" title="快捷键 F">纯净审片 (F)</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="interactive">交互逐帧合片与反例</button>
+  <button class="tab-btn" data-tab="states">交流三态与 ORCO 近景</button>
+  <button class="tab-btn" data-tab="movies">无字 720p 短片 (2 支 MP4)</button>
+  <button class="tab-btn" data-tab="boards">4 张高清 QA 展板</button>
+  <button class="tab-btn" data-tab="matrix">三大身体家族 23 种族成本矩阵</button>
+</div>
+
+<div class="layout">
+  <div class="main">
+    <!-- TAB 1: Interactive 60f Harbor Compositor -->
+    <div id="tab-interactive" class="panel-view active">
+      <div class="stage-wrap">
+        <canvas id="stage" width="1280" height="720"></canvas>
+        <div id="hudBadge" class="hud-badge">加载中...</div>
+      </div>
+      <div class="transport">
+        <button id="btnPlay" class="ctrl">播放 (24fps)</button>
+        <button id="btnPrev" class="ctrl">−1f</button>
+        <button id="btnNext" class="ctrl">+1f</button>
+        <input id="scrubber" type="range" min="0" max="59" value="28" />
+        <span id="frameLabel" style="font-family:monospace;min-width:112px;text-align:right">f028 / 059</span>
+        <button id="kf05" class="ctrl">f005托载</button>
+        <button id="kf22" class="ctrl">f022俯身</button>
+        <button id="kf28" class="ctrl">f028落箱</button>
+        <button id="kf34" class="ctrl">f034孢子</button>
+        <button id="kf50" class="ctrl">f050回程</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: 3 Communication States & ORCO F3 Lookdev -->
+    <div id="tab-states" class="panel-view">
+      <div class="states-grid">
+        <div class="state-card">
+          <h3 style="margin:0 0 6px;color:var(--accent);font-size:12px">状态 1 · Carry 负重行进 (f010)</h3>
+          <img src="lookdev/state1_carry_f010.png" alt="Carry" />
+          <div style="font-size:11px;color:var(--muted);margin-top:5px">菌盖微压 −8°，0.8 Hz 慢呼吸微弱琥珀菌褶，双藤须紧抱箱壁。</div>
+        </div>
+        <div class="state-card">
+          <h3 style="margin:0 0 6px;color:var(--accent);font-size:12px">状态 2 · Handoff 卸货交接 (f029)</h3>
+          <img src="lookdev/state2_handoff_f029.png" alt="Handoff" />
+          <div style="font-size:11px;color:var(--muted);margin-top:5px">菌盖舒展上扬 +18.5°，3.2 Hz 暖金脉动 + 42 粒克制自然孢子微粒环（非霓虹）。</div>
+        </div>
+        <div class="state-card">
+          <h3 style="margin:0 0 6px;color:var(--accent);font-size:12px">状态 3 · Idle / Return 空载回程 (f048)</h3>
+          <img src="lookdev/state3_return_f048.png" alt="Return" />
+          <div style="font-size:11px;color:var(--muted);margin-top:5px">冠枝放松回正 +2.5°，孢子微光完全熄灭（0.0），藤须卷曲轻摆。</div>
+        </div>
+      </div>
+      <div class="states-grid" style="grid-template-columns:1fr 1fr">
+        <div class="state-card">
+          <h3 style="margin:0 0 6px;color:var(--bad);font-size:12px">对照 A · F1 平滑基础着色 (ORCO=0, AO=0)</h3>
+          <img src="lookdev/closeup_f010_f1_base.png" alt="F1 Base" />
+        </div>
+        <div class="state-card">
+          <h3 style="margin:0 0 6px;color:var(--ok);font-size:12px">对照 B · 静息锁定 ORCO F3 + Cycles AO (0% 笔触游动)</h3>
+          <img src="lookdev/closeup_f010_orco_f3.png" alt="ORCO F3" />
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Unmarked 720p24 MP4s -->
+    <div id="tab-movies" class="panel-view">
+      <div class="movies-grid">
+        <div class="movie-card">
+          <h3 style="margin:0 0 6px;color:var(--accent)">短片 1 · L3 青铜河港 60 帧作业循环：三脚架托载 → 俯身落箱 → 孢子交接 → 空载回程（720p24 无字）</h3>
+          <video id="vidHarbor" controls loop muted playsinline preload="auto" src="movies/r3_harbor_carry_handoff_60f_720p24_unmarked.mp4"></video>
+        </div>
+        <div class="movie-card">
+          <h3 style="margin:0 0 6px;color:var(--accent)">短片 2 · 近景环绕展示：三态非面部交流与静息锁定 ORCO F3+AO 厚涂笔触零游动（720p24 无字）</h3>
+          <video id="vidCloseup" controls loop muted playsinline preload="auto" src="movies/r3_closeup_turntable_and_states_720p24_unmarked.mp4"></video>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: 4 High-Res QA Boards -->
+    <div id="tab-boards" class="panel-view">
+      <div class="boards-grid">
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 1 · 灰模四视图剪影与移动 / 运货 / 交流三核心问题解剖</h3><img src="boards/r3_board1_gray_silhouette_and_3questions.png" alt="Board 1" /></div>
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 2 · Style E ORCO F3+AO 近景质感升级、交流三态与 6 关键帧交接</h3><img src="boards/r3_board2_orco_f3_lookdev_and_handoff_keyframes.png" alt="Board 2" /></div>
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 3 · L3 河港合片、E5 类人同框米制比例、前景木桩遮挡与 0 LSB 还底</h3><img src="boards/r3_board3_harbor_l3_composite_and_e5_scale.png" alt="Board 3" /></div>
+        <div class="board-card"><h3 style="margin:0 0 6px;color:var(--accent)">Board 4 · 60 帧接触/净空曲线、Trap 1 &amp; Trap 2 捕获实证与三大身体家族成本矩阵</h3><img src="boards/r3_board4_contact_gates_traps_and_3family_matrix.png" alt="Board 4" /></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Three-Body-Family 23-Species Cost Matrix -->
+    <div id="tab-matrix" class="panel-view">
+      <div class="card">
+        <h3>《星火》23 种族三大已验证身体家族与分族复用成本矩阵（严格区分实测 vs 估算）</h3>
+        <div id="matrixHost">加载中...</div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="card">
+      <h3>独立图层开关 (0 LSB 还底实证)</h3>
+      <div class="btn-row" style="margin-bottom:5px">
+        <button id="btnR3On" class="ctrl active">R3 动态层开</button>
+        <button id="btnR3Off" class="ctrl">R3 关 (0 LSB 还底)</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:5px">
+        <button id="btnShOn" class="ctrl active">太阳活影开</button>
+        <button id="btnShOff" class="ctrl">太阳活影关</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnE5Off" class="ctrl active">仅 R3 独演</button>
+        <button id="btnE5On" class="ctrl">E5 类人同框 (max影)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>机检拦截反例对照</h3>
+      <div class="btn-row">
+        <button id="trapNone" class="ctrl active">正常 PASS</button>
+        <button id="trap1" class="ctrl danger">Trap1: 穿板滑步</button>
+        <button id="trap2" class="ctrl danger">Trap2: 穿箱/借骨崩坏</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>当前帧实时遥测 (Cam_E0_Work)</h3>
+      <div class="kv"><span class="k">交流工作状态</span><span id="kvState" class="v moss">—</span></div>
+      <div class="kv"><span class="k">菌盖张角 / 发光</span><span id="kvComm" class="v moss">—</span></div>
+      <div class="kv"><span class="k">足底最低 Z / 穿透</span><span id="kvFoot" class="v ok">—</span></div>
+      <div class="kv"><span class="k">藤须箱体最小净空</span><span id="kvSdf" class="v ok">—</span></div>
+      <div class="kv"><span class="k">近桩 ID=5 遮挡</span><span id="kvPile" class="v ok">—</span></div>
+      <div class="kv"><span class="k">L3 均亮 / 影重叠</span><span id="kvLuma" class="v moss">—</span></div>
+    </div>
+
+    <div class="card">
+      <h3>R3 全 60 帧硬门禁实测摘要</h3>
+      <div id="auditSummary">加载中...</div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const hud = document.getElementById("hudBadge");
+  const scrubber = document.getElementById("scrubber");
+  const frameLabel = document.getElementById("frameLabel");
+
+  const state = {
+    frame: 28,
+    playing: false,
+    r3On: true,
+    shadowOn: true,
+    e5On: false,
+    trap: "none",
+    audit: null,
+    step1: null,
+    matrix: null,
+    plateImg: null,
+    traps: {},
+    imgCache: new Map(),
+    lastDrawMs: 0,
+  };
+
+  function pad3(n) { return String(n).padStart(3, "0"); }
+  function loadImg(src) {
+    if (state.imgCache.has(src)) return state.imgCache.get(src);
+    const p = new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error("Failed to load " + src));
+      im.src = src;
+    });
+    state.imgCache.set(src, p);
+    return p;
+  }
+  function setActive(ids, activeId) {
+    ids.forEach(id => document.getElementById(id).classList.toggle("active", id === activeId));
+  }
+
+  function syncButtons() {
+    setActive(["btnR3On", "btnR3Off"], state.r3On ? "btnR3On" : "btnR3Off");
+    setActive(["btnShOn", "btnShOff"], state.shadowOn ? "btnShOn" : "btnShOff");
+    setActive(["btnE5Off", "btnE5On"], state.e5On ? "btnE5On" : "btnE5Off");
+    setActive(["trapNone", "trap1", "trap2"], state.trap === "none" ? "trapNone" : state.trap);
+  }
+
+  async function renderFrame() {
+    const t0 = performance.now();
+    scrubber.value = String(state.frame);
+    frameLabel.textContent = "f" + pad3(state.frame) + " / 059";
+
+    let imgToDraw = null;
+    let badgeTxt = "";
+    let badgeCls = "hud-badge";
+
+    if (state.trap === "trap1") {
+      imgToDraw = state.traps.trap1;
+      badgeTxt = "FAIL_REJECT Trap 1: 关闭三主根足 IK 锁地 -> 足底穿板 -120mm，滑步超限捕获";
+      badgeCls = "hud-badge trap";
+    } else if (state.trap === "trap2") {
+      imgToDraw = state.traps.trap2;
+      badgeTxt = "FAIL_REJECT Trap 2: 藤须穿箱 (-64.0mm / 352顶点穿入) + 类人双足借骨强套导致第 3 根足失效重心倾倒 +28°";
+      badgeCls = "hud-badge trap";
+    } else if (!state.r3On) {
+      imgToDraw = state.plateImg;
+      badgeTxt = "R3 动态层关 — 精确还原 L3 青铜河港 plate_v1 静态清底 (Max Diff = 0 LSB)";
+    } else if (state.e5On) {
+      imgToDraw = await loadImg("replay_frames/copresence_e5/f" + pad3(state.frame) + ".jpg");
+      badgeTxt = "L3 河港跨物种同框 f" + pad3(state.frame) + " · R3 植物搬运体 + 只读 E5 类人搬运工 (max() 太阳影并集零双叠)";
+    } else if (!state.shadowOn) {
+      imgToDraw = await loadImg("replay_frames/solo_shadow_off/f" + pad3(state.frame) + ".jpg");
+      badgeTxt = "L3 河港 f" + pad3(state.frame) + " · R3 动态层开 / 栈桥太阳活影关";
+    } else {
+      imgToDraw = await loadImg("replay_frames/solo_shadow_on/f" + pad3(state.frame) + ".jpg");
+      badgeTxt = "L3 河港 f" + pad3(state.frame) + " · R3 植物/真菌三脚架搬运体 + T3 太阳活影 + 近桩深度遮挡 PASS";
+    }
+
+    if (imgToDraw) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(imgToDraw, 0, 0, canvas.width, canvas.height);
+    }
+    hud.textContent = badgeTxt;
+    hud.className = badgeCls;
+
+    if (state.step1 && state.audit) {
+      const f1 = state.step1.frames[state.frame];
+      const f4 = state.audit.frames[state.frame];
+      document.getElementById("kvState").textContent = f1.state + (f1.spore_t > 0.05 ? " (孢子环开)" : "");
+      document.getElementById("kvComm").textContent = f1.cap_flare_deg + "° / glow=" + f1.gill_glow;
+      document.getElementById("kvFoot").textContent = f1.leg_mesh_min_z_m.toFixed(4) + "m (" + f1.leg_penetration_mm.toFixed(2) + "mm)";
+      document.getElementById("kvSdf").textContent = "+" + f1.tendril_to_crate_min_sdf_mm.toFixed(1) + " mm (0穿)";
+      document.getElementById("kvPile").textContent = f4.solo.r3_occluded_by_near_piles_5_px + " px";
+      document.getElementById("kvLuma").textContent = f4.r3_l3_mean_luma_srgb + " sRGB / " + f4.copresence_e5.shadow_overlap_px + "px";
+    }
+    state.lastDrawMs = performance.now() - t0;
+  }
+
+  function renderSummary() {
+    const g = state.audit.gates;
+    const rows = [
+      ["独立第三身体家族", g.rig_independent_bones + " 骨 (0% 借骨)", "ok"],
+      ["足底穿板最大误差", g.foot_max_penetration_mm + " mm (<=10)", "ok"],
+      ["支撑相脚滑中位/最大", g.foot_stance_slip_median_px + " / " + g.foot_stance_slip_max_px + " px", "ok"],
+      ["藤须箱体最小净空", "+" + g.tendril_min_sdf_mm_60f + " mm (>=0)", "ok"],
+      ["卸箱贴地误差 f28-59", g.crate_landed_gap_mm_max.toFixed(3) + " mm", "ok"],
+      ["ORCO F3 近景 p95", g.orco_closeup_f1_p95_srgb + " -> " + g.orco_closeup_f3_p95_srgb + " sRGB", "ok"],
+      ["近桩 ID5 峰值遮挡", g.near_piles_id5_peak_occluded_px + " px (@f" + pad3(g.near_piles_id5_peak_frame) + ")", "ok"],
+      ["关层还底 / 影双叠", g.layer_off_60f_max_lsb + " LSB / excess=0.0", "ok"],
+    ];
+    document.getElementById("auditSummary").innerHTML = rows.map(
+      ([k, v, c]) => `<div class="kv"><span class="k">${k}</span><span class="v ${c}">${v}</span></div>`
+    ).join("");
+  }
+
+  function renderMatrix() {
+    const m = state.matrix;
+    let html = `<p style="font-size:12px;color:var(--muted);margin:0 0 8px">${m.methodology_note}</p>`;
+    html += `<table class="cost"><thead><tr><th>身体家族</th><th>验证状态</th><th>骨骼复用</th><th>网格/着色复用</th><th>可复用动作</th><th>不可复用与硬边界</th><th>首件 / 次件人时</th></tr></thead><tbody>`;
+    for (const r of m.table_rows_cn) {
+      html += `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`;
+    }
+    html += `</tbody></table>`;
+    html += `<h4 style="margin:12px 0 6px;color:var(--accent)">23 种族分族建族路线（拒绝 23×K 笛卡尔积盲算）</h4><table class="cost"><thead><tr><th>身体家族</th><th>覆盖范围</th><th>当前状态</th><th>建族/次件成本策略</th></tr></thead><tbody>`;
+    for (const s of m.remaining_23_species_grouping_strategy) {
+      html += `<tr><td><strong>${s.family}</strong></td><td>${s.coverage}</td><td>${s.status}</td><td>${s.est_archetype_cost}</td></tr>`;
+    }
+    html += `</tbody></table>`;
+    document.getElementById("matrixHost").innerHTML = html;
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel-view").forEach(v => v.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  document.getElementById("btnR3On").onclick = () => { state.r3On = true; state.trap = "none"; syncButtons(); renderFrame(); };
+  document.getElementById("btnR3Off").onclick = () => { state.r3On = false; state.trap = "none"; syncButtons(); renderFrame(); };
+  document.getElementById("btnShOn").onclick = () => { state.shadowOn = true; state.r3On = true; state.trap = "none"; syncButtons(); renderFrame(); };
+  document.getElementById("btnShOff").onclick = () => { state.shadowOn = false; state.r3On = true; state.e5On = false; state.trap = "none"; syncButtons(); renderFrame(); };
+  document.getElementById("btnE5Off").onclick = () => { state.e5On = false; state.r3On = true; state.trap = "none"; syncButtons(); renderFrame(); };
+  document.getElementById("btnE5On").onclick = () => { state.e5On = true; state.r3On = true; state.shadowOn = true; state.trap = "none"; syncButtons(); renderFrame(); };
+  document.getElementById("trapNone").onclick = () => { state.trap = "none"; syncButtons(); renderFrame(); };
+  document.getElementById("trap1").onclick = () => { state.trap = "trap1"; state.r3On = true; syncButtons(); renderFrame(); };
+  document.getElementById("trap2").onclick = () => { state.trap = "trap2"; state.r3On = true; syncButtons(); renderFrame(); };
+  document.getElementById("btnPrev").onclick = () => { state.frame = (state.frame + 59) % 60; renderFrame(); };
+  document.getElementById("btnNext").onclick = () => { state.frame = (state.frame + 1) % 60; renderFrame(); };
+  scrubber.oninput = () => { state.frame = Number(scrubber.value); renderFrame(); };
+  [[5,"kf05"],[22,"kf22"],[28,"kf28"],[34,"kf34"],[50,"kf50"]].forEach(([ff, id]) => {
+    document.getElementById(id).onclick = () => { state.frame = ff; state.trap = "none"; state.r3On = true; syncButtons(); renderFrame(); };
+  });
+
+  let playTimer = null;
+  document.getElementById("btnPlay").onclick = () => {
+    state.playing = !state.playing;
+    document.getElementById("btnPlay").textContent = state.playing ? "暂停" : "播放 (24fps)";
+    if (state.playing) {
+      playTimer = setInterval(() => { state.frame = (state.frame + 1) % 60; renderFrame(); }, 1000 / 24);
+    } else if (playTimer) { clearInterval(playTimer); playTimer = null; }
+  };
+
+  function togglePure(forceVal) {
+    const on = typeof forceVal === "boolean" ? forceVal : !document.body.classList.contains("pure-mode");
+    document.body.classList.toggle("pure-mode", on);
+    document.getElementById("btnPure").classList.toggle("active", on);
+  }
+  document.getElementById("btnPure").onclick = () => togglePure();
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "f" || e.key === "F") togglePure();
+    if (e.key === "Escape") togglePure(false);
+  });
+
+  window.__R3_QA__ = {
+    ready: false,
+    async setView(opts) {
+      if (opts.frame !== undefined) state.frame = opts.frame;
+      if (opts.r3On !== undefined) state.r3On = opts.r3On;
+      if (opts.shadowOn !== undefined) state.shadowOn = opts.shadowOn;
+      if (opts.e5On !== undefined) state.e5On = opts.e5On;
+      if (opts.trap !== undefined) state.trap = opts.trap;
+      if (opts.pure !== undefined) togglePure(opts.pure);
+      syncButtons();
+      await renderFrame();
+      return this.getState();
+    },
+    getState() {
+      return {
+        frame: state.frame, r3On: state.r3On, shadowOn: state.shadowOn,
+        e5On: state.e5On, trap: state.trap, lastDrawMs: Number(state.lastDrawMs.toFixed(2)),
+      };
+    },
+    sampleCanvasHash() {
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < d.length; i += 64) { h ^= d[i]; h = Math.imul(h, 16777619) >>> 0; }
+      return h.toString(16);
+    },
+    compareCanvasToPlateLsb() {
+      const off = document.createElement("canvas");
+      off.width = canvas.width; off.height = canvas.height;
+      const octx = off.getContext("2d");
+      octx.drawImage(state.plateImg, 0, 0, canvas.width, canvas.height);
+      const a = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const b = octx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let maxDiff = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        for (let c = 0; c < 3; c++) {
+          const df = Math.abs(a[i + c] - b[i + c]);
+          if (df > maxDiff) maxDiff = df;
+        }
+      }
+      return maxDiff;
+    },
+  };
+
+  async function boot() {
+    const [audit, step1, matrix] = await Promise.all([
+      fetch("data/r3_full_audit.json").then(r => r.json()),
+      fetch("data/r3_step1_rig_and_contact_audit.json").then(r => r.json()),
+      fetch("data/body_families_reuse_ledger.json").then(r => r.json()),
+    ]);
+    state.audit = audit;
+    state.step1 = step1;
+    state.matrix = matrix;
+    const [pImg, t1, t2] = await Promise.all([
+      loadImg("static/harbor_plate_720p.png"),
+      loadImg("traps/trap1_foot_penetration_and_slip.jpg"),
+      loadImg("traps/trap2_tendril_clip_and_biped_mismatch.jpg"),
+    ]);
+    state.plateImg = pImg;
+    state.traps = { trap1: t1, trap2: t2 };
+    renderSummary();
+    renderMatrix();
+    syncButtons();
+    await renderFrame();
+    window.__R3_QA__.ready = true;
+  }
+
+  boot().catch(err => {
+    console.error(err);
+    hud.textContent = "加载失败: " + err.message;
+    hud.className = "hud-badge trap";
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "schema": "starfire.species.r3.step2_lookdev_render.v1",
+  "generated_at_utc": "2026-12-17T03:14:20Z",
+  "elapsed_sec": 470.94,
+  "clip_render_sec": 419.07,
+  "clip_frames": 60,
+  "clip_resolution": [
+    1280,
+    720
+  ],
+  "key_stills": [
+    4,
+    14,
+    22,
+    28,
+    34,
+    52
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "starfire.species.r3.movies_manifest.v1",
+  "generated_at_utc": "2026-12-17T03:19:13Z",
+  "elapsed_sec": 18.65,
+  "codec": "libx264 (yuv420p, crf=17, preset=slow, +faststart)",
+  "movies": [
+    {
+      "file": "r3_harbor_carry_handoff_60f_720p24_unmarked.mp4",
+      "rel_path": "movies/r3_harbor_carry_handoff_60f_720p24_unmarked.mp4",
+      "description": "L3 Bronze River Harbor 60f Carry -> Crate Handoff -> Spore Signal -> Empty Return, unmarked 720p24",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "decoded_frames": 60,
+      "duration_sec": 2.5,
+      "unmarked": true,
+      "bytes": 484015,
+      "sha256": "30c46b6cc9edcb273e399bb61058961f199cf1e87994d8e0b254e9688d69c85f"
+    },
+    {
+      "file": "r3_closeup_turntable_and_states_720p24_unmarked.mp4",
+      "rel_path": "movies/r3_closeup_turntable_and_states_720p24_unmarked.mp4",
+      "description": "Close-Up Orbiting Daylight Showcase of 3 Non-Facial Comm States & Rest-Locked ORCO F3+AO, unmarked 720p24",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "decoded_frames": 60,
+      "duration_sec": 2.5,
+      "unmarked": true,
+      "bytes": 2268011,
+      "sha256": "3bbbfe5d4cb4713586be4a8b6f3db4b23f64d0081b3b9a9f4a200bc0afa8682f"
+    }
+  ]
+}

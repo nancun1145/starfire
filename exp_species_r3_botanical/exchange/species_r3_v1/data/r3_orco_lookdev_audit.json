@@ -1,0 +1,49 @@
+{
+  "schema": "starfire.species.r3.orco_lookdev_audit.v1",
+  "f1_base_smooth": {
+    "mean_luma": 111.5,
+    "p95_luma": 198.0,
+    "std_luma": 54.4,
+    "warm_gill_px": 94434,
+    "gill_mean_luma": 163.5,
+    "gill_r_over_b": 1.63
+  },
+  "orco_f3_plus_ao": {
+    "mean_luma": 91.5,
+    "p95_luma": 166.4,
+    "std_luma": 48.7,
+    "warm_gill_px": 108435,
+    "gill_mean_luma": 147.5,
+    "gill_r_over_b": 1.77
+  },
+  "p95_highlight_delta_srgb": -31.6,
+  "orco_highlight_controlled_pass": true,
+  "communication_3_states_measured": {
+    "Carry_f010": {
+      "mean_luma": 70.9,
+      "p95_luma": 154.5,
+      "std_luma": 47.0,
+      "warm_gill_px": 58525,
+      "gill_mean_luma": 147.4,
+      "gill_r_over_b": 1.58
+    },
+    "Handoff_f029_SporeSignal": {
+      "mean_luma": 101.9,
+      "p95_luma": 206.5,
+      "std_luma": 57.1,
+      "warm_gill_px": 108739,
+      "gill_mean_luma": 171.4,
+      "gill_r_over_b": 1.71
+    },
+    "Return_f048_Extinguished": {
+      "mean_luma": 56.6,
+      "p95_luma": 133.3,
+      "std_luma": 34.6,
+      "warm_gill_px": 14850,
+      "gill_mean_luma": 145.4,
+      "gill_r_over_b": 1.55
+    },
+    "handoff_vs_return_gill_px_ratio": 7.32,
+    "distinct_3_state_readability_pass": true
+  }
+}
