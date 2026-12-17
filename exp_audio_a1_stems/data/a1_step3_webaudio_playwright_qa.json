@@ -1,0 +1,22 @@
+{
+  "schema": "starfire.a1.webaudio_playwright_qa.v1",
+  "decoded_stems": 18,
+  "expected_stems": 18,
+  "audio_context_state": "running",
+  "audio_context_sample_rate": 48000,
+  "http_errors": 0,
+  "console_errors": 0,
+  "page_errors": 0,
+  "transitions_tested": [
+    "land_bronze",
+    "land_iron",
+    "prosperity_88",
+    "evt_anvil",
+    "ocean_crossfade",
+    "evt_beacon",
+    "space_crossfade",
+    "evt_dyson",
+    "land_return"
+  ],
+  "pass": true
+}

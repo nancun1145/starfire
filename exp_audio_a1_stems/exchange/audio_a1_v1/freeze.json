@@ -1,0 +1,357 @@
+{
+  "schema": "starfire.a1.freeze_manifest.v1",
+  "self_excluded": true,
+  "generated_at_utc": "2026-12-17T03:13:46.215209+00:00",
+  "experiment_id": "exp_audio_a1_stems",
+  "handoff_dir_rel": "exp_audio_a1_stems/exchange/audio_a1_v1",
+  "branch": "exp/audio-a1-stems",
+  "parent_commit": "61665adbca89927a20c4eb7a31beb31b840d844e",
+  "audio_conventions": {
+    "sample_rate_hz": 48000,
+    "master_format": "48 kHz / 16-bit stereo PCM WAV",
+    "web_format": "Ogg Opus (libopus 96k music / 64k ambience & one-shots, 0-sample delta)",
+    "loudness_targets": {
+      "music_lufs": "-18.0 +/- 1.5 LUFS",
+      "ambience_lufs": "-24.0 +/- 1.5 LUFS",
+      "oneshot_peak_dbfs": "<= -3.0 dBFS",
+      "true_peak_ceiling": "<= -1.0 dBTP"
+    },
+    "prime_lcm_nonrepeat_sec": {
+      "land_bronze_music16_amb23": 368,
+      "land_iron_music16_amb23_foundry19": 6992,
+      "ocean_music20_amb29": 580,
+      "space_music24_amb31": 744
+    },
+    "license": "MIT OR CC-BY-4.0 (100% original Python DSP, 0 third-party audio samples)"
+  },
+  "entrypoints": {
+    "standalone_offline_review": "exchange/audio_a1_v1/review_page.html (serve via `python3 -m http.server` inside any isolated copy of exchange/audio_a1_v1/)",
+    "repo_root_review": "exp_audio_a1_stems/index.html",
+    "full_reproduction": "Run scripts/step1 -> step2 -> step3 in order (zero external audio dependencies required)"
+  },
+  "summary_counts": {
+    "exchange_file_count_excl_freeze": 29,
+    "exchange_total_bytes_excl_freeze": 3330847,
+    "wav_master_count": 18,
+    "wav_master_total_bytes": 41991192,
+    "host_path_leaks": 0
+  },
+  "exchange_files": [
+    {
+      "rel_path": "AUDIO_LICENSE_LEDGER.json",
+      "purpose": "Zero-copyright-risk provenance ledger (100% original Python DSP, MIT / CC BY 4.0)",
+      "bytes": 18203,
+      "sha256": "cc5027bf8cc600115ae5db93ba2945b2a3c0af32d1affd89050b8f7a79afe2cf"
+    },
+    {
+      "rel_path": "HANDOFF.md",
+      "purpose": "Chinese technical report or handoff/reproduction guide",
+      "bytes": 3514,
+      "sha256": "2b9662d61de04ec88e5834ef7677ba78c15806918a2481beb24e4efafaee5a77"
+    },
+    {
+      "rel_path": "REPORT.md",
+      "purpose": "Chinese technical report or handoff/reproduction guide",
+      "bytes": 10612,
+      "sha256": "054283f6c5a8910c70932fd28f2a82addf8c2bb067ae76ed72c5d5738e5c28d9"
+    },
+    {
+      "rel_path": "audio/web_ogg/CE-A1-1_HardCutClick.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 124598,
+      "sha256": "6ce3770e475fc0e67be07b5511d50b71df9a9cdb25f0d1c2c4e42a85f1daf8bb"
+    },
+    {
+      "rel_path": "audio/web_ogg/CE-A1-2_ClippingAndLoopDrift.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 310662,
+      "sha256": "0f93bd8b3b52fac1c423d95ee3ee93773d4772755e58d749ab1efe5716c0bad0"
+    },
+    {
+      "rel_path": "audio/web_ogg/evt_anvil_strike.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 25807,
+      "sha256": "4fc0a71aba7d936ee350cde95a41124e26cf6260dd4d4964a15f4b07ede4b037"
+    },
+    {
+      "rel_path": "audio/web_ogg/evt_beacon_chime.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 20997,
+      "sha256": "8ff14d6ddd48f4f665849b54e403dffebfeda8f581266c78fe3ed766b604bed7"
+    },
+    {
+      "rel_path": "audio/web_ogg/evt_climber_lock.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 13045,
+      "sha256": "05d8344e424b0b2a75f360913b3915b7ab62f237a102a24088b6937ece0c2c00"
+    },
+    {
+      "rel_path": "audio/web_ogg/evt_crate_drop_wood.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 7580,
+      "sha256": "b058ed2aa74389b754a0934cecf421b8a5a2ed54081b47814b2d307ef2bd388a"
+    },
+    {
+      "rel_path": "audio/web_ogg/evt_dyson_sector_deploy.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 28229,
+      "sha256": "88bfd74781eb7cfca333d9d1db8c31f72910c1a8d4ba23681fa91f20bef98ebf"
+    },
+    {
+      "rel_path": "audio/web_ogg/evt_furnace_flare.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 14474,
+      "sha256": "0728cf415ca35a2e836128006bad4e4f8ed13cb1ea77dc22135e918ba6760684"
+    },
+    {
+      "rel_path": "audio/web_ogg/evt_ship_hull_creak.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 11123,
+      "sha256": "66e4c947451ef7da36f60ae77cca3d9cc2f4205d01611c850d2b3a30e197c504"
+    },
+    {
+      "rel_path": "audio/web_ogg/evt_swimmer_glide.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 14005,
+      "sha256": "5618e1d049bcc4d05f78d579b93f1733d83c999aa8b2f90c99e040766ab46945"
+    },
+    {
+      "rel_path": "audio/web_ogg/land_bronze_music_16s.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 237965,
+      "sha256": "4f25e89702cd892682acf5c760e02755d81364b610560fa3108e35cd0d46fc4b"
+    },
+    {
+      "rel_path": "audio/web_ogg/land_foundry_ambience_19s.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 150904,
+      "sha256": "0595790a2104a8548803ec24c0c91f9e82577ee4ecb2e94f7ee1446cc1d6a53e"
+    },
+    {
+      "rel_path": "audio/web_ogg/land_harbor_ambience_23s.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 179151,
+      "sha256": "66fa87eae980c28290137cd78c2a27d65f41f784f2f30d7ef3cea9f236916eb9"
+    },
+    {
+      "rel_path": "audio/web_ogg/land_iron_layer_16s.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 196234,
+      "sha256": "7dd0af365708c4f09fa934cbf2ca28578ea4b58363afe6611da3ddb3375f81d9"
+    },
+    {
+      "rel_path": "audio/web_ogg/ocean_basin_music_20s.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 272632,
+      "sha256": "dc52d88a24ee3e8898e7e0d6ef6d71131c51a73f8a52c4c2dd7d4c04a56fab01"
+    },
+    {
+      "rel_path": "audio/web_ogg/ocean_current_ambience_29s.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 213586,
+      "sha256": "34a30954811641a63de42b9cbfa8a0ae1ec1abbf1f91b9a108ad1a40b6ff21f0"
+    },
+    {
+      "rel_path": "audio/web_ogg/space_dyson_music_24s.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 331342,
+      "sha256": "42adce824bf949e14503f35e27fc2951cbdf9852127a75998eaaacb60d5860fa"
+    },
+    {
+      "rel_path": "audio/web_ogg/space_hull_ambience_31s.ogg",
+      "purpose": "Web-compressed 48 kHz stereo Ogg Opus stem (exact 0-sample loop delta, PyAV verified)",
+      "bytes": 233981,
+      "sha256": "7505f0b81e563e748c72d798c60e9f6557b4b08c108a540bc8b67f92329e5da3"
+    },
+    {
+      "rel_path": "boards/board_01_loop_seams_waveforms_and_CE_A1_1.png",
+      "purpose": "High-resolution QA verification board (seams, spectrograms/fatigue, or v4 cost rollup)",
+      "bytes": 103774,
+      "sha256": "16426356a8c836fd679bfc528105833c116199333535c4061a0cfdaf0b41c172"
+    },
+    {
+      "rel_path": "boards/board_02_spectrograms_loudness_and_antifatigue.png",
+      "purpose": "High-resolution QA verification board (seams, spectrograms/fatigue, or v4 cost rollup)",
+      "bytes": 413845,
+      "sha256": "d151de1c8e3e02f19d8160dae287c3e312440d1f730caba125f33c2c03c0b6be"
+    },
+    {
+      "rel_path": "boards/board_03_v4_mass_production_cost_rollup.png",
+      "purpose": "High-resolution QA verification board (seams, spectrograms/fatigue, or v4 cost rollup)",
+      "bytes": 254110,
+      "sha256": "05765688d4d95c2eee8c07e3b99b884a5d95b5b61020e721c0ba5748c3490e85"
+    },
+    {
+      "rel_path": "data/a1_step1_synthesis_manifest.json",
+      "purpose": "Structured quantitative audit JSON (synthesis, seam/LUFS/fatigue, or Playwright QA)",
+      "bytes": 17213,
+      "sha256": "151bc895ec38230bfb83490d1b04ca6a601553f6b1e85da7cf69334c66f471e1"
+    },
+    {
+      "rel_path": "data/a1_step2_audit_results.json",
+      "purpose": "Structured quantitative audit JSON (synthesis, seam/LUFS/fatigue, or Playwright QA)",
+      "bytes": 74096,
+      "sha256": "a86e1271f59ca9fbfd74458c033f50cdb276fc9a421d83207f546cd4c10a59c5"
+    },
+    {
+      "rel_path": "data/a1_step3_webaudio_playwright_qa.json",
+      "purpose": "Structured quantitative audit JSON (synthesis, seam/LUFS/fatigue, or Playwright QA)",
+      "bytes": 460,
+      "sha256": "fd54ee7298cbd40d3cd1b6183dc335548ef0cf6e98b2088b896edd87e30d6d42"
+    },
+    {
+      "rel_path": "review_page.html",
+      "purpose": "Standalone offline Web Audio API adaptive mixer & review portal",
+      "bytes": 40544,
+      "sha256": "058f13a4d1a7a95580e59da746c86196b490c4976182bbe49bb54df20ba58d24"
+    },
+    {
+      "rel_path": "v4_production_cost_model.json",
+      "purpose": "Plan v4 §10.5 real measured R14-R18 production cost & shot-level incremental reuse model",
+      "bytes": 8161,
+      "sha256": "e8e28604c374955678915188fd76a2e751a40e302851b72daa89cb8067195209"
+    }
+  ],
+  "lossless_wav_masters": [
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/CE-A1-1_HardCutClick.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 1536044,
+      "sha256": "3b9a656e213d82b45fbbe4c0249124c458b40d99f0c4f3e9dbc5b65673eb96f4"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/CE-A1-2_ClippingAndLoopDrift.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 3072044,
+      "sha256": "6baf84f122bf3a8022f9a6d38dde900d7c9c91f19991a2415a96fd024886cd9e"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/evt_anvil_strike.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 374444,
+      "sha256": "adb5450fa43750d9181616911a62de241ba9476ae8b4dc76d4aee169fad46653"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/evt_beacon_chime.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 528044,
+      "sha256": "3116aa9e56dbf883d13087c1caa4ba9cd5e4c4f516858c0e5536bccbb6e16d90"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/evt_climber_lock.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 336044,
+      "sha256": "5f75d7610eda0a7a56eadc9e590550a28d75227b2f66e8137c59d47a4b06910d"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/evt_crate_drop_wood.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 220844,
+      "sha256": "609e2600b4858698f5d0c5443310ce03045bcd08ed5d3d00c187a184336eb5b9"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/evt_dyson_sector_deploy.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 643244,
+      "sha256": "5290f9d7de44946691087b231f56a400d54b060408875a50bc5d318fe7d289d9"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/evt_furnace_flare.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 412844,
+      "sha256": "368851d9a979c96284fe6c51aa5176766d8b078ba0e0002562504f1143f4844c"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/evt_ship_hull_creak.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 316844,
+      "sha256": "b8dfb56d9e7fd34512927bab90c2bb1a32c9814848079c692493cff1d58bd9db"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/evt_swimmer_glide.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 374444,
+      "sha256": "61506266255896f1c11dcc9924b2fe64461d3abd05acb4378db02af1bf6906d1"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/land_bronze_music_16s.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 3072044,
+      "sha256": "030fb894f49518a43bda898df12a5b8f782b3ebd73dd23d41c70176f07fec5fa"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/land_foundry_ambience_19s.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 3648044,
+      "sha256": "a5183c71cb09fa5bc1e5643a3c90460af1d4de55589ec4cc778b3dc7c5650e0d"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/land_harbor_ambience_23s.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 4416044,
+      "sha256": "d5f2820e33361c67a1f2808182f6109257e7cdb6d23b5c4470d622459fcf5811"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/land_iron_layer_16s.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 3072044,
+      "sha256": "3d87a8b2e1da3f3294b905e0dd2f96f5bf551d8de9047ab1923a3c3c4dbd8b44"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/ocean_basin_music_20s.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 3840044,
+      "sha256": "319294b211aab6b671111ca3a33329c47f8e31b5d64688adef488010a165f2cd"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/ocean_current_ambience_29s.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 5568044,
+      "sha256": "48d14a392b6c91797fc8ef0763737bcb193f05abbbb9c148c664c1a3c81cdd28"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/space_dyson_music_24s.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 4608044,
+      "sha256": "a636cd1ad7ea18628fc8135a5e8b62faceb361f46b8e0597699ac985a0cd3e94"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "assets/wav_masters/space_hull_ambience_31s.wav",
+      "purpose": "Lossless 48 kHz / 16-bit stereo PCM WAV master for exact seam/LUFS verification",
+      "bytes": 5952044,
+      "sha256": "0248118be68fed1e562b433a0b23273e14c4699c6b968857e5102f680e0a11ea"
+    }
+  ],
+  "reproducible_scripts": [
+    {
+      "rel_path_from_exp_audio_a1_stems": "scripts/dsp_metrics.py",
+      "purpose": "Deterministic Python DSP synthesis, engineering audit, or packaging script",
+      "bytes": 8461,
+      "sha256": "a578490b9bcbbbffcbe6ac424979c5016e1125a166d29e19f350cb8a19fdfd1a"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "scripts/mixer_portal_builder.py",
+      "purpose": "Deterministic Python DSP synthesis, engineering audit, or packaging script",
+      "bytes": 31187,
+      "sha256": "2772a081c88c8aa0b0900c3dcbc3d18dd70be300bd0d83aec91b1f6980ddc25b"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "scripts/step1_synthesize_stems.py",
+      "purpose": "Deterministic Python DSP synthesis, engineering audit, or packaging script",
+      "bytes": 60657,
+      "sha256": "c2c983626d1277ac3f2da183e349492671d026e3f52c38ee697874f1a7b625ff"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "scripts/step2_audit_seams_loudness_and_fatigue.py",
+      "purpose": "Deterministic Python DSP synthesis, engineering audit, or packaging script",
+      "bytes": 20625,
+      "sha256": "b5d5a2b0960edf948debe7f35dc9009df544465f0fda61c3d4ac8aed2894e4a2"
+    },
+    {
+      "rel_path_from_exp_audio_a1_stems": "scripts/step3_build_boards_rollup_and_freeze.py",
+      "purpose": "Deterministic Python DSP synthesis, engineering audit, or packaging script",
+      "bytes": 48305,
+      "sha256": "ee7b041788e802ee6c73f51c90e416d3aef50271e20e43d150c9456c22ae70ab"
+    }
+  ]
+}

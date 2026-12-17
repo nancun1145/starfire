@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星火 05 · A1 多生态自适应音频混音台与 Plan v4 10.5 实测成本总表</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131a26;
+    --panel2: #1a2334;
+    --border: #2a374e;
+    --text: #e9eff8;
+    --muted: #93a4be;
+    --gold: #f0b857;
+    --mint: #57e3a5;
+    --sky: #70c1fa;
+    --coral: #f87d70;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 22px 26px 60px;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", "PingFang SC", sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1460px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #131c2e 0%, #1c2638 55%, #261e16 100%);
+    border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; margin-bottom: 18px;
+  }
+  h1 { margin: 0 0 6px; font-size: 21px; color: #fff; }
+  h2 { margin: 0 0 6px; font-size: 17px; color: #fff; }
+  .sub { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  .verdict {
+    background: rgba(87,227,165,0.08); border: 1px solid rgba(87,227,165,0.35);
+    border-radius: 10px; padding: 11px 15px; font-size: 13.5px;
+  }
+  .verdict strong { color: var(--mint); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 11px; margin-top: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
+  .kpi .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .kpi .v { font-size: 17px; font-weight: 700; color: var(--gold); margin-top: 2px; }
+  .kpi .v.mint { color: var(--mint); }
+  .kpi .v.sky { color: var(--sky); }
+  section {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 22px; margin-bottom: 18px;
+  }
+  .note { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+  .mixer-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+  .ctrl-card {
+    background: #0e1420; border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px;
+  }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 11px; }
+  .ctrl-label { font-size: 12px; font-weight: 700; color: var(--sky); width: 100%; margin-bottom: 2px; }
+  button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+  }
+  button:hover { border-color: var(--sky); }
+  button.primary { background: #1d4436; border-color: var(--mint); color: var(--mint); }
+  button.active { background: #223552; border-color: var(--mint); color: var(--mint); }
+  button.gold.active { background: #3b2d14; border-color: var(--gold); color: var(--gold); }
+  button.coral { border-color: #6b3430; color: var(--coral); }
+  button.coral.active { background: #3c1b19; border-color: var(--coral); }
+  button.mini { padding: 4px 9px; font-size: 11.5px; }
+  input[type=range] { width: 220px; accent-color: var(--gold); }
+  canvas { width: 100%; height: 158px; display: block; background: #070b12; border: 1px solid var(--border); border-radius: 8px; }
+  .meter-bar { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; font-family: ui-monospace, monospace; }
+  .meter-bar b { color: var(--mint); }
+  .status-line { font-size: 12px; color: var(--gold); margin-top: 8px; min-height: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { color: var(--muted); background: #101623; }
+  td.num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+  tr.ce-row { background: rgba(248,125,112,0.06); }
+  .ok { background: rgba(87,227,165,0.14); color: var(--mint); padding: 2px 7px; border-radius: 5px; font-weight: 700; font-size: 11px; }
+  .bad-ce { background: rgba(248,125,112,0.18); color: var(--coral); padding: 2px 7px; border-radius: 5px; font-weight: 700; font-size: 11px; }
+  .pill { padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+  .pill.measured { background: rgba(87,227,165,0.14); color: var(--mint); }
+  .pill.measured_plus_extrapolated { background: rgba(240,184,87,0.16); color: var(--gold); }
+  .muted { color: var(--muted); font-size: 11.5px; }
+  code { background: #1a2335; padding: 1px 5px; border-radius: 4px; font-size: 11.5px; color: var(--sky); }
+  .boards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .bcard { background: #0d121d; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .bcard .bh { padding: 8px 11px; font-size: 12.5px; font-weight: 700; color: var(--sky); border-bottom: 1px solid var(--border); }
+  .bcard img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+  .lightbox {
+    display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(5,8,14,0.95);
+    padding: 20px; align-items: center; justify-content: center; flex-direction: column;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 88vh; border: 1px solid var(--border); border-radius: 6px; }
+  .lightbox .cap { color: var(--text); margin-top: 8px; font-size: 13px; }
+  @media (max-width: 1020px) { .mixer-grid, .boards-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>星火 05 · A1 多生态自适应分轨音频混音台 & Plan v4 10.5 实测量产成本总表</h1>
+    <p class="sub">
+      独立离线交接包 <code>exchange/audio_a1_v1/</code> ｜ 100% 自主确定性 Python DSP 物理建模合成（MIT / CC BY 4.0，零第三方音频版权风险）｜ 推荐通过 <code>python3 -m http.server</code> 启动以支持 Web Audio <code>fetch/decodeAudioData</code>
+    </p>
+    <div class="verdict">
+      <strong>总判（PASS）：</strong>全部 16 条生产分轨（8 条无缝循环 + 8 条事件短音）100% 通过接缝 0 爆音、LUFS/TruePeak 0 削波、PyAV 0 采样偏差与青铜↔铁器 <code>0.0 ms</code> 锁相门禁；2 条负向反例（<code>CE-A1-1</code> 硬切爆音 / <code>CE-A1-2</code> 削波+180 ms 错拍）均被自动检出；3 生态网页压缩总交付仅 <strong>1905.33 KiB（1.86 MiB）</strong>，60 s 自相关峰值最高降 <strong>-56.7%</strong>。<em>（未测项声明：本轮为无头 Linux 环境，真人佩戴耳机乐感与长时耐听盲测待线下复核。）</em>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">3 生态压缩交付（16 条 OGG Opus）</div><div class="v mint">1905.3 KiB (1.86 MiB)</div></div>
+      <div class="kpi"><div class="k">8 条循环轨最大接缝跳变 / RMS 差</div><div class="v mint">0.00049 / 0.121 dB (0 爆音)</div></div>
+      <div class="kpi"><div class="k">青铜↔铁器锁相 / 满载峰值余量</div><div class="v mint">0.0 ms / -3.80 dBTP</div></div>
+      <div class="kpi"><div class="k">60s 自相关抗疲劳（朴素 0.998→）</div><div class="v sky">陆 0.68 · 海 0.43 · 空 0.71</div></div>
+      <div class="kpi"><div class="k">版权零风险台账 / 负向反例</div><div class="v">18/18 原创 DSP · CE-A1-1/2 全捕获</div></div>
+    </div>
+  </header>
+
+  <section id="sec-mixer">
+    <h2>1. Web Audio API 实时自适应混音器（生态 1.2s 等功率淡变 · 青铜/铁器锁相 · 繁荣度 · 可见事件）</h2>
+    <p class="note">所有循环轨按非同步质数周期独立循环（陆地 LCM 368s / 铁器 6992s · 深海 580s · 太空 744s），青铜与铁器音乐轨同钟启动零拍点偏移。</p>
+    <div class="mixer-grid">
+      <div class="ctrl-card">
+        <div class="ctrl-row">
+          <div class="ctrl-label">引擎与主控</div>
+          <button id="btn-engine" class="primary" onclick="toggleEngine()">▶ 启动自适应混音引擎（解码 18 条 OGG）</button>
+          <button id="btn-auto-evt" onclick="toggleAutoEvents()">泊松事件自动调度: 关</button>
+          <label style="font-size:12px;color:var(--muted)">主音量 <input id="rng-master" type="range" min="0" max="100" value="80" style="width:110px" oninput="updateMixParams()"></label>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-label">生态切换（1.2 s Equal-Power 交叉淡化，零爆音）</div>
+          <button id="btn-b-land" class="active" onclick="setBiome('land')">陆地河港 (16s / 23s / 19s)</button>
+          <button id="btn-b-ocean" onclick="setBiome('ocean')">深海洋流 (20s / 29s)</button>
+          <button id="btn-b-space" onclick="setBiome('space')">太空戴森 (24s / 31s)</button>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-label">时代与繁荣度（陆地青铜↔铁器锁相叠入 · 繁荣度调制织体明度与铸坊/环境层）</div>
+          <button id="btn-era-bronze" class="gold active" onclick="setEra('bronze')">青铜时代 (Bronze)</button>
+          <button id="btn-era-iron" class="gold" onclick="setEra('iron')">铁器时代叠层 (Iron Sync 0.0 ms)</button>
+          <label style="font-size:12px;color:var(--muted)">繁荣度 <span id="lbl-prosp" style="color:var(--gold);font-weight:700">65%</span>
+            <input id="rng-prosp" type="range" min="0" max="100" value="65" oninput="updateMixParams()">
+          </label>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-label">可见事件短音即时触发（带 ±3% 微音高防重复）</div>
+          <button id="btn-evt-crate" onclick="triggerEvent('evt_crate_drop_wood')">货箱落木栈桥</button>
+          <button id="btn-evt-creak" onclick="triggerEvent('evt_ship_hull_creak')">靠泊木舷嘎吱</button>
+          <button id="btn-evt-anvil" onclick="triggerEvent('evt_anvil_strike')">铁砧锻打共鸣</button>
+          <button id="btn-evt-flare" onclick="triggerEvent('evt_furnace_flare')">高炉火焰喷涌</button>
+          <button id="btn-evt-swim" onclick="triggerEvent('evt_swimmer_glide')">深海游动脉冲</button>
+          <button id="btn-evt-beacon" onclick="triggerEvent('evt_beacon_chime')">U1 洋流信标</button>
+          <button id="btn-evt-clamp" onclick="triggerEvent('evt_climber_lock')">电梯攀爬锁止</button>
+          <button id="btn-evt-dyson" onclick="triggerEvent('evt_dyson_sector_deploy')">戴森扇区展开</button>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-label">负向质检反例直听对照（验证质检脚本抓出的真实瑕疵）</div>
+          <button id="btn-ce1" class="coral" onclick="auditionSeam('CE-A1-1_HardCutClick')">试听反例 CE-A1-1（接缝硬切爆音）</button>
+          <button id="btn-ce2" class="coral" onclick="auditionOneShot('CE-A1-2_ClippingAndLoopDrift')">试听反例 CE-A1-2（削波+180ms错拍）</button>
+        </div>
+        <div id="status-line" class="status-line">状态：就绪（点击“启动自适应混音引擎”加载并解码全部 18 条 OGG Opus 分轨）</div>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-label">实时示波器 + 频谱包络（Web Audio AnalyserNode）</div>
+        <canvas id="scope-canvas" width="640" height="168"></canvas>
+        <div class="meter-bar">
+          <span>当前生态: <b id="m-biome">land</b></span>
+          <span>时代: <b id="m-era">bronze</b></span>
+          <span>已解码分轨: <b id="m-loaded">0 / 18</b></span>
+          <span>瞬时 RMS: <b id="m-rms">-inf dB</b></span>
+          <span>瞬时峰值: <b id="m-pk">-inf dB</b></span>
+        </div>
+        <div class="note" style="margin-top:10px">
+          <strong>设计说明：</strong>混音器内部对陆地双轨（<code>land_bronze_music_16s</code> 与 <code>land_iron_layer_16s</code>）采用同一 <code>AudioContext.currentTime</code> 同步起播，时代切换仅通过 <code>GainNode</code> 平滑淡入/淡出，彻底避免拍点漂移；生态切换通过 <code>setValueCurveAtTime</code> 执行 <code>1.2 s</code> 等功率 <code>cos/sin</code> 交叉淡化，避免音量凹陷或切换爆音。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-seams">
+    <h2>2. 全部 8 条循环分轨接缝与响度硬门禁实测表（含 CE-A1-1 负向对照与接缝试听）</h2>
+    <p class="note">硬门禁：采样跳变 ≤ 0.002（-54 dBFS）、10 ms RMS 跳变 ≤ 0.5 dB、&gt;4 kHz 爆音 = 0、音乐 -18 ± 1.5 LUFS、环境 -24 ± 1.5 LUFS、真峰值 ≤ -1.0 dBTP、削波 = 0。</p>
+    <table>
+      <thead>
+        <tr>
+          <th>分轨 ID</th><th>周期</th><th>OGG 体积</th><th>综合响度</th><th>4× 真峰值</th>
+          <th>跨接缝跳变</th><th>10ms RMS 差</th><th>&gt;4k 爆音</th><th>判定</th><th>接缝试听</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class=""><td><code>land_bronze_music_16s</code></td><td class="num">16.0 s</td><td class="num">232.4 KiB</td><td class="num">-18.04 LUFS</td><td class="num">-7.34 dBTP</td><td class="num">0.00030</td><td class="num">0.121 dB</td><td class="num">0</td><td><span class="ok">PASS</span></td><td><button class="mini" onclick="auditionSeam('land_bronze_music_16s')">跳接缝前 2s 试听</button></td></tr>
+<tr class=""><td><code>land_iron_layer_16s</code></td><td class="num">16.0 s</td><td class="num">191.6 KiB</td><td class="num">-17.98 LUFS</td><td class="num">-6.89 dBTP</td><td class="num">0.00049</td><td class="num">0.109 dB</td><td class="num">0</td><td><span class="ok">PASS</span></td><td><button class="mini" onclick="auditionSeam('land_iron_layer_16s')">跳接缝前 2s 试听</button></td></tr>
+<tr class=""><td><code>ocean_basin_music_20s</code></td><td class="num">20.0 s</td><td class="num">266.2 KiB</td><td class="num">-18.01 LUFS</td><td class="num">-7.23 dBTP</td><td class="num">0.00006</td><td class="num">0.012 dB</td><td class="num">0</td><td><span class="ok">PASS</span></td><td><button class="mini" onclick="auditionSeam('ocean_basin_music_20s')">跳接缝前 2s 试听</button></td></tr>
+<tr class=""><td><code>space_dyson_music_24s</code></td><td class="num">24.0 s</td><td class="num">323.6 KiB</td><td class="num">-18.00 LUFS</td><td class="num">-7.94 dBTP</td><td class="num">0.00006</td><td class="num">0.015 dB</td><td class="num">0</td><td><span class="ok">PASS</span></td><td><button class="mini" onclick="auditionSeam('space_dyson_music_24s')">跳接缝前 2s 试听</button></td></tr>
+<tr class=""><td><code>land_harbor_ambience_23s</code></td><td class="num">23.0 s</td><td class="num">175.0 KiB</td><td class="num">-23.95 LUFS</td><td class="num">-10.45 dBTP</td><td class="num">0.00006</td><td class="num">0.009 dB</td><td class="num">0</td><td><span class="ok">PASS</span></td><td><button class="mini" onclick="auditionSeam('land_harbor_ambience_23s')">跳接缝前 2s 试听</button></td></tr>
+<tr class=""><td><code>land_foundry_ambience_19s</code></td><td class="num">19.0 s</td><td class="num">147.4 KiB</td><td class="num">-23.96 LUFS</td><td class="num">-10.54 dBTP</td><td class="num">0.00006</td><td class="num">0.004 dB</td><td class="num">0</td><td><span class="ok">PASS</span></td><td><button class="mini" onclick="auditionSeam('land_foundry_ambience_19s')">跳接缝前 2s 试听</button></td></tr>
+<tr class=""><td><code>ocean_current_ambience_29s</code></td><td class="num">29.0 s</td><td class="num">208.6 KiB</td><td class="num">-23.96 LUFS</td><td class="num">-7.23 dBTP</td><td class="num">0.00003</td><td class="num">0.007 dB</td><td class="num">0</td><td><span class="ok">PASS</span></td><td><button class="mini" onclick="auditionSeam('ocean_current_ambience_29s')">跳接缝前 2s 试听</button></td></tr>
+<tr class=""><td><code>space_hull_ambience_31s</code></td><td class="num">31.0 s</td><td class="num">228.5 KiB</td><td class="num">-23.94 LUFS</td><td class="num">-9.70 dBTP</td><td class="num">0.00003</td><td class="num">0.001 dB</td><td class="num">0</td><td><span class="ok">PASS</span></td><td><button class="mini" onclick="auditionSeam('space_hull_ambience_31s')">跳接缝前 2s 试听</button></td></tr>
+<tr class="ce-row"><td><code>CE-A1-1_HardCutClick</code></td><td class="num">8.0 s</td><td class="num">121.7 KiB</td><td class="num">-12.76 LUFS</td><td class="num">-5.79 dBTP</td><td class="num">0.11978</td><td class="num">9.624 dB</td><td class="num">YES</td><td><span class="bad-ce">反例捕获</span></td><td><button class="mini" onclick="auditionSeam('CE-A1-1_HardCutClick')">跳接缝前 2s 试听</button></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-boards">
+    <h2>3. 3 张高清审片展板（点击全屏原分辨率审看）</h2>
+    <div class="boards-grid">
+      <div class="bcard">
+        <div class="bh">展板 01 ｜ 8 条循环接缝 ±25 ms 波形放大与 CE-A1-1 硬切爆音反例</div>
+        <img src="exchange/audio_a1_v1/boards/board_01_loop_seams_waveforms_and_CE_A1_1.png" alt="Board 01" onclick="openLightbox(this.src, '展板 01：循环接缝波形与 CE-A1-1 反例')">
+      </div>
+      <div class="bcard">
+        <div class="bh">展板 02 ｜ 三生态频谱、LUFS/TruePeak 零削波、60s 防疲劳与浏览器 QA</div>
+        <img src="exchange/audio_a1_v1/boards/board_02_spectrograms_loudness_and_antifatigue.png" alt="Board 02" onclick="openLightbox(this.src, '展板 02：频谱、响度与 60s 防疲劳曲线')">
+      </div>
+      <div class="bcard">
+        <div class="bh">展板 03 ｜ Plan v4 10.5 实测量产成本复用总表与零版权风险台账</div>
+        <img src="exchange/audio_a1_v1/boards/board_03_v4_mass_production_cost_rollup.png" alt="Board 03" onclick="openLightbox(this.src, '展板 03：Plan v4 10.5 量产成本汇总总表')">
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-cost">
+    <h2>4. Plan v4 10.5《星火》跨生态/跨时代/音频实测量产成本与复用汇总（拒绝笛卡尔积）</h2>
+    <p class="note">严格提取自本仓库 R14–R18 已冻结提交（零编造数字，实测与外推严格分标）。完整机读模型见 <code>v4_production_cost_model.json</code>，版权台账见 <code>AUDIO_LICENSE_LEDGER.json</code>。</p>
+    <table>
+      <thead>
+        <tr><th>里程碑与域</th><th>冻结 SHA</th><th>单件 / 首件实测</th><th>复用次件 / 增量实测</th><th>口径标注</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>M5b</strong><br><span class="muted">Land Harbor Runtime</span></td><td class="num"><code>77c1b0eca6</code></td><td>Sunny harbor stream 22.13 MiB (23,203,544 B, 10 M3PK packs)</td><td>S3 28m wet overlay +194.42 KiB (199,088 B); Cut B2 shelter on-demand +4.46 MiB (4,677,837 B)</td><td><span class="pill measured">measured</span></td></tr>
+<tr><td><strong>M6-L4</strong><br><span class="muted">Land Interior L4</span></td><td class="num"><code>2374210fca</code></td><td>L4 static 1.65 MiB (1,735,105 B) + 60f dynamic 10.22 MiB = 11.88 MiB (12,454,616 B)</td><td>Selective hero interiors only (est. 3.0-5.0 person-h/room); reject generic housing spam</td><td><span class="pill measured_plus_extrapolated">measured_plus_extrapolated</span></td></tr>
+<tr><td><strong>S1</strong><br><span class="muted">Construction States</span></td><td class="num"><code>2956858e84</code></td><td>Full-frame redraw avoided (~1.6 MiB/state, 3^N explosion)</td><td>Foundry S1 crop 111.17 KiB (113,837 B, 0 rework); Summit S1 39.19 KiB; 2-zone 9-state 403.80 KiB</td><td><span class="pill measured">measured</span></td></tr>
+<tr><td><strong>T2</strong><br><span class="muted">Era Growth (Bronze->Iron)</span></td><td class="num"><code>0dd3279bb6</code></td><td>Full-capital redraw avoided (1.58 MiB / 1,656,750 B)</td><td>Iron S2 slice 116.77 KiB (119,572 B) + L8 growth map 12.02 KiB = 128.79 KiB; 4-core capital est. 0.40-0.52 MiB (-66%..-74%)</td><td><span class="pill measured_plus_extrapolated">measured_plus_extrapolated</span></td></tr>
+<tr><td><strong>W4 / W5 / E8-L4</strong><br><span class="muted">Weathering & Metal B</span></td><td class="num"><code>93e46b83be</code></td><td>Close-up >=1.5% metal: single RGBA8 mask 338.76 KiB (346,890 B, 1 sampler, B marginal +44.31 KiB)</td><td><1.5% metal omits B: W4 far bridge 64.4 KiB (-64.2%), W5 L3 foundry 26.0 KiB (-16.4%); E8 LOD +380.7 KiB (+3.64%)</td><td><span class="pill measured">measured</span></td></tr>
+<tr><td><strong>G1 / G2</strong><br><span class="muted">Deep-Sea 2nd Biome & Rig</span></td><td class="num"><code>55e2dfcd43</code></td><td>G1 1st piece: 5,216 v + 14-bone non-humanoid rig, static 1.66 MiB + 60f dyn 1.43 MiB (est. 6.5-9.5 h)</td><td>G2 reuse: cross-cam+U1 saves 52%-60% (2.2-3.0 h), 2nd role+ORCO saves 50%-60% (1.8-2.5 h), net 55%-62%</td><td><span class="pill measured_plus_extrapolated">measured_plus_extrapolated</span></td></tr>
+<tr><td><strong>H5e / H8 / H8b</strong><br><span class="muted">Space Megastructure</span></td><td class="num"><code>61665adbca</code></td><td>H5e cold boot 138.0 KiB (141,356 B); H8 Dyson Web runtime 815.5 KiB (384 KiB VBO for 8,192 inst, 3-4 DC)</td><td>H8b offline 1080p master 2.85 MiB; T9 96f O2 MP4 6.28 MiB (-53.7% truss var; 24.1m render + 8.3m T9, 1.46 GiB EXR scratch)</td><td><span class="pill measured">measured</span></td></tr>
+<tr><td><strong>A1 (This Round)</strong><br><span class="muted">Adaptive Audio Stems</span></td><td class="num"><code>HEAD_EXP_A</code></td><td>All 3 biomes (16 Web OGG Opus stems): 1905.33 KiB (1,951,055 B = 1.86 MiB)</td><td>Per-biome delta: Land 803.9 KiB (Iron layer +339 KiB) | Ocean 509.0 KiB | Space 592.4 KiB</td><td><span class="pill measured">measured</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+  <img id="lb-img" src="" alt="Preview">
+  <div id="lb-cap" class="cap"></div>
+</div>
+
+<script>
+const STEMS = [{"id": "land_bronze_music_16s", "cat": "music_loop", "biome": "land", "era": "bronze", "dur": 16.0, "ogg": "exchange/audio_a1_v1/audio/web_ogg/land_bronze_music_16s.ogg", "oggBytes": 237965, "lufs": -18.04, "tp": -7.34, "clip": 0, "seam": {"max_sample_jump": 0.000305, "max_sample_jump_dbfs": -70.31, "rms_10ms_jump_db": 0.1212, "hp4k_seam_peak": 0.00121, "hp4k_interior_mean": 0.001, "hp4k_interior_p995": 0.008251, "hp4k_seam_over_p995": 0.147, "click_detected": false, "gate_sample_jump_pass": true, "gate_rms_jump_pass": true, "gate_zero_click_pass": true, "all_seam_gates_pass": true}}, {"id": "land_iron_layer_16s", "cat": "music_loop", "biome": "land", "era": "iron", "dur": 16.0, "ogg": "exchange/audio_a1_v1/audio/web_ogg/land_iron_layer_16s.ogg", "oggBytes": 196234, "lufs": -17.98, "tp": -6.89, "clip": 0, "seam": {"max_sample_jump": 0.000488, "max_sample_jump_dbfs": -66.23, "rms_10ms_jump_db": 0.1089, "hp4k_seam_peak": 0.00016, "hp4k_interior_mean": 5.5e-05, "hp4k_interior_p995": 0.00019, "hp4k_seam_over_p995": 0.841, "click_detected": false, "gate_sample_jump_pass": true, "gate_rms_jump_pass": true, "gate_zero_click_pass": true, "all_seam_gates_pass": true}}, {"id": "ocean_basin_music_20s", "cat": "music_loop", "biome": "ocean", "era": "base", "dur": 20.0, "ogg": "exchange/audio_a1_v1/audio/web_ogg/ocean_basin_music_20s.ogg", "oggBytes": 272632, "lufs": -18.01, "tp": -7.23, "clip": 0, "seam": {"max_sample_jump": 6.1e-05, "max_sample_jump_dbfs": -84.29, "rms_10ms_jump_db": 0.0119, "hp4k_seam_peak": 1.7e-05, "hp4k_interior_mean": 9e-06, "hp4k_interior_p995": 1.9e-05, "hp4k_seam_over_p995": 0.895, "click_detected": false, "gate_sample_jump_pass": true, "gate_rms_jump_pass": true, "gate_zero_click_pass": true, "all_seam_gates_pass": true}}, {"id": "space_dyson_music_24s", "cat": "music_loop", "biome": "space", "era": "dyson", "dur": 24.0, "ogg": "exchange/audio_a1_v1/audio/web_ogg/space_dyson_music_24s.ogg", "oggBytes": 331342, "lufs": -18.0, "tp": -7.94, "clip": 0, "seam": {"max_sample_jump": 6.1e-05, "max_sample_jump_dbfs": -84.29, "rms_10ms_jump_db": 0.0155, "hp4k_seam_peak": 3.8e-05, "hp4k_interior_mean": 1.6e-05, "hp4k_interior_p995": 4.7e-05, "hp4k_seam_over_p995": 0.804, "click_detected": false, "gate_sample_jump_pass": true, "gate_rms_jump_pass": true, "gate_zero_click_pass": true, "all_seam_gates_pass": true}}, {"id": "land_harbor_ambience_23s", "cat": "ambience_loop", "biome": "land", "era": "bronze", "dur": 23.0, "ogg": "exchange/audio_a1_v1/audio/web_ogg/land_harbor_ambience_23s.ogg", "oggBytes": 179151, "lufs": -23.95, "tp": -10.45, "clip": 0, "seam": {"max_sample_jump": 6.1e-05, "max_sample_jump_dbfs": -84.29, "rms_10ms_jump_db": 0.0085, "hp4k_seam_peak": 9.2e-05, "hp4k_interior_mean": 6.3e-05, "hp4k_interior_p995": 0.000747, "hp4k_seam_over_p995": 0.122, "click_detected": false, "gate_sample_jump_pass": true, "gate_rms_jump_pass": true, "gate_zero_click_pass": true, "all_seam_gates_pass": true}}, {"id": "land_foundry_ambience_19s", "cat": "ambience_loop", "biome": "land", "era": "iron", "dur": 19.0, "ogg": "exchange/audio_a1_v1/audio/web_ogg/land_foundry_ambience_19s.ogg", "oggBytes": 150904, "lufs": -23.96, "tp": -10.54, "clip": 0, "seam": {"max_sample_jump": 6.1e-05, "max_sample_jump_dbfs": -84.29, "rms_10ms_jump_db": 0.0045, "hp4k_seam_peak": 1.9e-05, "hp4k_interior_mean": 1.7e-05, "hp4k_interior_p995": 0.000495, "hp4k_seam_over_p995": 0.038, "click_detected": false, "gate_sample_jump_pass": true, "gate_rms_jump_pass": true, "gate_zero_click_pass": true, "all_seam_gates_pass": true}}, {"id": "ocean_current_ambience_29s", "cat": "ambience_loop", "biome": "ocean", "era": "base", "dur": 29.0, "ogg": "exchange/audio_a1_v1/audio/web_ogg/ocean_current_ambience_29s.ogg", "oggBytes": 213586, "lufs": -23.96, "tp": -7.23, "clip": 0, "seam": {"max_sample_jump": 3.1e-05, "max_sample_jump_dbfs": -90.31, "rms_10ms_jump_db": 0.0074, "hp4k_seam_peak": 1.8e-05, "hp4k_interior_mean": 9e-06, "hp4k_interior_p995": 1.9e-05, "hp4k_seam_over_p995": 0.981, "click_detected": false, "gate_sample_jump_pass": true, "gate_rms_jump_pass": true, "gate_zero_click_pass": true, "all_seam_gates_pass": true}}, {"id": "space_hull_ambience_31s", "cat": "ambience_loop", "biome": "space", "era": "dyson", "dur": 31.0, "ogg": "exchange/audio_a1_v1/audio/web_ogg/space_hull_ambience_31s.ogg", "oggBytes": 233981, "lufs": -23.94, "tp": -9.7, "clip": 0, "seam": {"max_sample_jump": 3.1e-05, "max_sample_jump_dbfs": -90.31, "rms_10ms_jump_db": 0.0007, "hp4k_seam_peak": 2e-05, "hp4k_interior_mean": 9e-06, "hp4k_interior_p995": 1.8e-05, "hp4k_seam_over_p995": 1.067, "click_detected": false, "gate_sample_jump_pass": true, "gate_rms_jump_pass": true, "gate_zero_click_pass": true, "all_seam_gates_pass": true}}, {"id": "evt_crate_drop_wood", "cat": "activity_oneshot", "biome": "land", "era": "bronze", "dur": 1.15, "ogg": "exchange/audio_a1_v1/audio/web_ogg/evt_crate_drop_wood.ogg", "oggBytes": 7580, "lufs": -22.39, "tp": -4.99, "clip": 0, "seam": null}, {"id": "evt_ship_hull_creak", "cat": "activity_oneshot", "biome": "land", "era": "bronze", "dur": 1.65, "ogg": "exchange/audio_a1_v1/audio/web_ogg/evt_ship_hull_creak.ogg", "oggBytes": 11123, "lufs": -17.1, "tp": -5.49, "clip": 0, "seam": null}, {"id": "evt_anvil_strike", "cat": "activity_oneshot", "biome": "land", "era": "iron", "dur": 1.95, "ogg": "exchange/audio_a1_v1/audio/web_ogg/evt_anvil_strike.ogg", "oggBytes": 25807, "lufs": -17.88, "tp": -4.99, "clip": 0, "seam": null}, {"id": "evt_furnace_flare", "cat": "activity_oneshot", "biome": "land", "era": "iron", "dur": 2.15, "ogg": "exchange/audio_a1_v1/audio/web_ogg/evt_furnace_flare.ogg", "oggBytes": 14474, "lufs": -19.01, "tp": -4.99, "clip": 0, "seam": null}, {"id": "evt_swimmer_glide", "cat": "activity_oneshot", "biome": "ocean", "era": "base", "dur": 1.95, "ogg": "exchange/audio_a1_v1/audio/web_ogg/evt_swimmer_glide.ogg", "oggBytes": 14005, "lufs": -18.74, "tp": -5.49, "clip": 0, "seam": null}, {"id": "evt_beacon_chime", "cat": "activity_oneshot", "biome": "ocean", "era": "u1", "dur": 2.75, "ogg": "exchange/audio_a1_v1/audio/web_ogg/evt_beacon_chime.ogg", "oggBytes": 20997, "lufs": -17.53, "tp": -4.99, "clip": 0, "seam": null}, {"id": "evt_climber_lock", "cat": "activity_oneshot", "biome": "space", "era": "h5e", "dur": 1.75, "ogg": "exchange/audio_a1_v1/audio/web_ogg/evt_climber_lock.ogg", "oggBytes": 13045, "lufs": -18.85, "tp": -4.99, "clip": 0, "seam": null}, {"id": "evt_dyson_sector_deploy", "cat": "activity_oneshot", "biome": "space", "era": "h8", "dur": 3.35, "ogg": "exchange/audio_a1_v1/audio/web_ogg/evt_dyson_sector_deploy.ogg", "oggBytes": 28229, "lufs": -14.17, "tp": -4.99, "clip": 0, "seam": null}, {"id": "CE-A1-1_HardCutClick", "cat": "counterexample", "biome": "qa", "era": "negative", "dur": 8.0, "ogg": "exchange/audio_a1_v1/audio/web_ogg/CE-A1-1_HardCutClick.ogg", "oggBytes": 124598, "lufs": -12.76, "tp": -5.79, "clip": 0, "seam": {"max_sample_jump": 0.119781, "max_sample_jump_dbfs": -18.43, "rms_10ms_jump_db": 9.6238, "hp4k_seam_peak": 0.060411, "hp4k_interior_mean": 9e-06, "hp4k_interior_p995": 1.8e-05, "hp4k_seam_over_p995": 3282.08, "click_detected": true, "gate_sample_jump_pass": false, "gate_rms_jump_pass": false, "gate_zero_click_pass": false, "all_seam_gates_pass": false}}, {"id": "CE-A1-2_ClippingAndLoopDrift", "cat": "counterexample", "biome": "qa", "era": "negative", "dur": 16.0, "ogg": "exchange/audio_a1_v1/audio/web_ogg/CE-A1-2_ClippingAndLoopDrift.ogg", "oggBytes": 310662, "lufs": -3.15, "tp": 0.06, "clip": 221019, "seam": null}];
+const STEM_MAP = Object.fromEntries(STEMS.map(s => [s.id, s]));
+
+let ctx = null, masterGain = null, prospFilter = null, analyser = null;
+let buffers = {};
+let running = false;
+let currentBiome = 'land';
+let currentEra = 'bronze';
+let autoEvtTimer = null;
+let loopNodes = {};
+let biomeGains = {};
+let stemGains = {};
+let rafId = null;
+
+function setStatus(txt) { document.getElementById('status-line').textContent = '状态：' + txt; }
+
+async function initAndDecodeAll() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC({ sampleRate: 48000 });
+    prospFilter = ctx.createBiquadFilter();
+    prospFilter.type = 'lowpass';
+    prospFilter.frequency.value = 11000;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -3.0;
+    limiter.knee.value = 6.0;
+    limiter.ratio.value = 10.0;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.12;
+    masterGain = ctx.createGain();
+    masterGain.gain.value = 0.80;
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+
+    prospFilter.connect(limiter);
+    limiter.connect(masterGain);
+    masterGain.connect(analyser);
+    analyser.connect(ctx.destination);
+
+    ['land', 'ocean', 'space'].forEach(b => {
+      const g = ctx.createGain();
+      g.gain.value = (b === currentBiome) ? 1.0 : 0.0;
+      g.connect(prospFilter);
+      biomeGains[b] = g;
+    });
+  }
+  if (ctx.state === 'suspended') await ctx.resume();
+
+  let loaded = Object.keys(buffers).length;
+  if (loaded < STEMS.length) {
+    setStatus('正在并发加载并解码 18 条 Ogg Opus 分轨...');
+    await Promise.all(STEMS.map(async s => {
+      if (buffers[s.id]) return;
+      const resp = await fetch(s.ogg);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status + ' for ' + s.ogg);
+      const ab = await resp.arrayBuffer();
+      buffers[s.id] = await ctx.decodeAudioData(ab);
+      loaded++;
+      document.getElementById('m-loaded').textContent = loaded + ' / ' + STEMS.length;
+    }));
+  }
+  return Object.keys(buffers).length;
+}
+
+function startLoops() {
+  stopLoops();
+  const t0 = ctx.currentTime + 0.06;
+  const loopDefs = [
+    ['land_bronze_music_16s', 'land', 0.65],
+    ['land_iron_layer_16s', 'land', 0.0],
+    ['land_harbor_ambience_23s', 'land', 0.68],
+    ['land_foundry_ambience_19s', 'land', 0.0],
+    ['ocean_basin_music_20s', 'ocean', 0.78],
+    ['ocean_current_ambience_29s', 'ocean', 0.78],
+    ['space_dyson_music_24s', 'space', 0.78],
+    ['space_hull_ambience_31s', 'space', 0.78],
+  ];
+  for (const [id, biome, initG] of loopDefs) {
+    const src = ctx.createBufferSource();
+    src.buffer = buffers[id];
+    src.loop = true;
+    const gn = ctx.createGain();
+    gn.gain.value = initG;
+    src.connect(gn);
+    gn.connect(biomeGains[biome]);
+    src.start(t0);
+    loopNodes[id] = src;
+    stemGains[id] = gn;
+  }
+  updateMixParams();
+}
+
+function stopLoops() {
+  for (const src of Object.values(loopNodes)) {
+    try { src.stop(); src.disconnect(); } catch (e) {}
+  }
+  loopNodes = {};
+  stemGains = {};
+}
+
+async function toggleEngine() {
+  const btn = document.getElementById('btn-engine');
+  if (!running) {
+    try {
+      await initAndDecodeAll();
+      startLoops();
+      running = true;
+      btn.textContent = '■ 停止自适应混音引擎';
+      setStatus('运行中 — 全部 8 条无缝循环分轨已同步挂起，实时响应生态/时代/繁荣度控制');
+      startVisualizer();
+    } catch (err) {
+      setStatus('启动失败（若以 file:// 打开请改用 python3 -m http.server）：' + err.message);
+      console.error(err);
+    }
+  } else {
+    stopLoops();
+    running = false;
+    btn.textContent = '▶ 启动自适应混音引擎（解码 18 条 OGG）';
+    setStatus('已停止');
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+}
+
+function equalPowerCurve(fromVal, toVal, steps = 64) {
+  const arr = new Float32Array(steps);
+  for (let i = 0; i < steps; i++) {
+    const u = i / (steps - 1);
+    const w = Math.sin(u * Math.PI * 0.5);
+    arr[i] = fromVal + (toVal - fromVal) * w;
+  }
+  return arr;
+}
+
+function setBiome(b) {
+  const prev = currentBiome;
+  currentBiome = b;
+  ['land', 'ocean', 'space'].forEach(k => document.getElementById('btn-b-' + k).classList.toggle('active', k === b));
+  document.getElementById('m-biome').textContent = b;
+  if (ctx && biomeGains[b] && prev !== b) {
+    const now = ctx.currentTime;
+    const dur = 1.2;
+    ['land', 'ocean', 'space'].forEach(k => {
+      const g = biomeGains[k].gain;
+      const cur = g.value;
+      const tgt = (k === b) ? 1.0 : 0.0;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(cur, now);
+      g.setValueCurveAtTime(equalPowerCurve(cur, tgt, 64), now, dur);
+    });
+    setStatus('已执行 1.2 s 等功率交叉淡化：' + prev + ' → ' + b);
+  }
+}
+
+function setEra(e) {
+  currentEra = e;
+  ['bronze', 'iron'].forEach(k => document.getElementById('btn-era-' + k).classList.toggle('active', k === e));
+  document.getElementById('m-era').textContent = e;
+  updateMixParams();
+  if (running) setStatus('时代已无缝锁相切换至：' + (e === 'iron' ? '铁器时代（0.0 ms 锁相叠入编钟/大提琴/铸坊）' : '青铜时代（古朴拨弦/竹笛/河港）'));
+}
+
+function updateMixParams() {
+  const prosp = Number(document.getElementById('rng-prosp').value) / 100.0;
+  const master = Number(document.getElementById('rng-master').value) / 100.0;
+  document.getElementById('lbl-prosp').textContent = Math.round(prosp * 100) + '%';
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  if (masterGain) masterGain.gain.setTargetAtTime(master, now, 0.08);
+  if (prospFilter) prospFilter.frequency.setTargetAtTime(2800 + prosp * 13200, now, 0.12);
+  if (stemGains['land_iron_layer_16s']) {
+    const ironTarget = (currentEra === 'iron') ? (0.35 + 0.30 * prosp) : 0.0;
+    const foundryTarget = (currentEra === 'iron') ? (0.25 + 0.40 * prosp) : 0.0;
+    stemGains['land_iron_layer_16s'].gain.setTargetAtTime(ironTarget, now, 0.25);
+    stemGains['land_foundry_ambience_19s'].gain.setTargetAtTime(foundryTarget, now, 0.35);
+    stemGains['land_harbor_ambience_23s'].gain.setTargetAtTime(0.45 + 0.28 * prosp, now, 0.25);
+  }
+  if (stemGains['ocean_current_ambience_29s']) {
+    stemGains['ocean_current_ambience_29s'].gain.setTargetAtTime(0.48 + 0.34 * prosp, now, 0.25);
+  }
+  if (stemGains['space_hull_ambience_31s']) {
+    stemGains['space_hull_ambience_31s'].gain.setTargetAtTime(0.48 + 0.34 * prosp, now, 0.25);
+  }
+}
+
+async function triggerEvent(id) {
+  await initAndDecodeAll();
+  const src = ctx.createBufferSource();
+  src.buffer = buffers[id];
+  // Subtle +/- 3% pitch micro-variant for organic non-repetition
+  src.playbackRate.value = 0.97 + Math.random() * 0.06;
+  const g = ctx.createGain();
+  g.gain.value = 0.55;
+  src.connect(g);
+  g.connect(prospFilter);
+  src.start();
+  setStatus('触发事件短音：' + id + '（playbackRate=' + src.playbackRate.value.toFixed(3) + '）');
+  if (!rafId) startVisualizer();
+}
+
+async function auditionSeam(id) {
+  await initAndDecodeAll();
+  const buf = buffers[id];
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  const g = ctx.createGain();
+  g.gain.value = id.startsWith('CE-') ? 0.32 : 0.72;
+  src.connect(g);
+  g.connect(masterGain);
+  const startOffset = Math.max(0, buf.duration - 2.0);
+  src.start(0, startOffset);
+  src.stop(ctx.currentTime + 4.2);
+  setStatus('正在试听接缝点（t = T-2.0s → 跨接缝 → +2.2s）：' + id);
+  if (!rafId) startVisualizer();
+}
+
+async function auditionOneShot(id) {
+  await initAndDecodeAll();
+  const src = ctx.createBufferSource();
+  src.buffer = buffers[id];
+  const g = ctx.createGain();
+  g.gain.value = 0.25; // attenuate clipped CE for ear safety!
+  src.connect(g);
+  g.connect(masterGain);
+  src.start();
+  src.stop(ctx.currentTime + 4.0);
+  setStatus('试听负向反例（已安全衰减防刺耳）：' + id);
+  if (!rafId) startVisualizer();
+}
+
+function toggleAutoEvents() {
+  const btn = document.getElementById('btn-auto-evt');
+  if (autoEvtTimer) {
+    clearInterval(autoEvtTimer);
+    autoEvtTimer = null;
+    btn.textContent = '泊松事件自动调度: 关';
+    btn.classList.remove('active');
+  } else {
+    btn.textContent = '泊松事件自动调度: 开';
+    btn.classList.add('active');
+    autoEvtTimer = setInterval(() => {
+      if (!running) return;
+      const pool = currentBiome === 'land'
+        ? (currentEra === 'iron' ? ['evt_crate_drop_wood','evt_ship_hull_creak','evt_anvil_strike','evt_furnace_flare'] : ['evt_crate_drop_wood','evt_ship_hull_creak'])
+        : (currentBiome === 'ocean' ? ['evt_swimmer_glide','evt_beacon_chime'] : ['evt_climber_lock','evt_dyson_sector_deploy']);
+      triggerEvent(pool[Math.floor(Math.random() * pool.length)]);
+    }, 3800);
+  }
+}
+
+function startVisualizer() {
+  const cv = document.getElementById('scope-canvas');
+  const g2 = cv.getContext('2d');
+  const timeData = new Float32Array(analyser.fftSize);
+  const freqData = new Uint8Array(analyser.frequencyBinCount);
+
+  function draw() {
+    rafId = requestAnimationFrame(draw);
+    analyser.getFloatTimeDomainData(timeData);
+    analyser.getByteFrequencyData(freqData);
+
+    let sumSq = 0, pk = 0;
+    for (let i = 0; i < timeData.length; i++) {
+      const v = Math.abs(timeData[i]);
+      sumSq += v * v;
+      if (v > pk) pk = v;
+    }
+    const rmsDb = 20 * Math.log10(Math.max(Math.sqrt(sumSq / timeData.length), 1e-6));
+    const pkDb = 20 * Math.log10(Math.max(pk, 1e-6));
+    document.getElementById('m-rms').textContent = rmsDb.toFixed(1) + ' dB';
+    document.getElementById('m-pk').textContent = pkDb.toFixed(1) + ' dB';
+
+    const W = cv.width, H = cv.height;
+    g2.fillStyle = '#070b12';
+    g2.fillRect(0, 0, W, H);
+
+    // Spectrum bars (subtle golden-indigo gradient)
+    const bars = 64;
+    const bw = W / bars;
+    for (let i = 0; i < bars; i++) {
+      const bin = Math.floor(Math.pow(i / bars, 1.5) * (freqData.length * 0.45));
+      const h = (freqData[bin] / 255) * (H * 0.72);
+      g2.fillStyle = 'rgba(112, 193, 250, 0.28)';
+      g2.fillRect(i * bw + 1, H - h, bw - 2, h);
+    }
+
+    // Waveform trace
+    g2.strokeStyle = '#57e3a5';
+    g2.lineWidth = 1.6;
+    g2.beginPath();
+    for (let i = 0; i < timeData.length; i++) {
+      const x = (i / (timeData.length - 1)) * W;
+      const y = H * 0.5 - timeData[i] * (H * 0.42);
+      if (i === 0) g2.moveTo(x, y); else g2.lineTo(x, y);
+    }
+    g2.stroke();
+  }
+  if (!rafId) draw();
+}
+
+function openLightbox(src, cap) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lb-cap').textContent = cap + '（点击任意处或按 Esc 关闭）';
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+// Expose QA inspection hook for headless Playwright smoke audit
+window.__A1_QA_STATUS = () => ({
+  running, currentBiome, currentEra,
+  ctxState: ctx ? ctx.state : 'uninitialized',
+  decodedCount: Object.keys(buffers).length,
+  expectedCount: STEMS.length,
+  sampleRate: ctx ? ctx.sampleRate : 0
+});
+</script>
+</body>
+</html>

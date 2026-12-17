@@ -1,0 +1,148 @@
+{
+  "schema": "starfire.v4.production_cost_model.v1",
+  "generated_at_utc": "2026-12-17T03:13:38.366218+00:00",
+  "plan_reference": "Plan v4 §10.5 — Shot-Level Incremental Production Cost & Reuse Rollup",
+  "anti_cartesian_principle": "Explicitly REJECT naive Cartesian multiplication (2+ biomes x all eras x 23 races x all shots). Budget strictly by shot-level incremental deltas: shared static base + tight-ROI district slices + single-channel/RGBA8 weathering masks + shared skeleton rigs + prime-length biome audio packs.",
+  "measured_milestones_r14_to_r18": [
+    {
+      "milestone": "M5b",
+      "domain": "Land Harbor Runtime",
+      "branch": "exp/harbor-m5b",
+      "commit_sha": "77c1b0eca674c5a0a2489f805d60e38bd49abcd4",
+      "single_or_first_piece": "Sunny harbor stream 22.13 MiB (23,203,544 B, 10 M3PK packs)",
+      "reuse_or_incremental_measured": "S3 28m wet overlay +194.42 KiB (199,088 B); Cut B2 shelter on-demand +4.46 MiB (4,677,837 B)",
+      "measured_bytes_base": 23203544,
+      "measured_bytes_delta": 199088,
+      "evidence_tag": "measured"
+    },
+    {
+      "milestone": "M6-L4",
+      "domain": "Land Interior L4",
+      "branch": "exp/harbor-m6-l4",
+      "commit_sha": "2374210fcade5dad5410082b6f59022c2d0733ec",
+      "single_or_first_piece": "L4 static 1.65 MiB (1,735,105 B) + 60f dynamic 10.22 MiB = 11.88 MiB (12,454,616 B)",
+      "reuse_or_incremental_measured": "Selective hero interiors only (est. 3.0-5.0 person-h/room); reject generic housing spam",
+      "measured_bytes_base": 12454616,
+      "measured_bytes_delta": 1735105,
+      "evidence_tag": "measured_plus_extrapolated"
+    },
+    {
+      "milestone": "S1",
+      "domain": "Construction States",
+      "branch": "exp/visual-states-s1",
+      "commit_sha": "2956858e84e654143df093613df5bf7ad81abd9c",
+      "single_or_first_piece": "Full-frame redraw avoided (~1.6 MiB/state, 3^N explosion)",
+      "reuse_or_incremental_measured": "Foundry S1 crop 111.17 KiB (113,837 B, 0 rework); Summit S1 39.19 KiB; 2-zone 9-state 403.80 KiB",
+      "measured_bytes_base": 1638400,
+      "measured_bytes_delta": 113837,
+      "evidence_tag": "measured"
+    },
+    {
+      "milestone": "T2",
+      "domain": "Era Growth (Bronze->Iron)",
+      "branch": "exp/era-t2-growth",
+      "commit_sha": "0dd3279bb630c920b25e78b6608631254b87aedb",
+      "single_or_first_piece": "Full-capital redraw avoided (1.58 MiB / 1,656,750 B)",
+      "reuse_or_incremental_measured": "Iron S2 slice 116.77 KiB (119,572 B) + L8 growth map 12.02 KiB = 128.79 KiB; 4-core capital est. 0.40-0.52 MiB (-66%..-74%)",
+      "measured_bytes_base": 1656750,
+      "measured_bytes_delta": 119572,
+      "evidence_tag": "measured_plus_extrapolated"
+    },
+    {
+      "milestone": "W4 / W5 / E8-L4",
+      "domain": "Weathering & Metal B",
+      "branch": "exp/l4-closeup-metal-b",
+      "commit_sha": "93e46b83be77733909c9702eac8a7205d739f52c",
+      "single_or_first_piece": "Close-up >=1.5% metal: single RGBA8 mask 338.76 KiB (346,890 B, 1 sampler, B marginal +44.31 KiB)",
+      "reuse_or_incremental_measured": "<1.5% metal omits B: W4 far bridge 64.4 KiB (-64.2%), W5 L3 foundry 26.0 KiB (-16.4%); E8 LOD +380.7 KiB (+3.64%)",
+      "measured_bytes_base": 346890,
+      "measured_bytes_delta": 45377,
+      "evidence_tag": "measured"
+    },
+    {
+      "milestone": "G1 / G2",
+      "domain": "Deep-Sea 2nd Biome & Rig",
+      "branch": "exp/ocean-g2",
+      "commit_sha": "55e2dfcd43cbc88f28df5c1f85a57cfd2fd0ac8f",
+      "single_or_first_piece": "G1 1st piece: 5,216 v + 14-bone non-humanoid rig, static 1.66 MiB + 60f dyn 1.43 MiB (est. 6.5-9.5 h)",
+      "reuse_or_incremental_measured": "G2 reuse: cross-cam+U1 saves 52%-60% (2.2-3.0 h), 2nd role+ORCO saves 50%-60% (1.8-2.5 h), net 55%-62%",
+      "measured_bytes_base": 3241242,
+      "measured_bytes_delta": 1500648,
+      "evidence_tag": "measured_plus_extrapolated"
+    },
+    {
+      "milestone": "H5e / H8 / H8b",
+      "domain": "Space Megastructure",
+      "branch": "exp/dyson-h8b",
+      "commit_sha": "61665adbca89927a20c4eb7a31beb31b840d844e",
+      "single_or_first_piece": "H5e cold boot 138.0 KiB (141,356 B); H8 Dyson Web runtime 815.5 KiB (384 KiB VBO for 8,192 inst, 3-4 DC)",
+      "reuse_or_incremental_measured": "H8b offline 1080p master 2.85 MiB; T9 96f O2 MP4 6.28 MiB (-53.7% truss var; 24.1m render + 8.3m T9, 1.46 GiB EXR scratch)",
+      "measured_bytes_base": 835053,
+      "measured_bytes_delta": 393216,
+      "evidence_tag": "measured"
+    },
+    {
+      "milestone": "A1 (This Round)",
+      "domain": "Adaptive Audio Stems",
+      "branch": "exp/audio-a1-stems",
+      "commit_sha": "HEAD_EXP_AUDIO_A1_STEMS",
+      "single_or_first_piece": "All 3 biomes (16 Web OGG Opus stems): 1905.33 KiB (1,951,055 B = 1.86 MiB)",
+      "reuse_or_incremental_measured": "Per-biome delta: Land 803.9 KiB (Iron layer +339 KiB) | Ocean 509.0 KiB | Space 592.4 KiB",
+      "measured_bytes_base": 1951055,
+      "measured_bytes_delta": 521220,
+      "evidence_tag": "measured"
+    }
+  ],
+  "shot_level_incremental_budget": [
+    {
+      "unit": "+1 L3 District (Same Biome)",
+      "download_delta_range": "1.69 - 2.05 MiB (static base 1.66 MiB + weathering 26-172 KiB + optional S1 39-111 KiB)",
+      "labor_estimate_range": "2.2 - 3.5 person-h (52%-60% reuse savings over first biome piece)",
+      "basis": "Measured bytes (M4/G1/W5/S1) + Extrapolated labor (G2)",
+      "rework_risk": "Low (0-1 rework on style-locked prompt & shared 3D proxy)"
+    },
+    {
+      "unit": "+1 Era Transition (Capital 4 Core Districts + Audio Era Layer)",
+      "download_delta_range": "0.73 - 0.85 MiB (4 core visual slices 0.40-0.52 MiB + Iron Audio layer & foundry amb 339.0 KiB)",
+      "labor_estimate_range": "3.5 - 6.0 person-h visuals + 0.5 - 1.5 h procedural/DSP audio layer",
+      "basis": "Measured single district (T2 128.8 KiB) + Measured A1 Iron audio (339.0 KiB) + 4-zone extrapolation",
+      "rework_risk": "Low (0 rework on T2; 0.0 ms beat phase-lock verified)"
+    },
+    {
+      "unit": "+1 Same-Skeleton Secondary Role / Race",
+      "download_delta_range": "0.77 - 1.43 MiB (tight-ROI 60f dynamic sprite/RG16 runtime; 0 B rig overhead)",
+      "labor_estimate_range": "1.8 - 2.5 person-h (50%-60% savings with distinct silhouette; 65%-75% if costume-only)",
+      "basis": "Measured runtime bytes (E7 0.77 MiB / G1 1.43 MiB) + G2 measured reuse savings",
+      "rework_risk": "Low within same skeleton class (26-bone humanoid or 14-bone aquatic); new body topology requires new rig"
+    },
+    {
+      "unit": "+1 Independent Biome Audio Pack (Music + Prime Ambience + 2-4 Events)",
+      "download_delta_range": "509 - 804 KiB (0.50 - 0.79 MiB Web Ogg Opus, 48 kHz stereo, 0-sample loop exact)",
+      "labor_estimate_range": "1.5 - 3.0 person-h deterministic DSP / offline composition & automated seam/LUFS QA",
+      "basis": "100% Measured across Ocean (509.0 KiB), Space (592.4 KiB), and Land Bronze+Iron (803.9 KiB)",
+      "rework_risk": "Very Low (automated seam/click/LUFS/clip/fatigue gates catch defects deterministically)"
+    }
+  ],
+  "cartesian_vs_incremental_comparison": {
+    "naive_cartesian_hypothetical_est": "2 biomes x 5 eras x 23 races x 4 shots = 920 bespoke combinations -> est. > 500 MiB download & unshippable art budget (REJECTED)",
+    "starfire_incremental_model_est": "Shared base + 4-zone era slices (~0.46 MiB/era) + rig-class reuse (~1.1 MiB/role) + prime biome audio (~0.64 MiB/biome) -> > 70% asset/download reduction vs naive full-frame/bespoke approach",
+    "honest_status": "Base units 100% measured in R14-R18; multi-era/multi-race totals are engineering extrapolations pending full-scale production"
+  },
+  "a1_audio_summary_measured": {
+    "production_stems_count": 16,
+    "wav_masters_total_bytes": 41991192,
+    "web_ogg_production_total_bytes": 1951055,
+    "web_ogg_production_kib": 1905.33,
+    "by_biome_kib": {
+      "land": 803.94,
+      "ocean": 509.0,
+      "space": 592.38,
+      "qa": 425.06
+    },
+    "anti_fatigue_60s_peak_reduction_pct": {
+      "land_vs_naive": 32.39,
+      "ocean_vs_naive": 56.67,
+      "space_vs_naive": 28.38
+    }
+  }
+}
