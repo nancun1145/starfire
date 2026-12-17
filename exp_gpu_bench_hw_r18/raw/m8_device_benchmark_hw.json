@@ -1,0 +1,468 @@
+{
+  "schema": "starfire.m8.device_self_benchmark.v1",
+  "generatedAtUtc": "2026-12-17T08:36:22.714Z",
+  "device": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "hardwareConcurrency": 12,
+    "devicePixelRatio": 1,
+    "maxTextureUnits": 16,
+    "maxSamplersUsedPerPass": 14,
+    "samplersPerPass": {
+      "pass0_packMasks": 3,
+      "pass1_staticWeather": 6,
+      "pass2_dynamicComposite": 14,
+      "pass3_l4WarehouseE8": 7,
+      "pass4_oceanG2Dual": 9,
+      "pass5_l2FoundryT2": 11
+    },
+    "d3d11TextureRedlinePass": true,
+    "webgl2": {
+      "available": true,
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "isSoftwareRenderer": false,
+      "maxTextureUnits": 16,
+      "samplersPerPass": {
+        "pass0_packMasks": 3,
+        "pass1_staticWeather": 6,
+        "pass2_dynamicComposite": 14,
+        "pass3_l4WarehouseE8": 7,
+        "pass4_oceanG2Dual": 9,
+        "pass5_l2FoundryT2": 11
+      },
+      "maxSamplersUsedPerPass": 14,
+      "d3d11TextureRedlinePass": true,
+      "recommendedRenderer": "webgl2",
+      "fallbackReason": null
+    }
+  },
+  "selectedCases": [
+    "L2-T2_IronRetrofit",
+    "L3-Harbor_DualRole",
+    "L4-E8_BronzeB",
+    "Ocean-L2_BasinU1",
+    "Ocean-L3_G2DualSwimmer"
+  ],
+  "results": [
+    {
+      "renderer": "canvas2d",
+      "caseId": "L2-T2_IronRetrofit",
+      "ecosystem": "land",
+      "camera": "Cam_L2_FoundryEra",
+      "frames": 36,
+      "suiteA_forced_36f": {
+        "wallMs": 593.3,
+        "effectiveFps": 60.68,
+        "steadyCommitP50Ms": 10.1,
+        "steadyCommitP95Ms": 19.9,
+        "decodeP50Ms": 0.1,
+        "compositeP50Ms": 9.3,
+        "glUploadP50Ms": 0,
+        "glDrawSubmitP50Ms": 0,
+        "glFenceP50Ms": 0,
+        "l2NetworkRequests": 17,
+        "l2NetworkBytes": 2177497,
+        "oceanNetworkBytes": 0,
+        "readerGlReadPixelsCount": 0
+      },
+      "suiteB_realtime_1500ms": {
+        "onTimePresented": 35,
+        "latePresented": 1,
+        "totalRendered": 36,
+        "skippedFrames": 0,
+        "repeatedSlots": 0,
+        "maxStallMs": 47.4,
+        "lastF035Ms": 8
+      },
+      "l2ResidentAfterReleaseBytes": 0,
+      "memoryMiB": {
+        "cpuSimPeak": 7.15,
+        "gpuTexPeak": 0,
+        "totalSimPeak": 7.15,
+        "l2ResidentPeakMiB": 7.15
+      }
+    },
+    {
+      "renderer": "canvas2d",
+      "caseId": "L3-Harbor_DualRole",
+      "ecosystem": "land",
+      "tier": "L3",
+      "frames": 102,
+      "suiteA_forced_102f": {
+        "wallMs": 1536.5,
+        "effectiveFps": 66.38,
+        "steadyCommitP50Ms": 9.8,
+        "steadyCommitP95Ms": 23.2,
+        "decodeP50Ms": 2.6,
+        "compositeP50Ms": 6,
+        "glUploadP50Ms": 0,
+        "glPass1P50Ms": 0,
+        "glDrawSubmitP50Ms": 0,
+        "glFenceP50Ms": 0,
+        "networkBytesTotal": 24863462,
+        "packFetchCount": 10,
+        "packDuplicateFetchCount": 0,
+        "packDuplicateBytes": 0,
+        "e7PackFetchCount": 7,
+        "e7PackDuplicateFetchCount": 0,
+        "e7PackFallbackCount": 0,
+        "readerGlReadPixelsCount": 0,
+        "l2NetworkBytes": 0,
+        "l4NetworkBytes": 0,
+        "oceanNetworkBytes": 0
+      },
+      "suiteB_realtime_4250ms": {
+        "onTimePresented": 93,
+        "latePresented": 3,
+        "totalRendered": 96,
+        "skippedFrames": 6,
+        "repeatedSlots": 6,
+        "maxStallMs": 193.1,
+        "cutF096Ms": 161.5,
+        "lastF161Ms": 11.1
+      },
+      "memoryMiB": {
+        "cpuSimPeak": 119.17,
+        "gpuTexPeak": 0,
+        "totalSimPeak": 119.17
+      }
+    },
+    {
+      "renderer": "canvas2d",
+      "caseId": "L4-E8_BronzeB",
+      "ecosystem": "land",
+      "camera": "Cam_L4_Warehouse",
+      "l4LodTier": "B",
+      "w5Preset": "stateC_RGB",
+      "frames": 60,
+      "suiteA_forced_60f": {
+        "wallMs": 1481.4,
+        "effectiveFps": 40.5,
+        "steadyCommitP50Ms": 17,
+        "steadyCommitP95Ms": 29.7,
+        "decodeP50Ms": 6,
+        "compositeP50Ms": 9.8,
+        "glUploadP50Ms": 0,
+        "glDrawSubmitP50Ms": 0,
+        "glFenceP50Ms": 0,
+        "l4NetworkRequests": 185,
+        "l4NetworkBytes": 14818375,
+        "e8NetworkRequests": 122,
+        "e8NetworkBytes": 11565397,
+        "oceanNetworkBytes": 0,
+        "readerGlReadPixelsCount": 0,
+        "warehouseStoredCount": 1
+      },
+      "suiteB_realtime_2500ms": {
+        "onTimePresented": 52,
+        "latePresented": 3,
+        "totalRendered": 55,
+        "skippedFrames": 5,
+        "repeatedSlots": 5,
+        "maxStallMs": 45.9,
+        "lastF059Ms": 13.4
+      },
+      "l4ResidentAfterReleaseBytes": 0,
+      "memoryMiB": {
+        "cpuSimPeak": 73.95,
+        "gpuTexPeak": 0,
+        "totalSimPeak": 73.95,
+        "l4ResidentPeakMiB": 73.95
+      }
+    },
+    {
+      "renderer": "canvas2d",
+      "caseId": "Ocean-L2_BasinU1",
+      "ecosystem": "ocean",
+      "camera": "Cam_G2_BasinOverview",
+      "upgrade": "u1",
+      "dualSwimmers": true,
+      "frames": 60,
+      "suiteA_forced_60f": {
+        "wallMs": 975.2,
+        "effectiveFps": 61.53,
+        "steadyCommitP50Ms": 13.6,
+        "steadyCommitP95Ms": 23.7,
+        "decodeP50Ms": 7.4,
+        "compositeP50Ms": 3.4,
+        "glUploadP50Ms": 0,
+        "glDrawSubmitP50Ms": 0,
+        "glFenceP50Ms": 0,
+        "oceanNetworkRequests": 364,
+        "oceanNetworkBytes": 4700481,
+        "g2OceanNetworkBytes": 4700481,
+        "landNetworkBytes": 0,
+        "readerGlReadPixelsCount": 0,
+        "oceanPodDockedCount": 1
+      },
+      "suiteB_realtime_2500ms": {
+        "onTimePresented": 58,
+        "latePresented": 1,
+        "totalRendered": 59,
+        "skippedFrames": 1,
+        "repeatedSlots": 1,
+        "maxStallMs": 57.9,
+        "lastF059Ms": 8.1
+      },
+      "oceanResidentAfterReleaseBytes": 0,
+      "memoryMiB": {
+        "cpuSimPeak": 42.09,
+        "gpuTexPeak": 0,
+        "totalSimPeak": 42.09,
+        "oceanResidentPeakMiB": 42.09
+      }
+    },
+    {
+      "renderer": "canvas2d",
+      "caseId": "Ocean-L3_G2DualSwimmer",
+      "ecosystem": "ocean",
+      "camera": "Cam_G1_OceanHarbor",
+      "upgrade": "u1",
+      "dualSwimmers": true,
+      "frames": 60,
+      "suiteA_forced_60f": {
+        "wallMs": 1627.5,
+        "effectiveFps": 36.87,
+        "steadyCommitP50Ms": 20.6,
+        "steadyCommitP95Ms": 41.3,
+        "decodeP50Ms": 9.9,
+        "compositeP50Ms": 7.7,
+        "glUploadP50Ms": 0,
+        "glDrawSubmitP50Ms": 0,
+        "glFenceP50Ms": 0,
+        "oceanNetworkRequests": 364,
+        "oceanNetworkBytes": 6475548,
+        "g2OceanNetworkBytes": 3234306,
+        "landNetworkBytes": 0,
+        "readerGlReadPixelsCount": 0,
+        "oceanPodDockedCount": 1
+      },
+      "suiteB_realtime_2500ms": {
+        "onTimePresented": 58,
+        "latePresented": 1,
+        "totalRendered": 59,
+        "skippedFrames": 1,
+        "repeatedSlots": 1,
+        "maxStallMs": 59,
+        "lastF059Ms": 11.6
+      },
+      "oceanResidentAfterReleaseBytes": 0,
+      "memoryMiB": {
+        "cpuSimPeak": 44.27,
+        "gpuTexPeak": 0,
+        "totalSimPeak": 44.27,
+        "oceanResidentPeakMiB": 44.27
+      }
+    },
+    {
+      "renderer": "webgl2",
+      "caseId": "L2-T2_IronRetrofit",
+      "ecosystem": "land",
+      "camera": "Cam_L2_FoundryEra",
+      "frames": 36,
+      "suiteA_forced_36f": {
+        "wallMs": 149.6,
+        "effectiveFps": 240.64,
+        "steadyCommitP50Ms": 1.3,
+        "steadyCommitP95Ms": 3.4,
+        "decodeP50Ms": 0,
+        "compositeP50Ms": 1.1,
+        "glUploadP50Ms": 0,
+        "glDrawSubmitP50Ms": 0,
+        "glFenceP50Ms": 1.1,
+        "l2NetworkRequests": 17,
+        "l2NetworkBytes": 2177497,
+        "oceanNetworkBytes": 0,
+        "readerGlReadPixelsCount": 0
+      },
+      "suiteB_realtime_1500ms": {
+        "onTimePresented": 35,
+        "latePresented": 1,
+        "totalRendered": 36,
+        "skippedFrames": 0,
+        "repeatedSlots": 0,
+        "maxStallMs": 53.1,
+        "lastF035Ms": 1.9
+      },
+      "l2ResidentAfterReleaseBytes": 0,
+      "memoryMiB": {
+        "cpuSimPeak": 0,
+        "gpuTexPeak": 7.57,
+        "totalSimPeak": 7.57,
+        "l2ResidentPeakMiB": 7.57
+      }
+    },
+    {
+      "renderer": "webgl2",
+      "caseId": "L3-Harbor_DualRole",
+      "ecosystem": "land",
+      "tier": "L3",
+      "frames": 102,
+      "suiteA_forced_102f": {
+        "wallMs": 1038.3,
+        "effectiveFps": 98.24,
+        "steadyCommitP50Ms": 6.9,
+        "steadyCommitP95Ms": 19.8,
+        "decodeP50Ms": 1.9,
+        "compositeP50Ms": 3.6,
+        "glUploadP50Ms": 0.4,
+        "glPass1P50Ms": 0,
+        "glDrawSubmitP50Ms": 0.1,
+        "glFenceP50Ms": 3.6,
+        "networkBytesTotal": 24863462,
+        "packFetchCount": 10,
+        "packDuplicateFetchCount": 0,
+        "packDuplicateBytes": 0,
+        "e7PackFetchCount": 7,
+        "e7PackDuplicateFetchCount": 0,
+        "e7PackFallbackCount": 0,
+        "readerGlReadPixelsCount": 0,
+        "l2NetworkBytes": 0,
+        "l4NetworkBytes": 0,
+        "oceanNetworkBytes": 0
+      },
+      "suiteB_realtime_4250ms": {
+        "onTimePresented": 99,
+        "latePresented": 2,
+        "totalRendered": 101,
+        "skippedFrames": 1,
+        "repeatedSlots": 1,
+        "maxStallMs": 94.3,
+        "cutF096Ms": 63.9,
+        "lastF161Ms": 4
+      },
+      "memoryMiB": {
+        "cpuSimPeak": 34.19,
+        "gpuTexPeak": 47.59,
+        "totalSimPeak": 62.46
+      }
+    },
+    {
+      "renderer": "webgl2",
+      "caseId": "L4-E8_BronzeB",
+      "ecosystem": "land",
+      "camera": "Cam_L4_Warehouse",
+      "l4LodTier": "B",
+      "w5Preset": "stateC_RGB",
+      "frames": 60,
+      "suiteA_forced_60f": {
+        "wallMs": 1074.6,
+        "effectiveFps": 55.83,
+        "steadyCommitP50Ms": 9.6,
+        "steadyCommitP95Ms": 20.6,
+        "decodeP50Ms": 2.9,
+        "compositeP50Ms": 4.6,
+        "glUploadP50Ms": 1.8,
+        "glDrawSubmitP50Ms": 0,
+        "glFenceP50Ms": 4.5,
+        "l4NetworkRequests": 185,
+        "l4NetworkBytes": 14818375,
+        "e8NetworkRequests": 122,
+        "e8NetworkBytes": 11565397,
+        "oceanNetworkBytes": 0,
+        "readerGlReadPixelsCount": 0,
+        "warehouseStoredCount": 1
+      },
+      "suiteB_realtime_2500ms": {
+        "onTimePresented": 52,
+        "latePresented": 3,
+        "totalRendered": 55,
+        "skippedFrames": 5,
+        "repeatedSlots": 5,
+        "maxStallMs": 55.8,
+        "lastF059Ms": 8.5
+      },
+      "l4ResidentAfterReleaseBytes": 0,
+      "memoryMiB": {
+        "cpuSimPeak": 34.44,
+        "gpuTexPeak": 37.87,
+        "totalSimPeak": 69.75,
+        "l4ResidentPeakMiB": 69.75
+      }
+    },
+    {
+      "renderer": "webgl2",
+      "caseId": "Ocean-L2_BasinU1",
+      "ecosystem": "ocean",
+      "camera": "Cam_G2_BasinOverview",
+      "upgrade": "u1",
+      "dualSwimmers": true,
+      "frames": 60,
+      "suiteA_forced_60f": {
+        "wallMs": 515.5,
+        "effectiveFps": 116.39,
+        "steadyCommitP50Ms": 6.7,
+        "steadyCommitP95Ms": 14.4,
+        "decodeP50Ms": 3.1,
+        "compositeP50Ms": 2.9,
+        "glUploadP50Ms": 0.1,
+        "glDrawSubmitP50Ms": 0,
+        "glFenceP50Ms": 2.8,
+        "oceanNetworkRequests": 364,
+        "oceanNetworkBytes": 4700481,
+        "g2OceanNetworkBytes": 4700481,
+        "landNetworkBytes": 0,
+        "readerGlReadPixelsCount": 0,
+        "oceanPodDockedCount": 1
+      },
+      "suiteB_realtime_2500ms": {
+        "onTimePresented": 58,
+        "latePresented": 1,
+        "totalRendered": 59,
+        "skippedFrames": 1,
+        "repeatedSlots": 1,
+        "maxStallMs": 55.3,
+        "lastF059Ms": 2.5
+      },
+      "oceanResidentAfterReleaseBytes": 0,
+      "memoryMiB": {
+        "cpuSimPeak": 0.47,
+        "gpuTexPeak": 16.67,
+        "totalSimPeak": 16.67,
+        "oceanResidentPeakMiB": 16.67
+      }
+    },
+    {
+      "renderer": "webgl2",
+      "caseId": "Ocean-L3_G2DualSwimmer",
+      "ecosystem": "ocean",
+      "camera": "Cam_G1_OceanHarbor",
+      "upgrade": "u1",
+      "dualSwimmers": true,
+      "frames": 60,
+      "suiteA_forced_60f": {
+        "wallMs": 593.7,
+        "effectiveFps": 101.06,
+        "steadyCommitP50Ms": 7.2,
+        "steadyCommitP95Ms": 14.6,
+        "decodeP50Ms": 2.2,
+        "compositeP50Ms": 3.9,
+        "glUploadP50Ms": 0.1,
+        "glDrawSubmitP50Ms": 0,
+        "glFenceP50Ms": 3.8,
+        "oceanNetworkRequests": 364,
+        "oceanNetworkBytes": 6475548,
+        "g2OceanNetworkBytes": 3234306,
+        "landNetworkBytes": 0,
+        "readerGlReadPixelsCount": 0,
+        "oceanPodDockedCount": 1
+      },
+      "suiteB_realtime_2500ms": {
+        "onTimePresented": 58,
+        "latePresented": 2,
+        "totalRendered": 60,
+        "skippedFrames": 0,
+        "repeatedSlots": 0,
+        "maxStallMs": 58.1,
+        "lastF059Ms": 4.2
+      },
+      "oceanResidentAfterReleaseBytes": 0,
+      "memoryMiB": {
+        "cpuSimPeak": 0.98,
+        "gpuTexPeak": 18.7,
+        "totalSimPeak": 18.7,
+        "oceanResidentPeakMiB": 18.7
+      }
+    }
+  ]
+}

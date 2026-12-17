@@ -1,0 +1,86 @@
+{
+  "schema": "starfire.gpu_bench_hw.r18.freeze.v1",
+  "generatedAtUtc": "2026-12-17T08:48:09.918173Z",
+  "selfExcluded": true,
+  "branch": "exp/gpu-bench-hw-r18-rtx3050",
+  "baseBranch": "exp/gpu-bench-hw-rtx3050",
+  "baseCommitSha": "3532398ad996a6e9dfdecb7f10f42e7e4b6af09d",
+  "sourceCommits": {
+    "01-M8": {
+      "branch": "exp/harbor-m8",
+      "commitSha": "2e29274c13267d97f25e9cc73011ef9bde9f6613"
+    },
+    "04-H9": {
+      "branch": "exp/space-h9-unified",
+      "commitSha": "a093eba283df6f1cf77b06f5ec89a1ad4b2fc96b"
+    }
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "driverVersion": "32.0.15.6094 (560.94)",
+    "webgl2UnmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025E2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics (6C/12T)",
+    "os": "Microsoft Windows 10 Home China (10.0.19045)",
+    "browser": "Google Chrome 158.0.8127.38",
+    "display": "2560x1440 @ 170 Hz (DPR=1)"
+  },
+  "fileCount": 11,
+  "totalBytes": 6457931,
+  "files": [
+    {
+      "path": "boards/hw_r18_summary_board.png",
+      "bytes": 1057783,
+      "sha256": "7730613a89b84b1250dddbff5de1baec0ab3de5e202b015a1203800fdf3b3fbb"
+    },
+    {
+      "path": "captures/h9_hw_coast_fixed_h6b_h7_launch.png",
+      "bytes": 1306702,
+      "sha256": "22efa787d9302e314852818ad15ec9fbfc3486854ca1bc8f5f0b08cdd7114ba6"
+    },
+    {
+      "path": "captures/h9_hw_dyson_viewA_8192_lodOn.png",
+      "bytes": 683649,
+      "sha256": "d06e04aa0d565c6e8a229e0a626bb604b02612dc63b74133a494bbca7229e556"
+    },
+    {
+      "path": "captures/h9_hw_dyson_viewC_8192_hero.png",
+      "bytes": 879067,
+      "sha256": "47bcf99e7f743f2a0c66fd508935a2e247d4a22ba1dc4e5aed0bedc81a0feaa2"
+    },
+    {
+      "path": "captures/m8_hw_l2_iron_retrofit_gl2.png",
+      "bytes": 848279,
+      "sha256": "421310def470e152386ca044f3446d02d54ec16d945f44cb54e7096bddf0d441"
+    },
+    {
+      "path": "captures/m8_hw_l4_e8_bronzeB_gl2.png",
+      "bytes": 808888,
+      "sha256": "15c0319e7b0ade6ae8e2138d4222490bb49928cd3c6b981e6c219ff5ec1f5e16"
+    },
+    {
+      "path": "captures/m8_hw_ocean_l3_dual_u1_gl2.png",
+      "bytes": 778810,
+      "sha256": "1b54a16b631c7a5bf00262abd3f29438f9ed0d340f1599a098d6f0e6025b952f"
+    },
+    {
+      "path": "raw/h9_space_unified_bench_hardware_gpu.json",
+      "bytes": 31493,
+      "sha256": "64cf2bd0a3bd97d2bcdcfdc8af05c8ce3b850cc25a222542d865f2b18fa80c02"
+    },
+    {
+      "path": "raw/h9_space_unified_bench_hardware_gpu_1080p.json",
+      "bytes": 31469,
+      "sha256": "59ac9bdecd65df99f094ffd77e276b019d5512b93c801d5f4cca177df1e2f2d5"
+    },
+    {
+      "path": "raw/m8_device_benchmark_hw.json",
+      "bytes": 13166,
+      "sha256": "97beda91f598a867d5d6fefca7ebb5a18d11bc8335485e15916534de13de0ad3"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 18625,
+      "sha256": "766c85ccd163771cfc0df451167c20aff7479871eedc70a340e069d3f323e041"
+    }
+  ]
+}
